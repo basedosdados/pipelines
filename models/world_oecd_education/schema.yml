@@ -9,57 +9,60 @@ models:
       Eurostat.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - education_level
-            - measure
-            - education_type
-            - intensity
-            - education_field
-            - grade
-            - frequency
-            - origin_area
-            - destination_area
-            - education_institution_type
-            - mobility
-            - unit_measure
-            - sex
-            - age
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - education_level
+              - measure
+              - education_type
+              - intensity
+              - education_field
+              - grade
+              - frequency
+              - origin_area
+              - destination_area
+              - education_institution_type
+              - mobility
+              - unit_measure
+              - sex
+              - age
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - confidentiality_status
-            - obs_comment
-            - origin_criterion
-            - reference_date_ages
-            - reporting_year_end
-            - reporting_year_start
-            - time_period_collection
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - confidentiality_status
+              - obs_comment
+              - origin_criterion
+              - reference_date_ages
+              - reporting_year_end
+              - reporting_year_start
+              - time_period_collection
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - education_level
-            - measure
-            - education_type
-            - intensity
-            - education_field
-            - grade
-            - frequency
-            - origin_area
-            - destination_area
-            - education_institution_type
-            - mobility
-            - unit_measure
-            - sex
-            - age
-            - confidentiality_status
-            - decimals
-            - obs_status
-            - origin_criterion
-            - time_period_collection
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - education_level
+              - measure
+              - education_type
+              - intensity
+              - education_field
+              - grade
+              - frequency
+              - origin_area
+              - destination_area
+              - education_institution_type
+              - mobility
+              - unit_measure
+              - sex
+              - age
+              - confidentiality_status
+              - decimals
+              - obs_status
+              - origin_criterion
+              - time_period_collection
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -67,15 +70,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -168,57 +173,60 @@ models:
       turma, na coleta UOE.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - education_level
-            - measure
-            - education_type
-            - intensity
-            - education_field
-            - grade
-            - frequency
-            - origin_area
-            - destination_area
-            - education_institution_type
-            - mobility
-            - unit_measure
-            - sex
-            - age
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - education_level
+              - measure
+              - education_type
+              - intensity
+              - education_field
+              - grade
+              - frequency
+              - origin_area
+              - destination_area
+              - education_institution_type
+              - mobility
+              - unit_measure
+              - sex
+              - age
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - confidentiality_status
-            - obs_comment
-            - origin_criterion
-            - reference_date_ages
-            - reporting_year_end
-            - reporting_year_start
-            - time_period_collection
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - confidentiality_status
+              - obs_comment
+              - origin_criterion
+              - reference_date_ages
+              - reporting_year_end
+              - reporting_year_start
+              - time_period_collection
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - education_level
-            - measure
-            - education_type
-            - intensity
-            - education_field
-            - grade
-            - frequency
-            - origin_area
-            - destination_area
-            - education_institution_type
-            - mobility
-            - unit_measure
-            - sex
-            - age
-            - confidentiality_status
-            - decimals
-            - obs_status
-            - origin_criterion
-            - time_period_collection
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - education_level
+              - measure
+              - education_type
+              - intensity
+              - education_field
+              - grade
+              - frequency
+              - origin_area
+              - destination_area
+              - education_institution_type
+              - mobility
+              - unit_measure
+              - sex
+              - age
+              - confidentiality_status
+              - decimals
+              - obs_status
+              - origin_criterion
+              - time_period_collection
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -226,15 +234,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -328,45 +338,48 @@ models:
       anos mais antigos a cada edição.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - measure
-            - education_level
-            - financing_source
-            - expenditure_destination
-            - expenditure_type
-            - price_base
-            - unit_measure
-            - questionnaire_sheet
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - measure
+              - education_level
+              - financing_source
+              - expenditure_destination
+              - expenditure_type
+              - price_base
+              - unit_measure
+              - questionnaire_sheet
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - denominator_category
-            - denominator_value
-            - numerator_category
-            - numerator_value
-            - obs_status_2
-            - obs_status_3
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - denominator_category
+              - denominator_value
+              - numerator_category
+              - numerator_value
+              - obs_status_2
+              - obs_status_3
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - measure
-            - education_level
-            - financing_source
-            - expenditure_destination
-            - expenditure_type
-            - price_base
-            - unit_measure
-            - questionnaire_sheet
-            - decimals
-            - denominator_category
-            - numerator_category
-            - obs_status
-            - obs_status_2
-            - obs_status_3
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - measure
+              - education_level
+              - financing_source
+              - expenditure_destination
+              - expenditure_type
+              - price_base
+              - unit_measure
+              - questionnaire_sheet
+              - decimals
+              - denominator_category
+              - numerator_category
+              - obs_status
+              - obs_status_2
+              - obs_status_3
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -374,15 +387,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -468,33 +483,36 @@ models:
       servem de denominador aos indicadores de despesa por estudante.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - measure
-            - education_level
-            - intensity
-            - education_institution_type
-            - unit_measure
-            - questionnaire_sheet
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - measure
+              - education_level
+              - intensity
+              - education_institution_type
+              - unit_measure
+              - questionnaire_sheet
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [obs_status_2, obs_status_3]
+          arguments:
+            at_least: 0.05
+            ignore_values: [obs_status_2, obs_status_3]
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - measure
-            - education_level
-            - intensity
-            - education_institution_type
-            - unit_measure
-            - questionnaire_sheet
-            - decimals
-            - obs_status
-            - obs_status_2
-            - obs_status_3
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - measure
+              - education_level
+              - intensity
+              - education_institution_type
+              - unit_measure
+              - questionnaire_sheet
+              - decimals
+              - obs_status
+              - obs_status_2
+              - obs_status_3
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -502,15 +520,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -576,29 +596,32 @@ models:
       referência aos indicadores de financiamento da educação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - measure
-            - price_base
-            - unit_measure
-            - questionnaire_sheet
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - measure
+              - price_base
+              - unit_measure
+              - questionnaire_sheet
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [obs_status_2, obs_status_3]
+          arguments:
+            at_least: 0.05
+            ignore_values: [obs_status_2, obs_status_3]
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - measure
-            - price_base
-            - unit_measure
-            - questionnaire_sheet
-            - decimals
-            - obs_status
-            - obs_status_2
-            - obs_status_3
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - measure
+              - price_base
+              - unit_measure
+              - questionnaire_sheet
+              - decimals
+              - obs_status
+              - obs_status_2
+              - obs_status_3
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -606,15 +629,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -677,33 +702,36 @@ models:
       esse recorte.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - measure
-            - education_level
-            - financing_source
-            - expenditure_destination
-            - expenditure_type
-            - price_base
-            - unit_measure
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - measure
+              - education_level
+              - financing_source
+              - expenditure_destination
+              - expenditure_type
+              - price_base
+              - unit_measure
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [base_period, country_iso3_code]
+          arguments:
+            at_least: 0.05
+            ignore_values: [base_period, country_iso3_code]
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - measure
-            - education_level
-            - financing_source
-            - expenditure_destination
-            - expenditure_type
-            - price_base
-            - unit_measure
-            - decimals
-            - obs_status
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - measure
+              - education_level
+              - financing_source
+              - expenditure_destination
+              - expenditure_type
+              - price_base
+              - unit_measure
+              - decimals
+              - obs_status
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -711,15 +739,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -776,52 +806,55 @@ models:
       sexo, área de formação e situação migratória.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - sex
-            - age
-            - attainment_level
-            - education_field
-            - measure
-            - income
-            - birth_place
-            - migration_age
-            - education_status
-            - labour_force_status
-            - unemployment_duration
-            - unit_measure
-            - statistical_operation
-            - work_time_arrangement
-            - questionnaire
-            - frequency
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - sex
+              - age
+              - attainment_level
+              - education_field
+              - measure
+              - income
+              - birth_place
+              - migration_age
+              - education_status
+              - labour_force_status
+              - unemployment_duration
+              - unit_measure
+              - statistical_operation
+              - work_time_arrangement
+              - questionnaire
+              - frequency
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [confidentiality_status]
+          arguments:
+            at_least: 0.05
+            ignore_values: [confidentiality_status]
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - sex
-            - age
-            - attainment_level
-            - education_field
-            - measure
-            - income
-            - birth_place
-            - migration_age
-            - education_status
-            - labour_force_status
-            - unemployment_duration
-            - unit_measure
-            - statistical_operation
-            - work_time_arrangement
-            - questionnaire
-            - frequency
-            - confidentiality_status
-            - decimals
-            - obs_status
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - sex
+              - age
+              - attainment_level
+              - education_field
+              - measure
+              - income
+              - birth_place
+              - migration_age
+              - education_status
+              - labour_force_status
+              - unemployment_duration
+              - unit_measure
+              - statistical_operation
+              - work_time_arrangement
+              - questionnaire
+              - frequency
+              - confidentiality_status
+              - decimals
+              - obs_status
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -829,15 +862,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -918,35 +953,38 @@ models:
       próprios anos de referência, e a tabela empilha as edições.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - measure
-            - unit_measure
-            - education_institution_type
-            - education_level
-            - age
-            - sex
-            - personnel_type
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - measure
+              - unit_measure
+              - education_institution_type
+              - education_level
+              - age
+              - sex
+              - personnel_type
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - measure
-            - unit_measure
-            - education_institution_type
-            - education_level
-            - age
-            - sex
-            - personnel_type
-            - currency
-            - decimals
-            - obs_status
-            - price_base
-            - statistical_operation
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - measure
+              - unit_measure
+              - education_institution_type
+              - education_level
+              - age
+              - sex
+              - personnel_type
+              - currency
+              - decimals
+              - obs_status
+              - price_base
+              - statistical_operation
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -954,15 +992,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -1029,37 +1069,40 @@ models:
       edições.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - measure
-            - unit_measure
-            - statistical_operation
-            - education_institution_type
-            - education_level
-            - personnel_type
-            - personnel_qualification_level
-            - personnel_experience_level
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - measure
+              - unit_measure
+              - statistical_operation
+              - education_institution_type
+              - education_level
+              - personnel_type
+              - personnel_qualification_level
+              - personnel_experience_level
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [base_period]
+          arguments:
+            at_least: 0.05
+            ignore_values: [base_period]
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - measure
-            - unit_measure
-            - statistical_operation
-            - education_institution_type
-            - education_level
-            - personnel_type
-            - personnel_qualification_level
-            - personnel_experience_level
-            - currency
-            - decimals
-            - obs_status
-            - price_base
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - measure
+              - unit_measure
+              - statistical_operation
+              - education_institution_type
+              - education_level
+              - personnel_type
+              - personnel_qualification_level
+              - personnel_experience_level
+              - currency
+              - decimals
+              - obs_status
+              - price_base
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -1067,15 +1110,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -1140,41 +1185,44 @@ models:
       preços constantes, permitindo acompanhar a evolução real da remuneração.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - measure
-            - unit_measure
-            - education_institution_type
-            - education_level
-            - age
-            - sex
-            - personnel_type
-            - personnel_qualification_level
-            - personnel_experience_level
-            - price_base
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - measure
+              - unit_measure
+              - education_institution_type
+              - education_level
+              - age
+              - sex
+              - personnel_type
+              - personnel_qualification_level
+              - personnel_experience_level
+              - price_base
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - measure
-            - unit_measure
-            - education_institution_type
-            - education_level
-            - age
-            - sex
-            - personnel_type
-            - personnel_qualification_level
-            - personnel_experience_level
-            - price_base
-            - currency
-            - decimals
-            - obs_status
-            - statistical_operation
-            - transformation
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - measure
+              - unit_measure
+              - education_institution_type
+              - education_level
+              - age
+              - sex
+              - personnel_type
+              - personnel_qualification_level
+              - personnel_experience_level
+              - price_base
+              - currency
+              - decimals
+              - obs_status
+              - statistical_operation
+              - transformation
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -1182,15 +1230,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -1262,29 +1312,32 @@ models:
       tabela empilha as edições.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - measure
-            - unit_measure
-            - education_institution_type
-            - education_level
-            - personnel_type
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - measure
+              - unit_measure
+              - education_institution_type
+              - education_level
+              - personnel_type
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - measure
-            - unit_measure
-            - education_institution_type
-            - education_level
-            - personnel_type
-            - decimals
-            - obs_status
-            - statistical_operation
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - measure
+              - unit_measure
+              - education_institution_type
+              - education_level
+              - personnel_type
+              - decimals
+              - obs_status
+              - statistical_operation
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -1292,15 +1345,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -1350,29 +1405,32 @@ models:
       ensino.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - measure
-            - unit_measure
-            - education_institution_type
-            - education_level
-            - personnel_type
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - measure
+              - unit_measure
+              - education_institution_type
+              - education_level
+              - personnel_type
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - measure
-            - unit_measure
-            - education_institution_type
-            - education_level
-            - personnel_type
-            - decimals
-            - obs_status
-            - statistical_operation
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - measure
+              - unit_measure
+              - education_institution_type
+              - education_level
+              - personnel_type
+              - decimals
+              - obs_status
+              - statistical_operation
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -1380,15 +1438,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -1435,31 +1495,34 @@ models:
       idade, nível de ensino e disciplina.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - measure
-            - unit_measure
-            - education_institution_type
-            - education_level
-            - age
-            - subject
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - measure
+              - unit_measure
+              - education_institution_type
+              - education_level
+              - age
+              - subject
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - measure
-            - unit_measure
-            - education_institution_type
-            - education_level
-            - age
-            - subject
-            - decimals
-            - obs_status
-            - statistical_operation
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - measure
+              - unit_measure
+              - education_institution_type
+              - education_level
+              - age
+              - subject
+              - decimals
+              - obs_status
+              - statistical_operation
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -1467,15 +1530,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -1529,40 +1594,43 @@ models:
       grau de urbanização e perfil docente.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - frequency
-            - measure
-            - unit_measure
-            - statistical_operation
-            - education_level
-            - age
-            - sex
-            - urbanisation_degree
-            - institution_type
-            - students_characteristics
-            - teacher_profile
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - frequency
+              - measure
+              - unit_measure
+              - statistical_operation
+              - education_level
+              - age
+              - sex
+              - urbanisation_degree
+              - institution_type
+              - students_characteristics
+              - teacher_profile
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - frequency
-            - measure
-            - unit_measure
-            - statistical_operation
-            - education_level
-            - age
-            - sex
-            - urbanisation_degree
-            - institution_type
-            - students_characteristics
-            - teacher_profile
-            - decimals
-            - obs_status
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - frequency
+              - measure
+              - unit_measure
+              - statistical_operation
+              - education_level
+              - age
+              - sex
+              - urbanisation_degree
+              - institution_type
+              - students_characteristics
+              - teacher_profile
+              - decimals
+              - obs_status
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -1570,15 +1638,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -1643,40 +1713,43 @@ models:
       de docentes.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - frequency
-            - measure
-            - unit_measure
-            - statistical_operation
-            - education_level
-            - age
-            - sex
-            - urbanisation_degree
-            - institution_type
-            - students_characteristics
-            - teacher_profile
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - frequency
+              - measure
+              - unit_measure
+              - statistical_operation
+              - education_level
+              - age
+              - sex
+              - urbanisation_degree
+              - institution_type
+              - students_characteristics
+              - teacher_profile
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_education__dicionario')
-          columns_covered_by_dictionary:
-            - reference_area
-            - frequency
-            - measure
-            - unit_measure
-            - statistical_operation
-            - education_level
-            - age
-            - sex
-            - urbanisation_degree
-            - institution_type
-            - students_characteristics
-            - teacher_profile
-            - decimals
-            - obs_status
-            - unit_multiplier
+          arguments:
+            dictionary_model: ref('world_oecd_education__dicionario')
+            columns_covered_by_dictionary:
+              - reference_area
+              - frequency
+              - measure
+              - unit_measure
+              - statistical_operation
+              - education_level
+              - age
+              - sex
+              - urbanisation_degree
+              - institution_type
+              - students_characteristics
+              - teacher_profile
+              - decimals
+              - obs_status
+              - unit_multiplier
     columns:
       - name: year
         description: >-
@@ -1684,15 +1757,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: país, entidade subnacional ou agregado
@@ -1757,7 +1832,8 @@ models:
       códigos: os rótulos são metadados de estrutura, não dados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
     columns:
       - name: id_tabela
         description: >-

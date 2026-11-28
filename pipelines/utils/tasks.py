@@ -9,6 +9,7 @@ from typing import Any
 
 import basedosdados as bd
 from basedosdados.download.download import _google_client
+from dbt.artifacts.schemas.run import RunResultsArtifact
 from dbt.cli.main import dbtRunner
 from google.api_core.exceptions import NotFound
 from google.cloud import bigquery
@@ -406,6 +407,20 @@ def run_dbt(
     Executa um modelo dbt (run e/ou test) e sobe os artefatos ao GCS ao final.
 
     dbt_command aceita: "run", "test", "run/test", "run and test"
+
+    `flags` é repassado aos comandos, exceto `--full-refresh`/`-f` no `test`: o
+    dbt v2 rejeita flag desconhecida no parse da CLI e `dbt test` não tem esse
+    flag — repassá-lo derrubaria o `test` de um `run/test`.
+
+    No dbt v2 o `dbtRunner` é um binding do engine em Rust:
+
+    - um teste que falha volta com `success=False` e `exception=None`; o motivo
+      está nas linhas de `result.result` (um `RunResultsArtifact`);
+    - um erro de engine (parse, compilação, conexão) volta com `exception`
+      genérica ("the diagnostics are in the invocation log") e, às vezes, com
+      resultados parciais — por isso os nós são logados antes de levantar;
+    - cada linha de resultado é um `RunResultOutput` (`unique_id`, `status`,
+      `message`, `compiled_code`), sem o `.node` do dbt-core 1.x.
     """
     if dbt_command not in ["run", "test", "run and test", "run/test"]:
         raise ValueError(f"dbt_command inválido: {dbt_command!r}")
@@ -437,6 +452,7 @@ def run_dbt(
         commands.append("test")
 
     try:
+        # Uma instância reaproveitada entre invocações evita re-parsear o projeto.
         runner = dbtRunner()
         for cmd in commands:
             cli_args = [
@@ -446,53 +462,43 @@ def run_dbt(
                 "--target",
                 target,
             ]
-            if flags and flags.startswith("--full-refresh") and cmd == "run":
-                cli_args.insert(1, "--full-refresh")
-            elif flags:
-                cli_args.extend(flags.split())
+            extra = flags.split() if flags else []
+            if cmd != "run":
+                extra = [f for f in extra if f not in ("--full-refresh", "-f")]
+            cli_args.extend(extra)
             if vars_dict:
                 cli_args.extend(["--vars", json.dumps(vars_dict)])
 
             log(f"dbt {' '.join(cli_args)}")
             result = runner.invoke(cli_args)
 
-            if result.exception:
-                raise Exception(f"dbt {cmd} exception: {result.exception}")
-            if not result.success:
-                failed_names = []
-                run_result = getattr(result, "result", None)
-                if run_result is not None:
-                    separator = "─" * 80
-                    # pyrefly: ignore[missing-attribute]
-                    for node_result in run_result.results:
-                        if node_result.status not in {"error", "fail"}:
-                            continue
-                        failed_names.append(node_result.node.name)
-                        log(f"Falhou: {node_result.node.name}", "error")
-                        column_name = getattr(
-                            node_result.node, "column_name", None
-                        )
-                        if column_name:
-                            log(f"  coluna: {column_name}", "error")
-                        log(f"  {node_result.message}", "error")
-                        compiled_code = getattr(
-                            node_result.node, "compiled_code", None
-                        )
-                        if compiled_code:
-                            log(
-                                f"  query compilada:\n{compiled_code}",
-                                "error",
-                            )
-                        log(separator, "error")
+            if result.success:
+                log(f"dbt {cmd} OK: {selected} (target={target})")
+                continue
 
-                detail = (
-                    f" — {', '.join(failed_names)}" if failed_names else ""
-                )
-                raise Exception(
-                    f"dbt {cmd} falhou para {selected.as_posix()} "
-                    f"(target={target}){detail}"
-                )
-            log(f"dbt {cmd} OK: {selected.as_posix()} (target={target})")
+            failed_ids: list[str] = []
+            if isinstance(result.result, RunResultsArtifact):
+                separator = "─" * 80
+                for node_result in result.result.results:
+                    if node_result.status.lower() not in {"error", "fail"}:
+                        continue
+                    failed_ids.append(node_result.unique_id)
+                    log(f"Falhou: {node_result.unique_id}", "error")
+                    if node_result.message:
+                        log(f"  {node_result.message}", "error")
+                    if node_result.compiled_code:
+                        log(
+                            f"  query compilada:\n{node_result.compiled_code}",
+                            "error",
+                        )
+                    log(separator, "error")
+
+            detail = f" — {', '.join(failed_ids)}" if failed_ids else ""
+            reason = f" ({result.exception})" if result.exception else ""
+            raise Exception(
+                f"dbt {cmd} falhou para {selected} (target={target}, "
+                f"exit_code={result.exit_code}){detail}{reason}"
+            )
 
         if target == "prod" and table_id is not None and "run" in dbt_command:
             log(f"Exportando {dataset_id}.{table_id} para GCS")

@@ -20,9 +20,11 @@ models:
       detalhe científico registrado aqui.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, application_id]
+          arguments:
+            combination_of_columns: [year, application_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
           # Scoped to the newest partition: the test scans
           # every column, and the whole table is 2.95M project
           # rows and 8 GB of abstract text. Every column clears
@@ -31,11 +33,12 @@ models:
           config:
             where: __most_recent_year_en__
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_nih_reporter__dicionario')
-          columns_covered_by_dictionary:
-            - application_type
-            - arra_funded
-            - administering_ic
+          arguments:
+            dictionary_model: ref('us_nih_reporter__dicionario')
+            columns_covered_by_dictionary:
+              - application_type
+              - arra_funded
+              - administering_ic
           config:
             where: __most_recent_year_en__
     columns:
@@ -46,8 +49,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: application_id
         description: >-
           Identificador único do registro do projeto na base RePORTER
@@ -226,9 +230,11 @@ models:
       publicado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, application_id]
+          arguments:
+            combination_of_columns: [year, application_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
           # Scoped to the newest partition: the test scans
           # every column, and the whole table is 2.95M project
           # rows and 8 GB of abstract text. Every column clears
@@ -243,8 +249,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: application_id
         description: >-
           Identificador único do registro do projeto na base RePORTER
@@ -263,9 +270,11 @@ models:
       projetos que financiaram a publicação está em publication_link.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, pmid]
+          arguments:
+            combination_of_columns: [year, pmid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
           # Scoped to the newest partition: the test scans
           # every column, and the whole table is 2.95M project
           # rows and 8 GB of abstract text. Every column clears
@@ -280,8 +289,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: pmid
         description: >-
           Identificador único da publicação no PubMed
@@ -340,9 +350,11 @@ models:
       um ano fiscal de financiamento.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, pmid, core_project_num]
+          arguments:
+            combination_of_columns: [year, pmid, core_project_num]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
           # Scoped to the newest partition: the test scans
           # every column, and the whole table is 2.95M project
           # rows and 8 GB of abstract text. Every column clears
@@ -357,8 +369,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: pmid
         description: >-
           Identificador único da publicação no PubMed
@@ -383,9 +396,11 @@ models:
       presentes em project.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [patent_id, core_project_num, patent_org_name]
+          arguments:
+            combination_of_columns: [patent_id, core_project_num, patent_org_name]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: patent_id
         description: >-
@@ -416,9 +431,11 @@ models:
       de extração do arquivo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [nct_id, core_project_num]
+          arguments:
+            combination_of_columns: [nct_id, core_project_num]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: nct_id
         description: >-
@@ -447,7 +464,8 @@ models:
       não o NIH.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
     columns:
       - name: id_tabela
         description: >-

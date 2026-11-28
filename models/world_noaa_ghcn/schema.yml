@@ -8,7 +8,8 @@ models:
       códigos de rede das estações.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >
@@ -42,14 +43,16 @@ models:
       dados aprovados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, station_id, date, element]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, station_id, date, element]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [measurement_flag, quality_flag, observation_time]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [measurement_flag, quality_flag, observation_time]
     columns:
       - name: year
         description: >
@@ -111,16 +114,18 @@ models:
       Meteorológica Mundial.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [station_id]
+          arguments:
+            combination_of_columns: [station_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - state_code
-            - state_name
-            - gsn_flag
-            - hcn_crn_flag
-            - wmo_id
-            - elevation
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - state_code
+              - state_name
+              - gsn_flag
+              - hcn_crn_flag
+              - wmo_id
+              - elevation
     columns:
       - name: station_id
         description: >
@@ -172,9 +177,11 @@ models:
       varrer a tabela de observações.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [station_id, element]
+          arguments:
+            combination_of_columns: [station_id, element]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: station_id
         description: >

@@ -8,19 +8,21 @@ models:
       os três níveis de governo
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [numero_controle_pncp]
+          arguments:
+            combination_of_columns: [numero_controle_pncp]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - cnpj_orgao_subrogado
-            - codigo_unidade_subrogada
-            - esfera_subrogado
-            - id_municipio_subrogada
-            - nome_municipio_subrogada
-            - nome_orgao_subrogado
-            - nome_unidade_subrogada
-            - poder_subrogado
-            - sigla_uf_subrogada
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cnpj_orgao_subrogado
+              - codigo_unidade_subrogada
+              - esfera_subrogado
+              - id_municipio_subrogada
+              - nome_municipio_subrogada
+              - nome_orgao_subrogado
+              - nome_unidade_subrogada
+              - poder_subrogado
+              - sigla_uf_subrogada
     columns:
       - name: ano
         description: >-
@@ -28,24 +30,27 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >-
           Sigla da unidade da federação da unidade compradora
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: sigla_uf != 'EX'
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >-
           Código IBGE de 7 dígitos do município da unidade compradora
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_compra
         description: >-
           Identificador da contratação no SIASG
@@ -203,20 +208,22 @@ models:
       com quantidade, valor estimado e, quando já apurado, o resultado
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [numero_controle_pncp, numero_item_pncp]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [numero_controle_pncp, numero_item_pncp]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - codigo_grupo
-            - codigo_pdm
-            - descricao_ncm
-            - nome_pdm
-            - percentual_margem_preferencia_adicional
-            - percentual_margem_preferencia_normal
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - codigo_grupo
+              - codigo_pdm
+              - descricao_ncm
+              - nome_pdm
+              - percentual_margem_preferencia_adicional
+              - percentual_margem_preferencia_normal
     columns:
       - name: ano
         description: >-
@@ -372,28 +379,30 @@ models:
       classificado em cada item, com quantidade e valor homologados
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - numero_controle_pncp
-            - numero_item_pncp
-            - sequencial_resultado
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns:
+              - numero_controle_pncp
+              - numero_item_pncp
+              - sequencial_resultado
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - amparo_legal_criterio_desempate
-            - amparo_legal_margem_preferencia
-            - data_cancelamento_pncp
-            - data_cotacao_moeda_estrangeira
-            - id_amparo_legal_criterio_desempate
-            - id_amparo_legal_margem_preferencia
-            - id_moeda_estrangeira
-            - id_pais_origem_produto_servico
-            - motivo_cancelamento
-            - timezone_cotacao_moeda_estrangeira
-            - valor_nominal_moeda_estrangeira
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - amparo_legal_criterio_desempate
+              - amparo_legal_margem_preferencia
+              - data_cancelamento_pncp
+              - data_cotacao_moeda_estrangeira
+              - id_amparo_legal_criterio_desempate
+              - id_amparo_legal_margem_preferencia
+              - id_moeda_estrangeira
+              - id_pais_origem_produto_servico
+              - motivo_cancelamento
+              - timezone_cotacao_moeda_estrangeira
+              - valor_nominal_moeda_estrangeira
     columns:
       - name: ano
         description: >-
@@ -537,10 +546,12 @@ models:
       id_compra e numero_ata_registro_preco
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_compra, numero_ata_registro_preco]
+          arguments:
+            combination_of_columns: [id_compra, numero_ata_registro_preco]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [data_hora_exclusao]
+          arguments:
+            at_least: 0.05
+            ignore_values: [data_hora_exclusao]
     columns:
       - name: ano
         description: >-
@@ -548,8 +559,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: numero_controle_pncp_ata
         description: >-
           Número de controle da ata no PNCP
@@ -634,16 +646,18 @@ models:
       estado mais recente informado pela fonte
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - numero_controle_pncp_ata
-            - numero_item
-            - classificacao_fornecedor
           config:
             where: numero_controle_pncp_ata is not null and numero_item is not null
               and classificacao_fornecedor is not null
+          arguments:
+            combination_of_columns:
+              - numero_controle_pncp_ata
+              - numero_item
+              - classificacao_fornecedor
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [data_hora_exclusao]
+          arguments:
+            at_least: 0.05
+            ignore_values: [data_hora_exclusao]
     columns:
       - name: ano
         description: >-
@@ -651,8 +665,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: numero_controle_pncp_ata
         description: >-
           Número de controle da ata no PNCP
@@ -764,22 +779,24 @@ models:
       na fonte, e o teste de unicidade admite essa proporção
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - codigo_orgao
-            - codigo_unidade_gestora
-            - numero_contrato
-            - id_compra
-          proportion_allowed_failures: 0.01
           config:
             where: id_compra is not null
+          arguments:
+            combination_of_columns:
+              - codigo_orgao
+              - codigo_unidade_gestora
+              - numero_contrato
+              - id_compra
+            proportion_allowed_failures: 0.01
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - codigo_subcategoria
-            - data_hora_exclusao
-            - numero_controle_pncp_contrato
-            - subcategoria
-            - total_despesas_acessorias
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - codigo_subcategoria
+              - data_hora_exclusao
+              - numero_controle_pncp_contrato
+              - subcategoria
+              - total_despesas_acessorias
     columns:
       - name: ano
         description: >-
@@ -787,8 +804,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: numero_controle_pncp_contrato
         description: >-
           Número de controle do contrato no PNCP
@@ -910,19 +928,21 @@ models:
       informado pela fonte
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - codigo_orgao
-            - codigo_unidade_gestora
-            - numero_contrato
-            - id_compra
-            - numero_item
           config:
             where: codigo_orgao is not null and codigo_unidade_gestora is not null
               and numero_contrato is not null and id_compra is not null and numero_item
               is not null
+          arguments:
+            combination_of_columns:
+              - codigo_orgao
+              - codigo_unidade_gestora
+              - numero_contrato
+              - id_compra
+              - numero_item
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [data_hora_exclusao_contrato, data_hora_exclusao_item]
+          arguments:
+            at_least: 0.05
+            ignore_values: [data_hora_exclusao_contrato, data_hora_exclusao_item]
     columns:
       - name: ano
         description: >-
@@ -930,8 +950,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: numero_controle_pncp_contrato
         description: >-
           Número de controle do contrato no PNCP
@@ -1043,9 +1064,11 @@ models:
       2025. Uma linha por licitação, em todas as modalidades
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_compra]
+          arguments:
+            combination_of_columns: [id_compra]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >-
@@ -1053,8 +1076,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_compra
         description: >-
           Identificador da licitação no SIASG
@@ -1138,10 +1162,12 @@ models:
       portaria, situação e datas de encerramento e resultado. Uma linha por pregão
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_compra]
+          arguments:
+            combination_of_columns: [id_compra]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [codigo_uasg, numero]
+          arguments:
+            at_least: 0.05
+            ignore_values: [codigo_uasg, numero]
     columns:
       - name: ano
         description: >-
@@ -1149,8 +1175,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_compra
         description: >-
           Identificador do pregão no SIASG
@@ -1228,19 +1255,22 @@ models:
       e Inexigibilidade estão nas tabelas licitacao_item_pregao e compra_sem_licitacao_item
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [id_compra_item]
-          proportion_allowed_failures: 0.0005
+          arguments:
+            combination_of_columns: [id_compra_item]
+            proportion_allowed_failures: 0.0005
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cpf_vencedor, nome_vencedor_pessoa_fisica]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cpf_vencedor, nome_vencedor_pessoa_fisica]
     columns:
       - name: ano
         description: >-
           Ano de realização da licitação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_compra
         description: >-
           Identificador da licitação no SIASG
@@ -1327,14 +1357,16 @@ models:
       Uma linha por item e fornecedor vencedor
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_compra, numero_item, cnpj_cpf_fornecedor]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_compra, numero_item, cnpj_cpf_fornecedor]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [fabricante, marca, modelo_versao]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [fabricante, marca, modelo_versao]
     columns:
       - name: ano
         description: >-
@@ -1389,14 +1421,16 @@ models:
       e fracassados. Uma linha por evento de item
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_compra, numero_item, ordem_evento]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_compra, numero_item, ordem_evento]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [nome_responsavel, numero_grupo, observacoes]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [nome_responsavel, numero_grupo, observacoes]
     columns:
       - name: ano
         description: >-
@@ -1435,17 +1469,19 @@ models:
       e valor homologado. Uma linha por item homologado
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_compra_item]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_compra_item]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - fornecedor_vencedor
-            - tratamento_diferenciado
-            - valor_negociado
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - fornecedor_vencedor
+              - tratamento_diferenciado
+              - valor_negociado
     columns:
       - name: ano
         description: >-
@@ -1522,11 +1558,13 @@ models:
       Uma linha por contratação direta, com fundamento legal e justificativa
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [id_compra]
-          proportion_allowed_failures: 0.0001
+          arguments:
+            combination_of_columns: [id_compra]
+            proportion_allowed_failures: 0.0001
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [data_publicacao, lei, objeto_licitacao]
+          arguments:
+            at_least: 0.05
+            ignore_values: [data_publicacao, lei, objeto_licitacao]
     columns:
       - name: ano
         description: >-
@@ -1534,8 +1572,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_compra
         description: >-
           Identificador da contratação direta no SIASG
@@ -1611,25 +1650,27 @@ models:
       linha por item, com fornecedor vencedor e valor estimado
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [id_compra_item]
-          proportion_allowed_failures: 0.0001
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_compra_item]
+            proportion_allowed_failures: 0.0001
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - cargo_responsavel_ratificacao
-            - cpf_responsavel_declaracao_dispensa
-            - cpf_responsavel_publicacao
-            - cpf_responsavel_ratificacao
-            - cpf_vencedor
-            - data_publicacao
-            - fabricante
-            - nome_conjunto_materiais
-            - nome_responsavel_ratificacao
-            - objeto_licitacao
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cargo_responsavel_ratificacao
+              - cpf_responsavel_declaracao_dispensa
+              - cpf_responsavel_publicacao
+              - cpf_responsavel_ratificacao
+              - cpf_vencedor
+              - data_publicacao
+              - fabricante
+              - nome_conjunto_materiais
+              - nome_responsavel_ratificacao
+              - objeto_licitacao
     columns:
       - name: ano
         description: >-
@@ -1758,9 +1799,11 @@ models:
       e poder. Uma linha por órgão em cada extração
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, codigo_orgao]
+          arguments:
+            combination_of_columns: [data_extracao, codigo_orgao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: data_extracao
         description: >-
@@ -1825,10 +1868,12 @@ models:
       que efetivamente compram. Uma linha por UASG em cada extração
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, codigo_uasg]
+          arguments:
+            combination_of_columns: [data_extracao, codigo_uasg]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [nome_unidade_espelho]
+          arguments:
+            at_least: 0.05
+            ignore_values: [nome_unidade_espelho]
     columns:
       - name: data_extracao
         description: >-
@@ -1839,17 +1884,19 @@ models:
           Sigla da unidade da federação onde a UASG está sediada
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: sigla_uf != 'EX'
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >-
           Código IBGE de 7 dígitos do município onde a UASG está sediada
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: codigo_uasg
         description: >-
           Código da Unidade Administrativa de Serviços Gerais
@@ -1917,14 +1964,16 @@ models:
       jurídica. Uma linha por fornecedor em cada extração
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - cnpj
-            - cpf
-            - nome_razao_social
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - cnpj
+              - cpf
+              - nome_razao_social
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cnpj, cpf]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cnpj, cpf]
     columns:
       - name: data_extracao
         description: >-
@@ -1935,10 +1984,11 @@ models:
           Sigla da unidade da federação do fornecedor
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: sigla_uf != 'EX'
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: cnpj
         description: >-
           CNPJ do fornecedor pessoa jurídica
@@ -1982,10 +2032,12 @@ models:
       Uma linha por item de material
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, codigo_item]
+          arguments:
+            combination_of_columns: [data_extracao, codigo_item]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [descricao_ncm]
+          arguments:
+            at_least: 0.05
+            ignore_values: [descricao_ncm]
     columns:
       - name: data_extracao
         description: >-
@@ -2040,10 +2092,12 @@ models:
       Uma linha por item de serviço
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, codigo_servico]
+          arguments:
+            combination_of_columns: [data_extracao, codigo_servico]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [codigo_subclasse, nome_subclasse]
+          arguments:
+            at_least: 0.05
+            ignore_values: [codigo_subclasse, nome_subclasse]
     columns:
       - name: data_extracao
         description: >-
@@ -2104,9 +2158,11 @@ models:
       significado
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >-

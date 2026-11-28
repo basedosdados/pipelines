@@ -9,24 +9,28 @@ models:
       de difusão e taxas de resposta, por setor de atividade e ajuste sazonal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, period_id, series_id]
+          arguments:
+            combination_of_columns: [year, period_id, series_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [month, naics_id, footnote_id]
+          arguments:
+            at_least: 0.05
+            ignore_values: [month, naics_id, footnote_id]
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: period_id
         description: BLS period code identifying the month or the annual average
         tests: [not_null]
@@ -41,8 +45,9 @@ models:
         description: NAICS code the CES industry corresponds to
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__naics_2022')
-              field: id_naics
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2022')
+                field: id_naics
       - name: data_type_id
         description: CES data type, which fixes what the value measures
       - name: seasonal_adjustment
@@ -63,24 +68,28 @@ models:
       por setor de atividade e ajuste sazonal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, period_id, series_id]
+          arguments:
+            combination_of_columns: [year, period_id, series_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [month, state_id, cbsa_id, naics_id, footnote_id]
+          arguments:
+            at_least: 0.05
+            ignore_values: [month, state_id, cbsa_id, naics_id, footnote_id]
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: period_id
         description: BLS period code identifying the month or the annual average
         tests: [not_null]
@@ -88,14 +97,16 @@ models:
         description: FIPS code of the state or territory
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: cbsa_id
         description: CBSA code of the metropolitan or micropolitan area
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__cbsa_2023')
-              field: id_cbsa
+              arguments:
+                to: ref('br_bd_diretorios_us__cbsa_2023')
+                field: id_cbsa
       - name: area_id
         description: BLS state-and-metro area code, including the statewide aggregate
       - name: series_id
@@ -109,8 +120,9 @@ models:
         description: NAICS code the CES industry corresponds to
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__naics_2022')
-              field: id_naics
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2022')
+                field: id_naics
       - name: data_type_id
         description: CES data type, which fixes what the value measures
       - name: seasonal_adjustment
@@ -136,24 +148,28 @@ models:
       as trata como exceção declarada.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, period_id, series_id]
+          arguments:
+            combination_of_columns: [year, period_id, series_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [month, state_id, county_id, cbsa_id, footnote_id]
+          arguments:
+            at_least: 0.05
+            ignore_values: [month, state_id, county_id, cbsa_id, footnote_id]
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: period_id
         description: BLS period code identifying the month or the annual average
         tests: [not_null]
@@ -161,22 +177,25 @@ models:
         description: FIPS code of the state or territory the area belongs to
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_id
         description: FIPS code of the county, on county rows
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
-              ignore_values: ['02201', '02232', '02261', 02280]
-              proportion_allowed_failures: 0
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
+                ignore_values: ['02201', '02232', '02261', 02280]
+                proportion_allowed_failures: 0
       - name: cbsa_id
         description: CBSA code, on metropolitan and micropolitan area rows
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__cbsa_2023')
-              field: id_cbsa
+              arguments:
+                to: ref('br_bd_diretorios_us__cbsa_2023')
+                field: id_cbsa
       - name: area_type_id
         description: LAUS area type, from statewide down to towns and balance-of-state
           areas
@@ -206,24 +225,28 @@ models:
       sazonal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, period_id, series_id]
+          arguments:
+            combination_of_columns: [year, period_id, series_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [month, state_id, region_id, footnote_id]
+          arguments:
+            at_least: 0.05
+            ignore_values: [month, state_id, region_id, footnote_id]
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: period_id
         description: BLS period code identifying the month or the annual average
         tests: [not_null]
@@ -231,8 +254,9 @@ models:
         description: FIPS code of the state
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: region_id
         description: Census region the estimate covers
       - name: series_id
@@ -261,10 +285,12 @@ models:
       com o rótulo correspondente a cada código armazenado nas colunas codificadas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: Slug of the us_bls_employment table the dictionary entry describes

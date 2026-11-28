@@ -13,50 +13,53 @@ models:
       teachers, total enrollment and free and reduced-price lunch eligibility counts.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, school_id]
+          arguments:
+            combination_of_columns: [year, school_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - direct_certification
-            - state_leg_district_lower
-            - state_leg_district_upper
-            - elem_cedp
-            - middle_cedp
-            - high_cedp
-            - ungrade_cedp
-            - title_i_schoolwide
-            - shared_time
-            - virtual
-            - csa_id
-            - bureau_indian_education
-            - title_i_status
-            - title_i_eligible
-            - magnet
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - direct_certification
+              - state_leg_district_lower
+              - state_leg_district_upper
+              - elem_cedp
+              - middle_cedp
+              - high_cedp
+              - ungrade_cedp
+              - title_i_schoolwide
+              - shared_time
+              - virtual
+              - csa_id
+              - bureau_indian_education
+              - title_i_status
+              - title_i_eligible
+              - magnet
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - state_id
-            - urban_centric_locale
-            - school_level
-            - school_type
-            - school_status
-            - lowest_grade_offered
-            - highest_grade_offered
-            - bureau_indian_education
-            - title_i_status
-            - title_i_eligible
-            - title_i_schoolwide
-            - charter
-            - magnet
-            - shared_time
-            - virtual
-            - elem_cedp
-            - middle_cedp
-            - high_cedp
-            - ungrade_cedp
-            - lunch_program
-          dictionary_model: ref('us_ed_nces_ccd__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - state_id
+              - urban_centric_locale
+              - school_level
+              - school_type
+              - school_status
+              - lowest_grade_offered
+              - highest_grade_offered
+              - bureau_indian_education
+              - title_i_status
+              - title_i_eligible
+              - title_i_schoolwide
+              - charter
+              - magnet
+              - shared_time
+              - virtual
+              - elem_cedp
+              - middle_cedp
+              - high_cedp
+              - ungrade_cedp
+              - lunch_program
+            dictionary_model: ref('us_ed_nces_ccd__dicionario')
     columns:
       - name: year
         description: >-
@@ -243,34 +246,37 @@ models:
       table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, agency_id]
+          arguments:
+            combination_of_columns: [year, agency_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - cmsa_id
-            - necta_id
-            - supervisory_union_number
-            - csa_id
-            - agency_charter_indicator
-            - bureau_indian_education
-            - spec_ed_students
-            - english_language_learners
-            - migrant_students
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cmsa_id
+              - necta_id
+              - supervisory_union_number
+              - csa_id
+              - agency_charter_indicator
+              - bureau_indian_education
+              - spec_ed_students
+              - english_language_learners
+              - migrant_students
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - state_id
-            - cbsa_type
-            - urban_centric_locale
-            - agency_type
-            - agency_level
-            - agency_charter_indicator
-            - boundary_change_indicator
-            - bureau_indian_education
-            - lowest_grade_offered
-            - highest_grade_offered
-          dictionary_model: ref('us_ed_nces_ccd__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - state_id
+              - cbsa_type
+              - urban_centric_locale
+              - agency_type
+              - agency_level
+              - agency_charter_indicator
+              - boundary_change_indicator
+              - bureau_indian_education
+              - lowest_grade_offered
+              - highest_grade_offered
+            dictionary_model: ref('us_ed_nces_ccd__dicionario')
     columns:
       - name: year
         description: >-
@@ -421,14 +427,17 @@ models:
       only.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, school_id, grade, race, sex]
+          arguments:
+            combination_of_columns: [year, school_id, grade, race, sex]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [state_id, grade, race, sex]
-          dictionary_model: ref('us_ed_nces_ccd__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [state_id, grade, race, sex]
+            dictionary_model: ref('us_ed_nces_ccd__dicionario')
     columns:
       - name: year
         description: >-
@@ -478,14 +487,17 @@ models:
       summed together with them. Rows with no reported count are omitted.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, agency_id, staff_category]
+          arguments:
+            combination_of_columns: [year, agency_id, staff_category]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [state_id, staff_category]
-          dictionary_model: ref('us_ed_nces_ccd__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [state_id, staff_category]
+            dictionary_model: ref('us_ed_nces_ccd__dicionario')
     columns:
       - name: year
         description: >-
@@ -521,25 +533,28 @@ models:
       items exist only from 2019 onward.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, agency_id, census_id]
           config:
             where: agency_id is not null or census_id is not null
+          arguments:
+            combination_of_columns: [year, agency_id, census_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - census_id
-            - rev_fed_arra
-            - exp_current_arra
-            - outlay_capital_arra
-            - rev_fed_state_math_sci_teach
-            - rev_fed_state_drug_free
-            - rev_cares_act_relief_serv
-            - rev_cares_act_relief_esf_rwp
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - census_id
+              - rev_fed_arra
+              - exp_current_arra
+              - outlay_capital_arra
+              - rev_fed_state_math_sci_teach
+              - rev_fed_state_drug_free
+              - rev_cares_act_relief_serv
+              - rev_cares_act_relief_esf_rwp
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [state_id]
-          dictionary_model: ref('us_ed_nces_ccd__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [state_id]
+            dictionary_model: ref('us_ed_nces_ccd__dicionario')
     columns:
       - name: year
         description: >-
@@ -1050,10 +1065,12 @@ models:
       the label each code stands for.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >-

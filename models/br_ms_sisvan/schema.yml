@@ -7,40 +7,46 @@ models:
       consumo alimentar.
     tests:
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - fase_vida
-            - raca_cor
-            - povo_comunidade
-            - escolaridade
-            - sistema_origem
-          dictionary_model: ref('br_ms_sisvan__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - fase_vida
+              - raca_cor
+              - povo_comunidade
+              - escolaridade
+              - sistema_origem
+            dictionary_model: ref('br_ms_sisvan__dicionario')
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [acompanhamento]
+          arguments:
+            combination_of_columns: [acompanhamento]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Código IBGE do Município
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: acompanhamento
         description: Código do acompanhamento
       - name: id_individuo
@@ -63,8 +69,9 @@ models:
         description: Data do Acompanhamento nutricional do Indivíduo.
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: peso
         description: Peso do Indivíduo em Quilos
       - name: altura
@@ -101,13 +108,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: id_tabela
         description: ID Tabela

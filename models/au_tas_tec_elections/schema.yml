@@ -9,9 +9,11 @@ models:
       Conselho Legislativo. Serve de chave para todas as demais tabelas por election_id.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [election_id]
+          arguments:
+            combination_of_columns: [election_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -19,8 +21,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -49,13 +52,15 @@ models:
       candidaturas em cada cédula, por isso não há posição na cédula a publicar.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, election_id, contest_id, ballot_name]
+          arguments:
+            combination_of_columns: [year, election_id, contest_id, ballot_name]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - state_electoral_division_id
-            - commonwealth_electoral_division_id
-            - election_order
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - state_electoral_division_id
+              - commonwealth_electoral_division_id
+              - election_order
     columns:
       - name: year
         description: >-
@@ -63,8 +68,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -92,15 +98,17 @@ models:
           do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__commonwealth_electoral_division_2021')
-              field: id_commonwealth_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__commonwealth_electoral_division_2021')
+                field: id_commonwealth_electoral_division
       - name: state_electoral_division_id
         description: >-
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: ballot_name
         description: >-
           Nome da pessoa candidata tal como publicado pela TEC
@@ -131,18 +139,20 @@ models:
       todo o período coberto.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, election_id, contest_id]
+          arguments:
+            combination_of_columns: [year, election_id, contest_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - state_electoral_division_id
-            - commonwealth_electoral_division_id
-            - percentage_turnout
-            - percentage_informal
-            - votes_total
-            - votes_informal
-            - enrolment
-            - quota
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - state_electoral_division_id
+              - commonwealth_electoral_division_id
+              - percentage_turnout
+              - percentage_informal
+              - votes_total
+              - votes_informal
+              - enrolment
+              - quota
     columns:
       - name: year
         description: >-
@@ -150,8 +160,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -179,15 +190,17 @@ models:
           do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__commonwealth_electoral_division_2021')
-              field: id_commonwealth_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__commonwealth_electoral_division_2021')
+                field: id_commonwealth_electoral_division
       - name: state_electoral_division_id
         description: >-
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: enrolment
         description: >-
           Número de pessoas inscritas na divisão
@@ -222,20 +235,22 @@ models:
       redundantes do mesmo número, portanto filtre sempre por count_type.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - count_type
-            - ballot_name
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - count_type
+              - ballot_name
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - state_electoral_division_id
-            - commonwealth_electoral_division_id
-            - quotas
-            - candidate_status
-            - percentage_formal_votes
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - state_electoral_division_id
+              - commonwealth_electoral_division_id
+              - quotas
+              - candidate_status
+              - percentage_formal_votes
     columns:
       - name: year
         description: >-
@@ -243,8 +258,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -272,15 +288,17 @@ models:
           do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__commonwealth_electoral_division_2021')
-              field: id_commonwealth_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__commonwealth_electoral_division_2021')
+                field: id_commonwealth_electoral_division
       - name: state_electoral_division_id
         description: >-
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: count_type
         description: >-
           Tipo de apuração ao qual os votos se referem
@@ -309,20 +327,22 @@ models:
       categorias de voto especial publicadas pela TEC na mesma tabela.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - voting_centre_name
-            - ballot_name
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - voting_centre_name
+              - ballot_name
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - state_electoral_division_id
-            - commonwealth_electoral_division_id
-            - votes_informal
-            - votes_total
-            - votes_formal
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - state_electoral_division_id
+              - commonwealth_electoral_division_id
+              - votes_informal
+              - votes_total
+              - votes_formal
     columns:
       - name: year
         description: >-
@@ -330,8 +350,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -359,15 +380,17 @@ models:
           do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__commonwealth_electoral_division_2021')
-              field: id_commonwealth_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__commonwealth_electoral_division_2021')
+                field: id_commonwealth_electoral_division
       - name: state_electoral_division_id
         description: >-
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: voting_centre_name
         description: >-
           Nome do local de votação
@@ -397,21 +420,23 @@ models:
       Legislativo em todo o período.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - count_number
-            - ballot_name
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - count_number
+              - ballot_name
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - state_electoral_division_id
-            - commonwealth_electoral_division_id
-            - votes_exhausted
-            - remarks
-            - votes_transferred
-            - votes_progressive_total
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - state_electoral_division_id
+              - commonwealth_electoral_division_id
+              - votes_exhausted
+              - remarks
+              - votes_transferred
+              - votes_progressive_total
     columns:
       - name: year
         description: >-
@@ -419,8 +444,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -448,15 +474,17 @@ models:
           do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__commonwealth_electoral_division_2021')
-              field: id_commonwealth_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__commonwealth_electoral_division_2021')
+                field: id_commonwealth_electoral_division
       - name: state_electoral_division_id
         description: >-
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: count_number
         description: >-
           Número da contagem dentro da apuração da disputa
@@ -486,20 +514,22 @@ models:
       acessibilidade. O grão é uma linha por evento, local e divisão atendida.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - voting_centre_name
-            - district_name
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - voting_centre_name
+              - district_name
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - location_within_premise
-            - premise_address
-            - postcode
-            - premise_name
-            - disabled_access
-            - locality
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - location_within_premise
+              - premise_address
+              - postcode
+              - premise_name
+              - disabled_access
+              - locality
     columns:
       - name: year
         description: >-
@@ -507,8 +537,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -545,10 +576,12 @@ models:
       significado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >-

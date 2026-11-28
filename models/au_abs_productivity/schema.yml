@@ -11,10 +11,12 @@ models:
       e unit são extraídas desse caminho e do título da tabela.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [indicator_id]
+          arguments:
+            combination_of_columns: [indicator_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [basis]
+          arguments:
+            at_least: 0.05
+            ignore_values: [basis]
     columns:
       - name: indicator_id
         description: >
@@ -35,8 +37,9 @@ models:
           nulo para indicadores nacionais
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: table_name
         description: Nome da tabela de origem conforme o sumário da planilha
       - name: table_group
@@ -87,9 +90,11 @@ models:
       indicator. Cobre as 39 tabelas cujas colunas são anos fiscais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, indicator_id]
+          arguments:
+            combination_of_columns: [year, indicator_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Ano civil em que termina o ano fiscal da observação
@@ -102,8 +107,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('au_abs_productivity__indicator')
-              field: indicator_id
+              arguments:
+                to: ref('au_abs_productivity__indicator')
+                field: indicator_id
       - name: value
         description: Valor observado do indicador no ano fiscal
   - name: au_abs_productivity__growth_cycles
@@ -116,17 +122,20 @@ models:
       Cobre as tabelas 3, 5 e 26.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [indicator_id, period]
+          arguments:
+            combination_of_columns: [indicator_id, period]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: indicator_id
         description: Identificador do indicador a que a observação pertence
         tests:
           - not_null
           - relationships:
-              to: ref('au_abs_productivity__indicator')
-              field: indicator_id
+              arguments:
+                to: ref('au_abs_productivity__indicator')
+                field: indicator_id
       - name: period
         description: >
           Ciclo de produtividade coberto pela observação, no formato

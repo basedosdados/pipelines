@@ -5,7 +5,8 @@ models:
     description: Dados cadastrais dos reservatórios.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data, id_reservatorio_planejamento]
+          arguments:
+            combination_of_columns: [data, id_reservatorio_planejamento]
     columns:
       - name: data
         description: Data de entrada em operação do reservatório
@@ -69,7 +70,8 @@ models:
       o ONS, e os dados são referentes a previsões de geração.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data, hora, usina, id_empreendimento_aneel]
+          arguments:
+            combination_of_columns: [data, hora, usina, id_empreendimento_aneel]
     columns:
       - name: data
         description: Data de referência da medição
@@ -103,7 +105,8 @@ models:
       pelo ONS por motivo de despacho em base horária.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data, hora, usina]
+          arguments:
+            combination_of_columns: [data, hora, usina]
     columns:
       - name: data
         description: Data de referência da medição
@@ -210,7 +213,8 @@ models:
       considera as vazões naturais descontadas das vazões vertidas nos reservatórios.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data, reservatorio]
+          arguments:
+            combination_of_columns: [data, reservatorio]
     columns:
       - name: data
         description: Data
@@ -258,7 +262,8 @@ models:
       usina à jusante que está em um subsistema diferente.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data, id_reservatorio_planejamento]
+          arguments:
+            combination_of_columns: [data, id_reservatorio_planejamento]
     columns:
       - name: data
         description: Data
@@ -330,7 +335,8 @@ models:
       II-B e Tipo II-C
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data, hora, usina, id_ons]
+          arguments:
+            combination_of_columns: [data, hora, usina, id_ons]
     columns:
       - name: data
         description: Data de referência da medição

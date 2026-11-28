@@ -11,7 +11,8 @@ models:
       their original numeric codes, decoded via the companion dictionary table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, respondent_id]
+          arguments:
+            combination_of_columns: [year, country_id, respondent_id]
     columns:
       - name: year
         description: >-
@@ -19,8 +20,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: round
         description: >-
           ESS round number (1-11).
@@ -31,10 +33,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: respondent_id
         description: >-
           Respondent identification number, unique within country and round.
@@ -1743,7 +1746,8 @@ models:
       table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, respondent_id]
+          arguments:
+            combination_of_columns: [year, country_id, respondent_id]
     columns:
       - name: year
         description: >-
@@ -1751,8 +1755,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: round
         description: >-
           ESS round number (1-11).
@@ -1763,10 +1768,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: respondent_id
         description: >-
           Respondent identification number, unique within country and round.
@@ -3584,7 +3590,8 @@ models:
       table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, respondent_id]
+          arguments:
+            combination_of_columns: [year, country_id, respondent_id]
     columns:
       - name: year
         description: >-
@@ -3592,8 +3599,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: round
         description: >-
           ESS round number (1-11).
@@ -3604,10 +3612,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: respondent_id
         description: >-
           Respondent identification number, unique within country and round.
@@ -5183,7 +5192,8 @@ models:
       table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, respondent_id]
+          arguments:
+            combination_of_columns: [year, country_id, respondent_id]
     columns:
       - name: year
         description: >-
@@ -5191,8 +5201,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: round
         description: >-
           ESS round number (1-11).
@@ -5203,10 +5214,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: respondent_id
         description: >-
           Respondent identification number, unique within country and round.
@@ -7237,7 +7249,8 @@ models:
       retain their original numeric codes, decoded via the companion dictionary table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, respondent_id]
+          arguments:
+            combination_of_columns: [year, country_id, respondent_id]
     columns:
       - name: year
         description: >-
@@ -7245,8 +7258,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: round
         description: >-
           ESS round number (1-11).
@@ -7257,10 +7271,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: respondent_id
         description: >-
           Respondent identification number, unique within country and round.
@@ -9307,7 +9322,8 @@ models:
       companion dictionary table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, respondent_id]
+          arguments:
+            combination_of_columns: [year, country_id, respondent_id]
     columns:
       - name: year
         description: >-
@@ -9315,8 +9331,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: round
         description: >-
           ESS round number (1-11).
@@ -9327,10 +9344,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: respondent_id
         description: >-
           Respondent identification number, unique within country and round.
@@ -11232,7 +11250,8 @@ models:
       retain their original numeric codes, decoded via the companion dictionary table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, respondent_id]
+          arguments:
+            combination_of_columns: [year, country_id, respondent_id]
     columns:
       - name: year
         description: >-
@@ -11240,8 +11259,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: round
         description: >-
           ESS round number (1-11).
@@ -11252,10 +11272,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: respondent_id
         description: >-
           Respondent identification number, unique within country and round.
@@ -13084,7 +13105,8 @@ models:
       retain their original numeric codes, decoded via the companion dictionary table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, respondent_id]
+          arguments:
+            combination_of_columns: [year, country_id, respondent_id]
     columns:
       - name: year
         description: >-
@@ -13092,8 +13114,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: round
         description: >-
           ESS round number (1-11).
@@ -13104,10 +13127,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: respondent_id
         description: >-
           Respondent identification number, unique within country and round.
@@ -14741,7 +14765,8 @@ models:
       retain their original numeric codes, decoded via the companion dictionary table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, respondent_id]
+          arguments:
+            combination_of_columns: [year, country_id, respondent_id]
     columns:
       - name: year
         description: >-
@@ -14749,8 +14774,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: round
         description: >-
           ESS round number (1-11).
@@ -14761,10 +14787,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: respondent_id
         description: >-
           Respondent identification number, unique within country and round.
@@ -16517,7 +16544,8 @@ models:
       table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, respondent_id]
+          arguments:
+            combination_of_columns: [year, country_id, respondent_id]
     columns:
       - name: year
         description: >-
@@ -16525,8 +16553,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: round
         description: >-
           ESS round number (1-11).
@@ -16537,10 +16566,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: respondent_id
         description: >-
           Respondent identification number, unique within country and round.
@@ -18466,7 +18496,8 @@ models:
       table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, respondent_id]
+          arguments:
+            combination_of_columns: [year, country_id, respondent_id]
     columns:
       - name: year
         description: >-
@@ -18474,8 +18505,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: round
         description: >-
           ESS round number (1-11).
@@ -18486,10 +18518,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: respondent_id
         description: >-
           Respondent identification number, unique within country and round.
@@ -20604,7 +20637,8 @@ models:
       as published in the ESS value labels.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
     columns:
       - name: id_tabela
         description: >-

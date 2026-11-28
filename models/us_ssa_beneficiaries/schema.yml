@@ -6,10 +6,12 @@ models:
       conjunto.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: Nome da tabela à qual a coluna pertence
@@ -36,25 +38,28 @@ models:
       pela fonte foram movidas para oasdi_state.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_id
-            - county_name
-            - county_id
-            - benefit_type
-            - age_group
-            - sex
+          arguments:
+            combination_of_columns:
+              - year
+              - state_id
+              - county_name
+              - county_id
+              - benefit_type
+              - age_group
+              - sex
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [beneficiary_count_note, benefit_amount_month_note]
+          arguments:
+            at_least: 0.05
+            ignore_values: [beneficiary_count_note, benefit_amount_month_note]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_ssa_beneficiaries__dicionario')
-          columns_covered_by_dictionary:
-            - benefit_type
-            - age_group
-            - sex
-            - beneficiary_count_note
-            - benefit_amount_month_note
+          arguments:
+            dictionary_model: ref('us_ssa_beneficiaries__dicionario')
+            columns_covered_by_dictionary:
+              - benefit_type
+              - age_group
+              - sex
+              - beneficiary_count_note
+              - benefit_amount_month_note
     columns:
       - name: year
         description: Ano de referência, correspondente à edição anual de dezembro
@@ -64,8 +69,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_id
         description: Código ANSI (FIPS) de cinco dígitos do condado ou cidade independente
       - name: state_name
@@ -100,16 +106,19 @@ models:
       de 65 anos ou mais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_or_area, population_group]
+          arguments:
+            combination_of_columns: [year, state_or_area, population_group]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [population_note, percentage_receiving_oasdi_note]
+          arguments:
+            at_least: 0.05
+            ignore_values: [population_note, percentage_receiving_oasdi_note]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_ssa_beneficiaries__dicionario')
-          columns_covered_by_dictionary:
-            - population_group
-            - population_note
-            - percentage_receiving_oasdi_note
+          arguments:
+            dictionary_model: ref('us_ssa_beneficiaries__dicionario')
+            columns_covered_by_dictionary:
+              - population_group
+              - population_note
+              - percentage_receiving_oasdi_note
     columns:
       - name: year
         description: Ano de referência, correspondente à edição anual de dezembro
@@ -118,8 +127,9 @@ models:
         description: Código ANSI (FIPS) de dois dígitos do estado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: state_or_area
         description: Estado, território ou categoria agregada
         tests: [not_null]
@@ -141,23 +151,26 @@ models:
       residuais 'Other', 'Foreign countries' e 'Unknown'.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_or_area
-            - benefit_type
-            - age_group
-            - sex
+          arguments:
+            combination_of_columns:
+              - year
+              - state_or_area
+              - benefit_type
+              - age_group
+              - sex
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [beneficiary_count_note, benefit_amount_month_note]
+          arguments:
+            at_least: 0.05
+            ignore_values: [beneficiary_count_note, benefit_amount_month_note]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_ssa_beneficiaries__dicionario')
-          columns_covered_by_dictionary:
-            - benefit_type
-            - age_group
-            - sex
-            - beneficiary_count_note
-            - benefit_amount_month_note
+          arguments:
+            dictionary_model: ref('us_ssa_beneficiaries__dicionario')
+            columns_covered_by_dictionary:
+              - benefit_type
+              - age_group
+              - sex
+              - beneficiary_count_note
+              - benefit_amount_month_note
     columns:
       - name: year
         description: Ano de referência, correspondente à edição anual de dezembro
@@ -166,8 +179,9 @@ models:
         description: Código ANSI (FIPS) de dois dígitos do estado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: state_or_area
         description: Estado, território ou categoria agregada
         tests: [not_null]
@@ -197,28 +211,31 @@ models:
       é publicado para o total do condado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_id
-            - county_name
-            - county_id
-            - eligibility_category
-            - age_group
-            - oasdi_concurrent
+          arguments:
+            combination_of_columns:
+              - year
+              - state_id
+              - county_name
+              - county_id
+              - eligibility_category
+              - age_group
+              - oasdi_concurrent
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - recipient_count_note
-            - payment_amount_month
-            - payment_amount_month_note
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - recipient_count_note
+              - payment_amount_month
+              - payment_amount_month_note
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_ssa_beneficiaries__dicionario')
-          columns_covered_by_dictionary:
-            - eligibility_category
-            - age_group
-            - oasdi_concurrent
-            - recipient_count_note
-            - payment_amount_month_note
+          arguments:
+            dictionary_model: ref('us_ssa_beneficiaries__dicionario')
+            columns_covered_by_dictionary:
+              - eligibility_category
+              - age_group
+              - oasdi_concurrent
+              - recipient_count_note
+              - payment_amount_month_note
     columns:
       - name: year
         description: Ano de referência, correspondente à edição anual de dezembro
@@ -228,8 +245,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_id
         description: Código ANSI (FIPS) de cinco dígitos do condado ou cidade independente
       - name: state_name
@@ -263,23 +281,26 @@ models:
       de OASDI. Inclui territórios e o total nacional ('All areas').
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_or_area
-            - eligibility_category
-            - age_group
-            - oasdi_concurrent
+          arguments:
+            combination_of_columns:
+              - year
+              - state_or_area
+              - eligibility_category
+              - age_group
+              - oasdi_concurrent
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [recipient_count_note, payment_amount_month_note]
+          arguments:
+            at_least: 0.05
+            ignore_values: [recipient_count_note, payment_amount_month_note]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_ssa_beneficiaries__dicionario')
-          columns_covered_by_dictionary:
-            - eligibility_category
-            - age_group
-            - oasdi_concurrent
-            - recipient_count_note
-            - payment_amount_month_note
+          arguments:
+            dictionary_model: ref('us_ssa_beneficiaries__dicionario')
+            columns_covered_by_dictionary:
+              - eligibility_category
+              - age_group
+              - oasdi_concurrent
+              - recipient_count_note
+              - payment_amount_month_note
     columns:
       - name: year
         description: Ano de referência, correspondente à edição anual de dezembro
@@ -288,8 +309,9 @@ models:
         description: Código ANSI (FIPS) de dois dígitos do estado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: state_or_area
         description: Estado, território ou categoria agregada
         tests: [not_null]

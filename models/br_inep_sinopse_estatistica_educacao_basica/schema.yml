@@ -10,34 +10,39 @@ models:
       por isso fica fora do teste de proporção de nulos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - rede
-            - etapa_ensino
-            - serie
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - rede
+              - etapa_ensino
+              - serie
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [serie]
+          arguments:
+            at_least: 0.95
+            ignore_values: [serie]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: rede
         description: Rede Escolar (e.g. federal, estadual, municipal e privada)
       - name: etapa_ensino
@@ -52,32 +57,37 @@ models:
       e grupo etário dos alunos
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - etapa_ensino
-            - faixa_etaria
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - etapa_ensino
+              - faixa_etaria
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: etapa_ensino
         description: Etapa/nível de ensino
       - name: faixa_etaria
@@ -92,35 +102,40 @@ models:
       diante, até esses anos serem reprocessados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - rede
-            - etapa_ensino
-            - localizacao
           config:
             where: ano >= 2013
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - rede
+              - etapa_ensino
+              - localizacao
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: rede
         description: Rede Escolar (e.g. federal, estadual, municipal e privada)
       - name: etapa_ensino
@@ -135,33 +150,38 @@ models:
       etapas de ensino e o tempo ofertado de aulas, seja integral ou regular
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - rede
-            - etapa_ensino
-            - tempo_ensino
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - rede
+              - etapa_ensino
+              - tempo_ensino
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: rede
         description: Rede Escolar (e.g. federal, estadual, municipal e privada)
       - name: tempo_ensino
@@ -176,33 +196,38 @@ models:
       etapas de ensino, sexo e raça/cor
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - etapa_ensino
-            - sexo
-            - raca_cor
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - etapa_ensino
+              - sexo
+              - raca_cor
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: etapa_ensino
         description: Etapa e/ou Sub-etapas de ensino (e.g. Creche, Pré-escola, Anos
           Iniciais, Anos Finais, Ensino Fundamental - EJA, ...)
@@ -217,32 +242,37 @@ models:
       e rede
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - escolaridade
-            - etapa_ensino
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - escolaridade
+              - etapa_ensino
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: etapa_ensino
         description: Etapa e/ou Sub-etapas de ensino (e.g. Creche, Pré-escola, Anos
           Iniciais, Anos Finais, Ensino Fundamental - EJA, ...)
@@ -255,33 +285,38 @@ models:
       e rede
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - regime_contrato
-            - rede
-            - etapa_ensino
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - regime_contrato
+              - rede
+              - etapa_ensino
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: etapa_ensino
         description: Etapa e/ou Sub-etapas de ensino (e.g. Creche, Pré-escola, Anos
           Iniciais, Anos Finais, Ensino Fundamental - EJA, ...)
@@ -296,33 +331,38 @@ models:
       e sexo
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - faixa_etaria
-            - sexo
-            - etapa_ensino
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - faixa_etaria
+              - sexo
+              - etapa_ensino
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: etapa_ensino
         description: Etapa e/ou Sub-etapas de ensino (e.g. Creche, Pré-escola, Anos
           Iniciais, Anos Finais, Ensino Fundamental - EJA, ...)
@@ -336,32 +376,37 @@ models:
     description: A base conta com o total de docentes por município, tipo de deficiência
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - deficiencia
-            - etapa_ensino
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - deficiencia
+              - etapa_ensino
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: etapa_ensino
         description: Etapa e/ou Sub-etapas de ensino (e.g. Creche, Pré-escola, Anos
           Iniciais, Anos Finais, Ensino Fundamental - EJA, ...)
@@ -374,33 +419,38 @@ models:
     description: A base conta com o total de docentes por município, rede e localização
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - rede
-            - localizacao
-            - etapa_ensino
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - rede
+              - localizacao
+              - etapa_ensino
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: etapa_ensino
         description: Etapa e/ou Sub-etapas de ensino (e.g. Creche, Pré-escola, Anos
           Iniciais, Anos Finais, Ensino Fundamental - EJA, ...)
@@ -419,34 +469,39 @@ models:
       proporção de nulos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - etapa_ensino
-            - tipo_classe
-            - rede
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - etapa_ensino
+              - tipo_classe
+              - rede
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [rede]
+          arguments:
+            at_least: 0.95
+            ignore_values: [rede]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: rede
         description: Rede Escolar (e.g. Federal, Estadual, Municipal e Privada)
       - name: tipo_classe

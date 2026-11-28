@@ -10,66 +10,69 @@ models:
       tabla NO se puede cruzar con manzana_entidad ni zona_localidad.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_vivienda, id_hogar, id_persona]
+          arguments:
+            combination_of_columns: [id_vivienda, id_hogar, id_persona]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - asistencia_parv
-            - asistencia_basica
-            - asistencia_media
-            - asistencia_superior
-            - p26_llegada_periodo
-            - p28_pueblo_pert
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - asistencia_parv
+              - asistencia_basica
+              - asistencia_media
+              - asistencia_superior
+              - p26_llegada_periodo
+              - p28_pueblo_pert
       - custom_dictionary_coverage:
-          dictionary_model: ref('cl_ine_censo__dicionario')
-          columns_covered_by_dictionary:
-            - comuna_bajo_umbral
-            - area
-            - tipo_operativo
-            - sexo
-            - edad_quinquenal
-            - parentesco
-            - p23_est_civil
-            - p24_lug_resid5
-            - p24_lug_resid5_esp
-            - p25_lug_nacimiento
-            - p25_lug_nacimiento_rec
-            - p25_lug_nacimiento_esp
-            - p26_llegada_periodo
-            - p27_nacionalidad
-            - p27_nacionalidad_esp
-            - p27_nacionalidad_rec
-            - p28_autoid_pueblo
-            - p28_pueblo_pert
-            - p29_afrodescendencia_rec
-            - p29_afrodescendencia
-            - p30_lengua_indigena
-            - p30_lengua_indigena_rec
-            - p31_religion
-            - p31_religion_rec
-            - p32a_dificultad_ver
-            - p32b_dificultad_oir
-            - p32c_dificultad_mover
-            - p32d_dificultad_cogni
-            - p32e_dificultad_cuidado
-            - p32f_dificultad_comunic
-            - discapacidad
-            - p33_edu_asiste
-            - asistencia_parv
-            - asistencia_basica
-            - asistencia_media
-            - asistencia_superior
-            - p37_alfabet
-            - cine11
-            - sit_fuerza_trabajo
-            - p40_cise_rec
-            - depend_econ_deficit_hab
-            - cod_ciuo
-            - cod_caenes
-            - p44_lug_trab
-            - p44_lug_trab_esp
-            - p45_medio_transporte
-            - div_genero
+          arguments:
+            dictionary_model: ref('cl_ine_censo__dicionario')
+            columns_covered_by_dictionary:
+              - comuna_bajo_umbral
+              - area
+              - tipo_operativo
+              - sexo
+              - edad_quinquenal
+              - parentesco
+              - p23_est_civil
+              - p24_lug_resid5
+              - p24_lug_resid5_esp
+              - p25_lug_nacimiento
+              - p25_lug_nacimiento_rec
+              - p25_lug_nacimiento_esp
+              - p26_llegada_periodo
+              - p27_nacionalidad
+              - p27_nacionalidad_esp
+              - p27_nacionalidad_rec
+              - p28_autoid_pueblo
+              - p28_pueblo_pert
+              - p29_afrodescendencia_rec
+              - p29_afrodescendencia
+              - p30_lengua_indigena
+              - p30_lengua_indigena_rec
+              - p31_religion
+              - p31_religion_rec
+              - p32a_dificultad_ver
+              - p32b_dificultad_oir
+              - p32c_dificultad_mover
+              - p32d_dificultad_cogni
+              - p32e_dificultad_cuidado
+              - p32f_dificultad_comunic
+              - discapacidad
+              - p33_edu_asiste
+              - asistencia_parv
+              - asistencia_basica
+              - asistencia_media
+              - asistencia_superior
+              - p37_alfabet
+              - cine11
+              - sit_fuerza_trabajo
+              - p40_cise_rec
+              - depend_econ_deficit_hab
+              - cod_ciuo
+              - cod_caenes
+              - p44_lug_trab
+              - p44_lug_trab_esp
+              - p45_medio_transporte
+              - div_genero
     columns:
       - name: ano
         description: >
@@ -80,23 +83,26 @@ models:
           Codigo unico territorial (CUT) de la region, de dos digitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_cl__region')
-              field: id_region
+              arguments:
+                to: ref('br_bd_diretorios_cl__region')
+                field: id_region
       - name: id_provincia
         description: >
           Codigo unico territorial (CUT) de la provincia, de tres digitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_cl__provincia')
-              field: id_provincia
+              arguments:
+                to: ref('br_bd_diretorios_cl__provincia')
+                field: id_provincia
       - name: id_comuna
         description: >
           Codigo unico territorial (CUT) de la comuna, de cinco digitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_cl__comuna')
-              field: id_comuna
+              arguments:
+                to: ref('br_bd_diretorios_cl__comuna')
+                field: id_comuna
       - name: id_vivienda
         description: >
           Identificador de la vivienda, unico en todo el pais
@@ -298,25 +304,28 @@ models:
       y con persona por id_vivienda e id_hogar.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_vivienda, id_hogar]
+          arguments:
+            combination_of_columns: [id_vivienda, id_hogar]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('cl_ine_censo__dicionario')
-          columns_covered_by_dictionary:
-            - comuna_bajo_umbral
-            - area
-            - tipo_operativo
-            - p12_tenencia_viv
-            - p13_comb_cocina
-            - p14_comb_calefaccion
-            - p15a_serv_tel_movil
-            - p15b_serv_compu
-            - p15c_serv_tablet
-            - p15d_serv_internet_fija
-            - p15e_serv_internet_movil
-            - p15f_serv_internet_satelital
-            - tipologia_hogar
+          arguments:
+            dictionary_model: ref('cl_ine_censo__dicionario')
+            columns_covered_by_dictionary:
+              - comuna_bajo_umbral
+              - area
+              - tipo_operativo
+              - p12_tenencia_viv
+              - p13_comb_cocina
+              - p14_comb_calefaccion
+              - p15a_serv_tel_movil
+              - p15b_serv_compu
+              - p15c_serv_tablet
+              - p15d_serv_internet_fija
+              - p15e_serv_internet_movil
+              - p15f_serv_internet_satelital
+              - tipologia_hogar
     columns:
       - name: ano
         description: >
@@ -327,23 +336,26 @@ models:
           Codigo unico territorial (CUT) de la region, de dos digitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_cl__region')
-              field: id_region
+              arguments:
+                to: ref('br_bd_diretorios_cl__region')
+                field: id_region
       - name: id_provincia
         description: >
           Codigo unico territorial (CUT) de la provincia, de tres digitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_cl__provincia')
-              field: id_provincia
+              arguments:
+                to: ref('br_bd_diretorios_cl__provincia')
+                field: id_provincia
       - name: id_comuna
         description: >
           Codigo unico territorial (CUT) de la comuna, de cinco digitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_cl__comuna')
-              field: id_comuna
+              arguments:
+                to: ref('br_bd_diretorios_cl__comuna')
+                field: id_comuna
       - name: id_vivienda
         description: >
           Identificador de la vivienda, unico en todo el pais
@@ -401,29 +413,32 @@ models:
       las preguntas de vivienda en nulo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_vivienda]
+          arguments:
+            combination_of_columns: [id_vivienda]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [p11c_num_hogar]
+          arguments:
+            at_least: 0.05
+            ignore_values: [p11c_num_hogar]
       - custom_dictionary_coverage:
-          dictionary_model: ref('cl_ine_censo__dicionario')
-          columns_covered_by_dictionary:
-            - comuna_bajo_umbral
-            - area
-            - tipo_operativo
-            - p2_tipo_vivienda
-            - p3a_estado_ocupacion
-            - p3b_estado_ocupacion
-            - p4a_mat_paredes
-            - p4b_mat_techo
-            - p4c_mat_piso
-            - p6_fuente_agua
-            - p7_distrib_agua
-            - p8_serv_hig
-            - p9_fuente_elect
-            - p10_basura
-            - p11b_comparte_gasto
-            - indice_hacinamiento
+          arguments:
+            dictionary_model: ref('cl_ine_censo__dicionario')
+            columns_covered_by_dictionary:
+              - comuna_bajo_umbral
+              - area
+              - tipo_operativo
+              - p2_tipo_vivienda
+              - p3a_estado_ocupacion
+              - p3b_estado_ocupacion
+              - p4a_mat_paredes
+              - p4b_mat_techo
+              - p4c_mat_piso
+              - p6_fuente_agua
+              - p7_distrib_agua
+              - p8_serv_hig
+              - p9_fuente_elect
+              - p10_basura
+              - p11b_comparte_gasto
+              - indice_hacinamiento
     columns:
       - name: ano
         description: >
@@ -434,23 +449,26 @@ models:
           Codigo unico territorial (CUT) de la region, de dos digitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_cl__region')
-              field: id_region
+              arguments:
+                to: ref('br_bd_diretorios_cl__region')
+                field: id_region
       - name: id_provincia
         description: >
           Codigo unico territorial (CUT) de la provincia, de tres digitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_cl__provincia')
-              field: id_provincia
+              arguments:
+                to: ref('br_bd_diretorios_cl__provincia')
+                field: id_provincia
       - name: id_comuna
         description: >
           Codigo unico territorial (CUT) de la comuna, de cinco digitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_cl__comuna')
-              field: id_comuna
+              arguments:
+                to: ref('br_bd_diretorios_cl__comuna')
+                field: id_comuna
       - name: id_vivienda
         description: >
           Identificador de la vivienda, unico en todo el pais
@@ -532,10 +550,12 @@ models:
       colectivas o en situacion de calle.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [manzent]
+          arguments:
+            combination_of_columns: [manzent]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [geometria]
+          arguments:
+            at_least: 0.05
+            ignore_values: [geometria]
     columns:
       - name: ano
         description: >
@@ -546,23 +566,26 @@ models:
           Codigo unico territorial (CUT) de la region, de dos digitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_cl__region')
-              field: id_region
+              arguments:
+                to: ref('br_bd_diretorios_cl__region')
+                field: id_region
       - name: id_provincia
         description: >
           Codigo unico territorial (CUT) de la provincia, de tres digitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_cl__provincia')
-              field: id_provincia
+              arguments:
+                to: ref('br_bd_diretorios_cl__provincia')
+                field: id_provincia
       - name: id_comuna
         description: >
           Codigo unico territorial (CUT) de la comuna, de cinco digitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_cl__comuna')
-              field: id_comuna
+              arguments:
+                to: ref('br_bd_diretorios_cl__comuna')
+                field: id_comuna
       - name: nivel_geografico
         description: >
           Nivel geografico del registro, que indica de cual de las dos capas
@@ -1281,10 +1304,12 @@ models:
       colectivas o en situacion de calle.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_zona, id_localidad]
+          arguments:
+            combination_of_columns: [id_zona, id_localidad]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [geometria]
+          arguments:
+            at_least: 0.05
+            ignore_values: [geometria]
     columns:
       - name: ano
         description: >
@@ -1295,23 +1320,26 @@ models:
           Codigo unico territorial (CUT) de la region, de dos digitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_cl__region')
-              field: id_region
+              arguments:
+                to: ref('br_bd_diretorios_cl__region')
+                field: id_region
       - name: id_provincia
         description: >
           Codigo unico territorial (CUT) de la provincia, de tres digitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_cl__provincia')
-              field: id_provincia
+              arguments:
+                to: ref('br_bd_diretorios_cl__provincia')
+                field: id_provincia
       - name: id_comuna
         description: >
           Codigo unico territorial (CUT) de la comuna, de cinco digitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_cl__comuna')
-              field: id_comuna
+              arguments:
+                to: ref('br_bd_diretorios_cl__comuna')
+                field: id_comuna
       - name: nivel_geografico
         description: >
           Nivel geografico del registro, que indica de cual de las dos capas
@@ -2011,9 +2039,11 @@ models:
       Las etiquetas provienen del diccionario Redatam oficial CPV2024.dicX.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >

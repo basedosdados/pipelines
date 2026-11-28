@@ -8,23 +8,26 @@ models:
       de infração.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_auto]
           config:
             where: id_auto is not null
+          arguments:
+            combination_of_columns: [id_auto]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - gravidade
-            - moeda
-            - situacao_debito
-            - latitude
-            - longitude
-            - indicador_coordenada_valida
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - gravidade
+              - moeda
+              - situacao_debito
+              - latitude
+              - longitude
+              - indicador_coordenada_valida
       - custom_dictionary_coverage:
-          dictionary_model: ref('br_ibama_fiscalizacao__dicionario')
-          columns_covered_by_dictionary:
-            - indicador_cancelado
-            - tipo_pessoa_infrator
+          arguments:
+            dictionary_model: ref('br_ibama_fiscalizacao__dicionario')
+            columns_covered_by_dictionary:
+              - indicador_cancelado
+              - tipo_pessoa_infrator
     columns:
       - name: ano
         description: >-
@@ -35,30 +38,32 @@ models:
           Sigla da unidade da federação onde a infração foi registrada
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: sigla_uf is not null
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >-
           Identificador IBGE de 7 dígitos do município onde a infração foi registrada
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
-              ignore_values:
-                - '1400505'
-                - '2614887'
-                - '2401450'
-                - '2104551'
-                - '4311753'
-                - '3172203'
-                - '4219854'
-                - '2503055'
-                - '5205505'
-                - '4314530'
-                - '5217906'
-              proportion_allowed_failures: 0
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
+                ignore_values:
+                  - '1400505'
+                  - '2614887'
+                  - '2401450'
+                  - '2104551'
+                  - '4311753'
+                  - '3172203'
+                  - '4219854'
+                  - '2503055'
+                  - '5205505'
+                  - '4314530'
+                  - '5217906'
+                proportion_allowed_failures: 0
       - name: id_auto
         description: >-
           Identificador único do auto de infração no sistema do Ibama
@@ -126,25 +131,28 @@ models:
       Uma linha por termo de embargo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_embargo]
           config:
             where: id_embargo is not null
+          arguments:
+            combination_of_columns: [id_embargo]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - tipo_area
-            - area_ha
-            - nome_imovel
-            - latitude
-            - longitude
-            - indicador_coordenada_valida
-            - indicador_desembargado
-            - data_desembargo
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - tipo_area
+              - area_ha
+              - nome_imovel
+              - latitude
+              - longitude
+              - indicador_coordenada_valida
+              - indicador_desembargado
+              - data_desembargo
       - custom_dictionary_coverage:
-          dictionary_model: ref('br_ibama_fiscalizacao__dicionario')
-          columns_covered_by_dictionary:
-            - tipo_pessoa_embargado
-            - indicador_desembargado
+          arguments:
+            dictionary_model: ref('br_ibama_fiscalizacao__dicionario')
+            columns_covered_by_dictionary:
+              - tipo_pessoa_embargado
+              - indicador_desembargado
     columns:
       - name: ano
         description: >-
@@ -155,30 +163,32 @@ models:
           Sigla da unidade da federação onde a área embargada se localiza
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: sigla_uf is not null
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >-
           Identificador IBGE de 7 dígitos do município onde a área embargada se localiza
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
-              ignore_values:
-                - '1400505'
-                - '2614887'
-                - '2401450'
-                - '2104551'
-                - '4311753'
-                - '3172203'
-                - '4219854'
-                - '2503055'
-                - '5205505'
-                - '4314530'
-                - '5217906'
-              proportion_allowed_failures: 0
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
+                ignore_values:
+                  - '1400505'
+                  - '2614887'
+                  - '2401450'
+                  - '2104551'
+                  - '4311753'
+                  - '3172203'
+                  - '4219854'
+                  - '2503055'
+                  - '5205505'
+                  - '4314530'
+                  - '5217906'
+                proportion_allowed_failures: 0
       - name: id_embargo
         description: >-
           Identificador único do termo de embargo no sistema do Ibama
@@ -196,11 +206,12 @@ models:
           Identificador do auto de infração que originou o embargo
         tests:
           - custom_relationships:
-              to: ref('br_ibama_fiscalizacao__auto_infracao')
-              field: id_auto
-              proportion_allowed_failures: 0.005
               config:
                 where: id_auto is not null
+              arguments:
+                to: ref('br_ibama_fiscalizacao__auto_infracao')
+                field: id_auto
+                proportion_allowed_failures: 0.005
       - name: numero_auto_infracao
         description: >-
           Número impresso do auto de infração que originou o embargo
@@ -248,7 +259,8 @@ models:
       Dicionário dos códigos usados nas colunas categóricas de br_ibama_fiscalizacao.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
     columns:
       - name: id_tabela
         description: >-

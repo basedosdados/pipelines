@@ -6,54 +6,61 @@ models:
       do Brasil (BCB)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, cnpj]
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns: [ano, mes, cnpj]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: ano
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: mes
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: mes
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: data_inicio
         description: Data de criação da agência
       - name: cnpj
         description: Cadastro Nacional de Pessoa Júridica (CNPJ)
         tests:
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: nome_agencia
         description: Nome da Agência
       - name: instituicao
@@ -70,15 +77,17 @@ models:
         description: CEP
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cep')
-              field: cep.cep
-              proportion_allowed_failures: 20
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cep')
+                field: cep.cep
+                proportion_allowed_failures: 20
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: endereco
         description: endereço da agência
       - name: complemento

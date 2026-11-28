@@ -9,13 +9,15 @@ models:
       descrita na tabela indicators.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, indicator_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, country_id, indicator_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Ano de referência da observação
@@ -28,10 +30,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('world_wb_wdi__indicators')
-              field: indicator_id
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('world_wb_wdi__indicators')
+                field: indicator_id
       - name: value
         description: Valor observado do indicador
   - name: world_wb_wdi__indicators
@@ -41,17 +44,19 @@ models:
       notas fornecidas pelo Banco Mundial.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [indicator_id]
+          arguments:
+            combination_of_columns: [indicator_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - short_definition
-            - base_period
-            - notes_from_original_source
-            - general_comments
-            - related_source_links
-            - other_web_links
-            - related_indicators
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - short_definition
+              - base_period
+              - notes_from_original_source
+              - general_comments
+              - related_source_links
+              - other_web_links
+              - related_indicators
     columns:
       - name: indicator_id
         description: Código do indicador
@@ -98,9 +103,11 @@ models:
       específico, uma linha por (país, indicador).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [country_id, indicator_id]
+          arguments:
+            combination_of_columns: [country_id, indicator_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: country_id
         description: Código do país ou agregado regional
@@ -110,8 +117,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('world_wb_wdi__indicators')
-              field: indicator_id
+              arguments:
+                to: ref('world_wb_wdi__indicators')
+                field: indicator_id
       - name: description
         description: Observação sobre a série do indicador para o país
   - name: world_wb_wdi__footnote
@@ -120,13 +128,15 @@ models:
       (ano, país, indicador).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_id, indicator_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, country_id, indicator_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Ano de referência da nota de rodapé
@@ -145,9 +155,11 @@ models:
       por (ano, indicador).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, indicator_id]
+          arguments:
+            combination_of_columns: [year, indicator_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Ano de referência da nota temporal
@@ -157,8 +169,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('world_wb_wdi__indicators')
-              field: indicator_id
+              arguments:
+                to: ref('world_wb_wdi__indicators')
+                field: indicator_id
       - name: description
         description: Nota temporal associada ao indicador
   - name: world_wb_wdi__dicionario
@@ -168,14 +181,16 @@ models:
       legível.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: Nome da tabela à qual a chave se refere

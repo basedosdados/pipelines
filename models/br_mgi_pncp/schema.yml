@@ -9,37 +9,40 @@ models:
       controle no PNCP.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_contratacao_pncp]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [ano, id_contratacao_pncp]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
-          ignore_values:
-            - cnpj_orgao_subrogado
-            - codigo_unidade_subrogada
-            - data_abertura_proposta
-            - data_encerramento_proposta
-            - indicador_emenda_parlamentar
-            - informacao_complementar
-            - justificativa_presencial
-            - link_sistema_origem
-            - nome_orgao_subrogado
-            - nome_unidade_subrogada
-            - valor_total_homologado
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cnpj_orgao_subrogado
+              - codigo_unidade_subrogada
+              - data_abertura_proposta
+              - data_encerramento_proposta
+              - indicador_emenda_parlamentar
+              - informacao_complementar
+              - justificativa_presencial
+              - link_sistema_origem
+              - nome_orgao_subrogado
+              - nome_unidade_subrogada
+              - valor_total_homologado
       - custom_dictionary_coverage:
-          dictionary_model: ref('br_mgi_pncp__dicionario')
-          columns_covered_by_dictionary:
-            - id_esfera
-            - id_poder
-            - id_modalidade
-            - id_modo_disputa
-            - id_situacao_compra
-            - id_tipo_instrumento_convocatorio
-            - codigo_amparo_legal
           config:
             where: __most_recent_year__
+          arguments:
+            dictionary_model: ref('br_mgi_pncp__dicionario')
+            columns_covered_by_dictionary:
+              - id_esfera
+              - id_poder
+              - id_modalidade
+              - id_modo_disputa
+              - id_situacao_compra
+              - id_tipo_instrumento_convocatorio
+              - codigo_amparo_legal
     columns:
       - name: ano
         description: >
@@ -47,29 +50,32 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >
           Sigla da unidade da federação da unidade administrativa responsável
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__ and sigla_uf != 'EX'
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >
           Código IBGE de sete dígitos do município da unidade administrativa
           responsável
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__ and id_municipio != '9097071'
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_contratacao_pncp
         description: >
           Número de controle da contratação no PNCP, identificador único do registro
@@ -191,36 +197,39 @@ models:
       distingue os dois.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_contrato_pncp]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [ano, id_contrato_pncp]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
-          ignore_values:
-            - cnpj_orgao_subrogado
-            - codigo_pais_fornecedor
-            - codigo_unidade_subrogada
-            - id_ata_pncp
-            - id_fornecedor_subcontratado
-            - indicador_emenda_parlamentar
-            - indicador_fruto_adesao
-            - informacao_complementar
-            - nome_fornecedor_subcontratado
-            - nome_orgao_subrogado
-            - nome_unidade_subrogada
-            - valor_acumulado
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cnpj_orgao_subrogado
+              - codigo_pais_fornecedor
+              - codigo_unidade_subrogada
+              - id_ata_pncp
+              - id_fornecedor_subcontratado
+              - indicador_emenda_parlamentar
+              - indicador_fruto_adesao
+              - informacao_complementar
+              - nome_fornecedor_subcontratado
+              - nome_orgao_subrogado
+              - nome_unidade_subrogada
+              - valor_acumulado
       - custom_dictionary_coverage:
-          dictionary_model: ref('br_mgi_pncp__dicionario')
-          columns_covered_by_dictionary:
-            - id_esfera
-            - id_poder
-            - id_tipo_contrato
-            - id_categoria_processo
-            - tipo_pessoa_fornecedor
           config:
             where: __most_recent_year__
+          arguments:
+            dictionary_model: ref('br_mgi_pncp__dicionario')
+            columns_covered_by_dictionary:
+              - id_esfera
+              - id_poder
+              - id_tipo_contrato
+              - id_categoria_processo
+              - tipo_pessoa_fornecedor
     columns:
       - name: ano
         description: >
@@ -228,29 +237,32 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >
           Sigla da unidade da federação da unidade administrativa responsável
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >
           Código IBGE de sete dígitos do município da unidade administrativa
           responsável
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_contrato_pncp
         description: >
           Número de controle do contrato no PNCP, identificador único do registro
@@ -390,20 +402,22 @@ models:
       Públicas. Uma linha por ata, identificada pelo número de controle no PNCP.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_ata_pncp]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [ano, id_ata_pncp]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
-          ignore_values:
-            - cnpj_orgao_subrogado
-            - codigo_unidade_subrogada
-            - data_cancelamento
-            - id_ata_pncp
-            - nome_orgao_subrogado
-            - nome_unidade_subrogada
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cnpj_orgao_subrogado
+              - codigo_unidade_subrogada
+              - data_cancelamento
+              - id_ata_pncp
+              - nome_orgao_subrogado
+              - nome_unidade_subrogada
     columns:
       - name: ano
         description: >
@@ -411,10 +425,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_ata_pncp
         description: >
           Número de controle da ata no PNCP, identificador único do registro
@@ -486,24 +501,27 @@ models:
       instrumento de cobrança dentro de um contrato.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - cnpj_orgao
-            - ano_contrato
-            - sequencial_contrato
-            - sequencial_instrumento_cobranca
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns:
+              - ano
+              - cnpj_orgao
+              - ano_contrato
+              - sequencial_contrato
+              - sequencial_instrumento_cobranca
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
-          ignore_values: [observacao]
+          arguments:
+            at_least: 0.05
+            ignore_values: [observacao]
       - custom_dictionary_coverage:
-          dictionary_model: ref('br_mgi_pncp__dicionario')
-          columns_covered_by_dictionary: [id_tipo_instrumento_cobranca]
           config:
             where: __most_recent_year__
+          arguments:
+            dictionary_model: ref('br_mgi_pncp__dicionario')
+            columns_covered_by_dictionary: [id_tipo_instrumento_cobranca]
     columns:
       - name: ano
         description: >
@@ -511,10 +529,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cnpj_orgao
         description: >
           CNPJ do órgão ou entidade ao qual o instrumento de cobrança se refere
@@ -590,9 +609,11 @@ models:
       significado de cada chave por tabela e coluna.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >

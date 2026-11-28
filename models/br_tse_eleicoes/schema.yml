@@ -5,22 +5,25 @@ models:
     description: Declaração de bens de candidatos em eleições brasileiras.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.70
-          ignore_values: [tipo_item, data_eleicao, id_eleicao]
+          arguments:
+            at_least: 0.70
+            ignore_values: [tipo_item, data_eleicao, id_eleicao]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: id_eleicao
         description: ID Eleição
       - name: tipo_eleicao
@@ -29,8 +32,9 @@ models:
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: titulo_eleitoral_candidato
         description: Título eleitoral
       - name: sequencial_candidato
@@ -45,24 +49,27 @@ models:
     description: Dados de candidatos em eleições brasileiras.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [email, raca]
+          arguments:
+            at_least: 0.05
+            ignore_values: [email, raca]
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_eleicao
-            - sigla_uf
-            - id_municipio_tse
-            - sequencial
-            - numero
-            - cpf
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_eleicao
+              - sigla_uf
+              - id_municipio_tse
+              - sequencial
+              - numero
+              - cpf
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: cpf
@@ -71,26 +78,28 @@ models:
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_nascimento
         description: Data de nascimento
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
-              ignore_values:
-                - '9564-06-17'
-                - '5195-06-20'
-                - '9555-01-15'
-                - '6196-10-02'
-                - '7194-10-30'
-                - '5454-10-09'
-                - '6197-10-02'
-                - '9158-09-24'
-                - '7197-04-17'
-                - '9161-11-09'
-                - '7953-09-05'
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
+                ignore_values:
+                  - '9564-06-17'
+                  - '5195-06-20'
+                  - '9555-01-15'
+                  - '6196-10-02'
+                  - '7194-10-30'
+                  - '5454-10-09'
+                  - '6197-10-02'
+                  - '9158-09-24'
+                  - '7197-04-17'
+                  - '9161-11-09'
+                  - '7953-09-05'
       - name: email
         description: Email
       - name: estado_civil
@@ -105,15 +114,17 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: instrucao
         description: Instrução
       - name: municipio_nascimento
@@ -140,16 +151,18 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ, BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ, BR]
       - name: sigla_uf_nascimento
         description: Sigla da unidade da federação de nascimento
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ, LB, BH]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ, LB, BH]
       - name: situacao
         description: Situação
       - name: tipo_eleicao
@@ -160,23 +173,25 @@ models:
     description: Dados de despesas em campanhas eleitorais a nível de despesa.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - esfera_partidaria_fornecedor
-            - id_municipio_tse_fornecedor
-            - sequencial_candidato_fornecedor
-            - cargo_fornecedor
-            - numero_candidato_fornecedor
-            - sigla_partido_fornecedor
-            - numero_partido_fornecedor
-            - sigla_uf_fornecedor
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - esfera_partidaria_fornecedor
+              - id_municipio_tse_fornecedor
+              - sequencial_candidato_fornecedor
+              - cargo_fornecedor
+              - numero_candidato_fornecedor
+              - sigla_partido_fornecedor
+              - numero_partido_fornecedor
+              - sigla_uf_fornecedor
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: cargo_fornecedor
@@ -187,14 +202,16 @@ models:
         description: Classe da CNAE
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: classe
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: classe
       - name: cnae_2_fornecedor_subclasse
         description: Subclasse da Classificação de Atividades Econômicas (CNAE)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: subclasse
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: subclasse
       - name: cnpj_candidato
         description: CNPJ do candidato
       - name: cnpj_prestador_contas
@@ -205,30 +222,33 @@ models:
         description: Data da despesa
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
-              ignore_values:
-                - '8200-02-20'
-                - '8008-09-05'
-                - '8200-08-02'
-                - '6200-09-06'
-                - '6200-09-30'
-                - '7200-08-21'
-                - '8006-09-29'
-                - '9200-05-05'
-                - '5919-11-11'
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
+                ignore_values:
+                  - '8200-02-20'
+                  - '8008-09-05'
+                  - '8200-08-02'
+                  - '6200-09-06'
+                  - '6200-09-30'
+                  - '7200-08-21'
+                  - '8006-09-29'
+                  - '9200-05-05'
+                  - '5919-11-11'
       - name: data_eleicao
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_prestacao_contas
         description: Data de prestação de contas
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: descricao_cnae_2_fornecedor
         description: Descrição da Classificação Nacional de Atividades Econômicas
           2.0 do fornecedor
@@ -246,22 +266,25 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: id_municipio_tse_fornecedor
         description: ID Município do fornecedor - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: nome_fornecedor
         description: Nome do fornecedor
       - name: nome_fornecedor_rf
@@ -294,16 +317,18 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: sigla_uf_fornecedor
         description: Sigla da unidade da federação do fornecedor
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: tipo_despesa
         description: Tipo da despesa
       - name: tipo_documento
@@ -325,14 +350,16 @@ models:
       município.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - turno
-            - id_eleicao
-            - id_municipio_tse
-            - cargo
+          arguments:
+            combination_of_columns:
+              - ano
+              - turno
+              - id_eleicao
+              - id_municipio_tse
+              - cargo
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: abstencoes
         description: Número de Abstenções
@@ -340,8 +367,9 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: aptos
         description: Número de eleitores aptos
       - name: aptos_totalizadas
@@ -354,22 +382,25 @@ models:
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_eleicao
         description: ID Eleição
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships_domestic:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
       - name: proporcao_comparecimento
         description: Proporção de comparecimento
       - name: proporcao_votos_brancos
@@ -388,9 +419,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: tipo_eleicao
         description: Tipo da eleição
       - name: turno
@@ -410,15 +442,17 @@ models:
       zona eleitoral.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - turno
-            - id_eleicao
-            - id_municipio_tse
-            - zona
-            - cargo
+          arguments:
+            combination_of_columns:
+              - ano
+              - turno
+              - id_eleicao
+              - id_municipio_tse
+              - zona
+              - cargo
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: abstencoes
         description: Número de Abstenções
@@ -426,8 +460,9 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: aptos
         description: Número de eleitores aptos
       - name: aptos_totalizadas
@@ -440,22 +475,25 @@ models:
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_eleicao
         description: ID Eleição
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships_domestic:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
       - name: proporcao_comparecimento
         description: Proporção de comparecimento
       - name: proporcao_votos_brancos
@@ -474,9 +512,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: tipo_eleicao
         description: Tipo da eleição
       - name: turno
@@ -498,16 +537,18 @@ models:
       eleitoral.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - turno
-            - id_eleicao
-            - id_municipio_tse
-            - zona
-            - secao
-            - cargo
+          arguments:
+            combination_of_columns:
+              - ano
+              - turno
+              - id_eleicao
+              - id_municipio_tse
+              - zona
+              - secao
+              - cargo
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: abstencoes
         description: Número de abstenções
@@ -515,8 +556,9 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: aptos
         description: Número de eleitores aptos
       - name: cargo
@@ -527,22 +569,25 @@ models:
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_eleicao
         description: ID Eleição
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships_domestic:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
       - name: proporcao_comparecimento
         description: Proporção de comparecimento
       - name: proporcao_votos_brancos
@@ -559,9 +604,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: tipo_eleicao
         description: Tipo da eleição
       - name: turno
@@ -586,29 +632,33 @@ models:
       fonte original.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_municipio, zona, secao]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_municipio, zona, secao]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - ibge_cnefe_endereco
-            - ibge_cnefe_local
-            - google_relaxado
-            - google_centro_geometrico
-            - ibge_povoados
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - ibge_cnefe_endereco
+              - ibge_cnefe_local
+              - google_relaxado
+              - google_centro_geometrico
+              - ibge_povoados
     columns:
       - name: sigla_uf
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: zona
         description: Zona eleitoral
       - name: secao
@@ -618,8 +668,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: melhor_urbano
         description: Melhor localização para seções em áreas urbanas
       - name: melhor_rural
@@ -650,23 +701,26 @@ models:
       por questões de erro do TSE.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - turno
-            - id_eleicao
-            - sigla_uf
-            - id_municipio_tse
-            - cargo
-            - numero
+          arguments:
+            combination_of_columns:
+              - ano
+              - turno
+              - id_eleicao
+              - sigla_uf
+              - id_municipio_tse
+              - cargo
+              - numero
       - not_null_proportion_multiple_columns:
-          at_least: 0.03
+          arguments:
+            at_least: 0.03
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: composicao_coligacao
@@ -681,15 +735,17 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: nome
         description: Nome
       - name: nome_coligacao
@@ -710,9 +766,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: situacao_legenda
         description: Situação da legenda
       - name: tipo_agremiacao
@@ -725,14 +782,16 @@ models:
     description: Perfil eleitorado a nível de local de votação.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.60
+          arguments:
+            at_least: 0.60
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: bairro
         description: Bairro
       - name: cep
@@ -745,15 +804,17 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: latitude
         description: Latitude
       - name: longitude
@@ -768,9 +829,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: situacao
         description: Situação
       - name: situacao_localidade
@@ -795,29 +857,32 @@ models:
     description: Dados de perfil do eleitorado a nível de zona eleitoral.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - sigla_uf
-            - id_municipio_tse
-            - situacao_biometria
-            - zona
-            - genero
-            - estado_civil
-            - grupo_idade
-            - instrucao
-            - eleitores
-            - eleitores_biometria
-            - eleitores_deficiencia
+          arguments:
+            combination_of_columns:
+              - ano
+              - sigla_uf
+              - id_municipio_tse
+              - situacao_biometria
+              - zona
+              - genero
+              - estado_civil
+              - grupo_idade
+              - instrucao
+              - eleitores
+              - eleitores_biometria
+              - eleitores_deficiencia
       - not_null_proportion_multiple_columns:
-          at_least: 0.75
-          ignore_values: [situacao_biometria]
+          arguments:
+            at_least: 0.75
+            ignore_values: [situacao_biometria]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: eleitores
         description: Número de eleitores
       - name: eleitores_biometria
@@ -834,24 +899,27 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: instrucao
         description: Instrução
       - name: sigla_uf
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: situacao_biometria
         description: >
           Situação da biometria do município. O TSE deixou de publicar esta
@@ -862,14 +930,16 @@ models:
     description: Perfil eleitorado a nível de seção eleitoral.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.60
+          arguments:
+            at_least: 0.60
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: eleitores
         description: Número de eleitores
       - name: eleitores_biometria
@@ -888,15 +958,17 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: instrucao
         description: Instrução
       - name: secao
@@ -905,9 +977,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: situacao_biometria
         description: Situação da biometria
       - name: zona
@@ -916,21 +989,23 @@ models:
     description: Dados de financiamento de campanha de receita para candidatos.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - descricao_cnae_2_doador_orig
-            - nome_doador_orig_rf
-            - nome_doador_orig
-            - cpf_cnpj_doador_orig
-            - tipo_doador_orig
-            - entrega_conjunto
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - descricao_cnae_2_doador_orig
+              - nome_doador_orig_rf
+              - nome_doador_orig
+              - cpf_cnpj_doador_orig
+              - tipo_doador_orig
+              - entrega_conjunto
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: cargo_candidato_doador
@@ -941,14 +1016,16 @@ models:
         description: Classe da CNAE
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: classe
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: classe
       - name: cnae_2_doador_subclasse
         description: Subclasse da Classificação de Atividades Econômicas (CNAE)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: subclasse
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: subclasse
       - name: cnpj_candidato
         description: CNPJ do candidato
       - name: cnpj_prestador_contas
@@ -963,20 +1040,23 @@ models:
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_prestacao_contas
         description: Data de prestação de contas
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_receita
         description: Data da receita
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: descricao_cnae_2_doador
         description: Descrição da Classificação Nacional de Atividades Econômicas
           2.0 do doador
@@ -999,22 +1079,25 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: id_municipio_tse_doador
         description: ID Município do doador - TSE
         tests:
           - custom_relationships_domestic:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              exterior_column: sigla_uf_doador
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                exterior_column: sigla_uf_doador
       - name: natureza_receita
         description: Natureza da receita
       - name: nome_administrador
@@ -1061,9 +1144,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: sigla_uf_doador
         description: Sigla da unidade da federação do doador
       - name: situacao_receita
@@ -1087,22 +1171,25 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cnae_2_doador
         description: CNAE 2 do Doador
       - name: cnae_2_doador_classe
         description: Classe da CNAE
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: classe
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: classe
       - name: cnae_2_doador_subclasse
         description: Subclasse da Classificação de Atividades Econômicas (CNAE)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: subclasse
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: subclasse
       - name: cnpj_prestador_contas
         description: CNPJ do prestador de contas
       - name: cpf_cnpj_doador
@@ -1115,9 +1202,10 @@ models:
         description: Data da receita
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
-              ignore_values: ['8200-10-01']
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
+                ignore_values: ['8200-10-01']
       - name: descricao_cnae_2_doador
         description: Descrição da Classificação Nacional de Atividades Econômicas
           2.0 do doador
@@ -1132,15 +1220,17 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - Tribunal Superior Eleitoral (TSE)
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: natureza_receita
         description: Natureza da receita
       - name: nome_doador
@@ -1171,15 +1261,17 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: sigla_uf_doador
         description: Sigla da unidade da federação do doador
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: ['02550', '71072', '13897', '41238', '09210', '86614']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: ['02550', '71072', '13897', '41238', '09210', '86614']
       - name: situacao_receita
         description: Situação da receita
       - name: tipo_comite
@@ -1199,8 +1291,9 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo_candidato_doador
         description: Cargo do candidato doador
       - name: cnae_2_doador
@@ -1209,14 +1302,16 @@ models:
         description: Classe da CNAE
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: classe
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: classe
       - name: cnae_2_doador_subclasse
         description: Subclasse da Classificação de Atividades Econômicas (CNAE)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: subclasse
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: subclasse
       - name: cnpj_prestador_contas
         description: CNPJ do prestador de contas
       - name: cpf_cnpj_doador
@@ -1229,8 +1324,9 @@ models:
         description: Data da receita
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: descricao_cnae_2_doador
         description: Descrição da Classificação Nacional de Atividades Econômicas
           2.0 do doador
@@ -1251,28 +1347,32 @@ models:
         description: ID Município IBGE 7 Dígitos do diretório
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_doador
         description: ID Município do doador - IBGE
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Municipio TSE do diretório
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: id_municipio_tse_doador
         description: ID Município do doador - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: natureza_receita
         description: Natureza da receita
       - name: nome_doador
@@ -1319,8 +1419,9 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: sigla_uf_doador
         description: Sigla da unidade da federação do doador
       - name: tipo_diretorio
@@ -1339,37 +1440,42 @@ models:
     description: Dados de resultados eleitorais a nível de candidato.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.85
+          arguments:
+            at_least: 0.85
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: data_eleicao
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_eleicao
         description: ID Eleição
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: nome_candidato
         description: Nome do candidato
       - name: numero_candidato
@@ -1386,9 +1492,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [GB, GP, RB]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [GB, GP, RB]
       - name: tipo_eleicao
         description: Tipo da eleição
       - name: titulo_eleitoral_candidato
@@ -1401,48 +1508,54 @@ models:
     description: Dados de votação em eleições brasileiras a nível candidato-município.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - turno
-            - id_eleicao
-            - sigla_uf
-            - id_municipio_tse
-            - cargo
-            - sequencial_candidato
-            - numero_candidato
-            - titulo_eleitoral_candidato
+          arguments:
+            combination_of_columns:
+              - ano
+              - turno
+              - id_eleicao
+              - sigla_uf
+              - id_municipio_tse
+              - cargo
+              - sequencial_candidato
+              - numero_candidato
+              - titulo_eleitoral_candidato
       - not_null_proportion_multiple_columns:
-          at_least: 0.90
+          arguments:
+            at_least: 0.90
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: data_eleicao
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_eleicao
         description: ID Eleição
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: numero_candidato
         description: Número do candidato
       - name: numero_partido
@@ -1457,9 +1570,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [GB, GP, RB]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [GB, GP, RB]
       - name: tipo_eleicao
         description: Tipo da eleição
       - name: titulo_eleitoral_candidato
@@ -1472,49 +1586,55 @@ models:
     description: Dados de votação em eleições brasileiras a nível candidato-município-zona.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - turno
-            - id_eleicao
-            - sigla_uf
-            - id_municipio_tse
-            - cargo
-            - zona
-            - sequencial_candidato
-            - numero_candidato
-            - titulo_eleitoral_candidato
+          arguments:
+            combination_of_columns:
+              - ano
+              - turno
+              - id_eleicao
+              - sigla_uf
+              - id_municipio_tse
+              - cargo
+              - zona
+              - sequencial_candidato
+              - numero_candidato
+              - titulo_eleitoral_candidato
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: data_eleicao
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_eleicao
         description: ID Eleição
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: numero_candidato
         description: Número do candidato
       - name: numero_partido
@@ -1529,9 +1649,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [GB, GP, RB]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [GB, GP, RB]
       - name: tipo_eleicao
         description: Tipo da eleição
       - name: titulo_eleitoral_candidato
@@ -1549,8 +1670,9 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: data_eleicao
@@ -1561,15 +1683,17 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: numero_candidato
         description: Número do candidato
       - name: numero_partido
@@ -1584,9 +1708,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: tipo_eleicao
         description: Tipo da eleição
       - name: titulo_eleitoral_candidato
@@ -1601,45 +1726,51 @@ models:
     description: Dados de resultados em eleições brasileiras a nível de partido-município.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - turno
-            - id_eleicao
-            - id_municipio_tse
-            - cargo
-            - numero_partido
+          arguments:
+            combination_of_columns:
+              - ano
+              - turno
+              - id_eleicao
+              - id_municipio_tse
+              - cargo
+              - numero_partido
       - not_null_proportion_multiple_columns:
-          at_least: 0.90
+          arguments:
+            at_least: 0.90
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: data_eleicao
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_eleicao
         description: ID Eleição
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: numero_partido
         description: Número do partido
       - name: sigla_partido
@@ -1648,9 +1779,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [GB, GP, RB]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [GB, GP, RB]
       - name: tipo_eleicao
         description: Tipo da eleição
       - name: turno
@@ -1663,46 +1795,52 @@ models:
     description: Dados de resultados em eleições brasileiras a nível de partido-zona.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - turno
-            - id_eleicao
-            - id_municipio_tse
-            - zona
-            - cargo
-            - numero_partido
+          arguments:
+            combination_of_columns:
+              - ano
+              - turno
+              - id_eleicao
+              - id_municipio_tse
+              - zona
+              - cargo
+              - numero_partido
       - not_null_proportion_multiple_columns:
-          at_least: 0.90
+          arguments:
+            at_least: 0.90
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: data_eleicao
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_eleicao
         description: ID Eleição
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: numero_partido
         description: Número do partido
       - name: sigla_partido
@@ -1711,9 +1849,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [GB, GP, RB]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [GB, GP, RB]
       - name: tipo_eleicao
         description: Tipo da eleição
       - name: turno
@@ -1731,31 +1870,35 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: data_eleicao
         description: Data da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_eleicao
         description: ID Eleição
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: numero_partido
         description: Número do partido
       - name: secao
@@ -1766,9 +1909,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: tipo_eleicao
         description: Tipo da eleição
       - name: turno
@@ -1783,23 +1927,26 @@ models:
     description: Número de vagas em disputa na eleição por município-cargo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_eleicao
-            - tipo_eleicao
-            - data_eleicao
-            - sigla_uf
-            - id_municipio_tse
-            - cargo
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_eleicao
+              - tipo_eleicao
+              - data_eleicao
+              - sigla_uf
+              - id_municipio_tse
+              - cargo
       - not_null_proportion_multiple_columns:
-          at_least: 0.35
+          arguments:
+            at_least: 0.35
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cargo
         description: Cargo
       - name: data_eleicao
@@ -1810,22 +1957,25 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: sigla_uf
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: tipo_eleicao
         description: Tipo da eleição
       - name: vagas
@@ -1834,14 +1984,16 @@ models:
     description: Dicionário
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.95
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: ID Tabela
@@ -1862,49 +2014,56 @@ models:
       que a combinação ano e id_pesquisa admite até 5% de duplicidade.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_pesquisa]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_pesquisa]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - id_municipio
-            - id_municipio_tse
-            - nome_fantasia_empresa
-            - pesquisa_propria
-            - hora_registro
-            - data_divulgacao
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - id_municipio
+              - id_municipio_tse
+              - nome_fantasia_empresa
+              - pesquisa_propria
+              - hora_registro
+              - data_divulgacao
       - custom_dictionary_coverage:
-          dictionary_model: ref('br_tse_eleicoes__dicionario')
-          columns_covered_by_dictionary: [pesquisa_propria]
+          arguments:
+            dictionary_model: ref('br_tse_eleicoes__dicionario')
+            columns_covered_by_dictionary: [pesquisa_propria]
     columns:
       - name: ano
         description: Ano da eleição ordinária de referência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da unidade da federação da pesquisa (BR para pesquisas
           nacionais)
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_tse
-              ignore_values: ['73709']
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_tse
+                ignore_values: ['73709']
       - name: id_eleicao
         description: ID da eleição no TSE
       - name: tipo_eleicao
@@ -1926,28 +2085,32 @@ models:
         description: Data do registro da pesquisa no TSE
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: hora_registro
         description: Hora do registro da pesquisa no TSE
       - name: data_inicio
         description: Data de início da coleta da pesquisa
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_fim
         description: Data de término da coleta da pesquisa
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_divulgacao
         description: Data a partir da qual o resultado da pesquisa pode ser divulgado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: quantidade_entrevistados
         description: Quantidade de pessoas entrevistadas
       - name: valor_pesquisa
@@ -1976,38 +2139,43 @@ models:
       anos, de modo que a chave admite até 5% de duplicidade.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - ano
-            - id_pesquisa
-            - id_contratante
-            - cpf_cnpj_contratante
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_pesquisa
+              - id_contratante
+              - cpf_cnpj_contratante
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - id_contratante
-            - cpf_cnpj_contratante
-            - valor_pago
-            - origem_recurso
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - id_contratante
+              - cpf_cnpj_contratante
+              - valor_pago
+              - origem_recurso
       - custom_dictionary_coverage:
-          dictionary_model: ref('br_tse_eleicoes__dicionario')
-          columns_covered_by_dictionary: [contratante_pagante]
+          arguments:
+            dictionary_model: ref('br_tse_eleicoes__dicionario')
+            columns_covered_by_dictionary: [contratante_pagante]
     columns:
       - name: ano
         description: Ano da eleição ordinária de referência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da unidade da federação da pesquisa (BR para pesquisas
           nacionais)
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: id_pesquisa
         description: Número do protocolo de registro da pesquisa no TSE
         tests: [not_null]
@@ -2032,31 +2200,35 @@ models:
       admite até 5% de duplicidade pelos protocolos reutilizados.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - ano
-            - id_pesquisa
-            - id_contratante
-            - cpf_cnpj_pagante
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_pesquisa
+              - id_contratante
+              - cpf_cnpj_pagante
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [id_contratante, cpf_cnpj_pagante, origem_recurso]
+          arguments:
+            at_least: 0.05
+            ignore_values: [id_contratante, cpf_cnpj_pagante, origem_recurso]
     columns:
       - name: ano
         description: Ano da eleição ordinária de referência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da unidade da federação da pesquisa (BR para pesquisas
           nacionais)
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: id_pesquisa
         description: Número do protocolo de registro da pesquisa no TSE
         tests: [not_null]

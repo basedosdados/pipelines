@@ -28,9 +28,11 @@ models:
     description: Insert `prefect_flows` table description here
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [flow_group_id]
+          arguments:
+            combination_of_columns: [flow_group_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.01
+          arguments:
+            at_least: 0.01
     columns:
       - name: flow_group_id
         description: Flow group identifier
@@ -72,9 +74,11 @@ models:
     description: Insert `prefect_flow_runs` table description here
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id]
+          arguments:
+            combination_of_columns: [id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id
         description: Unique identifier for the flow run

@@ -5,9 +5,11 @@ models:
     description: Inflação - Índice Nacional de Preços ao Consumidor Amplo - IPCA.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes]
+          arguments:
+            combination_of_columns: [ano, mes]
       - not_null_proportion_multiple_columns:
-          at_least: 0.50
+          arguments:
+            at_least: 0.50
     columns:
       - name: ano
         description: Ano
@@ -30,9 +32,11 @@ models:
       serviços na cesta de inflação do IBGE (a partir de janeiro/2020)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_categoria]
+          arguments:
+            combination_of_columns: [ano, mes, id_categoria]
       - not_null_proportion_multiple_columns:
-          at_least: 0.50
+          arguments:
+            at_least: 0.50
     columns:
       - name: ano
         description: Ano
@@ -56,9 +60,11 @@ models:
       é realizada (a partir de janeiro/2020)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_categoria, id_municipio]
+          arguments:
+            combination_of_columns: [ano, mes, id_categoria, id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.50
+          arguments:
+            at_least: 0.50
     columns:
       - name: ano
         description: Ano
@@ -68,14 +74,16 @@ models:
         description: ID do Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_categoria
         description: Código identificador grupo para criação de estrutura hierárquica
       - name: categoria
@@ -94,13 +102,15 @@ models:
       onde a pesquisa é realizada (a partir de janeiro/2020)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - regiao_metropolitana
-            - id_categoria
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - regiao_metropolitana
+              - id_categoria
       - not_null_proportion_multiple_columns:
-          at_least: 0.50
+          arguments:
+            at_least: 0.50
     columns:
       - name: ano
         description: Ano
@@ -112,8 +122,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_categoria
         description: Código identificador grupo para criação de estrutura hierárquica
       - name: categoria

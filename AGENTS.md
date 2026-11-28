@@ -17,7 +17,7 @@ The primary datalake target is **Google BigQuery**, accessed via the `basedosdad
 - Install dependencies: `uv sync`
 - Install pre-commit hooks: `uv run pre-commit install --install-hooks`
 - Install dbt packages: `uv run dbt deps`
-- dbt version: `dbt-core==1.5.6` with `dbt-bigquery==1.5.9`
+- dbt version: `dbt` 2.x (PyPI package `dbt`, Rust engine with the BigQuery adapter built in; replaces `dbt-core` + `dbt-bigquery`)
 - Dockerfile: the production runtime is defined in `Dockerfile`. It installs system dependencies. When debugging missing system libraries, check the Dockerfile first — native dependencies must be added there, not in `pyproject.toml`.
 
 <!-- Add env vars description? -->

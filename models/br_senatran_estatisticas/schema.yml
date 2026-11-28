@@ -5,20 +5,23 @@ models:
     description: Frota de veículos por município e tipo
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_municipio, tipo_veiculo]
+          arguments:
+            combination_of_columns: [ano, mes, id_municipio, tipo_veiculo]
           config:
             where: __most_recent_year_month__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # config:
-            # where: __most_recent_year_month__
+          arguments:
+            at_least: 0.05
+            # config:
+              # where: __most_recent_year_month__
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: ano
               config:
                 where: __most_recent_year_month__
       - name: mes
@@ -27,16 +30,18 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
               config:
                 where: __most_recent_year_month__
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
               config:
                 where: __most_recent_year_month__
       - name: tipo_veiculo
@@ -47,13 +52,15 @@ models:
     description: Frota de veículos por Unidade da Federação (UF) e tipo
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, sigla_uf, tipo_veiculo]
+          arguments:
+            combination_of_columns: [ano, mes, sigla_uf, tipo_veiculo]
           config:
             where: __most_recent_year_month__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # config:
-            # where: __most_recent_year_month__
+          arguments:
+            at_least: 0.05
+            # config:
+              # where: __most_recent_year_month__
     columns:
       - name: ano
         description: Ano
@@ -63,8 +70,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
               config:
                 where: __most_recent_year_month__
       - name: tipo_veiculo
@@ -77,11 +85,13 @@ models:
       a partir de 2013. Fonte: recorte D das estatísticas de frota da SENATRAN.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_municipio, combustivel]
+          arguments:
+            combination_of_columns: [ano, mes, id_municipio, combustivel]
           config:
             where: __most_recent_year_month__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
           config:
             where: __most_recent_year_month__
     columns:
@@ -95,8 +105,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
               config:
                 where: __most_recent_year_month__
       - name: id_municipio
@@ -104,8 +115,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
               config:
                 where: __most_recent_year_month__
       - name: combustivel
@@ -118,11 +130,13 @@ models:
       recorte C das estatísticas de frota da SENATRAN.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_municipio, cor]
+          arguments:
+            combination_of_columns: [ano, mes, id_municipio, cor]
           config:
             where: __most_recent_year_month__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
           config:
             where: __most_recent_year_month__
     columns:
@@ -136,8 +150,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
               config:
                 where: __most_recent_year_month__
       - name: id_municipio
@@ -145,8 +160,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
               config:
                 where: __most_recent_year_month__
       - name: cor
@@ -159,11 +175,13 @@ models:
       de 2013. Fonte: recorte E das estatísticas de frota da SENATRAN.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_municipio, potencia]
+          arguments:
+            combination_of_columns: [ano, mes, id_municipio, potencia]
           config:
             where: __most_recent_year_month__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
           config:
             where: __most_recent_year_month__
     columns:
@@ -177,8 +195,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
               config:
                 where: __most_recent_year_month__
       - name: id_municipio
@@ -186,8 +205,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
               config:
                 where: __most_recent_year_month__
       - name: potencia
@@ -201,11 +221,13 @@ models:
       de 2013. Fonte: recorte H das estatísticas de frota da SENATRAN.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_municipio, restricao]
+          arguments:
+            combination_of_columns: [ano, mes, id_municipio, restricao]
           config:
             where: __most_recent_year_month__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
           config:
             where: __most_recent_year_month__
     columns:
@@ -219,8 +241,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
               config:
                 where: __most_recent_year_month__
       - name: id_municipio
@@ -228,8 +251,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
               config:
                 where: __most_recent_year_month__
       - name: restricao
@@ -242,11 +266,13 @@ models:
       recorte A das estatísticas de frota da SENATRAN.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_municipio, cep]
+          arguments:
+            combination_of_columns: [ano, mes, id_municipio, cep]
           config:
             where: __most_recent_year_month__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
           config:
             where: __most_recent_year_month__
     columns:
@@ -260,8 +286,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
               config:
                 where: __most_recent_year_month__
       - name: id_municipio
@@ -269,8 +296,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
               config:
                 where: __most_recent_year_month__
       - name: cep
@@ -283,16 +311,18 @@ models:
       mensais a partir de 2015. Fonte: recorte F das estatísticas de frota da SENATRAN.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_municipio
-            - ano_modelo
-            - ano_fabricacao
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_municipio
+              - ano_modelo
+              - ano_fabricacao
           config:
             where: __most_recent_year_month__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
           config:
             where: __most_recent_year_month__
     columns:
@@ -306,8 +336,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
               config:
                 where: __most_recent_year_month__
       - name: id_municipio
@@ -315,8 +346,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
               config:
                 where: __most_recent_year_month__
       - name: ano_modelo
@@ -335,17 +367,19 @@ models:
       mensais a partir de 2013. Fonte: recorte G das estatísticas de frota da SENATRAN.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_municipio
-            - tipo_veiculo
-            - especie
-            - eixos
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_municipio
+              - tipo_veiculo
+              - especie
+              - eixos
           config:
             where: __most_recent_year_month__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
           config:
             where: __most_recent_year_month__
     columns:
@@ -359,8 +393,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
               config:
                 where: __most_recent_year_month__
       - name: id_municipio
@@ -368,8 +403,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
               config:
                 where: __most_recent_year_month__
       - name: tipo_veiculo

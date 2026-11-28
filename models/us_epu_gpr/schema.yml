@@ -10,37 +10,42 @@ models:
       cross-series and cross-country level comparisons are not meaningful.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - country_id
-            - index_family
-            - index_name
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - country_id
+              - index_family
+              - index_name
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: country_id
         description: >-
           ISO 3166-1 alpha-3 code of the country the series refers to; null for
           global or aggregate series
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: index_family
         description: 'Index family: epu (Economic Policy Uncertainty) or gpr (Geopolitical
           Risk)'
@@ -62,24 +67,28 @@ models:
       acts, threats), one row per date and index series.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [date, country_id, index_family, index_name]
+          arguments:
+            combination_of_columns: [date, country_id, index_family, index_name]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: day
         description: Reference day of the month, from 1 to 31
         tests: [not_null]
@@ -92,8 +101,9 @@ models:
           the global daily GPR series
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: index_family
         description: 'Index family: epu (Economic Policy Uncertainty) or gpr (Geopolitical
           Risk)'
@@ -110,7 +120,8 @@ models:
       index_name) to their human-readable labels.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
     columns:
       - name: id_tabela
         description: Slug of the us_epu_gpr table the dictionary entry describes

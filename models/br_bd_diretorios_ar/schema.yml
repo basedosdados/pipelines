@@ -9,9 +9,11 @@ models:
       Hogares y Viviendas 2022.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_jurisdiccion]
+          arguments:
+            combination_of_columns: [id_jurisdiccion]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_jurisdiccion
         description: >
@@ -39,9 +41,11 @@ models:
       Fuente: Códigos geográficos del INDEC 2022.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_departamento]
+          arguments:
+            combination_of_columns: [id_departamento]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_departamento
         description: >
@@ -54,8 +58,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_ar__jurisdiccion')
-              field: id_jurisdiccion
+              arguments:
+                to: ref('br_bd_diretorios_ar__jurisdiccion')
+                field: id_jurisdiccion
       - name: nombre
         description: >
           Nombre del departamento
@@ -71,12 +76,15 @@ models:
       geográficos del INDEC 2022.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_gobierno_local]
+          arguments:
+            combination_of_columns: [id_gobierno_local]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('br_bd_diretorios_ar__dicionario')
-          columns_covered_by_dictionary: [categoria]
+          arguments:
+            dictionary_model: ref('br_bd_diretorios_ar__dicionario')
+            columns_covered_by_dictionary: [categoria]
     columns:
       - name: id_gobierno_local
         description: >
@@ -89,8 +97,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_ar__jurisdiccion')
-              field: id_jurisdiccion
+              arguments:
+                to: ref('br_bd_diretorios_ar__jurisdiccion')
+                field: id_jurisdiccion
       - name: nombre
         description: >
           Nombre del gobierno local
@@ -111,9 +120,11 @@ models:
       localidades de los Códigos geográficos del INDEC 2022.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_aglomerado]
+          arguments:
+            combination_of_columns: [id_aglomerado]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_aglomerado
         description: >
@@ -131,12 +142,15 @@ models:
       del directorio. Fuente: Códigos geográficos del INDEC 2022.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_localidad]
+          arguments:
+            combination_of_columns: [id_localidad]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('br_bd_diretorios_ar__dicionario')
-          columns_covered_by_dictionary: [tipo]
+          arguments:
+            dictionary_model: ref('br_bd_diretorios_ar__dicionario')
+            columns_covered_by_dictionary: [tipo]
     columns:
       - name: id_localidad
         description: >
@@ -149,8 +163,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_ar__departamento')
-              field: id_departamento
+              arguments:
+                to: ref('br_bd_diretorios_ar__departamento')
+                field: id_departamento
       - name: id_jurisdiccion
         description: >
           Código de la jurisdicción a la que pertenece la localidad. Redundante
@@ -158,24 +173,27 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_ar__jurisdiccion')
-              field: id_jurisdiccion
+              arguments:
+                to: ref('br_bd_diretorios_ar__jurisdiccion')
+                field: id_jurisdiccion
       - name: id_gobierno_local
         description: >
           Código del gobierno local al que pertenece la localidad
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_ar__gobierno_local')
-              field: id_gobierno_local
+              arguments:
+                to: ref('br_bd_diretorios_ar__gobierno_local')
+                field: id_gobierno_local
       - name: id_aglomerado
         description: >
           Código del aglomerado al que pertenece la localidad
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_ar__aglomerado')
-              field: id_aglomerado
+              arguments:
+                to: ref('br_bd_diretorios_ar__aglomerado')
+                field: id_aglomerado
       - name: nombre
         description: >
           Nombre de la localidad censal. No es único dentro del departamento:
@@ -196,10 +214,12 @@ models:
       cuya fuente de verdad son las demás tablas de este directorio.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >

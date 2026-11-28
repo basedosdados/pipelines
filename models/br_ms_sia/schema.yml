@@ -9,28 +9,31 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
       - name: natureza_juridica_estabelecimento
@@ -69,10 +72,11 @@ models:
           (OCB)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cbo_2002')
-              field: cbo_2002.cbo_2002
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cbo_2002')
+                field: cbo_2002.cbo_2002
       - name: codigo_autorizacao_apac
         description: Código da Autorização de Procedimento Ambulatorial de Alta complexidade
           (APAC) e/ou custo ou número de autorização do Boletim de Produção Ambulatorial
@@ -88,20 +92,22 @@ models:
         description: Ano de processamento/movimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_processamento_procedimento
         description: Mês de processamento/movimento
       - name: ano_realizacao_procedimento
         description: Ano da realização do procedimento/competência
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_realizacao_procedimento
         description: Mês da realização do procedimento/competência
       - name: cid_principal_categoria
@@ -233,34 +239,38 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
       - name: id_estabelecimento_cnes_familia
@@ -277,18 +287,20 @@ models:
         description: Data de Início do Atendimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_termino_atendimento
         description: Data de Fim do Atendimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: permanencia_atendimento
         description: Permanência em Atendimento
       - name: motivo_saida_permanencia
@@ -297,58 +309,65 @@ models:
         description: Data da ocorrência no caso de alta, transferência ou óbito
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: ano_processamento
         description: Ano do processamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_processamento
         description: Mês do processamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: ano_atendimento
         description: Ano do atendimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_atendimento
         description: Mês do atendimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: data_nascimento_paciente
         description: Data de nascimento do paciente
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_municipio_residencia_paciente
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: origem_paciente
         description: Origem do paciente
       - name: nacionalidade_paciente
@@ -373,10 +392,11 @@ models:
           (BPA-I)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cid_10')
-              field: categoria
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cid_10')
+                field: categoria
       - name: cid_principal_subcategoria
         description: Identificador da subcategoria da Classificação Internacional
           de Doenças (CID10) principal da Autorização de Procedimento Ambulatorial
@@ -386,32 +406,35 @@ models:
           # Exceções conhecidas: C141 e Q350 são usados pelo DataSUS mas não estão
           # em br_bd_diretorios_brasil.cid_10 (verificado em 2026-09-25). 
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cid_10')
-              field: subcategoria
-              ignore_values: [C141, Q350]
-              proportion_allowed_failures: 0
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cid_10')
+                field: subcategoria
+                ignore_values: [C141, Q350]
+                proportion_allowed_failures: 0
       - name: cid_causas_associadas_categoria
         description: Identificador da categoria da Classificação Internacional de
           Doenças (CID10) causas associadas a Autorização de Procedimento Ambulatorial
           de Alta complexidade (APAC)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cid_10')
-              field: categoria
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cid_10')
+                field: categoria
       - name: cid_causas_associadas_subcategoria
         description: Identificador da subcategoria da Classificação Internacional
           de Doenças (CID10) causas associadas a Autorização de Procedimento Ambulatorial
           de Alta complexidade (APAC)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cid_10')
-              field: subcategoria
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cid_10')
+                field: subcategoria
       - name: tipo_droga
         description: Tipo de droga
       - name: destino_paciente

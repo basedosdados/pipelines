@@ -10,16 +10,18 @@ models:
       fonte mantém em paralelo uma série revista para 2019 a 2021
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - series
-            - state_abbreviation
-            - dimension
-            - dimension_value
-            - application_source
+          arguments:
+            combination_of_columns:
+              - year
+              - series
+              - state_abbreviation
+              - dimension
+              - dimension_value
+              - application_source
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [applicants, offers, offer_rate, acceptances]
+          arguments:
+            at_least: 0.05
+            ignore_values: [applicants, offers, offer_rate, acceptances]
     columns:
       - name: year
         description: >
@@ -59,21 +61,23 @@ models:
       a perturbação de entrada
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - state_abbreviation
-            - citizenship
-            - course_level_broad
-            - course_level_detailed
-            - gender
-            - attendance_mode
-            - attendance_type
-            - special_course
-            - field_of_education_primary
-            - field_of_education_secondary
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - state_abbreviation
+              - citizenship
+              - course_level_broad
+              - course_level_detailed
+              - gender
+              - attendance_mode
+              - attendance_type
+              - special_course
+              - field_of_education_primary
+              - field_of_education_secondary
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >
@@ -84,8 +88,9 @@ models:
           Instituição de ensino superior à qual os dados se referem
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: state_abbreviation
         description: >
           Sigla do estado ou território da instituição
@@ -128,14 +133,16 @@ models:
       mantidas
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_abbreviation
-            - equity_group
-            - census_basis
+          arguments:
+            combination_of_columns:
+              - year
+              - state_abbreviation
+              - equity_group
+              - census_basis
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [census_basis]
+          arguments:
+            at_least: 0.05
+            ignore_values: [census_basis]
     columns:
       - name: year
         description: >
@@ -161,17 +168,19 @@ models:
       organizacional. Pessoal casual efetivo é reportado com um ano de defasagem
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - state_abbreviation
-            - gender
-            - duties_classification
-            - function
-            - organisational_unit
-            - work_contract
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - state_abbreviation
+              - gender
+              - duties_classification
+              - function
+              - organisational_unit
+              - work_contract
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >
@@ -182,8 +191,9 @@ models:
           Instituição de ensino superior à qual os dados se referem
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: state_abbreviation
         description: >
           Sigla do estado ou território da instituição
@@ -218,15 +228,17 @@ models:
       entre si
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - state_abbreviation
-            - student_group
-            - rate_basis
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - state_abbreviation
+              - student_group
+              - rate_basis
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [attrition_rate, retention_rate, success_rate]
+          arguments:
+            at_least: 0.05
+            ignore_values: [attrition_rate, retention_rate, success_rate]
     columns:
       - name: year
         description: >
@@ -237,8 +249,9 @@ models:
           Instituição de ensino superior à qual os dados se referem
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: state_abbreviation
         description: >
           Sigla do estado ou território da instituição
@@ -263,22 +276,24 @@ models:
       seis e nove anos, desagregadas por características do estudante e por instituição
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - cohort_start_year
-            - cohort_end_year
-            - tracking_years
-            - institution_id
-            - state_abbreviation
-            - provider_group
-            - dimension
-            - dimension_value
+          arguments:
+            combination_of_columns:
+              - cohort_start_year
+              - cohort_end_year
+              - tracking_years
+              - institution_id
+              - state_abbreviation
+              - provider_group
+              - dimension
+              - dimension_value
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - completed_rate
-            - still_enrolled_rate
-            - re_enrolled_dropped_out_rate
-            - never_returned_rate
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - completed_rate
+              - still_enrolled_rate
+              - re_enrolled_dropped_out_rate
+              - never_returned_rate
     columns:
       - name: cohort_start_year
         description: >
@@ -295,8 +310,9 @@ models:
           Instituição de ensino superior à qual os dados se referem
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: state_abbreviation
         description: >
           Sigla do estado ou território da instituição
@@ -330,22 +346,24 @@ models:
       Valores sujeitos a perturbação de entrada
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - state_abbreviation
-            - citizenship
-            - commencing
-            - course_level_broad
-            - course_level_detailed
-            - gender
-            - attendance_mode
-            - attendance_type
-            - special_course
-            - field_of_education_primary
-            - field_of_education_secondary
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - state_abbreviation
+              - citizenship
+              - commencing
+              - course_level_broad
+              - course_level_detailed
+              - gender
+              - attendance_mode
+              - attendance_type
+              - special_course
+              - field_of_education_primary
+              - field_of_education_secondary
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >
@@ -356,8 +374,9 @@ models:
           Instituição de ensino superior à qual os dados se referem
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: state_abbreviation
         description: >
           Sigla do estado ou território da instituição
@@ -403,17 +422,19 @@ models:
       ASGS, cujas versões não são comparáveis entre si
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - state_abbreviation
-            - student_group
-            - equity_group
-            - equity_group_classification
-            - address_basis
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - state_abbreviation
+              - student_group
+              - equity_group
+              - equity_group_classification
+              - address_basis
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [students]
+          arguments:
+            at_least: 0.05
+            ignore_values: [students]
     columns:
       - name: year
         description: >
@@ -424,8 +445,9 @@ models:
           Instituição de ensino superior à qual os dados se referem
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: state_abbreviation
         description: >
           Sigla do estado ou território da instituição
@@ -455,27 +477,29 @@ models:
       além de contagens de ingressantes, matrículas e conclusões
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - state_abbreviation
-            - student_group
-            - equity_group
-            - address_basis
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - state_abbreviation
+              - student_group
+              - equity_group
+              - address_basis
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - commencing_students
-            - enrolments
-            - award_course_completions
-            - access_rate
-            - participation_rate
-            - participation_ratio
-            - retention_rate
-            - retention_ratio
-            - success_rate
-            - success_ratio
-            - attainment_rate
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - commencing_students
+              - enrolments
+              - award_course_completions
+              - access_rate
+              - participation_rate
+              - participation_ratio
+              - retention_rate
+              - retention_ratio
+              - success_rate
+              - success_ratio
+              - attainment_rate
     columns:
       - name: year
         description: >
@@ -486,8 +510,9 @@ models:
           Instituição de ensino superior à qual os dados se referem
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: state_abbreviation
         description: >
           Sigla do estado ou território da instituição
@@ -544,19 +569,21 @@ models:
       do estudante. Valores sujeitos a perturbação de entrada
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - state_abbreviation
-            - citizenship
-            - commencing
-            - course_level_broad
-            - course_level_detailed
-            - discipline
-            - gender
-            - liability_status
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - state_abbreviation
+              - citizenship
+              - commencing
+              - course_level_broad
+              - course_level_detailed
+              - discipline
+              - gender
+              - liability_status
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >
@@ -567,8 +594,9 @@ models:
           Instituição de ensino superior à qual os dados se referem
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: state_abbreviation
         description: >
           Sigla do estado ou território da instituição

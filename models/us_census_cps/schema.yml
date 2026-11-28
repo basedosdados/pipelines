@@ -19,37 +19,39 @@ models:
       publicados pelo CEPR.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - hhid
-            - hhid2
-            - hrsample
-            - hrsersuf
-            - hhnum
-            - lineno
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - hhid
+              - hhid2
+              - hrsample
+              - hrsersuf
+              - hhnum
+              - lineno
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - cow2
-            - unemdur
-            - jobloser
-            - jobleaver
-            - entrant
-            - certgov
-            - pdemp1
-            - pdemp2
-            - nmemp1
-            - nmemp2
-            - ind12
-            - occ11
-            - reason94
-            - absent79
-            - absent94
-            - abpaid
-            - unempt
-            - imphrs
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cow2
+              - unemdur
+              - jobloser
+              - jobleaver
+              - entrant
+              - certgov
+              - pdemp1
+              - pdemp2
+              - nmemp1
+              - nmemp2
+              - ind12
+              - occ11
+              - reason94
+              - absent79
+              - absent94
+              - abpaid
+              - unempt
+              - imphrs
     columns:
       - name: year
         description: >-
@@ -57,23 +59,26 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Mês
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_state
         description: >-
           Código FIPS do estado (2 dígitos, com zero à esquerda)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: id_county
         description: >-
           Código FIPS do condado (5 dígitos, com zeros à esquerda)
@@ -575,44 +580,46 @@ models:
       CPS mudaram; a duplicidade vem da fonte.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - hhid
-            - hhid2
-            - hrsample
-            - hrsersuf
-            - hhnum
-            - lineno
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - hhid
+              - hhid2
+              - hrsample
+              - hrsersuf
+              - hhnum
+              - lineno
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - famrel84
-            - cow2
-            - unemdur
-            - jobloser
-            - jobleaver
-            - entrant
-            - certgov
-            - pdemp1
-            - pdemp2
-            - nmemp1
-            - nmemp2
-            - ind70
-            - ind12
-            - docc70
-            - occ70
-            - occ11
-            - hourslwa
-            - reason79
-            - reason94
-            - absent79
-            - absent94
-            - abpaid
-            - uhours
-            - why3579
-            - unempt
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - famrel84
+              - cow2
+              - unemdur
+              - jobloser
+              - jobleaver
+              - entrant
+              - certgov
+              - pdemp1
+              - pdemp2
+              - nmemp1
+              - nmemp2
+              - ind70
+              - ind12
+              - docc70
+              - occ70
+              - occ11
+              - hourslwa
+              - reason79
+              - reason94
+              - absent79
+              - absent94
+              - abpaid
+              - uhours
+              - why3579
+              - unempt
     columns:
       - name: year
         description: >-
@@ -620,23 +627,26 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Mês
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_state
         description: >-
           Código FIPS do estado (2 dígitos, com zero à esquerda)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: id_county
         description: >-
           Código FIPS do condado (5 dígitos, com zeros à esquerda)
@@ -1072,79 +1082,81 @@ models:
       (research = 0) e a de 3/8 (research = 1), que não se sobrepõem.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, hhseq, pppos, perno]
+          arguments:
+            combination_of_columns: [year, hhseq, pppos, perno]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - id
-            - wgtalt
-            - fmwgtalt
-            - hhwgtalt
-            - ethhisp03
-            - hhrel8088
-            - relhdh8088
-            - famrel8088
-            - chspval
-            - chspyn
-            - firmsz89
-            - lkwrk_wk
-            - indly2d_80
-            - indly2d_83
-            - ind2d_80
-            - ind2d_83
-            - ind2d_89
-            - indly3d_80
-            - indly3d_83
-            - indly3d_92
-            - indly3d_03
-            - indly3d_13
-            - ind3d_80
-            - ind3d_83
-            - ind3d_92
-            - ind3d_03
-            - ind3d_13
-            - occ2d_80
-            - occ2d_83
-            - occ2d_89
-            - occly2d_80
-            - occly2d_83
-            - occ3d_80
-            - occ3d_83
-            - occ3d_92
-            - occ3d_95
-            - occ3d_03
-            - occ3d_11
-            - occly3d_80
-            - occly3d_83
-            - occly3d_92
-            - occly3d_95
-            - occly3d_03
-            - occly3d_11
-            - manag83
-            - manag89
-            - managly83
-            - payabslw
-            - incp_ssres2
-            - incp_ssires1
-            - incp_ssires2
-            - incp_comp
-            - incp_comp_tc
-            - incp_divo
-            - incf_ss_tc
-            - incf_comp
-            - incf_comp_tc
-            - incf_divo
-            - incf_divo_tc
-            - rincp_comp
-            - rincp_divo
-            - rincf_comp
-            - rincf_divo
-            - ccs
-            - ccshh
-            - ccshh_num
-            - pvcrsf
-            - pvratio_sf
-            - mig5_flag
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - id
+              - wgtalt
+              - fmwgtalt
+              - hhwgtalt
+              - ethhisp03
+              - hhrel8088
+              - relhdh8088
+              - famrel8088
+              - chspval
+              - chspyn
+              - firmsz89
+              - lkwrk_wk
+              - indly2d_80
+              - indly2d_83
+              - ind2d_80
+              - ind2d_83
+              - ind2d_89
+              - indly3d_80
+              - indly3d_83
+              - indly3d_92
+              - indly3d_03
+              - indly3d_13
+              - ind3d_80
+              - ind3d_83
+              - ind3d_92
+              - ind3d_03
+              - ind3d_13
+              - occ2d_80
+              - occ2d_83
+              - occ2d_89
+              - occly2d_80
+              - occly2d_83
+              - occ3d_80
+              - occ3d_83
+              - occ3d_92
+              - occ3d_95
+              - occ3d_03
+              - occ3d_11
+              - occly3d_80
+              - occly3d_83
+              - occly3d_92
+              - occly3d_95
+              - occly3d_03
+              - occly3d_11
+              - manag83
+              - manag89
+              - managly83
+              - payabslw
+              - incp_ssres2
+              - incp_ssires1
+              - incp_ssires2
+              - incp_comp
+              - incp_comp_tc
+              - incp_divo
+              - incf_ss_tc
+              - incf_comp
+              - incf_comp_tc
+              - incf_divo
+              - incf_divo_tc
+              - rincp_comp
+              - rincp_divo
+              - rincf_comp
+              - rincf_divo
+              - ccs
+              - ccshh
+              - ccshh_num
+              - pvcrsf
+              - pvratio_sf
+              - mig5_flag
     columns:
       - name: year
         description: >-
@@ -1152,23 +1164,26 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Mês
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_state
         description: >-
           Código FIPS do estado (2 dígitos, com zero à esquerda)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: mis
         description: >-
           Mês na amostra
@@ -2617,13 +2632,15 @@ models:
       com sua cobertura temporal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >-

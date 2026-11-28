@@ -5,7 +5,8 @@ models:
     description: Apresenta o desmatamento dos municipios a partir do ano 2000
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_municipio, bioma]
+          arguments:
+            combination_of_columns: [ano, id_municipio, bioma]
     columns:
       - name: ano
         description: Ano
@@ -13,8 +14,9 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: bioma
         description: Bioma
       - name: area_total

@@ -19,7 +19,8 @@ models:
         description: Sigla do País - ISO2
         tests:
           - unique:
-              tags: [mundo]
+              config:
+                tags: [mundo]
       - name: sigla_pnud
         description: Sigla do País - PNUD
       - name: sigla_cow
@@ -44,10 +45,13 @@ models:
       código numérico para uma dada mercadoria.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [mundo]
-          combination_of_columns: [id_ncm]
+          config:
+            tags: [mundo]
+          arguments:
+            combination_of_columns: [id_ncm]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: id_ncm
         description: Identificador da Nomenclatura Comum do Mercosul (NCM)
@@ -58,9 +62,11 @@ models:
           com o id_ncm
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_comercio_internacional__sistema_harmonizado')
-              field: id_sh6
-              ignore_values: ['811261', '382739', '810939', '970531', '854921', '293337']
+              arguments:
+                to: ref('br_bd_diretorios_comercio_internacional__sistema_harmonizado')
+                field: id_sh6
+                ignore_values: ['811261', '382739', '810939', '970531', '854921',
+                  '293337']
       - name: id_ppe
         description: Identificador da Pauta de Produtos Exportados (PPE) do id_ncm
       - name: id_ppi
@@ -92,10 +98,13 @@ models:
       além de siglas e os nomes.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [mundo]
-          combination_of_columns: [sigla]
+          config:
+            tags: [mundo]
+          arguments:
+            combination_of_columns: [sigla]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: sigla
         description: Sigla
@@ -112,10 +121,13 @@ models:
       correspondente. Títulos disponíveis apenas em inglês na fonte.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [mundo]
-          combination_of_columns: [id_isco_08]
+          config:
+            tags: [mundo]
+          arguments:
+            combination_of_columns: [id_isco_08]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_isco_08
         description: Código ISCO-08 (1 a 4 dígitos, conforme o nível)
@@ -145,10 +157,13 @@ models:
       disponíveis apenas em inglês na fonte.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [mundo]
-          combination_of_columns: [id_isic_4]
+          config:
+            tags: [mundo]
+          arguments:
+            combination_of_columns: [id_isic_4]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_isic_4
         description: Código ISIC Rev.4 (letra para seção, 2 a 4 dígitos para os demais

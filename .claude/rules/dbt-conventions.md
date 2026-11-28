@@ -4,7 +4,7 @@ Reference for all agents that write or run DBT models for Data Basis.
 
 ## Environment
 
-- dbt-core `1.5.6` with `dbt-bigquery 1.5.9`
+- dbt `2.x` (PyPI package `dbt`, Rust engine; the BigQuery adapter is built in — no `dbt-bigquery`)
 - Python `>=3.10,<3.11`; run via `uv run dbt ...` inside the `pipelines/` root.
 - Default target: `dev` (reads/writes `basedosdados-dev`). Never specify `--target dev` explicitly — it is the default.
 
@@ -78,9 +78,11 @@ models:
       description or any description that may contain a colon>
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [<partition_col>, <primary_key_col>]
+          arguments:
+            combination_of_columns: [<partition_col>, <primary_key_col>]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: <col>
         description: <description in Portuguese>
@@ -89,11 +91,20 @@ models:
         description: ...
         tests:
           - relationships:
-              to: ref('<directory_table>')
-              field: <field>
+              arguments:
+                to: ref('<directory_table>')
+                field: <field>
 ```
 
 **YAML rule:** Always use `>` block scalar for descriptions — bare scalars with `:` in continuation lines break YAML parsing.
+
+**Test arguments go under `arguments:`** (dbt v2). A generic test's own inputs
+(`to`, `field`, `combination_of_columns`, `at_least`, `ignore_values`, …) nest
+under `arguments:`; test configs (`where`, `severity`, `tags`) nest under
+`config:`. Anything left at the test's top level is a parse error in dbt v2, and
+one error fails `dbt parse` for the **whole project** — every flow, not just
+yours. Same for a misspelled macro or test name: v2 resolves them at parse time.
+Run `uv run dbt parse` before committing; it does not touch the warehouse.
 
 ## Standard tests
 
@@ -110,9 +121,10 @@ Columns that are legitimately empty use `ignore_values` in the proportion test:
 
 ```yaml
 - not_null_proportion_multiple_columns:
-    at_least: 0.05
-    ignore_values:
-      - column_that_is_legitimately_empty
+    arguments:
+      at_least: 0.05
+      ignore_values:
+        - column_that_is_legitimately_empty
 ```
 
 ## Custom test for relaxed uniqueness
@@ -121,15 +133,17 @@ When a small proportion of duplicate keys is unavoidable:
 
 ```yaml
 - custom_unique_combinations_of_columns:
-    combination_of_columns: [col_a, col_b]
-    proportion_allowed_failures: 0.05
+    arguments:
+      combination_of_columns: [col_a, col_b]
+      proportion_allowed_failures: 0.05
 ```
 
 Always document the exception in the model description.
 
 ## Incremental tests (large tables)
 
-Scope tests to the most recent rows using `where`:
+Scope tests to the most recent rows using `where` in the **test's** `config:`
+(a `where` in a column's `config:` is not a test config and does nothing):
 
 | Keyword | Columns used |
 |---------|-------------|

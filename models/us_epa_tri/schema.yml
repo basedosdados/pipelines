@@ -11,15 +11,17 @@ models:
       estão na tabela form, porque a EPA os atribuiu por submissão até 2005.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, tri_facility_id]
+          arguments:
+            combination_of_columns: [year, tri_facility_id]
           config:
             where: __most_recent_year_en__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Legitimately sparse (measured on the full history):
-          ignore_values:
-            - bia_code  # only facilities on tribal land
-            - tribe_name  # only facilities on tribal land
+          arguments:
+            at_least: 0.05
+            # Legitimately sparse (measured on the full history):
+            ignore_values:
+              - bia_code  # only facilities on tribal land
+              - tribe_name  # only facilities on tribal land
     columns:
       - name: year
         description: >
@@ -27,8 +29,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tri_facility_id
         description: >
           Identificador TRI da instalação (TRIFID), 15 caracteres; identifica uma
@@ -52,9 +55,10 @@ models:
           Código FIPS do condado (5 dígitos: estado + condado) da instalação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
+                proportion_allowed_failures: 0.02
               config:
                 where: county_id is not null
       - name: county_name
@@ -65,8 +69,9 @@ models:
           Sigla postal de duas letras do estado da instalação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
       - name: zip_code
         description: >
           Código postal (ZIP) da instalação, 5 ou 9 dígitos
@@ -117,14 +122,17 @@ models:
       longo do tempo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, tri_chemical_id]
+          arguments:
+            combination_of_columns: [year, tri_chemical_id]
           config:
             where: __most_recent_year_en__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [classification]
-          dictionary_model: ref('us_epa_tri__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [classification]
+            dictionary_model: ref('us_epa_tri__dicionario')
     columns:
       - name: year
         description: >
@@ -132,8 +140,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tri_chemical_id
         description: >
           Identificador TRI do produto químico ou categoria de compostos: número CAS
@@ -192,24 +201,27 @@ models:
       está na tabela release.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, document_control_number]
+          arguments:
+            combination_of_columns: [year, document_control_number]
           config:
             where: __most_recent_year_en__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Legitimately sparse (measured on the full history):
-          ignore_values:
-            - naics_3  # secondary NAICS codes
-            - naics_4  # secondary NAICS codes
-            - naics_5  # secondary NAICS codes
-            - naics_6  # secondary NAICS codes
-            - sic_3  # secondary SIC codes, RY 1987-2005 only
-            - sic_4  # secondary SIC codes, RY 1987-2005 only
-            - sic_5  # secondary SIC codes, RY 1987-2005 only
-            - sic_6  # secondary SIC codes, RY 1987-2005 only
+          arguments:
+            at_least: 0.05
+            # Legitimately sparse (measured on the full history):
+            ignore_values:
+              - naics_3  # secondary NAICS codes
+              - naics_4  # secondary NAICS codes
+              - naics_5  # secondary NAICS codes
+              - naics_6  # secondary NAICS codes
+              - sic_3  # secondary SIC codes, RY 1987-2005 only
+              - sic_4  # secondary SIC codes, RY 1987-2005 only
+              - sic_5  # secondary SIC codes, RY 1987-2005 only
+              - sic_6  # secondary SIC codes, RY 1987-2005 only
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [form_type]
-          dictionary_model: ref('us_epa_tri__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [form_type]
+            dictionary_model: ref('us_epa_tri__dicionario')
     columns:
       - name: year
         description: >
@@ -217,8 +229,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tri_facility_id
         description: >
           Identificador TRI da instalação (TRIFID), 15 caracteres; identifica uma
@@ -237,8 +250,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_epa_tri__chemical')
-              field: tri_chemical_id
+              arguments:
+                to: ref('us_epa_tri__chemical')
+                field: tri_chemical_id
       - name: chemical_name
         description: >
           Nome do produto químico conforme informado no formulário (ou nome genérico,
@@ -269,9 +283,10 @@ models:
           da instalação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__sic')
-              field: id_sic
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__sic')
+                field: id_sic
+                proportion_allowed_failures: 0.02
               config:
                 where: primary_sic is not null
       - name: sic_2
@@ -300,33 +315,38 @@ models:
           seis dígitos, a principal atividade da instalação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_2002')
-              field: id_naics
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2002')
+                field: id_naics
+                proportion_allowed_failures: 0.02
               config:
                 where: naics_version = '2002' and primary_naics is not null
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_2007')
-              field: id_naics
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2007')
+                field: id_naics
+                proportion_allowed_failures: 0.02
               config:
                 where: naics_version = '2007' and primary_naics is not null
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_2012')
-              field: id_naics
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2012')
+                field: id_naics
+                proportion_allowed_failures: 0.02
               config:
                 where: naics_version = '2012' and primary_naics is not null
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_2017')
-              field: id_naics
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2017')
+                field: id_naics
+                proportion_allowed_failures: 0.02
               config:
                 where: naics_version = '2017' and primary_naics is not null
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_2022')
-              field: id_naics
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2022')
+                field: id_naics
+                proportion_allowed_failures: 0.02
               config:
                 where: naics_version = '2022' and primary_naics is not null
       - name: naics_2
@@ -453,20 +473,23 @@ models:
       armazenadas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - document_control_number
-            - release_category
+          arguments:
+            combination_of_columns:
+              - year
+              - document_control_number
+              - release_category
           config:
             where: __most_recent_year_en__
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Legitimately sparse (measured on the full history):
-          ignore_values:
-            - quantity_grams  # dioxin and dioxin-like compounds only
+          arguments:
+            at_least: 0.05
+            # Legitimately sparse (measured on the full history):
+            ignore_values:
+              - quantity_grams  # dioxin and dioxin-like compounds only
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [management_category, release_category]
-          dictionary_model: ref('us_epa_tri__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [management_category, release_category]
+            dictionary_model: ref('us_epa_tri__dicionario')
     columns:
       - name: year
         description: >
@@ -474,8 +497,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tri_facility_id
         description: >
           Identificador TRI da instalação (TRIFID), 15 caracteres; identifica uma
@@ -494,8 +518,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_epa_tri__chemical')
-              field: tri_chemical_id
+              arguments:
+                to: ref('us_epa_tri__chemical')
+                field: tri_chemical_id
       - name: management_category
         description: >
           Grupo de gestão da quantidade: liberação no local, liberação fora do local
@@ -523,9 +548,11 @@ models:
       tipo de formulário e classificação do produto químico.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >

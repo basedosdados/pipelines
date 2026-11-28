@@ -10,10 +10,12 @@ models:
       inicial do contrato.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_marche]
+          arguments:
+            combination_of_columns: [id_marche]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [montant_anomalie, montant_anomalie_raisons]
+          arguments:
+            at_least: 0.05
+            ignore_values: [montant_anomalie, montant_anomalie_raisons]
     columns:
       - name: ano
         description: >
@@ -21,16 +23,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: >
           Mês de notificação da versão inicial do contrato
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_marche
         description: >
           Identificador único do contrato na DECP
@@ -62,28 +66,31 @@ models:
           Código INSEE da comuna do comprador
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_fr__commune')
-              field: id_comuna
-              ignore_values: ['']
-              proportion_allowed_failures: 0.01
+              arguments:
+                to: ref('br_bd_diretorios_fr__commune')
+                field: id_comuna
+                ignore_values: ['']
+                proportion_allowed_failures: 0.01
       - name: code_departement_acheteur
         description: >
           Código do departamento do comprador
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_fr__departement')
-              field: id_departamento
-              ignore_values: ['']
-              proportion_allowed_failures: 0.01
+              arguments:
+                to: ref('br_bd_diretorios_fr__departement')
+                field: id_departamento
+                ignore_values: ['']
+                proportion_allowed_failures: 0.01
       - name: code_region_acheteur
         description: >
           Código da região do comprador
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_fr__region')
-              field: id_regiao
-              ignore_values: ['']
-              proportion_allowed_failures: 0.01
+              arguments:
+                to: ref('br_bd_diretorios_fr__region')
+                field: id_regiao
+                ignore_values: ['']
+                proportion_allowed_failures: 0.01
       - name: geometria_acheteur
         description: >
           Localização geográfica do comprador
@@ -187,10 +194,12 @@ models:
       Uma linha por contrato e versão.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_marche, id_modification]
+          arguments:
+            combination_of_columns: [id_marche, id_modification]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [montant_anomalie, montant_anomalie_raisons]
+          arguments:
+            at_least: 0.05
+            ignore_values: [montant_anomalie, montant_anomalie_raisons]
     columns:
       - name: ano
         description: >
@@ -198,24 +207,27 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: >
           Mês de notificação da versão inicial do contrato
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_marche
         description: >
           Identificador único do contrato na DECP
         tests:
           - not_null
           - relationships:
-              to: ref('fr_colibre_decp__marche')
-              field: id_marche
+              arguments:
+                to: ref('fr_colibre_decp__marche')
+                field: id_marche
       - name: id_modification
         description: >
           Número sequencial da versão do contrato; 0 corresponde à atribuição inicial
@@ -250,10 +262,12 @@ models:
       e contratado; um contrato pode ter vários contratados.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [id_marche, id_modification, id_titulaire]
-          proportion_allowed_failures: 0.01
+          arguments:
+            combination_of_columns: [id_marche, id_modification, id_titulaire]
+            proportion_allowed_failures: 0.01
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -261,24 +275,27 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: >
           Mês de notificação da versão inicial do contrato
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_marche
         description: >
           Identificador único do contrato na DECP
         tests:
           - not_null
           - relationships:
-              to: ref('fr_colibre_decp__marche')
-              field: id_marche
+              arguments:
+                to: ref('fr_colibre_decp__marche')
+                field: id_marche
       - name: id_modification
         description: >
           Número sequencial da versão do contrato; 0 corresponde à atribuição inicial
@@ -306,37 +323,41 @@ models:
           Código da atividade principal (NAF rev. 2) do estabelecimento contratado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_fr__naf_rev2')
-              field: naf_rev2.naf_rev2
-              ignore_values: ['']
-              proportion_allowed_failures: 0.01
+              arguments:
+                to: ref('br_bd_diretorios_fr__naf_rev2')
+                field: naf_rev2.naf_rev2
+                ignore_values: ['']
+                proportion_allowed_failures: 0.01
       - name: code_commune_titulaire
         description: >
           Código INSEE da comuna do contratado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_fr__commune')
-              field: id_comuna
-              ignore_values: ['']
-              proportion_allowed_failures: 0.01
+              arguments:
+                to: ref('br_bd_diretorios_fr__commune')
+                field: id_comuna
+                ignore_values: ['']
+                proportion_allowed_failures: 0.01
       - name: code_departement_titulaire
         description: >
           Código do departamento do contratado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_fr__departement')
-              field: id_departamento
-              ignore_values: ['']
-              proportion_allowed_failures: 0.01
+              arguments:
+                to: ref('br_bd_diretorios_fr__departement')
+                field: id_departamento
+                ignore_values: ['']
+                proportion_allowed_failures: 0.01
       - name: code_region_titulaire
         description: >
           Código da região do contratado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_fr__region')
-              field: id_regiao
-              ignore_values: ['']
-              proportion_allowed_failures: 0.01
+              arguments:
+                to: ref('br_bd_diretorios_fr__region')
+                field: id_regiao
+                ignore_values: ['']
+                proportion_allowed_failures: 0.01
       - name: geometria_titulaire
         description: >
           Localização geográfica do contratado

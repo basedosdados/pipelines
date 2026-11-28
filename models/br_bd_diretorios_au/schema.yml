@@ -7,8 +7,10 @@ models:
       superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_state]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_state]
     columns:
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
@@ -27,8 +29,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa1]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa1]
     columns:
       - name: id_sa1
         description: Código da Statistical Area Level 1 (SA1), 11 dígitos
@@ -37,40 +41,45 @@ models:
         description: Código da Statistical Area Level 2 (SA2)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa2_2021')
-              field: id_sa2
+              arguments:
+                to: ref('br_bd_diretorios_au__sa2_2021')
+                field: id_sa2
       - name: name_sa2
         description: Nome da Statistical Area Level 2 (SA2)
       - name: id_sa3
         description: Código da Statistical Area Level 3 (SA3)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa3_2021')
-              field: id_sa3
+              arguments:
+                to: ref('br_bd_diretorios_au__sa3_2021')
+                field: id_sa3
       - name: name_sa3
         description: Nome da Statistical Area Level 3 (SA3)
       - name: id_sa4
         description: Código da Statistical Area Level 4 (SA4)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa4_2021')
-              field: id_sa4
+              arguments:
+                to: ref('br_bd_diretorios_au__sa4_2021')
+                field: id_sa4
       - name: name_sa4
         description: Nome da Statistical Area Level 4 (SA4)
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2021')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2021')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -84,8 +93,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa2]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa2]
     columns:
       - name: id_sa2
         description: Código da Statistical Area Level 2 (SA2), 9 dígitos
@@ -96,32 +107,36 @@ models:
         description: Código da Statistical Area Level 3 (SA3)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa3_2021')
-              field: id_sa3
+              arguments:
+                to: ref('br_bd_diretorios_au__sa3_2021')
+                field: id_sa3
       - name: name_sa3
         description: Nome da Statistical Area Level 3 (SA3)
       - name: id_sa4
         description: Código da Statistical Area Level 4 (SA4)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa4_2021')
-              field: id_sa4
+              arguments:
+                to: ref('br_bd_diretorios_au__sa4_2021')
+                field: id_sa4
       - name: name_sa4
         description: Nome da Statistical Area Level 4 (SA4)
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2021')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2021')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -135,8 +150,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa3]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa3]
     columns:
       - name: id_sa3
         description: Código da Statistical Area Level 3 (SA3), 5 dígitos
@@ -147,24 +164,27 @@ models:
         description: Código da Statistical Area Level 4 (SA4)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa4_2021')
-              field: id_sa4
+              arguments:
+                to: ref('br_bd_diretorios_au__sa4_2021')
+                field: id_sa4
       - name: name_sa4
         description: Nome da Statistical Area Level 4 (SA4)
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2021')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2021')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -178,8 +198,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa4]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa4]
     columns:
       - name: id_sa4
         description: Código da Statistical Area Level 4 (SA4), 3 dígitos
@@ -190,16 +212,18 @@ models:
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2021')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2021')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -213,8 +237,10 @@ models:
       edição de 2021 do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_gccsa]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_gccsa]
     columns:
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
@@ -225,8 +251,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -240,8 +267,10 @@ models:
       ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_lga]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_lga]
     columns:
       - name: id_lga
         description: Código da Local Government Area (LGA), 5 dígitos
@@ -252,8 +281,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -267,8 +297,10 @@ models:
       código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_postal_area]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_postal_area]
     columns:
       - name: id_postal_area
         description: Código da área postal (POA), 4 dígitos
@@ -284,8 +316,10 @@ models:
       com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_suburb]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_suburb]
     columns:
       - name: id_suburb
         description: Código do subúrbio ou localidade (SAL)
@@ -296,8 +330,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -311,8 +346,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_commonwealth_electoral_division]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_commonwealth_electoral_division]
     columns:
       - name: id_commonwealth_electoral_division
         description: Código da divisão eleitoral federal (CED)
@@ -323,8 +360,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -338,8 +376,10 @@ models:
       2021 do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_state_electoral_division]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_state_electoral_division]
     columns:
       - name: id_state_electoral_division
         description: Código da divisão eleitoral estadual (SED)
@@ -350,8 +390,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -365,8 +406,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa1]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa1]
     columns:
       - name: id_sa1
         description: Código da Statistical Area Level 1 (SA1), 11 dígitos
@@ -378,40 +421,45 @@ models:
         description: Código da Statistical Area Level 2 (SA2)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa2_2016')
-              field: id_sa2
+              arguments:
+                to: ref('br_bd_diretorios_au__sa2_2016')
+                field: id_sa2
       - name: name_sa2
         description: Nome da Statistical Area Level 2 (SA2)
       - name: id_sa3
         description: Código da Statistical Area Level 3 (SA3)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa3_2016')
-              field: id_sa3
+              arguments:
+                to: ref('br_bd_diretorios_au__sa3_2016')
+                field: id_sa3
       - name: name_sa3
         description: Nome da Statistical Area Level 3 (SA3)
       - name: id_sa4
         description: Código da Statistical Area Level 4 (SA4)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa4_2016')
-              field: id_sa4
+              arguments:
+                to: ref('br_bd_diretorios_au__sa4_2016')
+                field: id_sa4
       - name: name_sa4
         description: Nome da Statistical Area Level 4 (SA4)
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2016')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2016')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -425,8 +473,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa2]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa2]
     columns:
       - name: id_sa2
         description: Código da Statistical Area Level 2 (SA2), 9 dígitos
@@ -440,32 +490,36 @@ models:
         description: Código da Statistical Area Level 3 (SA3)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa3_2016')
-              field: id_sa3
+              arguments:
+                to: ref('br_bd_diretorios_au__sa3_2016')
+                field: id_sa3
       - name: name_sa3
         description: Nome da Statistical Area Level 3 (SA3)
       - name: id_sa4
         description: Código da Statistical Area Level 4 (SA4)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa4_2016')
-              field: id_sa4
+              arguments:
+                to: ref('br_bd_diretorios_au__sa4_2016')
+                field: id_sa4
       - name: name_sa4
         description: Nome da Statistical Area Level 4 (SA4)
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2016')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2016')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -479,8 +533,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa3]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa3]
     columns:
       - name: id_sa3
         description: Código da Statistical Area Level 3 (SA3), 5 dígitos
@@ -491,24 +547,27 @@ models:
         description: Código da Statistical Area Level 4 (SA4)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa4_2016')
-              field: id_sa4
+              arguments:
+                to: ref('br_bd_diretorios_au__sa4_2016')
+                field: id_sa4
       - name: name_sa4
         description: Nome da Statistical Area Level 4 (SA4)
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2016')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2016')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -522,8 +581,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa4]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa4]
     columns:
       - name: id_sa4
         description: Código da Statistical Area Level 4 (SA4), 3 dígitos
@@ -534,16 +595,18 @@ models:
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2016')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2016')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -557,8 +620,10 @@ models:
       edição de 2016 do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_gccsa]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_gccsa]
     columns:
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
@@ -569,8 +634,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -584,8 +650,10 @@ models:
       ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_lga]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_lga]
     columns:
       - name: id_lga
         description: Código da Local Government Area (LGA), 5 dígitos
@@ -596,8 +664,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -611,8 +680,10 @@ models:
       código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_postal_area]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_postal_area]
     columns:
       - name: id_postal_area
         description: Código da área postal (POA), 4 dígitos
@@ -628,8 +699,10 @@ models:
       com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_suburb]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_suburb]
     columns:
       - name: id_suburb
         description: Código do subúrbio ou localidade (SAL)
@@ -640,8 +713,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -655,8 +729,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_commonwealth_electoral_division]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_commonwealth_electoral_division]
     columns:
       - name: id_commonwealth_electoral_division
         description: Código da divisão eleitoral federal (CED)
@@ -667,8 +743,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -682,8 +759,10 @@ models:
       2016 do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_state_electoral_division]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_state_electoral_division]
     columns:
       - name: id_state_electoral_division
         description: Código da divisão eleitoral estadual (SED)
@@ -694,8 +773,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -709,8 +789,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa1]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa1]
     columns:
       - name: id_sa1
         description: Código da Statistical Area Level 1 (SA1), 11 dígitos
@@ -722,40 +804,45 @@ models:
         description: Código da Statistical Area Level 2 (SA2)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa2_2011')
-              field: id_sa2
+              arguments:
+                to: ref('br_bd_diretorios_au__sa2_2011')
+                field: id_sa2
       - name: name_sa2
         description: Nome da Statistical Area Level 2 (SA2)
       - name: id_sa3
         description: Código da Statistical Area Level 3 (SA3)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa3_2011')
-              field: id_sa3
+              arguments:
+                to: ref('br_bd_diretorios_au__sa3_2011')
+                field: id_sa3
       - name: name_sa3
         description: Nome da Statistical Area Level 3 (SA3)
       - name: id_sa4
         description: Código da Statistical Area Level 4 (SA4)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa4_2011')
-              field: id_sa4
+              arguments:
+                to: ref('br_bd_diretorios_au__sa4_2011')
+                field: id_sa4
       - name: name_sa4
         description: Nome da Statistical Area Level 4 (SA4)
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2011')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2011')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -769,8 +856,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa2]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa2]
     columns:
       - name: id_sa2
         description: Código da Statistical Area Level 2 (SA2), 9 dígitos
@@ -784,32 +873,36 @@ models:
         description: Código da Statistical Area Level 3 (SA3)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa3_2011')
-              field: id_sa3
+              arguments:
+                to: ref('br_bd_diretorios_au__sa3_2011')
+                field: id_sa3
       - name: name_sa3
         description: Nome da Statistical Area Level 3 (SA3)
       - name: id_sa4
         description: Código da Statistical Area Level 4 (SA4)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa4_2011')
-              field: id_sa4
+              arguments:
+                to: ref('br_bd_diretorios_au__sa4_2011')
+                field: id_sa4
       - name: name_sa4
         description: Nome da Statistical Area Level 4 (SA4)
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2011')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2011')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -823,8 +916,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa3]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa3]
     columns:
       - name: id_sa3
         description: Código da Statistical Area Level 3 (SA3), 5 dígitos
@@ -835,24 +930,27 @@ models:
         description: Código da Statistical Area Level 4 (SA4)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__sa4_2011')
-              field: id_sa4
+              arguments:
+                to: ref('br_bd_diretorios_au__sa4_2011')
+                field: id_sa4
       - name: name_sa4
         description: Nome da Statistical Area Level 4 (SA4)
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2011')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2011')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -866,8 +964,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa4]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa4]
     columns:
       - name: id_sa4
         description: Código da Statistical Area Level 4 (SA4), 3 dígitos
@@ -878,16 +978,18 @@ models:
         description: Código da Greater Capital City Statistical Area (GCCSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2011')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2011')
+                field: id_gccsa
       - name: name_gccsa
         description: Nome da Greater Capital City Statistical Area (GCCSA)
       - name: id_state
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -901,8 +1003,10 @@ models:
       edição de 2011 do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_gccsa]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_gccsa]
     columns:
       - name: id_gccsa
         description: Código da Greater Capital City Statistical Area (GCCSA)
@@ -913,8 +1017,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -928,8 +1033,10 @@ models:
       ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_lga]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_lga]
     columns:
       - name: id_lga
         description: Código da Local Government Area (LGA), 5 dígitos
@@ -940,8 +1047,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -955,8 +1063,10 @@ models:
       código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_postal_area]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_postal_area]
     columns:
       - name: id_postal_area
         description: Código da área postal (POA), 4 dígitos
@@ -972,8 +1082,10 @@ models:
       com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_suburb]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_suburb]
     columns:
       - name: id_suburb
         description: Código do subúrbio ou localidade (SAL)
@@ -984,8 +1096,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -999,8 +1112,10 @@ models:
       do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_commonwealth_electoral_division]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_commonwealth_electoral_division]
     columns:
       - name: id_commonwealth_electoral_division
         description: Código da divisão eleitoral federal (CED)
@@ -1011,8 +1126,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -1026,8 +1142,10 @@ models:
       2011 do ASGS, com código, nome, hierarquia superior e área.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_state_electoral_division]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_state_electoral_division]
     columns:
       - name: id_state_electoral_division
         description: Código da divisão eleitoral estadual (SED)
@@ -1038,8 +1156,9 @@ models:
         description: Código do estado ou território australiano (1 a 9)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado ou território australiano
       - name: name_state
@@ -1054,16 +1173,19 @@ models:
       Australian Bureau of Statistics.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sa2_2016, id_sa2_2021]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sa2_2016, id_sa2_2021]
     columns:
       - name: id_sa2_2016
         description: Código da Statistical Area Level 2 (SA2) na edição de 2016
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__sa2_2016')
-              field: id_sa2
+              arguments:
+                to: ref('br_bd_diretorios_au__sa2_2016')
+                field: id_sa2
       - name: name_sa2_2016
         description: Nome da Statistical Area Level 2 (SA2) na edição de 2016
       - name: id_sa2_2021
@@ -1071,8 +1193,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__sa2_2021')
-              field: id_sa2
+              arguments:
+                to: ref('br_bd_diretorios_au__sa2_2021')
+                field: id_sa2
       - name: name_sa2_2021
         description: Nome da Statistical Area Level 2 (SA2) na edição de 2021
       - name: ratio
@@ -1088,16 +1211,19 @@ models:
       Australian Bureau of Statistics.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_lga_2016, id_lga_2021]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_lga_2016, id_lga_2021]
     columns:
       - name: id_lga_2016
         description: Código da Local Government Area (LGA) na edição de 2016
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__lga_2016')
-              field: id_lga
+              arguments:
+                to: ref('br_bd_diretorios_au__lga_2016')
+                field: id_lga
       - name: name_lga_2016
         description: Nome da Local Government Area (LGA) na edição de 2016
       - name: id_lga_2021
@@ -1105,8 +1231,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__lga_2021')
-              field: id_lga
+              arguments:
+                to: ref('br_bd_diretorios_au__lga_2021')
+                field: id_lga
       - name: name_lga_2021
         description: Nome da Local Government Area (LGA) na edição de 2021
       - name: ratio
@@ -1123,8 +1250,10 @@ models:
       provedor
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_higher_education_institution]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_higher_education_institution]
     columns:
       - name: id_higher_education_institution
         description: >

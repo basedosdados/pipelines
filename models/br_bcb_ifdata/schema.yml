@@ -10,22 +10,25 @@ models:
       instituição pertence.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, tipo_consolidado, id_instituicao]
+          arguments:
+            combination_of_columns: [ano, mes, tipo_consolidado, id_instituicao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - ti
-            - sr
-            - segmento
-            - id_conglomerado_financeiro
-            - id_conglomerado_prudencial
-            - data_alteracao_segmento
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - ti
+              - sr
+              - segmento
+              - id_conglomerado_financeiro
+              - id_conglomerado_prudencial
+              - data_alteracao_segmento
       # `ti` e `tcb` ficam fora da cobertura: o IF.data usa códigos que ele
       # próprio nunca rotula em nenhum `filtro` da série — nove valores de `ti`
       # (194, 196-200, 20, 42, 38) e o `tcb` 'z2'. O dicionário cobre o resto.
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [tipo_consolidado, td, tc, sr]
-          dictionary_model: ref('br_bcb_ifdata__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [tipo_consolidado, td, tc, sr]
+            dictionary_model: ref('br_bcb_ifdata__dicionario')
     columns:
       - name: ano
         description: Ano de referência
@@ -40,15 +43,17 @@ models:
           # igual ao do campo (ano, mes) — 76 datasets do repositório usam a
           # forma crua e têm o mesmo teste quebrado.
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência do trimestre
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: tipo_consolidado
         description: Tipo de consolidado do IF.data
         tests: [not_null]
@@ -78,8 +83,9 @@ models:
           apenas UF e nome da cidade; o código é resolvido por nome
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_conglomerado_financeiro
         description: Código do conglomerado financeiro
       - name: id_conglomerado_prudencial
@@ -105,23 +111,26 @@ models:
       # Valor Residual (e3)", dentro do grupo Arrendamento Mercantil, e de novo
       # como "(j)" no nível de cima. Os dois rótulos são reais.
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_relatorio
-            - id_coluna
-            - ordem_coluna
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_relatorio
+              - id_coluna
+              - ordem_coluna
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - id_relatorio
-            - tipo_consolidado
-            - nome_relatorio
-            - nome_grupo
-            - ordem_coluna
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - id_relatorio
+              - tipo_consolidado
+              - nome_relatorio
+              - nome_grupo
+              - ordem_coluna
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [tipo_consolidado]
-          dictionary_model: ref('br_bcb_ifdata__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [tipo_consolidado]
+            dictionary_model: ref('br_bcb_ifdata__dicionario')
     columns:
       - name: ano
         description: Ano de referência
@@ -136,8 +145,9 @@ models:
           # igual ao do campo (ano, mes) — 76 datasets do repositório usam a
           # forma crua e têm o mesmo teste quebrado.
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência do trimestre
         tests: [not_null]
@@ -171,11 +181,13 @@ models:
       coluna para recuperar relatório, tipo de consolidado e nome da rubrica.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_instituicao, id_coluna]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [ano, mes, id_instituicao, id_coluna]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano de referência
@@ -190,8 +202,9 @@ models:
           # igual ao do campo (ano, mes) — 76 datasets do repositório usam a
           # forma crua e têm o mesmo teste quebrado.
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência do trimestre
         tests: [not_null]
@@ -217,11 +230,12 @@ models:
       montado a partir dos filtros publicados pelo próprio IF.data.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
     columns:
       - name: id_tabela
         description: Nome da tabela

@@ -5,20 +5,23 @@ models:
     description: Novos registros CACs
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - periodo
-            - id_regiao_militar
-            - sigla_uf
-            - categoria_informada
+          arguments:
+            combination_of_columns:
+              - periodo
+              - id_regiao_militar
+              - sigla_uf
+              - categoria_informada
       - not_null_proportion_multiple_columns:
-          at_least: 0.01
+          arguments:
+            at_least: 0.01
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2020/total ou 2020/parcial
       - name: consolidado
@@ -31,9 +34,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: unidade
         description: Unidade
       - name: quantidade
@@ -48,20 +52,23 @@ models:
     description: Armas registradas no acervo de CACs
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - periodo
-            - id_regiao_militar
-            - sigla_uf
-            - categoria_informada
+          arguments:
+            combination_of_columns:
+              - periodo
+              - id_regiao_militar
+              - sigla_uf
+              - categoria_informada
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2020/total ou 2020/parcial
       - name: consolidado
@@ -74,9 +81,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: unidade
         description: Unidade
       - name: quantidade
@@ -91,16 +99,19 @@ models:
     description: Armas registradas no acervo de outras categorias do exercito brasileiro
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [periodo, sigla_uf, categoria_informada]
+          arguments:
+            combination_of_columns: [periodo, sigla_uf, categoria_informada]
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2020/total ou 2020/parcial
       - name: consolidado
@@ -109,9 +120,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: unidade
         description: Unidade
       - name: quantidade
@@ -124,16 +136,19 @@ models:
     description: Armas destruídas pelo exército brasileiro
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [periodo, id_regiao_militar]
+          arguments:
+            combination_of_columns: [periodo, id_regiao_militar]
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2021/total ou 2021/parcial
       - name: consolidado
@@ -150,19 +165,22 @@ models:
     description: Entidades com registro ativo no exército brasileiro
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - periodo
-            - id_regiao_militar
-            - categoria_informada
+          arguments:
+            combination_of_columns:
+              - periodo
+              - id_regiao_militar
+              - categoria_informada
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2021/total ou 2021/parcial
       - name: consolidado
@@ -171,9 +189,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: id_regiao_militar
         description: Código da Região Militar
       - name: area_regiao_militar
@@ -188,16 +207,19 @@ models:
     description: Lojas com registro ativo pelo Exército Brasileiro
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [periodo, area_regiao_militar]
+          arguments:
+            combination_of_columns: [periodo, area_regiao_militar]
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2024/total ou 2024/parcial
       - name: consolidado
@@ -214,21 +236,24 @@ models:
     description: Munições comercializadas
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - periodo
-            - id_regiao_militar
-            - sigla_uf
-            - categoria_informada
-            - microcategoria_2
+          arguments:
+            combination_of_columns:
+              - periodo
+              - id_regiao_militar
+              - sigla_uf
+              - categoria_informada
+              - microcategoria_2
       - not_null_proportion_multiple_columns:
-          at_least: 0.001
+          arguments:
+            at_least: 0.001
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2021/total ou 2021/parcial
       - name: consolidado
@@ -239,9 +264,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: unidade
         description: Unidade
       - name: quantidade
@@ -261,19 +287,22 @@ models:
       e Caçadores)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - periodo
-            - id_regiao_militar
-            - categoria_informada
+          arguments:
+            combination_of_columns:
+              - periodo
+              - id_regiao_militar
+              - categoria_informada
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2020/total ou 2020/parcial
       - name: consolidado
@@ -294,20 +323,23 @@ models:
     description: Novas armas registradas em outras categorais
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - periodo
-            - id_regiao_militar
-            - sigla_uf
-            - categoria_informada
+          arguments:
+            combination_of_columns:
+              - periodo
+              - id_regiao_militar
+              - sigla_uf
+              - categoria_informada
       - not_null_proportion_multiple_columns:
-          at_least: 0.01
+          arguments:
+            at_least: 0.01
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2021/total ou 2021/parcial
       - name: consolidado
@@ -316,9 +348,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: id_regiao_militar
         description: Código da Região Militar
       - name: area_regiao_militar
@@ -335,16 +368,19 @@ models:
     description: Pessoas registadas em outras categorias pelo Exército Brasileiro
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [periodo, sigla_uf, categoria_informada]
+          arguments:
+            combination_of_columns: [periodo, sigla_uf, categoria_informada]
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2021/total ou 2021/parcial
       - name: consolidado
@@ -353,9 +389,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: unidade
         description: Unidade
       - name: quantidade
@@ -368,16 +405,19 @@ models:
     description: Pessoas registradas pela Polícia Federal
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [periodo, sigla_uf]
+          arguments:
+            combination_of_columns: [periodo, sigla_uf]
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2020/total ou 2020/parcial
       - name: consolidado
@@ -386,9 +426,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: unidade
         description: Unidade
       - name: quantidade
@@ -397,20 +438,23 @@ models:
     description: Registros ativos CACs (Colecionadores, Atiradores e Caçadores)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - periodo
-            - id_regiao_militar
-            - sigla_uf
-            - categoria_informada
+          arguments:
+            combination_of_columns:
+              - periodo
+              - id_regiao_militar
+              - sigla_uf
+              - categoria_informada
       - not_null_proportion_multiple_columns:
-          at_least: 0.01
+          arguments:
+            at_least: 0.01
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2020/total ou 2020/parcial
       - name: consolidado
@@ -433,16 +477,19 @@ models:
     description: Novos registros pela Polícia Federal
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [periodo, sigla_uf, categoria_informada]
+          arguments:
+            combination_of_columns: [periodo, sigla_uf, categoria_informada]
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2020/total ou 2020/parcial
       - name: consolidado
@@ -451,9 +498,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: unidade
         description: Unidade
       - name: quantidade
@@ -464,16 +512,19 @@ models:
     description: Registros vencidos do Exército brasileiro
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [periodo, id_regiao_militar]
+          arguments:
+            combination_of_columns: [periodo, id_regiao_militar]
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2020/total ou 2020/parcial
       - name: consolidado
@@ -490,20 +541,23 @@ models:
     description: Registros ativos da Polícia Federal
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - periodo
-            - sigla_uf
-            - categoria_informada
-            - categoria_principal
+          arguments:
+            combination_of_columns:
+              - periodo
+              - sigla_uf
+              - categoria_informada
+              - categoria_principal
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2021/total ou 2021/parcial
       - name: consolidado
@@ -512,9 +566,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: unidade
         description: Unidade
       - name: quantidade
@@ -529,16 +584,19 @@ models:
     description: Visitas de fiscalização realizadas pelo Exército Brasileiro
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [periodo, id_regiao_militar]
+          arguments:
+            combination_of_columns: [periodo, id_regiao_militar]
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2020/total ou 2020/parcial
       - name: consolidado
@@ -555,16 +613,19 @@ models:
     description: Pessoas registradas como CACs
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [periodo, id_regiao_militar, sigla_uf]
+          arguments:
+            combination_of_columns: [periodo, id_regiao_militar, sigla_uf]
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2020/total ou 2020/parcial
       - name: consolidado
@@ -573,9 +634,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: id_regiao_militar
         description: Código da Região Militar
       - name: area_regiao_militar
@@ -590,20 +652,23 @@ models:
     description: Novos registros da Polícia Federal
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - periodo
-            - sigla_uf
-            - categoria_informada
-            - microcategoria_1
+          arguments:
+            combination_of_columns:
+              - periodo
+              - sigla_uf
+              - categoria_informada
+              - microcategoria_1
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2021/total ou 2021/parcial
       - name: consolidado
@@ -612,9 +677,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: unidade
         description: Unidade
       - name: quantidade
@@ -627,16 +693,19 @@ models:
     description: Novas lojas com registro ativo pelo Exército brasileiro
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [periodo, id_regiao_militar]
+          arguments:
+            combination_of_columns: [periodo, id_regiao_militar]
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2021/total ou 2021/parcial
       - name: consolidado
@@ -645,9 +714,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: id_regiao_militar
         description: Código da Região Militar
       - name: area_regiao_militar
@@ -660,20 +730,23 @@ models:
     description: Novas entidades com registro ativo
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - periodo
-            - id_regiao_militar
-            - sigla_uf
-            - categoria_informada
+          arguments:
+            combination_of_columns:
+              - periodo
+              - id_regiao_militar
+              - sigla_uf
+              - categoria_informada
       - not_null_proportion_multiple_columns:
-          at_least: 0.1
+          arguments:
+            at_least: 0.1
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: periodo
         description: Período em referência aos dados. e.g., 2021/total ou 2021/parcial
       - name: consolidado
@@ -682,9 +755,10 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [BR]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [BR]
       - name: id_regiao_militar
         description: Código da Região Militar
       - name: area_regiao_militar

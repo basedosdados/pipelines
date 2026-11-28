@@ -7,13 +7,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: ID Tabela
@@ -32,22 +34,25 @@ models:
         description: Ano da pesquisa
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_regiao
         description: ID da Região - IBGE
       - name: id_uf
         description: ID Unidade da Federação - IBGE
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: id_uf
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: id_uf
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_domicilio
         description: Número de identificação do domicílio
       - name: regiao_metropolitana
@@ -125,22 +130,25 @@ models:
         description: Ano da pesquisa
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_regiao
         description: ID da Região - IBGE
       - name: id_uf
         description: ID Unidade da Federação - IBGE
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: id_uf
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: id_uf
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_domicilio
         description: Número de identificação do domicílio
       - name: regiao_metropolitana
@@ -161,20 +169,23 @@ models:
         description: Dia de nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__dia')
-              field: dia.dia
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__dia')
+                field: dia.dia
       - name: mes_nascimento
         description: Mês de nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: ano_nascimento
         description: Ano do nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: idade
         description: Idade
       - name: raca_cor
@@ -195,8 +206,9 @@ models:
         description: Anos de estudo
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: trabalhou_semana
         description: Trabalhou na semana
       - name: tinha_trabalhado_semana

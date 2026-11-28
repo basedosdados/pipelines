@@ -6,62 +6,70 @@ models:
       nos estabelecimentos de saúde
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_estabelecimento_cnes
-            - id_equipamento
-            - tipo_equipamento
-            - quantidade_equipamentos
-            - quantidade_equipamentos_ativos
-            - indicador_equipamento_disponivel_sus
-            - indicador_equipamento_indisponivel_sus
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_estabelecimento_cnes
+              - id_equipamento
+              - tipo_equipamento
+              - quantidade_equipamentos
+              - quantidade_equipamentos_ativos
+              - indicador_equipamento_disponivel_sus
+              - indicador_equipamento_indisponivel_sus
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - tipo_equipamento
-            - indicador_equipamento_disponivel_sus
-            - indicador_equipamento_indisponivel_sus
-          dictionary_model: ref('br_ms_cnes__dicionario')
           config:
             where: __most_recent_year_month__
+          arguments:
+            columns_covered_by_dictionary:
+              - tipo_equipamento
+              - indicador_equipamento_disponivel_sus
+              - indicador_equipamento_indisponivel_sus
+            dictionary_model: ref('br_ms_cnes__dicionario')
     columns:
       - name: ano
         description: Ano
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: mes
         description: Mês
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: codigo_equipamento
         description: Código do equipamento no CNES, com 2 dígitos de tipo e 2 de equipamento
       - name: id_equipamento
@@ -81,60 +89,68 @@ models:
       estabelecimentos de saúde.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - sigla_uf
-            - id_estabelecimento_cnes
-            - id_equipe
-            - tipo_equipe
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - sigla_uf
+              - id_estabelecimento_cnes
+              - id_equipe
+              - tipo_equipe
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - motivo_desativacao_equipe
-            - tipo_desativacao_equipe
-            - tipo_segmento
-            - tipo_equipe
-          dictionary_model: ref('br_ms_cnes__dicionario')
           config:
             where: __most_recent_year_month__
+          arguments:
+            columns_covered_by_dictionary:
+              - motivo_desativacao_equipe
+              - tipo_desativacao_equipe
+              - tipo_segmento
+              - tipo_equipe
+            dictionary_model: ref('br_ms_cnes__dicionario')
     columns:
       - name: ano
         description: Ano
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: mes
         description: Mês
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: id_equipe
         description: ID da equipe dado pelo código do Município, area e sequencial
           da equipe
@@ -178,54 +194,61 @@ models:
     description: A tabela fornece o cadastro dos profissionais de saúde nos estabelecimentos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_estabelecimento_cnes
-            - cartao_nacional_saude
-            - nome
-            - cbo_2002
-            - tipo_vinculo
-            - indicador_atende_sus
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_estabelecimento_cnes
+              - cartao_nacional_saude
+              - nome
+              - cbo_2002
+              - tipo_vinculo
+              - indicador_atende_sus
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [tipo_vinculo, tipo_conselho]
-          dictionary_model: ref('br_ms_cnes__dicionario')
           config:
             where: __most_recent_year_month__
+          arguments:
+            columns_covered_by_dictionary: [tipo_vinculo, tipo_conselho]
+            dictionary_model: ref('br_ms_cnes__dicionario')
     columns:
       - name: ano
         description: Ano
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: mes
         description: Mês
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: id_municipio_6_residencia
         description: ID Município IBGE - 6 Dígitos do local de residência do profissional
       - name: nome
@@ -245,19 +268,21 @@ models:
         description: Código da Classificação Brasileira de Ocupações (CB0) 2002
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cbo_2002')
-              field: cbo_2002.cbo_2002
-              ignore_values: ['515335']
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cbo_2002')
+                field: cbo_2002.cbo_2002
+                ignore_values: ['515335']
       - name: cbo_1994
         description: Código da Classificação Brasileira de Ocupações (CB0) 1994
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cbo_1994')
-              field: cbo_1994.cbo_1994
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cbo_1994')
+                field: cbo_1994.cbo_1994
       - name: indicador_estabelecimento_terceiro
         description: Indica se o estabelecimento é de terceiros ou não
       - name: indicador_vinculo_contratado_sus
@@ -282,45 +307,50 @@ models:
       de saúde brasileiros.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_estabelecimento_cnes]
           config:
             where: __most_recent_year_month__
       # NOTE: colunas: tipo_orgao_expedidor | tipo_unidade | tipo_classificacao_acreditacao_hospitalar | tipo_grau_dependencia
+          arguments:
+            combination_of_columns: [ano, mes, id_estabelecimento_cnes]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - tipo_pessoa
-            - tipo_retencao_tributos_mantenedora
-            - tipo_gestao
-            - tipo_esfera_administrativa
-            - tipo_retencao_tributos
-            - tipo_atividade_ensino_pesquisa
-            - tipo_natureza_administrativa
-            - tipo_fluxo_atendimento
-            - tipo_turno
-            - tipo_prestador
-            - tipo_avaliacao_acreditacao_hospitalar
-          dictionary_model: ref('br_ms_cnes__dicionario')
           config:
             where: __most_recent_year_month__
+          arguments:
+            columns_covered_by_dictionary:
+              - tipo_pessoa
+              - tipo_retencao_tributos_mantenedora
+              - tipo_gestao
+              - tipo_esfera_administrativa
+              - tipo_retencao_tributos
+              - tipo_atividade_ensino_pesquisa
+              - tipo_natureza_administrativa
+              - tipo_fluxo_atendimento
+              - tipo_turno
+              - tipo_prestador
+              - tipo_avaliacao_acreditacao_hospitalar
+            dictionary_model: ref('br_ms_cnes__dicionario')
     columns:
       - name: ano
         description: Ano
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: mes
         description: Mês
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: ano_atualizacao
         description: Ano de atualização da informação pelo estabelecimento
       - name: mes_atualizacao
@@ -329,14 +359,16 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_municipio_6
         description: ID Município - IBGE 6 Dígitos
       - name: id_regiao_saude
@@ -353,7 +385,8 @@ models:
         description: ID estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: tipo_pessoa
         description: Indicador de pessoa física ou jurídica
       - name: cpf_cnpj
@@ -380,12 +413,13 @@ models:
         description: Natureza jurídica
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__natureza_juridica')
-              field: id_natureza_juridica
-              ignore_values: ['1000', '2000', '3000', '4000', '8885']
-              proportion_allowed_failures: 0
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__natureza_juridica')
+                field: id_natureza_juridica
+                ignore_values: ['1000', '2000', '3000', '4000', '8885']
+                proportion_allowed_failures: 0
       - name: tipo_fluxo_atendimento
         description: Fluxo da clientela
       - name: tipo_unidade
@@ -820,12 +854,6 @@ models:
     description: leitos disponíveis nos estabelecimentos de saúde
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_estabelecimento_cnes
-            - tipo_especialidade_leito
-            - tipo_leito
           config:
             where: __most_recent_year_month__
       # NOTE: aguardando pedido lai
@@ -834,6 +862,13 @@ models:
       #     dictionary_model: ref('br_ms_cnes__dicionario')
       #     config:
       #       where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_estabelecimento_cnes
+              - tipo_especialidade_leito
+              - tipo_leito
     columns:
       - name: ano
         description: Ano
@@ -843,27 +878,31 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: tipo_especialidade_leito
         description: Especialidade do leito
       - name: tipo_leito
@@ -878,9 +917,10 @@ models:
     description: Dados complementares dos estabelecimentos de saúde
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_estabelecimento_cnes]
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns: [ano, mes, id_estabelecimento_cnes]
     columns:
       - name: ano
         description: Ano
@@ -890,27 +930,31 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: cns_medico_responsavel_administrador_responsavel_tecnico
         description: CNS do médico responsável - Administrador ou Responsável Técnico
       - name: cns_medico_responsavel_oncologista_pediatrico
@@ -1095,14 +1139,16 @@ models:
     description: Esta tabela apresenta um cadastro de estabelecimentos de saúde filantrópicos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_estabelecimento_cnes]
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns: [ano, mes, id_estabelecimento_cnes]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [tipo_habilitacao]
-          dictionary_model: ref('br_ms_cnes__dicionario')
           config:
             where: __most_recent_year_month__
+          arguments:
+            columns_covered_by_dictionary: [tipo_habilitacao]
+            dictionary_model: ref('br_ms_cnes__dicionario')
     columns:
       - name: ano
         description: Ano
@@ -1112,27 +1158,31 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.05
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.05
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: ano_competencia_inicial
         description: Ano Competência inicial
       - name: mes_competencia_inicial
@@ -1156,14 +1206,16 @@ models:
       para atividades de ensino.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_estabelecimento_cnes]
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns: [ano, mes, id_estabelecimento_cnes]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [tipo_habilitacao]
-          dictionary_model: ref('br_ms_cnes__dicionario')
           config:
             where: __most_recent_year_month__
+          arguments:
+            columns_covered_by_dictionary: [tipo_habilitacao]
+            dictionary_model: ref('br_ms_cnes__dicionario')
     columns:
       - name: ano
         description: Ano
@@ -1173,27 +1225,31 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: ano_competencia_inicial
         description: Ano Competência inicial
       - name: mes_competencia_inicial
@@ -1217,52 +1273,60 @@ models:
       metas dos estabelecimentos de sáude.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_estabelecimento_cnes
-            - tipo_habilitacao
-            - portaria
-            - data_portaria
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_estabelecimento_cnes
+              - tipo_habilitacao
+              - portaria
+              - data_portaria
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [tipo_habilitacao, tipo_gestao_metas]
-          dictionary_model: ref('br_ms_cnes__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [tipo_habilitacao, tipo_gestao_metas]
+            dictionary_model: ref('br_ms_cnes__dicionario')
     columns:
       - name: ano
         description: Ano
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: mes
         description: Mês
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: ano_competencia_inicial
         description: Ano Competência inicial
       - name: mes_competencia_inicial
@@ -1287,13 +1351,6 @@ models:
     description: A tabela fornece informações sobre os incentivos do estabelecimento.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_estabelecimento_cnes
-            - tipo_habilitacao
-            - portaria
-            - data_portaria
           config:
             where: __most_recent_year_month__
       # NOTE: aguardando pedido LAI para reativar;
@@ -1302,36 +1359,49 @@ models:
       #     dictionary_model: ref('br_ms_cnes__dicionario')
       #     config:
       #       where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_estabelecimento_cnes
+              - tipo_habilitacao
+              - portaria
+              - data_portaria
     columns:
       - name: ano
         description: Ano
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: mes
         description: Mês
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: sigla_uf
         description: Sigla da Unidade da Federação
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: ano_competencia_inicial
         description: Ano Competência inicial
       - name: mes_competencia_inicial
@@ -1356,16 +1426,6 @@ models:
     description: A tabela fornece informações sobre as habilitações do estabelecimento.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_estabelecimento_cnes
-            - tipo_habilitacao
-            - nivel_habilitacao
-            - ano_competencia_inicial
-            - mes_competencia_inicial
-            - data_portaria
-            - portaria
           config:
             where: __most_recent_year_month__
       # NOTE: aguardando pedido LAI para reativar;
@@ -1374,42 +1434,59 @@ models:
       #     dictionary_model: ref('br_ms_cnes__dicionario')
       #     config:
       #       where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_estabelecimento_cnes
+              - tipo_habilitacao
+              - nivel_habilitacao
+              - ano_competencia_inicial
+              - mes_competencia_inicial
+              - data_portaria
+              - portaria
     columns:
       - name: ano
         description: Ano
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: mes
         description: Mês
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: quantidade_leitos
         description: Quantidade de leitos
       - name: ano_competencia_inicial
@@ -1436,55 +1513,63 @@ models:
     description: A tabela fornece informações sobre os contratos dos estabelecimentos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_estabelecimento_cnes
-            - tipo_habilitacao
-            - data_portaria
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_estabelecimento_cnes
+              - tipo_habilitacao
+              - data_portaria
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [tipo_habilitacao, tipo_regra_contratual]
-          dictionary_model: ref('br_ms_cnes__dicionario')
           config:
             where: __most_recent_year_month__
+          arguments:
+            columns_covered_by_dictionary: [tipo_habilitacao, tipo_regra_contratual]
+            dictionary_model: ref('br_ms_cnes__dicionario')
     columns:
       - name: ano
         description: Ano
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: mes
         description: Mês
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: ano_competencia_inicial
         description: Ano Competência inicial
       - name: mes_competencia_inicial
@@ -1510,18 +1595,6 @@ models:
       pelo estabelecimento.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_estabelecimento_cnes
-            - tipo_servico_especializado
-            - subtipo_servico_especializado
-            - tipo_servico_especializado_unico
-            - tipo_caracterizacao
-            - indicador_servico_ambulatorial_sus
-            - indicador_servico_nao_sus
-            - indicador_servico_hospitalar_nao_sus
-            - indicador_servico_hospitalar_sus
           config:
             where: __most_recent_year_month__
       # NOTE: aguardando pedido LAI para reativar;
@@ -1533,42 +1606,61 @@ models:
       #     dictionary_model: ref('br_ms_cnes__dicionario')
       #     config:
       #       where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_estabelecimento_cnes
+              - tipo_servico_especializado
+              - subtipo_servico_especializado
+              - tipo_servico_especializado_unico
+              - tipo_caracterizacao
+              - indicador_servico_ambulatorial_sus
+              - indicador_servico_nao_sus
+              - indicador_servico_hospitalar_nao_sus
+              - indicador_servico_hospitalar_sus
     columns:
       - name: ano
         description: Ano
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: mes
         description: Mês
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.95
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
         config:
-          where: __most_recent_year_month__
+          meta:
+            where: __most_recent_year_month__
       - name: tipo_servico_especializado
         description: Código do tipo do serviço especializado
       - name: subtipo_servico_especializado
@@ -1595,13 +1687,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: ID Tabela

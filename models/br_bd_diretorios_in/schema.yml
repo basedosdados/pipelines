@@ -9,11 +9,14 @@ models:
       entidades extintas ou renomeadas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [acronym]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [acronym]
       - not_null_proportion_multiple_columns:
-          at_least: 1.0
-          ignore_values: [iso_3166_2, successor_acronym]
+          arguments:
+            at_least: 1.0
+            ignore_values: [iso_3166_2, successor_acronym]
     columns:
       - name: acronym
         description: >

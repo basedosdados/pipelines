@@ -8,14 +8,15 @@ models:
       com atualização mensal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_municipio
-            - cnpj_basico
-            - id_verbete
           config:
             where: __most_recent_year_month__ and id_municipio not in ('5300108')
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_municipio
+              - cnpj_basico
+              - id_verbete
     columns:
       - name: ano
         description: Ano
@@ -25,34 +26,39 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - dbt_utils.not_null_proportion:
-              at_least: 0.01
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.01
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.01
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.01
       - name: cnpj_basico
         description: Cadastro Nacional de Pessoa Jurídica (CNPJ) básico (8 primeiros
           dígitos)
         tests:
           - dbt_utils.not_null_proportion:
-              at_least: 0.01
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.01
           - relationships:
-              to: ref('br_bd_diretorios_brasil__empresa')
-              field: cnpj_basico
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__empresa')
+                field: cnpj_basico
       - name: instituicao
         description: Nome da Instituição Financeira (IF)
       - name: agencias_esperadas
@@ -63,9 +69,10 @@ models:
         description: Código do verbete
         tests:
           - dbt_utils.not_null_proportion:
-              at_least: 0.01
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.01
       - name: valor
         description: Valores
   - name: br_bcb_estban__agencia
@@ -75,15 +82,16 @@ models:
       bancária com atualização mensal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_municipio
-            - cnpj_basico
-            - cnpj_agencia
-            - id_verbete
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_municipio
+              - cnpj_basico
+              - cnpj_agencia
+              - id_verbete
     columns:
       - name: ano
         description: Ano
@@ -93,21 +101,24 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - dbt_utils.not_null_proportion:
-              at_least: 0.01
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.01
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
           - dbt_utils.not_null_proportion:
-              at_least: 0.01
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.01
       - name: cnpj_basico
         description: Cadastro Nacional de Pessoa Jurídica (CNPJ) básico (8 primeiros
           dígitos)
@@ -117,21 +128,24 @@ models:
         description: CNPJ da agência bancária
         tests:
           - dbt_utils.not_null_proportion:
-              at_least: 0.01
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.01
           - relationships:
-              to: ref('br_bd_diretorios_brasil__empresa')
-              field: cnpj
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__empresa')
+                field: cnpj
       - name: id_verbete
         description: Código do verbete
         tests:
           - dbt_utils.not_null_proportion:
-              at_least: 0.01
               config:
                 where: __most_recent_year_month__
+              arguments:
+                at_least: 0.01
       - name: valor
         description: Valores
   - name: br_bcb_estban__dicionario
@@ -140,13 +154,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: id_tabela
         description: ID Tabela

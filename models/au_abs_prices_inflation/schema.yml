@@ -11,17 +11,20 @@ models:
       average of the eight capital cities).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, region, index_code]
+          arguments:
+            combination_of_columns: [year, quarter, region, index_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the index observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: Reference quarter of the index observation, from 1 to 4
         tests: [not_null]
@@ -58,24 +61,28 @@ models:
       hierarchy.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, month, region, index_code]
+          arguments:
+            combination_of_columns: [year, month, region, index_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the index observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the index observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: region
         description: Capital city of the price collection or the national aggregate
         tests: [not_null]
@@ -108,18 +115,21 @@ models:
       publishes seasonally adjusted and trend series alongside the original.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [series_id, year, quarter]
+          arguments:
+            combination_of_columns: [series_id, year, quarter]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [financial_year]
+          arguments:
+            at_least: 0.05
+            ignore_values: [financial_year]
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4; empty for
@@ -169,18 +179,21 @@ models:
       recorded here in the index_type column.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [series_id, year, quarter]
+          arguments:
+            combination_of_columns: [series_id, year, quarter]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [region]
+          arguments:
+            at_least: 0.05
+            ignore_values: [region]
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: Reference quarter of the observation, from 1 to 4
         tests: [not_null]
@@ -222,17 +235,20 @@ models:
       appears under both.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [series_id, year, quarter]
+          arguments:
+            combination_of_columns: [series_id, year, quarter]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: Reference quarter of the observation, from 1 to 4
         tests: [not_null]
@@ -275,17 +291,20 @@ models:
       credit charges.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [series_id, year, quarter]
+          arguments:
+            combination_of_columns: [series_id, year, quarter]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: Reference quarter of the observation, from 1 to 4
         tests: [not_null]
@@ -319,18 +338,21 @@ models:
       2021.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [series_id, year, quarter]
+          arguments:
+            combination_of_columns: [series_id, year, quarter]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [owner_sector]
+          arguments:
+            at_least: 0.05
+            ignore_values: [owner_sector]
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: Reference quarter of the observation, from 1 to 4
         tests: [not_null]

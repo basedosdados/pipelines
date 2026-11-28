@@ -14,17 +14,20 @@ models:
       figure by at most 50 persons, exactly half of the rounding unit.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, region_name, sex, measure]
+          arguments:
+            combination_of_columns: [year, quarter, region_name, sex, measure]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the quarterly observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: Reference quarter of the observation, from 1 to 4
         tests: [not_null]
@@ -35,8 +38,9 @@ models:
         description: Code of the Australian state or territory
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: region_name
         description: Name of the state, territory or national aggregate as published
           by the ABS
@@ -54,8 +58,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('au_abs_population__series')
-              field: series_id
+              arguments:
+                to: ref('au_abs_population__series')
+                field: series_id
       - name: value
         description: Observed value of the series for the quarter
   - name: au_abs_population__erp_age_sex
@@ -66,17 +71,20 @@ models:
       population on the same grain.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, region_name, sex, age]
+          arguments:
+            combination_of_columns: [year, region_name, sex, age]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the estimate, at 30 June
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: geography_level
         description: Geographic level of the row, either state or australia
         tests: [not_null]
@@ -84,8 +92,9 @@ models:
         description: Code of the Australian state or territory
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: region_name
         description: Name of the state, territory or national aggregate as published
           by the ABS
@@ -101,8 +110,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('au_abs_population__series')
-              field: series_id
+              arguments:
+                to: ref('au_abs_population__series')
+                field: series_id
       - name: erp
         description: Estimated resident population at 30 June
         tests: [not_null]
@@ -116,17 +126,20 @@ models:
       actual population on the same grain is in the erp_age_sex table.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, series, region_name, sex, age]
+          arguments:
+            combination_of_columns: [year, series, region_name, sex, age]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Year the population is projected for, at 30 June
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: projection_base_year
         description: Year of the estimated resident population the projection is based
           on
@@ -140,8 +153,9 @@ models:
         description: Code of the Australian state or territory
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: region_name
         description: Name of the state, territory or national aggregate as published
           by the ABS
@@ -157,8 +171,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('au_abs_population__series')
-              field: series_id
+              arguments:
+                to: ref('au_abs_population__series')
+                field: series_id
       - name: projected_population
         description: Projected population at 30 June
         tests: [not_null]
@@ -174,10 +189,12 @@ models:
       single year of the series.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, sa2_id]
+          arguments:
+            combination_of_columns: [year, sa2_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [population_density]
+          arguments:
+            at_least: 0.05
+            ignore_values: [population_density]
     columns:
       - name: year
         description: Reference year, at 30 June for the population and the financial
@@ -185,15 +202,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sa2_id
         description: Code of the Statistical Area Level 2
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__sa2_2021')
-              field: id_sa2
+              arguments:
+                to: ref('br_bd_diretorios_au__sa2_2021')
+                field: id_sa2
       - name: sa2_name
         description: Name of the Statistical Area Level 2
       - name: sa3_id
@@ -201,30 +220,34 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__sa3_2021')
-              field: id_sa3
+              arguments:
+                to: ref('br_bd_diretorios_au__sa3_2021')
+                field: id_sa3
       - name: sa4_id
         description: Code of the Statistical Area Level 4 containing the SA2
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__sa4_2021')
-              field: id_sa4
+              arguments:
+                to: ref('br_bd_diretorios_au__sa4_2021')
+                field: id_sa4
       - name: gccsa_id
         description: Code of the Greater Capital City Statistical Area containing
           the SA2
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__gccsa_2021')
-              field: id_gccsa
+              arguments:
+                to: ref('br_bd_diretorios_au__gccsa_2021')
+                field: id_gccsa
       - name: state_id
         description: Code of the Australian state or territory containing the SA2
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: erp
         description: Estimated resident population at 30 June
         tests: [not_null]
@@ -265,10 +288,12 @@ models:
       single year of the series.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, lga_id]
+          arguments:
+            combination_of_columns: [year, lga_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [population_density]
+          arguments:
+            at_least: 0.05
+            ignore_values: [population_density]
     columns:
       - name: year
         description: Reference year, at 30 June for the population and the financial
@@ -276,17 +301,19 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: lga_id
         description: Code of the Local Government Area
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_au__lga_2021')
-              field: id_lga
-              ignore_values: ['24700', '71500', '71700']
-              proportion_allowed_failures: 0
+              arguments:
+                to: ref('br_bd_diretorios_au__lga_2021')
+                field: id_lga
+                ignore_values: ['24700', '71500', '71700']
+                proportion_allowed_failures: 0
       - name: lga_name
         description: Name of the Local Government Area
       - name: state_id
@@ -294,8 +321,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: erp
         description: Estimated resident population at 30 June
         tests: [not_null]
@@ -333,9 +361,11 @@ models:
       these tables to other ABS output.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [series_id]
+          arguments:
+            combination_of_columns: [series_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: series_id
         description: ABS series identifier uniquely identifying a time series across

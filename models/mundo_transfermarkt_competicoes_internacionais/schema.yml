@@ -13,7 +13,8 @@ models:
       variável da fonte de dados e as diferentes edições do torneio.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.20
+          arguments:
+            at_least: 0.20
     columns:
       - name: temporada
         description: Anos da temporada do campeonato
@@ -22,8 +23,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: horario
         description: Horário da partida
       - name: fase
@@ -52,14 +54,16 @@ models:
         description: Idade do técnico mandante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 110
+              arguments:
+                min_value: 0
+                max_value: 110
       - name: idade_tecnico_visitante
         description: Idade do técnico visitante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 110
+              arguments:
+                min_value: 0
+                max_value: 110
       - name: data_final_tecnico_mandante
         description: Data final do contrato técnico mandante
       - name: data_final_tecnico_visitante
@@ -72,12 +76,14 @@ models:
         description: Valor de mercado total mandante
         tests:
           - dbt_utils.expression_is_true:
-              expression: '>= 1'
+              arguments:
+                expression: '>= 1'
       - name: valor_equipe_titular_visitante
         description: Valor de mercado total visitante
         tests:
           - dbt_utils.expression_is_true:
-              expression: '>= 1'
+              arguments:
+                expression: '>= 1'
       - name: valor_medio_equipe_titular_mandante
         description: Valor de compra do time mandante
       - name: valor_medio_equipe_titular_visitante
@@ -106,14 +112,16 @@ models:
         description: Gols do time mandante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 20
+              arguments:
+                min_value: 0
+                max_value: 20
       - name: gols_visitante
         description: Gols do time visitante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 20
+              arguments:
+                min_value: 0
+                max_value: 20
       - name: prorrogacao
         description: Indicador se o jogo foi vencido na prorrogação
       - name: penalti

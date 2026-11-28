@@ -7,7 +7,8 @@ models:
       Land code
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_state]
+          arguments:
+            combination_of_columns: [id_state]
     columns:
       - name: id_state
         description: >
@@ -28,7 +29,8 @@ models:
       keyed by the 5-digit county code
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_county]
+          arguments:
+            combination_of_columns: [id_county]
     columns:
       - name: id_county
         description: >
@@ -39,8 +41,9 @@ models:
           State identifier, 2-digit Land code
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_de__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_de__state')
+                field: id_state
       - name: name
         description: >
           County name in German
@@ -50,7 +53,8 @@ models:
       the 8-digit Amtlicher Gemeindeschlüssel
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_municipality]
+          arguments:
+            combination_of_columns: [id_municipality]
     columns:
       - name: id_municipality
         description: >
@@ -61,15 +65,17 @@ models:
           County identifier, 5-digit Kreisschlüssel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_de__county')
-              field: id_county
+              arguments:
+                to: ref('br_bd_diretorios_de__county')
+                field: id_county
       - name: id_state
         description: >
           State identifier, 2-digit Land code
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_de__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_de__state')
+                field: id_state
       - name: name
         description: >
           Municipality name in German
@@ -80,7 +86,8 @@ models:
       are periodically redrawn
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_constituency]
+          arguments:
+            combination_of_columns: [id_constituency]
     columns:
       - name: id_constituency
         description: >
@@ -94,8 +101,9 @@ models:
           State identifier, 2-digit Land code
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_de__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_de__state')
+                field: id_state
       - name: name
         description: >
           Constituency (Wahlkreis) name
@@ -105,7 +113,8 @@ models:
       with ParlGov attributes where available
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_party]
+          arguments:
+            combination_of_columns: [id_party]
     columns:
       - name: id_party
         description: >

@@ -5,9 +5,10 @@ models:
     description: Tabela do balanço patrimonial a nível de município.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -16,18 +17,20 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: portaria
         description: Portaria
       - name: conta
@@ -42,9 +45,10 @@ models:
     description: Tabela de despesas por função a nível de município.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -53,18 +57,20 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: estagio
         description: Estágio
       - name: portaria
@@ -83,9 +89,10 @@ models:
     description: Tabela de despesas orçamentárias a nível de município.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -94,18 +101,20 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: estagio
         description: Estágio
       - name: portaria
@@ -124,9 +133,10 @@ models:
     description: Tabela de receitas orçamentárias a nível de município.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -135,18 +145,20 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: estagio
         description: Estágio
       - name: portaria
@@ -165,9 +177,10 @@ models:
     description: Tabela de despesas por função a nível de UF.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -176,10 +189,11 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: estagio
         description: Estágio
       - name: portaria
@@ -198,9 +212,10 @@ models:
     description: Tabela de despesas orçamentárias a nível de UF.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -209,10 +224,11 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: estagio
         description: Estágio
       - name: portaria
@@ -231,9 +247,10 @@ models:
     description: Tabela de despesas por função a nível federal.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -256,9 +273,10 @@ models:
     description: Tabela de despesas orçamentárias a nível federal.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -281,10 +299,11 @@ models:
     description: Tabela de execução de restos a pagar a nível federal.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [estagio_bd, id_conta_bd, conta_bd]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [estagio_bd, id_conta_bd, conta_bd]
     columns:
       - name: ano
         description: Ano
@@ -307,10 +326,11 @@ models:
     description: Tabela de execução de restos a pagar por função a nível federal.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [estagio_bd, id_conta_bd, conta_bd]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [estagio_bd, id_conta_bd, conta_bd]
     columns:
       - name: ano
         description: Ano
@@ -333,9 +353,10 @@ models:
     description: Tabela de receitas orçamentárias a nível federal.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -358,10 +379,11 @@ models:
     description: Tabela de variações patrimoniais a nível federal.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [id_conta_bd, conta_bd]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [id_conta_bd, conta_bd]
     columns:
       - name: ano
         description: Ano
@@ -380,10 +402,11 @@ models:
     description: Tabela de execução de restos a pagar a nível de município.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [estagio_bd, id_conta_bd, conta_bd]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [estagio_bd, id_conta_bd, conta_bd]
     columns:
       - name: ano
         description: Ano
@@ -392,18 +415,20 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: estagio
         description: Estágio
       - name: portaria
@@ -422,10 +447,11 @@ models:
     description: Tabela de execução de restos a pagar por função a nível de município.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [estagio_bd, id_conta_bd, conta_bd]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [estagio_bd, id_conta_bd, conta_bd]
     columns:
       - name: ano
         description: Ano
@@ -434,18 +460,20 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: estagio
         description: Estágio
       - name: portaria
@@ -464,10 +492,11 @@ models:
     description: Tabela de variações patrimoniais a nível de município.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [id_conta_bd, conta_bd]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [id_conta_bd, conta_bd]
     columns:
       - name: ano
         description: Ano
@@ -476,18 +505,20 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: portaria
         description: Portaria
       - name: conta
@@ -502,10 +533,11 @@ models:
     description: Tabela de execução de restos a pagar a nível de UF.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [estagio_bd, id_conta_bd, conta_bd]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [estagio_bd, id_conta_bd, conta_bd]
     columns:
       - name: ano
         description: Ano
@@ -514,10 +546,11 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: estagio
         description: Estágio
       - name: portaria
@@ -536,10 +569,11 @@ models:
     description: Tabela de execução de restos a pagar por função a nível de UF.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [estagio_bd, id_conta_bd, conta_bd]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [estagio_bd, id_conta_bd, conta_bd]
     columns:
       - name: ano
         description: Ano
@@ -548,10 +582,11 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: estagio
         description: Estágio
       - name: portaria
@@ -570,10 +605,11 @@ models:
     description: Tabela de variações patrimoniais a nível de UF.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [id_conta_bd, conta_bd]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [id_conta_bd, conta_bd]
     columns:
       - name: ano
         description: Ano
@@ -582,10 +618,11 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: portaria
         description: Portaria
       - name: conta
@@ -600,9 +637,10 @@ models:
     description: Tabela de receitas orçamentárias a nível de UF.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -611,10 +649,11 @@ models:
         description: Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: estagio
         description: Estágio
       - name: portaria

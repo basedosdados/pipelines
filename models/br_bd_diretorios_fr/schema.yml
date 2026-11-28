@@ -7,7 +7,8 @@ models:
       géographique do INSEE). Uma linha por região.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_regiao]
+          arguments:
+            combination_of_columns: [id_regiao]
     columns:
       - name: id_regiao
         description: Código INSEE da região
@@ -24,7 +25,8 @@ models:
       géographique do INSEE). Uma linha por departamento.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_departamento]
+          arguments:
+            combination_of_columns: [id_departamento]
     columns:
       - name: id_departamento
         description: Código INSEE do departamento
@@ -33,8 +35,9 @@ models:
         description: Código INSEE da região do departamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_fr__region')
-              field: id_regiao
+              arguments:
+                to: ref('br_bd_diretorios_fr__region')
+                field: id_regiao
       - name: id_comuna_sede
         description: Código da comuna sede (chef-lieu) do departamento
       - name: nome_departamento
@@ -46,7 +49,8 @@ models:
       INSEE). Uma linha por comuna.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_comuna]
+          arguments:
+            combination_of_columns: [id_comuna]
     columns:
       - name: id_comuna
         description: Código INSEE da comuna (5 caracteres)
@@ -55,14 +59,16 @@ models:
         description: Código INSEE do departamento da comuna
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_fr__departement')
-              field: id_departamento
+              arguments:
+                to: ref('br_bd_diretorios_fr__departement')
+                field: id_departamento
       - name: id_regiao
         description: Código INSEE da região da comuna
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_fr__region')
-              field: id_regiao
+              arguments:
+                to: ref('br_bd_diretorios_fr__region')
+                field: id_regiao
       - name: nome_comuna
         description: Nome da comuna
       - name: tipo_comuna
@@ -74,7 +80,8 @@ models:
       subclasse (nível 5).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [naf_rev2]
+          arguments:
+            combination_of_columns: [naf_rev2]
     columns:
       - name: naf_rev2
         description: Código da subclasse NAF rév. 2 (APE), formato pontuado
@@ -104,7 +111,8 @@ models:
       de 2027-01-01. Uma linha por subclasse.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [naf_2025]
+          arguments:
+            combination_of_columns: [naf_2025]
     columns:
       - name: naf_2025
         description: Código da subclasse NAF 2025, formato pontuado
@@ -134,7 +142,8 @@ models:
       nível III (4 dígitos).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [categoria_juridica]
+          arguments:
+            combination_of_columns: [categoria_juridica]
     columns:
       - name: categoria_juridica
         description: Código da categoria jurídica de nível III (4 dígitos)

@@ -7,18 +7,22 @@ models:
       um sistema único mundial de designação e de codificação de mercadorias.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [comercio_internacional]
-          combination_of_columns: [id_sh6]
+          config:
+            tags: [comercio_internacional]
+          arguments:
+            combination_of_columns: [id_sh6]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: id_sh6
         description: Identificador de 6 dígitos do Sistema Harmonizado (SH6)
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__nomenclatura_comum_mercosul')
-              field: id_sh6
-              ignore_values: ['401099', '701920', '848499']
+              arguments:
+                to: ref('br_bd_diretorios_mundo__nomenclatura_comum_mercosul')
+                field: id_sh6
+                ignore_values: ['401099', '701920', '848499']
       - name: id_sh4
         description: Identificador de 4 dígitos do Sistema Harmonizado (SH6)
       - name: id_sh2
@@ -57,10 +61,13 @@ models:
       Usado como chave estrangeira pela tabela de comércio classificada em HS92.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [comercio_internacional]
-          combination_of_columns: [id_sh6]
+          config:
+            tags: [comercio_internacional]
+          arguments:
+            combination_of_columns: [id_sh6]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: id_sh6
         description: Identificador de 6 dígitos do Sistema Harmonizado (SH6), revisão
@@ -82,10 +89,13 @@ models:
       Usado como chave estrangeira pela tabela de comércio classificada em HS17.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [comercio_internacional]
-          combination_of_columns: [id_sh6]
+          config:
+            tags: [comercio_internacional]
+          arguments:
+            combination_of_columns: [id_sh6]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: id_sh6
         description: Identificador de 6 dígitos do Sistema Harmonizado (SH6), revisão
@@ -109,10 +119,13 @@ models:
       SITC.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [comercio_internacional]
-          combination_of_columns: [id_sitc4]
+          config:
+            tags: [comercio_internacional]
+          arguments:
+            combination_of_columns: [id_sitc4]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: id_sitc4
         description: Identificador de 4 dígitos da CUCI/SITC revisão 2
@@ -133,10 +146,13 @@ models:
       Usado como chave estrangeira pela tabela de comércio classificada nessa revisão.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [comercio_internacional]
-          combination_of_columns: [id_sh6]
+          config:
+            tags: [comercio_internacional]
+          arguments:
+            combination_of_columns: [id_sh6]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: id_sh6
         description: Identificador de 6 dígitos do Sistema Harmonizado (SH6), revisão
@@ -158,10 +174,13 @@ models:
       Usado como chave estrangeira pela tabela de comércio classificada nessa revisão.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [comercio_internacional]
-          combination_of_columns: [id_sh6]
+          config:
+            tags: [comercio_internacional]
+          arguments:
+            combination_of_columns: [id_sh6]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: id_sh6
         description: Identificador de 6 dígitos do Sistema Harmonizado (SH6), revisão
@@ -183,10 +202,13 @@ models:
       Usado como chave estrangeira pela tabela de comércio classificada nessa revisão.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [comercio_internacional]
-          combination_of_columns: [id_sh6]
+          config:
+            tags: [comercio_internacional]
+          arguments:
+            combination_of_columns: [id_sh6]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: id_sh6
         description: Identificador de 6 dígitos do Sistema Harmonizado (SH6), revisão
@@ -208,10 +230,13 @@ models:
       Usado como chave estrangeira pela tabela de comércio classificada nessa revisão.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [comercio_internacional]
-          combination_of_columns: [id_sh6]
+          config:
+            tags: [comercio_internacional]
+          arguments:
+            combination_of_columns: [id_sh6]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: id_sh6
         description: Identificador de 6 dígitos do Sistema Harmonizado (SH6), revisão
@@ -233,10 +258,13 @@ models:
       Usado como chave estrangeira pela tabela de comércio classificada nessa revisão.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [comercio_internacional]
-          combination_of_columns: [id_sh6]
+          config:
+            tags: [comercio_internacional]
+          arguments:
+            combination_of_columns: [id_sh6]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: id_sh6
         description: Identificador de 6 dígitos do Sistema Harmonizado (SH6), revisão

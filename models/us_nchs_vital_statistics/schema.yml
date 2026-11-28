@@ -17,30 +17,31 @@ models:
       nao tem layout publicado e esta ausente.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - birth_day_of_week
-            - county_residence_id
-            - county_residence_population_code
-            - mother_education_code
-            - mother_education_years
-            - mother_race_bridged_code
-            - mother_race_recode_6
-            - mother_race_recode_31
-            - father_race_recode_6
-            - mother_hispanic_origin_code
-            - mother_race_hispanic_code
-            - mother_nativity_code
-            - gestation_recode_3
-            - birth_weight_recode_4
-            - delivery_method_recode
-            - apgar_score_5min
-            - prenatal_care_month_began
-            - prenatal_visits
-            - state_residence_id
-            - mother_marital_status
-            - father_age_years
-            - record_weight
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - birth_day_of_week
+              - county_residence_id
+              - county_residence_population_code
+              - mother_education_code
+              - mother_education_years
+              - mother_race_bridged_code
+              - mother_race_recode_6
+              - mother_race_recode_31
+              - father_race_recode_6
+              - mother_hispanic_origin_code
+              - mother_race_hispanic_code
+              - mother_nativity_code
+              - gestation_recode_3
+              - birth_weight_recode_4
+              - delivery_method_recode
+              - apgar_score_5min
+              - prenatal_care_month_began
+              - prenatal_visits
+              - state_residence_id
+              - mother_marital_status
+              - father_age_years
+              - record_weight
     columns:
       - name: year
         description: >
@@ -48,8 +49,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: birth_month
         description: >
           Mês do nascimento
@@ -62,8 +64,9 @@ models:
           público a partir de 2005
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_residence_id
         description: >
           Código FIPS do condado de residência da mãe, disponível apenas de 1982 a
@@ -182,30 +185,31 @@ models:
       revisao vale em cada ano; codigos de revisoes diferentes nao sao comparaveis.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - county_residence_id
-            - state_residence_id
-            - race_recode_5
-            - race_recode_3
-            - race_bridged_flag
-            - hispanic_origin_code
-            - hispanic_origin_race_recode
-            - hispanic_origin_race_recode_1997
-            - education_years
-            - education_code
-            - education_reporting_flag
-            - marital_status
-            - place_of_death
-            - manner_of_death
-            - cause_recode_113
-            - cause_recode_358
-            - cause_recode_39
-            - cause_recode_72
-            - death_day_of_week
-            - injury_at_work
-            - autopsy
-            - age_years
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - county_residence_id
+              - state_residence_id
+              - race_recode_5
+              - race_recode_3
+              - race_bridged_flag
+              - hispanic_origin_code
+              - hispanic_origin_race_recode
+              - hispanic_origin_race_recode_1997
+              - education_years
+              - education_code
+              - education_reporting_flag
+              - marital_status
+              - place_of_death
+              - manner_of_death
+              - cause_recode_113
+              - cause_recode_358
+              - cause_recode_39
+              - cause_recode_72
+              - death_day_of_week
+              - injury_at_work
+              - autopsy
+              - age_years
     columns:
       - name: year
         description: >
@@ -213,8 +217,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: death_month
         description: >
           Mês do óbito
@@ -227,8 +232,9 @@ models:
           arquivo público a partir de 2005
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_residence_id
         description: >
           Código FIPS do condado de residência do falecido, disponível apenas de 1982
@@ -341,11 +347,12 @@ models:
       aqui, e as demais colunas codificadas remetem aos guias do NCHS.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
     columns:
       - name: id_tabela
         description: >

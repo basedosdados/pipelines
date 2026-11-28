@@ -5,89 +5,95 @@ models:
     description: Dados a nível de curso.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_curso, id_municipio, tipo_dimensao]
+          arguments:
+            combination_of_columns: [ano, id_curso, id_municipio, tipo_dimensao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values:
-            - quantidade_vagas_novas
-            - quantidade_vagas_processos_seletivos
-            - quantidade_vagas_remanescentes
-            - quantidade_vagas_programas_especiais
-            - quantidade_inscritos_vagas_novas
-            - quantidade_inscritos_processos_seletivos
-            - quantidade_inscritos_remanescentes
-            - quantidade_inscritos_programas_especiais
-            - quantidade_ingressantes_vagas_novas
-            - quantidade_ingressantes_avaliacao_seriada
-            - quantidade_ingressantes_selecao_simplificada
-            - quantidade_ingressantes_egressos
-            - quantidade_ingressantes_outro_tipo_selecao
-            - quantidade_ingressantes_processos_seletivos
-            - quantidade_ingressantes_remanescentes
-            - quantidade_ingressantes_programas_especiais
-            - quantidade_alunos_mobilidade_academica
-            - quantidade_ingressantes_mobilidade_academica
-            - quantidade_matriculas_mobilidade_academica
-            - quantidade_concluintes_mobilidade_academica
-            - quantidade_ingressantes_reserva_vaga_etnico
-            - quantidade_matriculas_reserva_vaga_etnico
-            - quantidade_concluintes_reserva_vaga_etnico
-            - quantidade_ingressantes_reserva_vaga_ppi
-            - quantidade_ingressantes_reserva_vaga_quilombola
-            - quantidade_ingressantes_reserva_vaga_refugiado
-            - quantidade_ingressantes_reserva_vaga_povos_tradicionais
-            - quantidade_ingressantes_reserva_vaga_idoso
-            - quantidade_ingressantes_reserva_vaga_internacional
-            - quantidade_ingressantes_reserva_vaga_medalhista
-            - quantidade_ingressantes_reserva_vaga_trans
-            - quantidade_matriculas_reserva_vaga_ppi
-            - quantidade_matriculas_reserva_vaga_quilombola
-            - quantidade_matriculas_reserva_vaga_refugiado
-            - quantidade_matriculas_reserva_vaga_povos_tradicionais
-            - quantidade_matriculas_reserva_vaga_idoso
-            - quantidade_matriculas_reserva_vaga_internacional
-            - quantidade_matriculas_reserva_vaga_medalhista
-            - quantidade_matriculas_reserva_vaga_trans
-            - quantidade_concluintes_reserva_vaga_ppi
-            - quantidade_concluintes_reserva_vaga_quilombola
-            - quantidade_concluintes_reserva_vaga_refugiado
-            - quantidade_concluintes_reserva_vaga_povos_tradicionais
-            - quantidade_concluintes_reserva_vaga_idoso
-            - quantidade_concluintes_reserva_vaga_internacional
-            - quantidade_concluintes_reserva_vaga_medalhista
-            - quantidade_concluintes_reserva_vaga_trans
-            - indicador_comunitaria
-            - indicador_confessional
+          arguments:
+            at_least: 0.95
+            ignore_values:
+              - quantidade_vagas_novas
+              - quantidade_vagas_processos_seletivos
+              - quantidade_vagas_remanescentes
+              - quantidade_vagas_programas_especiais
+              - quantidade_inscritos_vagas_novas
+              - quantidade_inscritos_processos_seletivos
+              - quantidade_inscritos_remanescentes
+              - quantidade_inscritos_programas_especiais
+              - quantidade_ingressantes_vagas_novas
+              - quantidade_ingressantes_avaliacao_seriada
+              - quantidade_ingressantes_selecao_simplificada
+              - quantidade_ingressantes_egressos
+              - quantidade_ingressantes_outro_tipo_selecao
+              - quantidade_ingressantes_processos_seletivos
+              - quantidade_ingressantes_remanescentes
+              - quantidade_ingressantes_programas_especiais
+              - quantidade_alunos_mobilidade_academica
+              - quantidade_ingressantes_mobilidade_academica
+              - quantidade_matriculas_mobilidade_academica
+              - quantidade_concluintes_mobilidade_academica
+              - quantidade_ingressantes_reserva_vaga_etnico
+              - quantidade_matriculas_reserva_vaga_etnico
+              - quantidade_concluintes_reserva_vaga_etnico
+              - quantidade_ingressantes_reserva_vaga_ppi
+              - quantidade_ingressantes_reserva_vaga_quilombola
+              - quantidade_ingressantes_reserva_vaga_refugiado
+              - quantidade_ingressantes_reserva_vaga_povos_tradicionais
+              - quantidade_ingressantes_reserva_vaga_idoso
+              - quantidade_ingressantes_reserva_vaga_internacional
+              - quantidade_ingressantes_reserva_vaga_medalhista
+              - quantidade_ingressantes_reserva_vaga_trans
+              - quantidade_matriculas_reserva_vaga_ppi
+              - quantidade_matriculas_reserva_vaga_quilombola
+              - quantidade_matriculas_reserva_vaga_refugiado
+              - quantidade_matriculas_reserva_vaga_povos_tradicionais
+              - quantidade_matriculas_reserva_vaga_idoso
+              - quantidade_matriculas_reserva_vaga_internacional
+              - quantidade_matriculas_reserva_vaga_medalhista
+              - quantidade_matriculas_reserva_vaga_trans
+              - quantidade_concluintes_reserva_vaga_ppi
+              - quantidade_concluintes_reserva_vaga_quilombola
+              - quantidade_concluintes_reserva_vaga_refugiado
+              - quantidade_concluintes_reserva_vaga_povos_tradicionais
+              - quantidade_concluintes_reserva_vaga_idoso
+              - quantidade_concluintes_reserva_vaga_internacional
+              - quantidade_concluintes_reserva_vaga_medalhista
+              - quantidade_concluintes_reserva_vaga_trans
+              - indicador_comunitaria
+              - indicador_confessional
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - tipo_dimensao
-            - tipo_organizacao_academica
-            - tipo_organizacao_administrativa
-            - rede
-            - tipo_grau_academico
-            - tipo_modalidade_ensino
-            - tipo_nivel_academico
-          dictionary_model: ref('br_inep_censo_educacao_superior__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - tipo_dimensao
+              - tipo_organizacao_academica
+              - tipo_organizacao_administrativa
+              - rede
+              - tipo_grau_academico
+              - tipo_modalidade_ensino
+              - tipo_nivel_academico
+            dictionary_model: ref('br_inep_censo_educacao_superior__dicionario')
     columns:
       - name: ano
         description: Ano de referência do Censo da Educação Superior
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação do local de oferta do curso
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município do local de oferta do curso - IBGE 7 Dígitos
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
-              ignore_values: '0'
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
+                ignore_values: '0'
       - name: tipo_dimensao
         description: Tipo de dimensão geográfica dos cursos presenciais e a distância
           ofertados no Brasil e também por instituições brasileiras no exterior
@@ -698,13 +704,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: ID Tabela
@@ -720,36 +728,42 @@ models:
     description: Dados a nível de instituição de ensino superior (IES).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_ies]
+          arguments:
+            combination_of_columns: [ano, id_ies]
       - not_null_proportion_multiple_columns:
-          at_least: 0.35
-          ignore_values: [indicador_comunitaria, indicador_confessional]
+          arguments:
+            at_least: 0.35
+            ignore_values: [indicador_comunitaria, indicador_confessional]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - tipo_organizacao_academica
-            - tipo_categoria_administrativa
-          dictionary_model: ref('br_inep_censo_educacao_superior__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - tipo_organizacao_academica
+              - tipo_categoria_administrativa
+            dictionary_model: ref('br_inep_censo_educacao_superior__dicionario')
     columns:
       - name: ano
         description: Ano de referência do Censo da Educação Superior
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação da sede administrativa ou reitoria
           da IES
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município da sede administrativa ou reitoria da IES - IBGE
           7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: tipo_organizacao_academica
         description: Tipo de Organização Acadêmica da IES
       - name: tipo_categoria_administrativa

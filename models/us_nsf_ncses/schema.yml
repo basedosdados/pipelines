@@ -11,24 +11,27 @@ models:
       portanto às tabelas us_ed_ipeds e us_ed_college_scorecard.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, institution_id]
+          arguments:
+            combination_of_columns: [year, institution_id]
       # combined_institution_id is ignored because it is populated only for the
       # handful of institutions reported jointly before FY2010: 0.8 per cent of
       # rows, measured.
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [combined_institution_id]
+          arguments:
+            at_least: 0.05
+            ignore_values: [combined_institution_id]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_nsf_ncses__dicionario')
-          columns_covered_by_dictionary:
-            - survey_form
-            - hbcu_indicator
-            - medical_school_indicator
-            - high_hispanic_enrollment_indicator
-            - institution_type_code
-            - highest_degree_code
-            - control_type_code
-            - fy09_pilot_indicator
+          arguments:
+            dictionary_model: ref('us_nsf_ncses__dicionario')
+            columns_covered_by_dictionary:
+              - survey_form
+              - hbcu_indicator
+              - medical_school_indicator
+              - high_hispanic_enrollment_indicator
+              - institution_type_code
+              - highest_degree_code
+              - control_type_code
+              - fy09_pilot_indicator
     columns:
       - name: year
         description: Ano fiscal da instituição a que se referem os dados
@@ -46,11 +49,12 @@ models:
         description: Código de identificação da instituição no IPEDS (UNITID)
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__higher_education_institution')
-              field: id_institution
-              proportion_allowed_failures: 0.05
               config:
                 where: unitid is not null
+              arguments:
+                to: ref('br_bd_diretorios_us__higher_education_institution')
+                field: id_institution
+                proportion_allowed_failures: 0.05
       - name: combined_institution_id
         description: >-
           Código da instituição com a qual esta é combinada no relatório
@@ -70,10 +74,11 @@ models:
           # row: Northern Marianas College in FY1993. It is not a current USPS
           # state code, so the directory does not list it.
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              ignore_values: [TT]
-              proportion_allowed_failures: 0
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                ignore_values: [TT]
+                proportion_allowed_failures: 0
       - name: zip_code
         description: Código postal (ZIP) da instituição
       - name: hbcu_indicator
@@ -107,13 +112,6 @@ models:
       NCSES.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - question_code
-            - question
-            - row_label
-            - column_label
           config:
             where: __most_recent_year_en__
       # other_information and standardized_agency_name are ignored because both
@@ -121,19 +119,29 @@ models:
       # agency: 0.8 per cent of rows, measured. status_code is ignored because
       # only an imputed or estimated value carries one: 14.5 per cent of all
       # rows but 3.4 per cent of FY2024, which is the year this test scopes to.
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - question_code
+              - question
+              - row_label
+              - column_label
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - other_information
-            - standardized_agency_name
-            - status_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - other_information
+              - standardized_agency_name
+              - status_code
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_nsf_ncses__dicionario')
-          columns_covered_by_dictionary: [survey_form, status_code]
           config:
             where: __most_recent_year_en__
+          arguments:
+            dictionary_model: ref('us_nsf_ncses__dicionario')
+            columns_covered_by_dictionary: [survey_form, status_code]
     columns:
       - name: year
         description: Ano fiscal da instituição a que se referem os dados
@@ -178,24 +186,27 @@ models:
       a ser coletados no ano fiscal de 2022.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - personnel_group
-            - personnel_function
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - personnel_group
+              - personnel_function
       # personnel_function is ignored because it is collected only from FY2022,
       # and full_time_equivalent with it: a quarter of rows, measured. The two
       # status codes sit just above the floor today (9.3 and 7.4 per cent) and
       # should be re-measured when a new year is appended.
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [personnel_function, full_time_equivalent]
+          arguments:
+            at_least: 0.05
+            ignore_values: [personnel_function, full_time_equivalent]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_nsf_ncses__dicionario')
-          columns_covered_by_dictionary:
-            - survey_form
-            - headcount_status_code
-            - full_time_equivalent_status_code
+          arguments:
+            dictionary_model: ref('us_nsf_ncses__dicionario')
+            columns_covered_by_dictionary:
+              - survey_form
+              - headcount_status_code
+              - full_time_equivalent_status_code
     columns:
       - name: year
         description: Ano fiscal da instituição a que se referem os dados
@@ -235,20 +246,23 @@ models:
       de equipamentos e de software.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - question_code
-            - row_label
-            - column_label
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - question_code
+              - row_label
+              - column_label
       # column_label is ignored because only the FY2012 collection asked item
       # 01.1 about a second fiscal year: 4.9 per cent of rows, measured.
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [column_label]
+          arguments:
+            at_least: 0.05
+            ignore_values: [column_label]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_nsf_ncses__dicionario')
-          columns_covered_by_dictionary: [survey_form, response_code]
+          arguments:
+            dictionary_model: ref('us_nsf_ncses__dicionario')
+            columns_covered_by_dictionary: [survey_form, response_code]
     columns:
       - name: year
         description: Ano fiscal da instituição a que se referem os dados
@@ -289,9 +303,11 @@ models:
       células dessas mesmas tabelas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [reference_year, table_id]
+          arguments:
+            combination_of_columns: [reference_year, table_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: reference_year
         description: Ano do ciclo da pesquisa a que pertence a publicação
@@ -332,27 +348,31 @@ models:
       # indents two different sections at the same level, so two distinct rows
       # share a row_path. Position is the identity of a published cell.
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - reference_year
-            - table_id
-            - row_number
-            - column_number
+          arguments:
+            combination_of_columns:
+              - reference_year
+              - table_id
+              - row_number
+              - column_number
       # column_label and column_path are ignored because a table whose header is
       # a year leaves both empty: 28 per cent of rows, measured.
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [column_label, column_path]
+          arguments:
+            at_least: 0.05
+            ignore_values: [column_label, column_path]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_nsf_ncses__dicionario')
-          columns_covered_by_dictionary: [unit]
+          arguments:
+            dictionary_model: ref('us_nsf_ncses__dicionario')
+            columns_covered_by_dictionary: [unit]
       # The catalogue is keyed on (reference_year, table_id), so checking
       # table_id alone would let a cell of one cycle satisfy the test against a
       # different cycle's catalogue row. Declared at model level with an
       # explicit column_name so both sides of the join carry the whole key.
       - relationships:
           column_name: concat(reference_year, '|', table_id)
-          to: ref('us_nsf_ncses__sed_data_table')
-          field: concat(reference_year, '|', table_id)
+          arguments:
+            to: ref('us_nsf_ncses__sed_data_table')
+            field: concat(reference_year, '|', table_id)
     columns:
       - name: reference_year
         description: Ano do ciclo da pesquisa a que pertence a publicação
@@ -396,13 +416,15 @@ models:
       cada entrada traz sua própria cobertura temporal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: Nome da tabela

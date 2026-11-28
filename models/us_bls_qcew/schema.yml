@@ -7,48 +7,50 @@ models:
       per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - qtr
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - qtr
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - disclosure_code
-            - lq_disclosure_code
-            - lq_qtrly_estabs
-            - lq_month1_emplvl
-            - lq_month2_emplvl
-            - lq_month3_emplvl
-            - lq_total_qtrly_wages
-            - lq_taxable_qtrly_wages
-            - lq_qtrly_contributions
-            - lq_avg_wkly_wage
-            - oty_disclosure_code
-            - oty_qtrly_estabs_chg
-            - oty_qtrly_estabs_pct_chg
-            - oty_month1_emplvl_chg
-            - oty_month1_emplvl_pct_chg
-            - oty_month2_emplvl_chg
-            - oty_month2_emplvl_pct_chg
-            - oty_month3_emplvl_chg
-            - oty_month3_emplvl_pct_chg
-            - oty_total_qtrly_wages_chg
-            - oty_total_qtrly_wages_pct_chg
-            - oty_taxable_qtrly_wages_chg
-            - oty_taxable_qtrly_wages_pct_chg
-            - oty_qtrly_contributions_chg
-            - oty_qtrly_contributions_pct_chg
-            - oty_avg_wkly_wage_chg
-            - oty_avg_wkly_wage_pct_chg
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - disclosure_code
+              - lq_disclosure_code
+              - lq_qtrly_estabs
+              - lq_month1_emplvl
+              - lq_month2_emplvl
+              - lq_month3_emplvl
+              - lq_total_qtrly_wages
+              - lq_taxable_qtrly_wages
+              - lq_qtrly_contributions
+              - lq_avg_wkly_wage
+              - oty_disclosure_code
+              - oty_qtrly_estabs_chg
+              - oty_qtrly_estabs_pct_chg
+              - oty_month1_emplvl_chg
+              - oty_month1_emplvl_pct_chg
+              - oty_month2_emplvl_chg
+              - oty_month2_emplvl_pct_chg
+              - oty_month3_emplvl_chg
+              - oty_month3_emplvl_pct_chg
+              - oty_total_qtrly_wages_chg
+              - oty_total_qtrly_wages_pct_chg
+              - oty_taxable_qtrly_wages_chg
+              - oty_taxable_qtrly_wages_pct_chg
+              - oty_qtrly_contributions_chg
+              - oty_qtrly_contributions_pct_chg
+              - oty_avg_wkly_wage_chg
+              - oty_avg_wkly_wage_pct_chg
     columns:
       - name: year
         description: >-
@@ -56,10 +58,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: qtr
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -206,48 +209,50 @@ models:
       per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - qtr
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - qtr
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - disclosure_code
-            - lq_disclosure_code
-            - lq_qtrly_estabs
-            - lq_month1_emplvl
-            - lq_month2_emplvl
-            - lq_month3_emplvl
-            - lq_total_qtrly_wages
-            - lq_taxable_qtrly_wages
-            - lq_qtrly_contributions
-            - lq_avg_wkly_wage
-            - oty_disclosure_code
-            - oty_qtrly_estabs_chg
-            - oty_qtrly_estabs_pct_chg
-            - oty_month1_emplvl_chg
-            - oty_month1_emplvl_pct_chg
-            - oty_month2_emplvl_chg
-            - oty_month2_emplvl_pct_chg
-            - oty_month3_emplvl_chg
-            - oty_month3_emplvl_pct_chg
-            - oty_total_qtrly_wages_chg
-            - oty_total_qtrly_wages_pct_chg
-            - oty_taxable_qtrly_wages_chg
-            - oty_taxable_qtrly_wages_pct_chg
-            - oty_qtrly_contributions_chg
-            - oty_qtrly_contributions_pct_chg
-            - oty_avg_wkly_wage_chg
-            - oty_avg_wkly_wage_pct_chg
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - disclosure_code
+              - lq_disclosure_code
+              - lq_qtrly_estabs
+              - lq_month1_emplvl
+              - lq_month2_emplvl
+              - lq_month3_emplvl
+              - lq_total_qtrly_wages
+              - lq_taxable_qtrly_wages
+              - lq_qtrly_contributions
+              - lq_avg_wkly_wage
+              - oty_disclosure_code
+              - oty_qtrly_estabs_chg
+              - oty_qtrly_estabs_pct_chg
+              - oty_month1_emplvl_chg
+              - oty_month1_emplvl_pct_chg
+              - oty_month2_emplvl_chg
+              - oty_month2_emplvl_pct_chg
+              - oty_month3_emplvl_chg
+              - oty_month3_emplvl_pct_chg
+              - oty_total_qtrly_wages_chg
+              - oty_total_qtrly_wages_pct_chg
+              - oty_taxable_qtrly_wages_chg
+              - oty_taxable_qtrly_wages_pct_chg
+              - oty_qtrly_contributions_chg
+              - oty_qtrly_contributions_pct_chg
+              - oty_avg_wkly_wage_chg
+              - oty_avg_wkly_wage_pct_chg
     columns:
       - name: year
         description: >-
@@ -255,10 +260,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: qtr
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -408,48 +414,50 @@ models:
       per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - qtr
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - qtr
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - disclosure_code
-            - lq_disclosure_code
-            - lq_qtrly_estabs
-            - lq_month1_emplvl
-            - lq_month2_emplvl
-            - lq_month3_emplvl
-            - lq_total_qtrly_wages
-            - lq_taxable_qtrly_wages
-            - lq_qtrly_contributions
-            - lq_avg_wkly_wage
-            - oty_disclosure_code
-            - oty_qtrly_estabs_chg
-            - oty_qtrly_estabs_pct_chg
-            - oty_month1_emplvl_chg
-            - oty_month1_emplvl_pct_chg
-            - oty_month2_emplvl_chg
-            - oty_month2_emplvl_pct_chg
-            - oty_month3_emplvl_chg
-            - oty_month3_emplvl_pct_chg
-            - oty_total_qtrly_wages_chg
-            - oty_total_qtrly_wages_pct_chg
-            - oty_taxable_qtrly_wages_chg
-            - oty_taxable_qtrly_wages_pct_chg
-            - oty_qtrly_contributions_chg
-            - oty_qtrly_contributions_pct_chg
-            - oty_avg_wkly_wage_chg
-            - oty_avg_wkly_wage_pct_chg
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - disclosure_code
+              - lq_disclosure_code
+              - lq_qtrly_estabs
+              - lq_month1_emplvl
+              - lq_month2_emplvl
+              - lq_month3_emplvl
+              - lq_total_qtrly_wages
+              - lq_taxable_qtrly_wages
+              - lq_qtrly_contributions
+              - lq_avg_wkly_wage
+              - oty_disclosure_code
+              - oty_qtrly_estabs_chg
+              - oty_qtrly_estabs_pct_chg
+              - oty_month1_emplvl_chg
+              - oty_month1_emplvl_pct_chg
+              - oty_month2_emplvl_chg
+              - oty_month2_emplvl_pct_chg
+              - oty_month3_emplvl_chg
+              - oty_month3_emplvl_pct_chg
+              - oty_total_qtrly_wages_chg
+              - oty_total_qtrly_wages_pct_chg
+              - oty_taxable_qtrly_wages_chg
+              - oty_taxable_qtrly_wages_pct_chg
+              - oty_qtrly_contributions_chg
+              - oty_qtrly_contributions_pct_chg
+              - oty_avg_wkly_wage_chg
+              - oty_avg_wkly_wage_pct_chg
     columns:
       - name: year
         description: >-
@@ -457,10 +465,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: qtr
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -607,48 +616,50 @@ models:
       per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - qtr
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - qtr
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - disclosure_code
-            - lq_disclosure_code
-            - lq_qtrly_estabs
-            - lq_month1_emplvl
-            - lq_month2_emplvl
-            - lq_month3_emplvl
-            - lq_total_qtrly_wages
-            - lq_taxable_qtrly_wages
-            - lq_qtrly_contributions
-            - lq_avg_wkly_wage
-            - oty_disclosure_code
-            - oty_qtrly_estabs_chg
-            - oty_qtrly_estabs_pct_chg
-            - oty_month1_emplvl_chg
-            - oty_month1_emplvl_pct_chg
-            - oty_month2_emplvl_chg
-            - oty_month2_emplvl_pct_chg
-            - oty_month3_emplvl_chg
-            - oty_month3_emplvl_pct_chg
-            - oty_total_qtrly_wages_chg
-            - oty_total_qtrly_wages_pct_chg
-            - oty_taxable_qtrly_wages_chg
-            - oty_taxable_qtrly_wages_pct_chg
-            - oty_qtrly_contributions_chg
-            - oty_qtrly_contributions_pct_chg
-            - oty_avg_wkly_wage_chg
-            - oty_avg_wkly_wage_pct_chg
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - disclosure_code
+              - lq_disclosure_code
+              - lq_qtrly_estabs
+              - lq_month1_emplvl
+              - lq_month2_emplvl
+              - lq_month3_emplvl
+              - lq_total_qtrly_wages
+              - lq_taxable_qtrly_wages
+              - lq_qtrly_contributions
+              - lq_avg_wkly_wage
+              - oty_disclosure_code
+              - oty_qtrly_estabs_chg
+              - oty_qtrly_estabs_pct_chg
+              - oty_month1_emplvl_chg
+              - oty_month1_emplvl_pct_chg
+              - oty_month2_emplvl_chg
+              - oty_month2_emplvl_pct_chg
+              - oty_month3_emplvl_chg
+              - oty_month3_emplvl_pct_chg
+              - oty_total_qtrly_wages_chg
+              - oty_total_qtrly_wages_pct_chg
+              - oty_taxable_qtrly_wages_chg
+              - oty_taxable_qtrly_wages_pct_chg
+              - oty_qtrly_contributions_chg
+              - oty_qtrly_contributions_pct_chg
+              - oty_avg_wkly_wage_chg
+              - oty_avg_wkly_wage_pct_chg
     columns:
       - name: year
         description: >-
@@ -656,10 +667,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: qtr
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -806,44 +818,46 @@ models:
       one row per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - disclosure_code
-            - lq_disclosure_code
-            - lq_annual_avg_estabs
-            - lq_annual_avg_emplvl
-            - lq_total_annual_wages
-            - lq_taxable_annual_wages
-            - lq_annual_contributions
-            - lq_annual_avg_wkly_wage
-            - lq_avg_annual_pay
-            - oty_disclosure_code
-            - oty_annual_avg_estabs_chg
-            - oty_annual_avg_estabs_pct_chg
-            - oty_annual_avg_emplvl_chg
-            - oty_annual_avg_emplvl_pct_chg
-            - oty_total_annual_wages_chg
-            - oty_total_annual_wages_pct_chg
-            - oty_taxable_annual_wages_chg
-            - oty_taxable_annual_wages_pct_chg
-            - oty_annual_contributions_chg
-            - oty_annual_contributions_pct_chg
-            - oty_annual_avg_wkly_wage_chg
-            - oty_annual_avg_wkly_wage_pct_chg
-            - oty_avg_annual_pay_chg
-            - oty_avg_annual_pay_pct_chg
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - disclosure_code
+              - lq_disclosure_code
+              - lq_annual_avg_estabs
+              - lq_annual_avg_emplvl
+              - lq_total_annual_wages
+              - lq_taxable_annual_wages
+              - lq_annual_contributions
+              - lq_annual_avg_wkly_wage
+              - lq_avg_annual_pay
+              - oty_disclosure_code
+              - oty_annual_avg_estabs_chg
+              - oty_annual_avg_estabs_pct_chg
+              - oty_annual_avg_emplvl_chg
+              - oty_annual_avg_emplvl_pct_chg
+              - oty_total_annual_wages_chg
+              - oty_total_annual_wages_pct_chg
+              - oty_taxable_annual_wages_chg
+              - oty_taxable_annual_wages_pct_chg
+              - oty_annual_contributions_chg
+              - oty_annual_contributions_pct_chg
+              - oty_annual_avg_wkly_wage_chg
+              - oty_annual_avg_wkly_wage_pct_chg
+              - oty_avg_annual_pay_chg
+              - oty_avg_annual_pay_pct_chg
     columns:
       - name: year
         description: >-
@@ -851,10 +865,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: area_fips
         description: >-
           National area code (U.S. total and special U.S.-wide aggregates)
@@ -986,44 +1001,46 @@ models:
       row per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - disclosure_code
-            - lq_disclosure_code
-            - lq_annual_avg_estabs
-            - lq_annual_avg_emplvl
-            - lq_total_annual_wages
-            - lq_taxable_annual_wages
-            - lq_annual_contributions
-            - lq_annual_avg_wkly_wage
-            - lq_avg_annual_pay
-            - oty_disclosure_code
-            - oty_annual_avg_estabs_chg
-            - oty_annual_avg_estabs_pct_chg
-            - oty_annual_avg_emplvl_chg
-            - oty_annual_avg_emplvl_pct_chg
-            - oty_total_annual_wages_chg
-            - oty_total_annual_wages_pct_chg
-            - oty_taxable_annual_wages_chg
-            - oty_taxable_annual_wages_pct_chg
-            - oty_annual_contributions_chg
-            - oty_annual_contributions_pct_chg
-            - oty_annual_avg_wkly_wage_chg
-            - oty_annual_avg_wkly_wage_pct_chg
-            - oty_avg_annual_pay_chg
-            - oty_avg_annual_pay_pct_chg
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - disclosure_code
+              - lq_disclosure_code
+              - lq_annual_avg_estabs
+              - lq_annual_avg_emplvl
+              - lq_total_annual_wages
+              - lq_taxable_annual_wages
+              - lq_annual_contributions
+              - lq_annual_avg_wkly_wage
+              - lq_avg_annual_pay
+              - oty_disclosure_code
+              - oty_annual_avg_estabs_chg
+              - oty_annual_avg_estabs_pct_chg
+              - oty_annual_avg_emplvl_chg
+              - oty_annual_avg_emplvl_pct_chg
+              - oty_total_annual_wages_chg
+              - oty_total_annual_wages_pct_chg
+              - oty_taxable_annual_wages_chg
+              - oty_taxable_annual_wages_pct_chg
+              - oty_annual_contributions_chg
+              - oty_annual_contributions_pct_chg
+              - oty_annual_avg_wkly_wage_chg
+              - oty_annual_avg_wkly_wage_pct_chg
+              - oty_avg_annual_pay_chg
+              - oty_avg_annual_pay_pct_chg
     columns:
       - name: year
         description: >-
@@ -1031,10 +1048,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: area_fips
         description: >-
           Statewide area code (SS000)
@@ -1169,44 +1187,46 @@ models:
       row per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - disclosure_code
-            - lq_disclosure_code
-            - lq_annual_avg_estabs
-            - lq_annual_avg_emplvl
-            - lq_total_annual_wages
-            - lq_taxable_annual_wages
-            - lq_annual_contributions
-            - lq_annual_avg_wkly_wage
-            - lq_avg_annual_pay
-            - oty_disclosure_code
-            - oty_annual_avg_estabs_chg
-            - oty_annual_avg_estabs_pct_chg
-            - oty_annual_avg_emplvl_chg
-            - oty_annual_avg_emplvl_pct_chg
-            - oty_total_annual_wages_chg
-            - oty_total_annual_wages_pct_chg
-            - oty_taxable_annual_wages_chg
-            - oty_taxable_annual_wages_pct_chg
-            - oty_annual_contributions_chg
-            - oty_annual_contributions_pct_chg
-            - oty_annual_avg_wkly_wage_chg
-            - oty_annual_avg_wkly_wage_pct_chg
-            - oty_avg_annual_pay_chg
-            - oty_avg_annual_pay_pct_chg
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - disclosure_code
+              - lq_disclosure_code
+              - lq_annual_avg_estabs
+              - lq_annual_avg_emplvl
+              - lq_total_annual_wages
+              - lq_taxable_annual_wages
+              - lq_annual_contributions
+              - lq_annual_avg_wkly_wage
+              - lq_avg_annual_pay
+              - oty_disclosure_code
+              - oty_annual_avg_estabs_chg
+              - oty_annual_avg_estabs_pct_chg
+              - oty_annual_avg_emplvl_chg
+              - oty_annual_avg_emplvl_pct_chg
+              - oty_total_annual_wages_chg
+              - oty_total_annual_wages_pct_chg
+              - oty_taxable_annual_wages_chg
+              - oty_taxable_annual_wages_pct_chg
+              - oty_annual_contributions_chg
+              - oty_annual_contributions_pct_chg
+              - oty_annual_avg_wkly_wage_chg
+              - oty_annual_avg_wkly_wage_pct_chg
+              - oty_avg_annual_pay_chg
+              - oty_avg_annual_pay_pct_chg
     columns:
       - name: year
         description: >-
@@ -1214,10 +1234,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: area_fips
         description: >-
           County FIPS code (5-digit)
@@ -1349,44 +1370,46 @@ models:
       row per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - disclosure_code
-            - lq_disclosure_code
-            - lq_annual_avg_estabs
-            - lq_annual_avg_emplvl
-            - lq_total_annual_wages
-            - lq_taxable_annual_wages
-            - lq_annual_contributions
-            - lq_annual_avg_wkly_wage
-            - lq_avg_annual_pay
-            - oty_disclosure_code
-            - oty_annual_avg_estabs_chg
-            - oty_annual_avg_estabs_pct_chg
-            - oty_annual_avg_emplvl_chg
-            - oty_annual_avg_emplvl_pct_chg
-            - oty_total_annual_wages_chg
-            - oty_total_annual_wages_pct_chg
-            - oty_taxable_annual_wages_chg
-            - oty_taxable_annual_wages_pct_chg
-            - oty_annual_contributions_chg
-            - oty_annual_contributions_pct_chg
-            - oty_annual_avg_wkly_wage_chg
-            - oty_annual_avg_wkly_wage_pct_chg
-            - oty_avg_annual_pay_chg
-            - oty_avg_annual_pay_pct_chg
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - disclosure_code
+              - lq_disclosure_code
+              - lq_annual_avg_estabs
+              - lq_annual_avg_emplvl
+              - lq_total_annual_wages
+              - lq_taxable_annual_wages
+              - lq_annual_contributions
+              - lq_annual_avg_wkly_wage
+              - lq_avg_annual_pay
+              - oty_disclosure_code
+              - oty_annual_avg_estabs_chg
+              - oty_annual_avg_estabs_pct_chg
+              - oty_annual_avg_emplvl_chg
+              - oty_annual_avg_emplvl_pct_chg
+              - oty_total_annual_wages_chg
+              - oty_total_annual_wages_pct_chg
+              - oty_taxable_annual_wages_chg
+              - oty_taxable_annual_wages_pct_chg
+              - oty_annual_contributions_chg
+              - oty_annual_contributions_pct_chg
+              - oty_annual_avg_wkly_wage_chg
+              - oty_annual_avg_wkly_wage_pct_chg
+              - oty_avg_annual_pay_chg
+              - oty_avg_annual_pay_pct_chg
     columns:
       - name: year
         description: >-
@@ -1394,10 +1417,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: area_fips
         description: >-
           QCEW metropolitan-area code (MSA, CSA, or Micropolitan)
@@ -1529,21 +1553,23 @@ models:
       per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - qtr
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - qtr
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [disclosure_code]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [disclosure_code]
     columns:
       - name: year
         description: >-
@@ -1551,10 +1577,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: qtr
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -1613,21 +1640,23 @@ models:
       area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - qtr
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - qtr
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [disclosure_code]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [disclosure_code]
     columns:
       - name: year
         description: >-
@@ -1635,10 +1664,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: qtr
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -1700,21 +1730,23 @@ models:
       area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - qtr
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - qtr
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [disclosure_code]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [disclosure_code]
     columns:
       - name: year
         description: >-
@@ -1722,10 +1754,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: qtr
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -1784,21 +1817,23 @@ models:
       area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - qtr
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - qtr
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [disclosure_code]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [disclosure_code]
     columns:
       - name: year
         description: >-
@@ -1806,10 +1841,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: qtr
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -1868,20 +1904,22 @@ models:
       row per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [disclosure_code]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [disclosure_code]
     columns:
       - name: year
         description: >-
@@ -1889,10 +1927,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: area_fips
         description: >-
           National area code (U.S. total and special U.S.-wide aggregates)
@@ -1944,20 +1983,22 @@ models:
       per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [disclosure_code]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [disclosure_code]
     columns:
       - name: year
         description: >-
@@ -1965,10 +2006,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: area_fips
         description: >-
           Statewide area code (SS000)
@@ -2023,20 +2065,22 @@ models:
       row per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [disclosure_code]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [disclosure_code]
     columns:
       - name: year
         description: >-
@@ -2044,10 +2088,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: area_fips
         description: >-
           County FIPS code (5-digit)
@@ -2099,20 +2144,22 @@ models:
       per area, ownership, industry, aggregation level, and size class.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - area_fips
-            - own_code
-            - industry_code
-            - agglvl_code
-            - size_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - area_fips
+              - own_code
+              - industry_code
+              - agglvl_code
+              - size_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [disclosure_code]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [disclosure_code]
     columns:
       - name: year
         description: >-
@@ -2120,10 +2167,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: area_fips
         description: >-
           QCEW metropolitan-area code (MSA, CSA, or Micropolitan)
@@ -2175,7 +2223,8 @@ models:
       level, size class, industry, and area) to their labels.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
     columns:
       - name: id_tabela
         description: >-

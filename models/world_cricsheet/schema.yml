@@ -11,28 +11,30 @@ models:
       unicidade relaxado.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [match_id, innings, actual_delivery]
-          proportion_allowed_failures: 0.01
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [match_id, innings, actual_delivery]
+            proportion_allowed_failures: 0.01
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - wides
-            - noballs
-            - byes
-            - legbyes
-            - penalty
-            - non_boundary
-            - wicket_type
-            - player_dismissed
-            - other_wicket_type
-            - other_player_dismissed
-            - fielder_1
-            - fielder_2
-            - fielder_3
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - wides
+              - noballs
+              - byes
+              - legbyes
+              - penalty
+              - non_boundary
+              - wicket_type
+              - player_dismissed
+              - other_wicket_type
+              - other_player_dismissed
+              - fielder_1
+              - fielder_2
+              - fielder_3
     columns:
       - name: year
         description: >
@@ -126,14 +128,16 @@ models:
       partida, incluindo tipo, equipes, sorteio, resultado e árbitros.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, match_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, match_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [winner_innings, method, neutral_venue]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [winner_innings, method, neutral_venue]
     columns:
       - name: year
         description: >
@@ -243,13 +247,15 @@ models:
       resolvido.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, match_id, team_name, player_name]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, match_id, team_name, player_name]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >
@@ -271,34 +277,37 @@ models:
           Identificador único do jogador resolvido pelo registro
         tests:
           - relationships:
-              to: ref('world_cricsheet__people')
-              field: person_id
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('world_cricsheet__people')
+                field: person_id
   - name: world_cricsheet__people
     description: >
       Registro de pessoas do Cricsheet, com uma linha por pessoa e os
       identificadores correspondentes em fontes externas de dados de críquete.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [person_id]
+          arguments:
+            combination_of_columns: [person_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - key_bcci_2
-            - key_bigbash
-            - key_cricbuzz
-            - key_cricheroes
-            - key_crichq
-            - key_cricinfo_2
-            - key_cricinfo_3
-            - key_cricingif
-            - key_cricketarchive_2
-            - key_cricketworld
-            - key_nvplay_2
-            - key_opta
-            - key_opta_2
-            - key_pulse_2
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - key_bcci_2
+              - key_bigbash
+              - key_cricbuzz
+              - key_cricheroes
+              - key_crichq
+              - key_cricinfo_2
+              - key_cricinfo_3
+              - key_cricingif
+              - key_cricketarchive_2
+              - key_cricketworld
+              - key_nvplay_2
+              - key_opta
+              - key_opta_2
+              - key_pulse_2
     columns:
       - name: person_id
         description: >

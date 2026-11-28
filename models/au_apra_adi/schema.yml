@@ -9,9 +9,11 @@ models:
       flows in millions of Australian dollars. Source: APRA Quarterly ADI Performance.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, institution_type]
+          arguments:
+            combination_of_columns: [year, quarter, institution_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -19,8 +21,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -124,9 +127,11 @@ models:
       APRA Quarterly ADI Performance.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, institution_type]
+          arguments:
+            combination_of_columns: [year, quarter, institution_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -134,8 +139,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -272,9 +278,11 @@ models:
       Quarterly ADI Performance.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, institution_type]
+          arguments:
+            combination_of_columns: [year, quarter, institution_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -282,8 +290,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -434,9 +443,11 @@ models:
       III and Basel III regimes. Source: APRA Quarterly ADI Performance.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, institution_type, measure]
+          arguments:
+            combination_of_columns: [year, quarter, institution_type, measure]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -444,8 +455,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -472,9 +484,11 @@ models:
       provisions and non-performing exposures. Source: APRA Quarterly ADI Performance.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, institution_type, measure]
+          arguments:
+            combination_of_columns: [year, quarter, institution_type, measure]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -482,8 +496,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -510,9 +525,11 @@ models:
       Source: APRA Quarterly ADI Performance.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, institution_type, measure]
+          arguments:
+            combination_of_columns: [year, quarter, institution_type, measure]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -520,8 +537,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -548,9 +566,11 @@ models:
       measure). Source: APRA Quarterly ADI Performance.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, institution_type, measure]
+          arguments:
+            combination_of_columns: [year, quarter, institution_type, measure]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -558,8 +578,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -585,7 +606,8 @@ models:
       tables) of the au_apra_adi tables to their labels.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
     columns:
       - name: id_tabela
         description: >-

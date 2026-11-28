@@ -17,38 +17,41 @@ models:
       cobertura de cada coluna está registrada em temporal_coverage.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, plant_id]
+          arguments:
+            combination_of_columns: [year, plant_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Measured over the parquet by verify_parquet.py: each of
-          # these is a field the form began collecting part-way
-          # through the record, or one that applies to a small
-          # minority of rows by construction.
-          ignore_values:
-            - ash_impoundment_status
-            - datum
-            - grid_voltage_2_kv
-            - grid_voltage_3_kv
-            - has_net_metering
-            - natural_gas_pipeline_name_2
-            - natural_gas_pipeline_name_3
+          arguments:
+            at_least: 0.05
+            # Measured over the parquet by verify_parquet.py: each of
+            # these is a field the form began collecting part-way
+            # through the record, or one that applies to a small
+            # minority of rows by construction.
+            ignore_values:
+              - ash_impoundment_status
+              - datum
+              - grid_voltage_2_kv
+              - grid_voltage_3_kv
+              - has_net_metering
+              - natural_gas_pipeline_name_2
+              - natural_gas_pipeline_name_3
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_eia_electricity__dicionario')
-          columns_covered_by_dictionary:
-            - balancing_authority_code
-            - sector_id
-            - regulatory_status_code
-            - ferc_cogen_status
-            - ferc_small_power_producer
-            - ferc_exempt_wholesale_generator
-            - natural_gas_storage
-            - liquefied_natural_gas_storage
-            - ash_impoundment
-            - ash_impoundment_lined
-            - ash_impoundment_status
-            - energy_storage
-            - has_net_metering
-            - data_maturity
+          arguments:
+            dictionary_model: ref('us_eia_electricity__dicionario')
+            columns_covered_by_dictionary:
+              - balancing_authority_code
+              - sector_id
+              - regulatory_status_code
+              - ferc_cogen_status
+              - ferc_small_power_producer
+              - ferc_exempt_wholesale_generator
+              - natural_gas_storage
+              - liquefied_natural_gas_storage
+              - ash_impoundment
+              - ash_impoundment_lined
+              - ash_impoundment_status
+              - energy_storage
+              - has_net_metering
+              - data_maturity
     columns:
       - name: year
         description: >-
@@ -56,8 +59,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: plant_id
         description: >-
           Código da usina geradora atribuído pela EIA
@@ -79,8 +83,9 @@ models:
           Código FIPS de duas posições do estado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_name
         description: >-
           Nome do condado onde a usina está localizada
@@ -217,65 +222,68 @@ models:
       no mesmo número.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - year
-            - plant_id
-            - generator_id
-            - generator_status_group
-          proportion_allowed_failures: 0.001
+          arguments:
+            combination_of_columns:
+              - year
+              - plant_id
+              - generator_id
+              - generator_status_group
+            proportion_allowed_failures: 0.001
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Measured over the parquet by verify_parquet.py: each of
-          # these is a field the form began collecting part-way
-          # through the record, or one that applies to a small
-          # minority of rows by construction.
-          ignore_values:
-            - energy_source_code_3
-            - energy_source_code_4
-            - energy_source_code_5
-            - energy_source_code_6
-            - fluidized_bed_tech
-            - other_combustion_tech
-            - planned_new_capacity_mw
-            - planned_retirement_date
-            - pulverized_coal_tech
-            - stoker_tech
-            - subcritical_tech
-            - supercritical_tech
-            - ultrasupercritical_tech
+          arguments:
+            at_least: 0.05
+            # Measured over the parquet by verify_parquet.py: each of
+            # these is a field the form began collecting part-way
+            # through the record, or one that applies to a small
+            # minority of rows by construction.
+            ignore_values:
+              - energy_source_code_3
+              - energy_source_code_4
+              - energy_source_code_5
+              - energy_source_code_6
+              - fluidized_bed_tech
+              - other_combustion_tech
+              - planned_new_capacity_mw
+              - planned_retirement_date
+              - pulverized_coal_tech
+              - stoker_tech
+              - subcritical_tech
+              - supercritical_tech
+              - ultrasupercritical_tech
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_eia_electricity__dicionario')
-          columns_covered_by_dictionary:
-            - generator_status_group
-            - operational_status_code
-            - ownership_code
-            - sector_id
-            - prime_mover_code
-            - technology_description
-            - energy_source_code_1
-            - energy_source_code_2
-            - energy_source_code_3
-            - energy_source_code_4
-            - energy_source_code_5
-            - energy_source_code_6
-            - can_burn_multiple_fuels
-            - can_cofire_fuels
-            - switch_oil_gas
-            - carbon_capture
-            - solid_fuel_gasification
-            - pulverized_coal_tech
-            - fluidized_bed_tech
-            - stoker_tech
-            - other_combustion_tech
-            - subcritical_tech
-            - supercritical_tech
-            - ultrasupercritical_tech
-            - duct_burners
-            - bypass_heat_recovery
-            - associated_combined_heat_power
-            - topping_bottoming_code
-            - synchronized_transmission_grid
-            - data_maturity
+          arguments:
+            dictionary_model: ref('us_eia_electricity__dicionario')
+            columns_covered_by_dictionary:
+              - generator_status_group
+              - operational_status_code
+              - ownership_code
+              - sector_id
+              - prime_mover_code
+              - technology_description
+              - energy_source_code_1
+              - energy_source_code_2
+              - energy_source_code_3
+              - energy_source_code_4
+              - energy_source_code_5
+              - energy_source_code_6
+              - can_burn_multiple_fuels
+              - can_cofire_fuels
+              - switch_oil_gas
+              - carbon_capture
+              - solid_fuel_gasification
+              - pulverized_coal_tech
+              - fluidized_bed_tech
+              - stoker_tech
+              - other_combustion_tech
+              - subcritical_tech
+              - supercritical_tech
+              - ultrasupercritical_tech
+              - duct_burners
+              - bypass_heat_recovery
+              - associated_combined_heat_power
+              - topping_bottoming_code
+              - synchronized_transmission_grid
+              - data_maturity
     columns:
       - name: year
         description: >-
@@ -283,8 +291,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: plant_id
         description: >-
           Código da usina geradora atribuído pela EIA
@@ -310,8 +319,9 @@ models:
           Código FIPS de duas posições do estado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_name
         description: >-
           Nome do condado onde o gerador está localizado
@@ -469,14 +479,15 @@ models:
       reporting_frequency_code, declaram o total do ano na coluna de dezembro.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - plant_id
-            - energy_source_code
-            - prime_mover_code
-            - nuclear_unit_id
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - plant_id
+              - energy_source_code
+              - prime_mover_code
+              - nuclear_unit_id
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
           config:
             # The macro reads every column of the model and runs at
@@ -484,25 +495,27 @@ models:
             # most recent year on the two tables large enough for the
             # scan to matter.
             where: __most_recent_year_en__
-          at_least: 0.05
-          # Measured over the parquet by verify_parquet.py: each of
-          # these is a field the form began collecting part-way
-          # through the record, or one that applies to a small
-          # minority of rows by construction.
-          ignore_values: [nuclear_unit_id, reporting_frequency_code]
+          arguments:
+            at_least: 0.05
+            # Measured over the parquet by verify_parquet.py: each of
+            # these is a field the form began collecting part-way
+            # through the record, or one that applies to a small
+            # minority of rows by construction.
+            ignore_values: [nuclear_unit_id, reporting_frequency_code]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_eia_electricity__dicionario')
-          columns_covered_by_dictionary:
-            - census_region
-            - balancing_authority_code
-            - sector_id
-            - prime_mover_code
-            - energy_source_code
-            - fuel_type_code_agg
-            - associated_combined_heat_power
-            - reporting_frequency_code
-            - fuel_unit
-            - data_maturity
+          arguments:
+            dictionary_model: ref('us_eia_electricity__dicionario')
+            columns_covered_by_dictionary:
+              - census_region
+              - balancing_authority_code
+              - sector_id
+              - prime_mover_code
+              - energy_source_code
+              - fuel_type_code_agg
+              - associated_combined_heat_power
+              - reporting_frequency_code
+              - fuel_unit
+              - data_maturity
     columns:
       - name: year
         description: >-
@@ -510,16 +523,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Mês-calendário a que a observação se refere
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: plant_id
         description: >-
           Código da usina geradora atribuído pela EIA
@@ -541,8 +556,9 @@ models:
           Código FIPS de duas posições do estado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: census_region
         description: >-
           Região censitária dos Estados Unidos
@@ -626,29 +642,31 @@ models:
             # most recent year on the two tables large enough for the
             # scan to matter.
             where: __most_recent_year_en__
-          at_least: 0.05
-          # Measured over the parquet by verify_parquet.py: each of
-          # these is a field the form began collecting part-way
-          # through the record, or one that applies to a small
-          # minority of rows by construction.
-          ignore_values:
-            - reporting_frequency_code
-            - secondary_transportation_mode_code
+          arguments:
+            at_least: 0.05
+            # Measured over the parquet by verify_parquet.py: each of
+            # these is a field the form began collecting part-way
+            # through the record, or one that applies to a small
+            # minority of rows by construction.
+            ignore_values:
+              - reporting_frequency_code
+              - secondary_transportation_mode_code
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_eia_electricity__dicionario')
-          columns_covered_by_dictionary:
-            - balancing_authority_code
-            - energy_source_code
-            - fuel_group_code
-            - contract_type_code
-            - mine_type_code
-            - primary_transportation_mode_code
-            - secondary_transportation_mode_code
-            - natural_gas_transport_code
-            - natural_gas_delivery_contract_type_code
-            - regulated
-            - reporting_frequency_code
-            - data_maturity
+          arguments:
+            dictionary_model: ref('us_eia_electricity__dicionario')
+            columns_covered_by_dictionary:
+              - balancing_authority_code
+              - energy_source_code
+              - fuel_group_code
+              - contract_type_code
+              - mine_type_code
+              - primary_transportation_mode_code
+              - secondary_transportation_mode_code
+              - natural_gas_transport_code
+              - natural_gas_delivery_contract_type_code
+              - regulated
+              - reporting_frequency_code
+              - data_maturity
     columns:
       - name: year
         description: >-
@@ -656,16 +674,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Mês-calendário a que a observação se refere
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: plant_id
         description: >-
           Código da usina geradora atribuído pela EIA
@@ -681,8 +701,9 @@ models:
           Código FIPS de duas posições do estado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: operator_id
         description: >-
           Código do operador da usina atribuído pela EIA
@@ -780,7 +801,8 @@ models:
       décadas depois do resto da lista.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
     columns:
       - name: id_tabela
         description: Nome da tabela a que a coluna codificada pertence

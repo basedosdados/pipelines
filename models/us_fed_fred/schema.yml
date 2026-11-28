@@ -9,23 +9,26 @@ models:
       series catalog table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [series_id, date]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [series_id, date]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: date
         description: >-
           Observation date (exact date for daily series; first day of the period
@@ -36,10 +39,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_fed_fred__series')
-              field: series_id
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('us_fed_fred__series')
+                field: series_id
       - name: value
         description: >-
           Observed value of the series; the unit depends on the series and is
@@ -51,9 +55,11 @@ models:
       dates, and descriptive notes.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [series_id]
+          arguments:
+            combination_of_columns: [series_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: series_id
         description: FRED series identifier, unique per row

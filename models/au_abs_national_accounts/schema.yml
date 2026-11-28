@@ -10,9 +10,11 @@ models:
       those constant fields are not stored.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [series_id]
+          arguments:
+            combination_of_columns: [series_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: series_id
         description: >-
@@ -43,9 +45,11 @@ models:
       varies by series and is given in the series table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, series_id]
+          arguments:
+            combination_of_columns: [year, series_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -54,8 +58,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: financial_year
         description: Australian financial year of the observation in YYYY-YY format,
           such as 2024-25
@@ -65,8 +70,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('au_abs_national_accounts__series')
-              field: series_id
+              arguments:
+                to: ref('au_abs_national_accounts__series')
+                field: series_id
       - name: value
         description: >-
           Observed value of the series for the financial year, in the unit given

@@ -14,24 +14,28 @@ models:
       the source file.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [user_country_id, friend_country_id]
+          arguments:
+            combination_of_columns: [user_country_id, friend_country_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: user_country_id
         description: ISO 3166-1 alpha-2 code of the user's country
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: friend_country_id
         description: ISO 3166-1 alpha-2 code of the friend's country
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: scaled_sci
         description: >-
           Scaled Social Connectedness Index between the user country and the friend
@@ -52,22 +56,26 @@ models:
       source file.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [user_region_id, friend_region_id]
+          arguments:
+            combination_of_columns: [user_region_id, friend_region_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: user_country_id
         description: ISO 3166-1 alpha-2 code of the user's country
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: friend_country_id
         description: ISO 3166-1 alpha-2 code of the friend's country
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: user_region_id
         description: Identifier of the user's GADM level-1 region
         tests: [not_null]
@@ -95,30 +103,34 @@ models:
       the source file.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [user_region_id, friend_region_id]
           config:
             where: user_country_id = 'BR'
+          arguments:
+            combination_of_columns: [user_region_id, friend_region_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: user_country_id = 'BR'
+          arguments:
+            at_least: 0.05
     columns:
       - name: user_country_id
         description: ISO 3166-1 alpha-2 code of the user's country
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 where: user_country_id = 'BR'
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: friend_country_id
         description: ISO 3166-1 alpha-2 code of the friend's country
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 where: user_country_id = 'BR'
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: user_region_id
         description: Identifier of the user's GADM level-2 region
         tests:
@@ -155,22 +167,26 @@ models:
       the source file.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [user_region_id, friend_region_id]
+          arguments:
+            combination_of_columns: [user_region_id, friend_region_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: user_country_id
         description: ISO 3166-1 alpha-2 code of the user's country
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: friend_country_id
         description: ISO 3166-1 alpha-2 code of the friend's country
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: user_region_id
         description: Identifier of the user's geoBoundaries ADM1 region
         tests: [not_null]
@@ -196,30 +212,34 @@ models:
       in 2026. scaled_sci is rescaled to 1-1,000,000,000 within the source file.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [user_region_id, friend_region_id]
           config:
             where: user_country_id = 'BR'
+          arguments:
+            combination_of_columns: [user_region_id, friend_region_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: user_country_id = 'BR'
+          arguments:
+            at_least: 0.05
     columns:
       - name: user_country_id
         description: ISO 3166-1 alpha-2 code of the user's country
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 where: user_country_id = 'BR'
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: friend_country_id
         description: ISO 3166-1 alpha-2 code of the friend's country
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
               config:
                 where: user_country_id = 'BR'
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: user_region_id
         description: Identifier of the user's geoBoundaries ADM2 region
         tests:
@@ -254,24 +274,28 @@ models:
       in 2026. scaled_sci is rescaled to 1-1,000,000,000 within the source file.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [user_county_id, friend_county_id]
+          arguments:
+            combination_of_columns: [user_county_id, friend_county_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: user_county_id
         description: Five-digit FIPS code of the user's US county
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
       - name: friend_county_id
         description: Five-digit FIPS code of the friend's US county
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
       - name: scaled_sci
         description: >-
           Scaled Social Connectedness Index between the user county and the friend
@@ -293,13 +317,15 @@ models:
       the source file.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [user_zcta_id, friend_zcta_id]
           config:
             where: user_zcta_id < '01100'
+          arguments:
+            combination_of_columns: [user_zcta_id, friend_zcta_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: user_zcta_id < '01100'
+          arguments:
+            at_least: 0.05
     columns:
       - name: user_zcta_id
         description: >-
@@ -309,21 +335,22 @@ models:
               config:
                 where: user_zcta_id < '01100'
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__zcta_2020')
-              field: id_zcta
-              ignore_values:
-                - '10281'
-                - '23806'
-                - '30320'
-                - '40506'
-                - '83601'
-                - '84132'
-                - '85144'
-                - '85288'
-                - '92878'
-                - '98205'
               config:
                 where: user_zcta_id < '01100'
+              arguments:
+                to: ref('br_bd_diretorios_us__zcta_2020')
+                field: id_zcta
+                ignore_values:
+                  - '10281'
+                  - '23806'
+                  - '30320'
+                  - '40506'
+                  - '83601'
+                  - '84132'
+                  - '85144'
+                  - '85288'
+                  - '92878'
+                  - '98205'
       - name: friend_zcta_id
         description: >-
           Five-digit code of the friend's US ZIP Code Tabulation Area (ZCTA)
@@ -332,21 +359,22 @@ models:
               config:
                 where: user_zcta_id < '01100'
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__zcta_2020')
-              field: id_zcta
-              ignore_values:
-                - '10281'
-                - '23806'
-                - '30320'
-                - '40506'
-                - '83601'
-                - '84132'
-                - '85144'
-                - '85288'
-                - '92878'
-                - '98205'
               config:
                 where: user_zcta_id < '01100'
+              arguments:
+                to: ref('br_bd_diretorios_us__zcta_2020')
+                field: id_zcta
+                ignore_values:
+                  - '10281'
+                  - '23806'
+                  - '30320'
+                  - '40506'
+                  - '83601'
+                  - '84132'
+                  - '85144'
+                  - '85288'
+                  - '92878'
+                  - '98205'
       - name: scaled_sci
         description: >-
           Scaled Social Connectedness Index between the user ZCTA and the friend ZCTA,
@@ -369,9 +397,11 @@ models:
       within the source file and level.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [nuts_level, user_region_id, friend_region_id]
+          arguments:
+            combination_of_columns: [nuts_level, user_region_id, friend_region_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: nuts_level
         description: >-
@@ -379,19 +409,22 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: [nuts1, nuts2, nuts3]
+              arguments:
+                values: [nuts1, nuts2, nuts3]
       - name: user_country_id
         description: ISO 3166-1 alpha-2 code of the user's country
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: friend_country_id
         description: ISO 3166-1 alpha-2 code of the friend's country
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: user_region_id
         description: Identifier of the user's NUTS 2024 region
         tests: [not_null]
@@ -420,12 +453,14 @@ models:
       to 1-1,000,000,000 within the source file and level.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - region_level
-            - user_region_id
-            - friend_country_id
+          arguments:
+            combination_of_columns:
+              - region_level
+              - user_region_id
+              - friend_country_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: region_level
         description: >-
@@ -434,22 +469,24 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values:
-                - gadm1
-                - gadm2
-                - geoboundaries_adm1
-                - geoboundaries_adm2
-                - nuts1_2024
-                - nuts2_2024
-                - nuts3_2024
-                - us_county
-                - us_zcta
+              arguments:
+                values:
+                  - gadm1
+                  - gadm2
+                  - geoboundaries_adm1
+                  - geoboundaries_adm2
+                  - nuts1_2024
+                  - nuts2_2024
+                  - nuts3_2024
+                  - us_county
+                  - us_zcta
       - name: user_country_id
         description: ISO 3166-1 alpha-2 code of the user's country
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: user_region_id
         description: >-
           Identifier of the user's region in the classification given by region_level
@@ -459,8 +496,9 @@ models:
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso2
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso2
       - name: scaled_sci
         description: >-
           Scaled Social Connectedness Index between the user region and the friend

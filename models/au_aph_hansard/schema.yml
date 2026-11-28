@@ -9,38 +9,41 @@ models:
       Senado de 1901 em diante, a partir das transcrições oficiais do Hansard.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [date, chamber, speech_order]
-          proportion_allowed_failures: 0.001
+          arguments:
+            combination_of_columns: [date, chamber, speech_order]
+            proportion_allowed_failures: 0.001
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Two separate reasons a column is legitimately empty in the most
-          # recent year, which is the only year this test scopes to.
-          #
-          # ParlInfo stopped populating role, first_speech and in_government
-          # during 2011; they are empty from 2012 on.
-          #
-          # OpenAustralia, which sources 2026 onwards, does not carry the
-          # parliament/session/period numbers or the printed page. Those are
-          # null by design of the source switch, not by defect.
-          ignore_values:
-            - subdebate_title
-            - role
-            - first_speech
-            - in_government
-            - time_stamp
-            - debate_type
-            - parliament_number
-            - session_number
-            - period_number
-            - page_number
+          arguments:
+            at_least: 0.05
+            # Two separate reasons a column is legitimately empty in the most
+            # recent year, which is the only year this test scopes to.
+            #
+            # ParlInfo stopped populating role, first_speech and in_government
+            # during 2011; they are empty from 2012 on.
+            #
+            # OpenAustralia, which sources 2026 onwards, does not carry the
+            # parliament/session/period numbers or the printed page. Those are
+            # null by design of the source switch, not by defect.
+            ignore_values:
+              - subdebate_title
+              - role
+              - first_speech
+              - in_government
+              - time_stamp
+              - debate_type
+              - parliament_number
+              - session_number
+              - period_number
+              - page_number
           config:
             where: __most_recent_year_en__
       - custom_dictionary_coverage:
-          dictionary_model: ref('au_aph_hansard__dicionario')
-          columns_covered_by_dictionary:
-            - talk_type
-            - in_government
-            - first_speech
+          arguments:
+            dictionary_model: ref('au_aph_hansard__dicionario')
+            columns_covered_by_dictionary:
+              - talk_type
+              - in_government
+              - first_speech
           config:
             where: __most_recent_year_en__
     columns:
@@ -49,8 +52,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: date
         description: Data do dia de sessão em que a fala foi proferida
         tests: [not_null]
@@ -106,18 +110,20 @@ models:
       com os metadados do cabeçalho da transcrição e a origem do arquivo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [date, chamber]
+          arguments:
+            combination_of_columns: [date, chamber]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # OpenAustralia sources 2026 onwards and carries none of the
-          # transcript-header fields, so these are null by design of the
-          # source switch rather than by defect.
-          ignore_values:
-            - parliament_number
-            - session_number
-            - period_number
-            - is_proof
-            - page_count
+          arguments:
+            at_least: 0.05
+            # OpenAustralia sources 2026 onwards and carries none of the
+            # transcript-header fields, so these are null by design of the
+            # source switch rather than by defect.
+            ignore_values:
+              - parliament_number
+              - session_number
+              - period_number
+              - is_proof
+              - page_count
           config:
             where: __most_recent_year_en__
     columns:
@@ -126,8 +132,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: date
         description: Data em que a câmara se reuniu
         tests: [not_null]

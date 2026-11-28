@@ -9,24 +9,26 @@ models:
       snapshot da fonte é empilhado sob data_extracao.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, codigo_sancao]
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            combination_of_columns: [data_extracao, codigo_sancao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - nome_informado_orgao
-            - razao_social_receita
-            - nome_fantasia_receita
-            - data_final_sancao
-            - data_publicacao
-            - publicacao
-            - detalhamento_meio_publicacao
-            - data_transito_julgado
-            - data_origem_informacao
-            - observacoes
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - nome_informado_orgao
+              - razao_social_receita
+              - nome_fantasia_receita
+              - data_final_sancao
+              - data_publicacao
+              - publicacao
+              - detalhamento_meio_publicacao
+              - data_transito_julgado
+              - data_origem_informacao
+              - observacoes
     columns:
       - name: data_extracao
         description: Data de extração do arquivo de dados, correspondente ao snapshot
@@ -89,25 +91,27 @@ models:
       Cada snapshot da fonte é empilhado sob data_extracao.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, codigo_sancao]
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            combination_of_columns: [data_extracao, codigo_sancao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - nome_informado_orgao
-            - razao_social_receita
-            - nome_fantasia_receita
-            - valor_multa
-            - data_final_sancao
-            - data_publicacao
-            - publicacao
-            - detalhamento_meio_publicacao
-            - data_transito_julgado
-            - data_origem_informacao
-            - observacoes
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - nome_informado_orgao
+              - razao_social_receita
+              - nome_fantasia_receita
+              - valor_multa
+              - data_final_sancao
+              - data_publicacao
+              - publicacao
+              - detalhamento_meio_publicacao
+              - data_transito_julgado
+              - data_origem_informacao
+              - observacoes
     columns:
       - name: data_extracao
         description: Data de extração do arquivo de dados, correspondente ao snapshot
@@ -173,16 +177,18 @@ models:
       Federal. Cada snapshot da fonte é empilhado sob data_extracao.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - cnpj_entidade
-            - numero_convenio
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - cnpj_entidade
+              - numero_convenio
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            at_least: 0.05
     columns:
       - name: data_extracao
         description: Data de extração do arquivo de dados, correspondente ao snapshot
@@ -208,19 +214,21 @@ models:
       empilhado sob data_extracao.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, id_acordo, cnpj_sancionado]
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            combination_of_columns: [data_extracao, id_acordo, cnpj_sancionado]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - razao_social_receita
-            - nome_fantasia_receita
-            - data_fim_acordo
-            - data_informacao
-            - termos_acordo
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - razao_social_receita
+              - nome_fantasia_receita
+              - data_fim_acordo
+              - data_informacao
+              - termos_acordo
     columns:
       - name: data_extracao
         description: Data de extração do arquivo de dados, correspondente ao snapshot
@@ -257,10 +265,11 @@ models:
       data_extracao.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [complemento]
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            at_least: 0.05
+            ignore_values: [complemento]
     columns:
       - name: data_extracao
         description: Data de extração do arquivo de dados, correspondente ao snapshot
@@ -278,7 +287,8 @@ models:
       br_cgu_sancoes, mapeando cada chave ao seu rótulo (valor).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
     columns:
       - name: id_tabela
         description: Nome da tabela à qual a coluna pertence

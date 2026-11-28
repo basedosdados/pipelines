@@ -12,18 +12,20 @@ models:
       a tolerance.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - year
-            - id_state
-            - office
-            - district
-            - stage
-            - mode
-            - candidate
-            - party_detailed
-            - indicator_writein
+          arguments:
+            combination_of_columns:
+              - year
+              - id_state
+              - office
+              - district
+              - stage
+              - mode
+              - candidate
+              - party_detailed
+              - indicator_writein
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Election year.
@@ -67,16 +69,18 @@ models:
       UNDERVOTES), so uniqueness is enforced with a tolerance.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - year
-            - id_state
-            - id_county
-            - office
-            - mode
-            - candidate
-            - party_detailed
+          arguments:
+            combination_of_columns:
+              - year
+              - id_state
+              - id_county
+              - office
+              - mode
+              - candidate
+              - party_detailed
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Election year.
@@ -114,17 +118,19 @@ models:
       candidate names), so uniqueness is enforced with a tolerance.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - year
-            - id_state
-            - district
-            - stage
-            - mode
-            - candidate
-            - party_detailed
-            - indicator_writein
+          arguments:
+            combination_of_columns:
+              - year
+              - id_state
+              - district
+              - stage
+              - mode
+              - candidate
+              - party_detailed
+              - indicator_writein
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Election year.
@@ -171,20 +177,22 @@ models:
       with a tolerance for genuine source duplicates.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - year
-            - id_state
-            - id_county
-            - precinct
-            - office
-            - district
-            - candidate
-            - party_detailed
-            - mode
-            - stage
+          arguments:
+            combination_of_columns:
+              - year
+              - id_state
+              - id_county
+              - precinct
+              - office
+              - district
+              - candidate
+              - party_detailed
+              - mode
+              - stage
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [indicator_readme_check]
+          arguments:
+            at_least: 0.05
+            ignore_values: [indicator_readme_check]
     columns:
       - name: year
         description: Election year.

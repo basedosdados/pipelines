@@ -11,9 +11,11 @@ models:
       tabela
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [registry_dataset_id]
+          arguments:
+            combination_of_columns: [registry_dataset_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI
@@ -40,22 +42,25 @@ models:
       e registry_dataset, ligam-se a ela por activity_id
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [activity_id]
+          arguments:
+            combination_of_columns: [activity_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - budget_not_provided_code
-            - budget_not_provided_name
-            - linked_data_uri
-            - crs_channel_code
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - budget_not_provided_code
+              - budget_not_provided_name
+              - linked_data_uri
+              - crs_channel_code
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: activity_id
@@ -151,9 +156,11 @@ models:
       futuro porque os orçamentos são prospectivos
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, budget_id]
+          arguments:
+            combination_of_columns: [year, budget_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Ano da data de referência da linha, derivado pela Data Basis
@@ -164,8 +171,9 @@ models:
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: budget_id
@@ -175,8 +183,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -212,18 +221,21 @@ models:
       linha por documento. Os endereços são declarados pelo publicador e não são verificados
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [document_link_id]
+          arguments:
+            combination_of_columns: [document_link_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [description]
+          arguments:
+            at_least: 0.05
+            ignore_values: [description]
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: document_link_id
@@ -233,8 +245,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -262,17 +275,20 @@ models:
       Uma linha por local de cada atividade
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [location_id]
+          arguments:
+            combination_of_columns: [location_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: location_id
@@ -282,8 +298,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -335,17 +352,20 @@ models:
       dos arquivos de atividade. Uma linha por organização
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [organisation_id]
+          arguments:
+            combination_of_columns: [organisation_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: organisation_id
@@ -383,17 +403,20 @@ models:
       responsável, extensor e executor. Uma linha por participação
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [participating_org_id]
+          arguments:
+            combination_of_columns: [participating_org_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: participating_org_id
@@ -403,8 +426,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -440,15 +464,17 @@ models:
       Particionada pelo ano de period_start_date
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, planned_disbursement_id]
+          arguments:
+            combination_of_columns: [year, planned_disbursement_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - provider_activity_id
-            - receiver_org_id
-            - receiver_activity_id
-            - receiver_org_type_code
-            - receiver_org_type_name
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - provider_activity_id
+              - receiver_org_id
+              - receiver_activity_id
+              - receiver_org_type_code
+              - receiver_org_type_name
     columns:
       - name: year
         description: Ano da data de referência da linha, derivado pela Data Basis
@@ -459,8 +485,9 @@ models:
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: planned_disbursement_id
@@ -470,8 +497,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -528,18 +556,21 @@ models:
       por marcador de cada atividade
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [policy_marker_id]
+          arguments:
+            combination_of_columns: [policy_marker_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [vocabulary_uri]
+          arguments:
+            at_least: 0.05
+            ignore_values: [vocabulary_uri]
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: policy_marker_id
@@ -549,8 +580,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -586,17 +618,20 @@ models:
       um. Uma linha por país de cada atividade
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [activity_recipient_country_id]
+          arguments:
+            combination_of_columns: [activity_recipient_country_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: activity_recipient_country_id
@@ -606,8 +641,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -630,17 +666,20 @@ models:
       cada uma. Uma linha por região de cada atividade
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [activity_recipient_region_id]
+          arguments:
+            combination_of_columns: [activity_recipient_region_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: activity_recipient_region_id
@@ -650,8 +689,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -681,17 +721,20 @@ models:
       Uma linha por ligação. A atividade referenciada pode não existir nesta base
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [related_activity_id]
+          arguments:
+            combination_of_columns: [related_activity_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: related_activity_id
@@ -701,8 +744,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -725,17 +769,20 @@ models:
       linha por resultado
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [result_id]
+          arguments:
+            combination_of_columns: [result_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: result_id
@@ -745,8 +792,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -772,17 +820,20 @@ models:
       Indicadores de cada resultado. Uma linha por indicador
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [result_indicator_id]
+          arguments:
+            combination_of_columns: [result_indicator_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: result_indicator_id
@@ -792,8 +843,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -806,8 +858,9 @@ models:
         description: Identificador do resultado a que o indicador pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__result')
-              field: result_id
+              arguments:
+                to: ref('world_iati_activities__result')
+                field: result_id
       - name: measure_code
         description: Código da unidade de medida do indicador, que distingue unidade,
           percentual e qualitativo
@@ -831,10 +884,12 @@ models:
       declarada
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, result_indicator_period_id]
+          arguments:
+            combination_of_columns: [year, result_indicator_period_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [target_value, actual_value]
+          arguments:
+            at_least: 0.05
+            ignore_values: [target_value, actual_value]
     columns:
       - name: year
         description: Ano da data de referência da linha, derivado pela Data Basis
@@ -845,8 +900,9 @@ models:
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: result_indicator_period_id
@@ -856,8 +912,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -870,14 +927,16 @@ models:
         description: Identificador do resultado a que o período pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__result')
-              field: result_id
+              arguments:
+                to: ref('world_iati_activities__result')
+                field: result_id
       - name: result_indicator_id
         description: Identificador do indicador a que o período pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__result_indicator')
-              field: result_indicator_id
+              arguments:
+                to: ref('world_iati_activities__result_indicator')
+                field: result_indicator_id
       - name: period_start_date
         description: Data de início do período de medição
       - name: period_end_date
@@ -892,17 +951,20 @@ models:
       um. Uma linha por setor de cada atividade
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [activity_sector_id]
+          arguments:
+            combination_of_columns: [activity_sector_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: activity_sector_id
@@ -912,8 +974,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -944,13 +1007,15 @@ models:
       ano de transaction_date
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, transaction_id]
+          arguments:
+            combination_of_columns: [year, transaction_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - recipient_region_name
-            - recipient_region_vocabulary_code
-            - recipient_region_vocabulary_name
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - recipient_region_name
+              - recipient_region_vocabulary_code
+              - recipient_region_vocabulary_name
     columns:
       - name: year
         description: Ano da data de referência da linha, derivado pela Data Basis
@@ -961,8 +1026,9 @@ models:
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: transaction_id
@@ -972,8 +1038,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -1072,7 +1139,8 @@ models:
       repete a combinação com valores distintos — 441.215 linhas, 1,79% da tabela
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Ano da data de referência da linha, derivado pela Data Basis
@@ -1083,22 +1151,25 @@ models:
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: transaction_id
         description: Identificador da transação que esta linha decompõe
         tests:
           - relationships:
-              to: ref('world_iati_activities__transaction')
-              field: transaction_id
+              arguments:
+                to: ref('world_iati_activities__transaction')
+                field: transaction_id
       - name: activity_id
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -1142,18 +1213,21 @@ models:
       Uma linha por setor de cada transação
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [transaction_sector_id]
+          arguments:
+            combination_of_columns: [transaction_sector_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [vocabulary_uri]
+          arguments:
+            at_least: 0.05
+            ignore_values: [vocabulary_uri]
     columns:
       - name: registry_dataset_id
         description: Identificador do conjunto de dados no Registro IATI de onde a
           linha veio
         tests:
           - relationships:
-              to: ref('world_iati_activities__registry_dataset')
-              field: registry_dataset_id
+              arguments:
+                to: ref('world_iati_activities__registry_dataset')
+                field: registry_dataset_id
       - name: publisher_id
         description: Identificador da organização publicadora no Registro IATI
       - name: transaction_sector_id
@@ -1163,8 +1237,9 @@ models:
         description: Identificador da atividade a que a linha pertence
         tests:
           - relationships:
-              to: ref('world_iati_activities__activity')
-              field: activity_id
+              arguments:
+                to: ref('world_iati_activities__activity')
+                field: activity_id
       - name: iati_identifier
         description: Identificador global e único da atividade, atribuído pela organização
           que a reporta
@@ -1177,8 +1252,9 @@ models:
         description: Identificador da transação a que o setor foi atribuído
         tests:
           - relationships:
-              to: ref('world_iati_activities__transaction')
-              field: transaction_id
+              arguments:
+                to: ref('world_iati_activities__transaction')
+                field: transaction_id
       - name: vocabulary_code
         description: Código do vocabulário de setores usado
       - name: vocabulary_name

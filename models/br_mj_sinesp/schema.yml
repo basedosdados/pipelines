@@ -18,33 +18,36 @@ models:
       # daily BigQuery byte quota. Key uniqueness across ALL years is checked
       # before upload by models/br_mj_sinesp/code/validate.py.
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_municipio
-            - tipo_ocorrencia
-            - abrangencia
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_municipio
+              - tipo_ocorrencia
+              - abrangencia
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - quantidade_ocorrencias
-            - quantidade_vitimas_feminino
-            - quantidade_vitimas_masculino
-            - quantidade_vitimas_sexo_nao_informado
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - quantidade_ocorrencias
+              - quantidade_vitimas_feminino
+              - quantidade_vitimas_masculino
+              - quantidade_vitimas_sexo_nao_informado
     columns:
       - name: ano
         description: Ano de referência da ocorrência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência da ocorrência, de 1 a 12
         tests: [not_null]
@@ -53,10 +56,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >
           Identificador IBGE de 7 dígitos do município. A fonte publica o nome
@@ -66,10 +70,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: tipo_ocorrencia
         description: >
           Tipo de ocorrência registrada em chave estável. A tabela dicionario
@@ -90,7 +95,8 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: [reportado, zero_estrutural, nao_reportado]
+              arguments:
+                values: [reportado, zero_estrutural, nao_reportado]
       - name: quantidade_ocorrencias
         description: >
           Número de ocorrências registradas. Preenchida apenas para tipos
@@ -115,35 +121,38 @@ models:
       que existem somente neste nível.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - sigla_uf
-            - tipo_ocorrencia
-            - abrangencia
-            - arma
-            - agente
-            - faixa_etaria
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - sigla_uf
+              - tipo_ocorrencia
+              - abrangencia
+              - arma
+              - agente
+              - faixa_etaria
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - arma
-            - agente
-            - faixa_etaria
-            - quantidade_ocorrencias
-            - quantidade_vitimas
-            - quantidade_vitimas_feminino
-            - quantidade_vitimas_masculino
-            - quantidade_vitimas_sexo_nao_informado
-            - peso_apreendido
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - arma
+              - agente
+              - faixa_etaria
+              - quantidade_ocorrencias
+              - quantidade_vitimas
+              - quantidade_vitimas_feminino
+              - quantidade_vitimas_masculino
+              - quantidade_vitimas_sexo_nao_informado
+              - peso_apreendido
     columns:
       - name: ano
         description: Ano de referência da ocorrência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência da ocorrência, de 1 a 12
         tests: [not_null]
@@ -152,8 +161,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: tipo_ocorrencia
         description: Tipo de ocorrência registrada em chave estável
         tests: [not_null]
@@ -195,13 +205,15 @@ models:
       modo que uma mudança de rótulo na fonte aparece aqui.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: Nome da tabela a que a chave se aplica

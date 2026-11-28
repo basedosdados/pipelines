@@ -5,7 +5,8 @@ models:
     description: Microdados de pesquisas eleitorais
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.41
+          arguments:
+            at_least: 0.41
     columns:
       - name: id_pesquisa
         description: ID da pesquisa
@@ -14,33 +15,37 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [RE]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [RE]
       - name: nome_municipio
         description: Nome do município
       - name: cargo
         description: Cargo
         tests:
           - accepted_values:
-              values:
-                - presidente
-                - congresso nacional
-                - prefeito
-                - governador
-                - senador
+              arguments:
+                values:
+                  - presidente
+                  - congresso nacional
+                  - prefeito
+                  - governador
+                  - senador
       - name: data
         description: Data
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data
       - name: data_referencia
         description: Data de referencia da coleta da pesquisa, pode ser um unico dia
           ou intervalo de dias.
@@ -64,8 +69,9 @@ models:
         description: Turno
         tests:
           - accepted_values:
-              values: [1, 2]
-              quote: false
+              arguments:
+                values: [1, 2]
+                quote: false
       - name: tipo_voto
         description: Tipo do voto
         tests: [not_null]

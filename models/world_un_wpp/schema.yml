@@ -15,9 +15,11 @@ models:
       negative.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_iso3_code]
+          arguments:
+            combination_of_columns: [year, country_iso3_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >
@@ -26,17 +28,19 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >
           Country or area ISO 3166-1 alpha-3 code
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
-              ignore_values: [XKX]
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
+                ignore_values: [XKX]
       - name: total_population_1_january
         description: >
           Total population on 1 January, both sexes combined, in thousands
@@ -225,9 +229,11 @@ models:
       are Medium-variant projections.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_iso3_code, age_group]
+          arguments:
+            combination_of_columns: [year, country_iso3_code, age_group]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >
@@ -236,17 +242,19 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >
           Country or area ISO 3166-1 alpha-3 code
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
-              ignore_values: [XKX]
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
+                ignore_values: [XKX]
       - name: age_group
         description: >
           Five-year age group, from 0-4 to 100+ (21 groups)
@@ -269,9 +277,11 @@ models:
       are Medium-variant projections.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_iso3_code, age]
+          arguments:
+            combination_of_columns: [year, country_iso3_code, age]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >
@@ -280,17 +290,19 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >
           Country or area ISO 3166-1 alpha-3 code
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
-              ignore_values: [XKX]
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
+                ignore_values: [XKX]
       - name: age
         description: >
           Single age in completed years, from 0 to 100. Age 100 is the

@@ -10,10 +10,12 @@ models:
       2017 em diante id_ocorrencia e unico.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_ocorrencia]
-          proportion_allowed_failures: 0.0001
+          arguments:
+            combination_of_columns: [ano, id_ocorrencia]
+            proportion_allowed_failures: 0.0001
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -33,15 +35,17 @@ models:
           Sigla da unidade da federação onde o acidente ocorreu
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >
           Identificador IBGE de 7 dígitos do município onde o acidente ocorreu
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_ocorrencia
         description: >
           Identificador do acidente atribuído pela PRF
@@ -130,10 +134,12 @@ models:
       aparece no arquivo de pessoas e nao no de ocorrencias, todas entre 2007 e 2012.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_ocorrencia, id_pessoa, id_veiculo]
-          proportion_allowed_failures: 0.0001
+          arguments:
+            combination_of_columns: [ano, id_ocorrencia, id_pessoa, id_veiculo]
+            proportion_allowed_failures: 0.0001
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -153,24 +159,27 @@ models:
           Sigla da unidade da federação onde o acidente ocorreu
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >
           Identificador IBGE de 7 dígitos do município onde o acidente ocorreu
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_ocorrencia
         description: >
           Identificador do acidente atribuído pela PRF
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_prf_acidentes__ocorrencia')
-              field: id_ocorrencia
-              proportion_allowed_failures: 0.0001
+              arguments:
+                to: ref('br_prf_acidentes__ocorrencia')
+                field: id_ocorrencia
+                proportion_allowed_failures: 0.0001
       - name: id_veiculo
         description: >
           Identificador do veículo envolvido, atribuído pela PRF
@@ -272,17 +281,19 @@ models:
       uma causa e mais de um tipo registrados.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - ano
-            - id_ocorrencia
-            - id_pessoa
-            - id_veiculo
-            - causa_acidente
-            - tipo_acidente
-            - ordem_tipo_acidente
-          proportion_allowed_failures: 0.0
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_ocorrencia
+              - id_pessoa
+              - id_veiculo
+              - causa_acidente
+              - tipo_acidente
+              - ordem_tipo_acidente
+            proportion_allowed_failures: 0.0
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -302,24 +313,27 @@ models:
           Sigla da unidade da federação onde o acidente ocorreu
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >
           Identificador IBGE de 7 dígitos do município onde o acidente ocorreu
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_ocorrencia
         description: >
           Identificador do acidente atribuído pela PRF
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_prf_acidentes__ocorrencia')
-              field: id_ocorrencia
-              proportion_allowed_failures: 0.0
+              arguments:
+                to: ref('br_prf_acidentes__ocorrencia')
+                field: id_ocorrencia
+                proportion_allowed_failures: 0.0
       - name: id_veiculo
         description: >
           Identificador do veículo envolvido, atribuído pela PRF

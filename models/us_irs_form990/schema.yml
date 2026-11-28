@@ -17,22 +17,25 @@ models:
       digitados incorretamente).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [extraction_date, ein]
+          arguments:
+            combination_of_columns: [extraction_date, ein]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - subsection_code
-            - affiliation_code
-            - deductibility_code
-            - foundation_code
-            - organization_code
-            - status_code
-            - filing_requirement_code
-            - pf_filing_requirement_code
-            - asset_code
-            - income_code
-          dictionary_model: ref('us_irs_form990__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - subsection_code
+              - affiliation_code
+              - deductibility_code
+              - foundation_code
+              - organization_code
+              - status_code
+              - filing_requirement_code
+              - pf_filing_requirement_code
+              - asset_code
+              - income_code
+            dictionary_model: ref('us_irs_form990__dicionario')
     columns:
       - name: extraction_date
         description: >
@@ -62,10 +65,11 @@ models:
           Estado do endereço (sigla USPS)
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              ignore_values: [XX]
-              proportion_allowed_failures: 0.005
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                ignore_values: [XX]
+                proportion_allowed_failures: 0.005
       - name: zip_code
         description: >
           CEP (ZIP)
@@ -153,17 +157,20 @@ models:
       exterior e códigos digitados incorretamente).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, ein, form_type]
+          arguments:
+            combination_of_columns: [year, ein, form_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Measured from the cleaned data: legitimately sparse.
-          ignore_values:
-            - country
-            - doing_business_as_name
-            - group_exemption_number
+          arguments:
+            at_least: 0.05
+            # Measured from the cleaned data: legitimately sparse.
+            ignore_values:
+              - country
+              - doing_business_as_name
+              - group_exemption_number
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [form_type]
-          dictionary_model: ref('us_irs_form990__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [form_type]
+            dictionary_model: ref('us_irs_form990__dicionario')
     columns:
       - name: year
         description: >
@@ -171,8 +178,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: ein
         description: >
           Número de Identificação de Empregador (EIN) da organização declarante (nove
@@ -233,10 +241,11 @@ models:
           Estado do endereço da organização (sigla USPS)
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              ignore_values: [XX]
-              proportion_allowed_failures: 0.001
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                ignore_values: [XX]
+                proportion_allowed_failures: 0.001
       - name: zip_code
         description: >
           CEP (ZIP) ou código postal estrangeiro
@@ -254,10 +263,11 @@ models:
           Estado de domicílio legal
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              ignore_values: [XX]
-              proportion_allowed_failures: 0.001
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                ignore_values: [XX]
+                proportion_allowed_failures: 0.001
       - name: organization_type
         description: >
           Forma jurídica: corporation, trust, association ou other
@@ -399,14 +409,17 @@ models:
       portanto, também não constam desta tabela.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, ein, form_type, line_number]
+          arguments:
+            combination_of_columns: [year, ein, form_type, line_number]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Measured from the cleaned data: legitimately sparse.
-          ignore_values: [business_name]
+          arguments:
+            at_least: 0.05
+            # Measured from the cleaned data: legitimately sparse.
+            ignore_values: [business_name]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [form_type]
-          dictionary_model: ref('us_irs_form990__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [form_type]
+            dictionary_model: ref('us_irs_form990__dicionario')
     columns:
       - name: year
         description: >
@@ -414,8 +427,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: ein
         description: >
           Número de Identificação de Empregador (EIN) da organização declarante (nove
@@ -491,12 +505,15 @@ models:
       (endereços no exterior e códigos digitados incorretamente).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ein, revocation_date]
+          arguments:
+            combination_of_columns: [ein, revocation_date]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [exemption_type]
-          dictionary_model: ref('us_irs_form990__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [exemption_type]
+            dictionary_model: ref('us_irs_form990__dicionario')
     columns:
       - name: ein
         description: >
@@ -519,10 +536,11 @@ models:
           Estado (sigla USPS)
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              ignore_values: [XX]
-              proportion_allowed_failures: 0.005
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                ignore_values: [XX]
+                proportion_allowed_failures: 0.005
       - name: zip_code
         description: >
           CEP (ZIP)
@@ -551,11 +569,13 @@ models:
       informações do EO BMF do IRS e a taxonomia NTEE do NCCS.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Measured from the cleaned data: legitimately sparse.
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            # Measured from the cleaned data: legitimately sparse.
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >

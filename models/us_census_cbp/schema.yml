@@ -7,125 +7,133 @@ models:
       with breakdowns by establishment employment-size class, annual 1998-2023.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, naics, lfo]
+          arguments:
+            combination_of_columns: [year, naics, lfo]
       - not_null_proportion_multiple_columns:
-          at_least: 1.0
-          ignore_values:
-            - employment_flag
-            - employment_noise_flag
-            - payroll_first_quarter_noise_flag
-            - payroll_annual_noise_flag
-            - establishments_1_4
-            - employment_1_4
-            - employment_1_4_flag
-            - employment_1_4_noise_flag
-            - payroll_first_quarter_1_4
-            - payroll_first_quarter_1_4_noise_flag
-            - payroll_annual_1_4
-            - payroll_annual_1_4_noise_flag
-            - establishments_5_9
-            - employment_5_9
-            - employment_5_9_flag
-            - employment_5_9_noise_flag
-            - payroll_first_quarter_5_9
-            - payroll_first_quarter_5_9_noise_flag
-            - payroll_annual_5_9
-            - payroll_annual_5_9_noise_flag
-            - establishments_10_19
-            - employment_10_19
-            - employment_10_19_flag
-            - employment_10_19_noise_flag
-            - payroll_first_quarter_10_19
-            - payroll_first_quarter_10_19_noise_flag
-            - payroll_annual_10_19
-            - payroll_annual_10_19_noise_flag
-            - establishments_20_49
-            - employment_20_49
-            - employment_20_49_flag
-            - employment_20_49_noise_flag
-            - payroll_first_quarter_20_49
-            - payroll_first_quarter_20_49_noise_flag
-            - payroll_annual_20_49
-            - payroll_annual_20_49_noise_flag
-            - establishments_50_99
-            - employment_50_99
-            - employment_50_99_flag
-            - employment_50_99_noise_flag
-            - payroll_first_quarter_50_99
-            - payroll_first_quarter_50_99_noise_flag
-            - payroll_annual_50_99
-            - payroll_annual_50_99_noise_flag
-            - establishments_100_249
-            - employment_100_249
-            - employment_100_249_flag
-            - employment_100_249_noise_flag
-            - payroll_first_quarter_100_249
-            - payroll_first_quarter_100_249_noise_flag
-            - payroll_annual_100_249
-            - payroll_annual_100_249_noise_flag
-            - establishments_250_499
-            - employment_250_499
-            - employment_250_499_flag
-            - employment_250_499_noise_flag
-            - payroll_first_quarter_250_499
-            - payroll_first_quarter_250_499_noise_flag
-            - payroll_annual_250_499
-            - payroll_annual_250_499_noise_flag
-            - establishments_500_999
-            - employment_500_999
-            - employment_500_999_flag
-            - employment_500_999_noise_flag
-            - payroll_first_quarter_500_999
-            - payroll_first_quarter_500_999_noise_flag
-            - payroll_annual_500_999
-            - payroll_annual_500_999_noise_flag
-            - establishments_1000
-            - employment_1000
-            - employment_1000_flag
-            - employment_1000_noise_flag
-            - payroll_first_quarter_1000
-            - payroll_first_quarter_1000_noise_flag
-            - payroll_annual_1000
-            - payroll_annual_1000_noise_flag
+          arguments:
+            at_least: 1.0
+            ignore_values:
+              - employment_flag
+              - employment_noise_flag
+              - payroll_first_quarter_noise_flag
+              - payroll_annual_noise_flag
+              - establishments_1_4
+              - employment_1_4
+              - employment_1_4_flag
+              - employment_1_4_noise_flag
+              - payroll_first_quarter_1_4
+              - payroll_first_quarter_1_4_noise_flag
+              - payroll_annual_1_4
+              - payroll_annual_1_4_noise_flag
+              - establishments_5_9
+              - employment_5_9
+              - employment_5_9_flag
+              - employment_5_9_noise_flag
+              - payroll_first_quarter_5_9
+              - payroll_first_quarter_5_9_noise_flag
+              - payroll_annual_5_9
+              - payroll_annual_5_9_noise_flag
+              - establishments_10_19
+              - employment_10_19
+              - employment_10_19_flag
+              - employment_10_19_noise_flag
+              - payroll_first_quarter_10_19
+              - payroll_first_quarter_10_19_noise_flag
+              - payroll_annual_10_19
+              - payroll_annual_10_19_noise_flag
+              - establishments_20_49
+              - employment_20_49
+              - employment_20_49_flag
+              - employment_20_49_noise_flag
+              - payroll_first_quarter_20_49
+              - payroll_first_quarter_20_49_noise_flag
+              - payroll_annual_20_49
+              - payroll_annual_20_49_noise_flag
+              - establishments_50_99
+              - employment_50_99
+              - employment_50_99_flag
+              - employment_50_99_noise_flag
+              - payroll_first_quarter_50_99
+              - payroll_first_quarter_50_99_noise_flag
+              - payroll_annual_50_99
+              - payroll_annual_50_99_noise_flag
+              - establishments_100_249
+              - employment_100_249
+              - employment_100_249_flag
+              - employment_100_249_noise_flag
+              - payroll_first_quarter_100_249
+              - payroll_first_quarter_100_249_noise_flag
+              - payroll_annual_100_249
+              - payroll_annual_100_249_noise_flag
+              - establishments_250_499
+              - employment_250_499
+              - employment_250_499_flag
+              - employment_250_499_noise_flag
+              - payroll_first_quarter_250_499
+              - payroll_first_quarter_250_499_noise_flag
+              - payroll_annual_250_499
+              - payroll_annual_250_499_noise_flag
+              - establishments_500_999
+              - employment_500_999
+              - employment_500_999_flag
+              - employment_500_999_noise_flag
+              - payroll_first_quarter_500_999
+              - payroll_first_quarter_500_999_noise_flag
+              - payroll_annual_500_999
+              - payroll_annual_500_999_noise_flag
+              - establishments_1000
+              - employment_1000
+              - employment_1000_flag
+              - employment_1000_noise_flag
+              - payroll_first_quarter_1000
+              - payroll_first_quarter_1000_noise_flag
+              - payroll_annual_1000
+              - payroll_annual_1000_noise_flag
     columns:
       - name: year
         description: Reference year
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: naics
         description: NAICS industry code at its published aggregation level (2 to
           6 digits); vintage varies by year, see naics_version
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_1997')
-              field: id_naics
               config:
                 where: naics_version = '1997'
-              ignore_values: ['95', '99']
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_1997')
+                field: id_naics
+                ignore_values: ['95', '99']
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_2002')
-              field: id_naics
               config:
                 where: naics_version = '2002'
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2002')
+                field: id_naics
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_2007')
-              field: id_naics
               config:
                 where: naics_version = '2007'
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2007')
+                field: id_naics
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_2012')
-              field: id_naics
               config:
                 where: naics_version = '2012'
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2012')
+                field: id_naics
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_2017')
-              field: id_naics
               config:
                 where: naics_version = '2017'
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2017')
+                field: id_naics
       - name: naics_version
         description: NAICS classification vintage the code follows (1997, 2002, 2007,
           2012, 2017)
@@ -362,90 +370,92 @@ models:
       with breakdowns by establishment employment-size class, annual 1998-2023.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, id_state, naics, lfo]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, id_state, naics, lfo]
       - not_null_proportion_multiple_columns:
-          at_least: 1.0
-          ignore_values:
-            - employment_flag
-            - employment_noise_flag
-            - payroll_first_quarter_noise_flag
-            - payroll_annual_noise_flag
-            - establishments_1_4
-            - employment_1_4
-            - employment_1_4_flag
-            - employment_1_4_noise_flag
-            - payroll_first_quarter_1_4
-            - payroll_first_quarter_1_4_noise_flag
-            - payroll_annual_1_4
-            - payroll_annual_1_4_noise_flag
-            - establishments_5_9
-            - employment_5_9
-            - employment_5_9_flag
-            - employment_5_9_noise_flag
-            - payroll_first_quarter_5_9
-            - payroll_first_quarter_5_9_noise_flag
-            - payroll_annual_5_9
-            - payroll_annual_5_9_noise_flag
-            - establishments_10_19
-            - employment_10_19
-            - employment_10_19_flag
-            - employment_10_19_noise_flag
-            - payroll_first_quarter_10_19
-            - payroll_first_quarter_10_19_noise_flag
-            - payroll_annual_10_19
-            - payroll_annual_10_19_noise_flag
-            - establishments_20_49
-            - employment_20_49
-            - employment_20_49_flag
-            - employment_20_49_noise_flag
-            - payroll_first_quarter_20_49
-            - payroll_first_quarter_20_49_noise_flag
-            - payroll_annual_20_49
-            - payroll_annual_20_49_noise_flag
-            - establishments_50_99
-            - employment_50_99
-            - employment_50_99_flag
-            - employment_50_99_noise_flag
-            - payroll_first_quarter_50_99
-            - payroll_first_quarter_50_99_noise_flag
-            - payroll_annual_50_99
-            - payroll_annual_50_99_noise_flag
-            - establishments_100_249
-            - employment_100_249
-            - employment_100_249_flag
-            - employment_100_249_noise_flag
-            - payroll_first_quarter_100_249
-            - payroll_first_quarter_100_249_noise_flag
-            - payroll_annual_100_249
-            - payroll_annual_100_249_noise_flag
-            - establishments_250_499
-            - employment_250_499
-            - employment_250_499_flag
-            - employment_250_499_noise_flag
-            - payroll_first_quarter_250_499
-            - payroll_first_quarter_250_499_noise_flag
-            - payroll_annual_250_499
-            - payroll_annual_250_499_noise_flag
-            - establishments_500_999
-            - employment_500_999
-            - employment_500_999_flag
-            - employment_500_999_noise_flag
-            - payroll_first_quarter_500_999
-            - payroll_first_quarter_500_999_noise_flag
-            - payroll_annual_500_999
-            - payroll_annual_500_999_noise_flag
-            - establishments_1000
-            - employment_1000
-            - employment_1000_flag
-            - employment_1000_noise_flag
-            - payroll_first_quarter_1000
-            - payroll_first_quarter_1000_noise_flag
-            - payroll_annual_1000
-            - payroll_annual_1000_noise_flag
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 1.0
+            ignore_values:
+              - employment_flag
+              - employment_noise_flag
+              - payroll_first_quarter_noise_flag
+              - payroll_annual_noise_flag
+              - establishments_1_4
+              - employment_1_4
+              - employment_1_4_flag
+              - employment_1_4_noise_flag
+              - payroll_first_quarter_1_4
+              - payroll_first_quarter_1_4_noise_flag
+              - payroll_annual_1_4
+              - payroll_annual_1_4_noise_flag
+              - establishments_5_9
+              - employment_5_9
+              - employment_5_9_flag
+              - employment_5_9_noise_flag
+              - payroll_first_quarter_5_9
+              - payroll_first_quarter_5_9_noise_flag
+              - payroll_annual_5_9
+              - payroll_annual_5_9_noise_flag
+              - establishments_10_19
+              - employment_10_19
+              - employment_10_19_flag
+              - employment_10_19_noise_flag
+              - payroll_first_quarter_10_19
+              - payroll_first_quarter_10_19_noise_flag
+              - payroll_annual_10_19
+              - payroll_annual_10_19_noise_flag
+              - establishments_20_49
+              - employment_20_49
+              - employment_20_49_flag
+              - employment_20_49_noise_flag
+              - payroll_first_quarter_20_49
+              - payroll_first_quarter_20_49_noise_flag
+              - payroll_annual_20_49
+              - payroll_annual_20_49_noise_flag
+              - establishments_50_99
+              - employment_50_99
+              - employment_50_99_flag
+              - employment_50_99_noise_flag
+              - payroll_first_quarter_50_99
+              - payroll_first_quarter_50_99_noise_flag
+              - payroll_annual_50_99
+              - payroll_annual_50_99_noise_flag
+              - establishments_100_249
+              - employment_100_249
+              - employment_100_249_flag
+              - employment_100_249_noise_flag
+              - payroll_first_quarter_100_249
+              - payroll_first_quarter_100_249_noise_flag
+              - payroll_annual_100_249
+              - payroll_annual_100_249_noise_flag
+              - establishments_250_499
+              - employment_250_499
+              - employment_250_499_flag
+              - employment_250_499_noise_flag
+              - payroll_first_quarter_250_499
+              - payroll_first_quarter_250_499_noise_flag
+              - payroll_annual_250_499
+              - payroll_annual_250_499_noise_flag
+              - establishments_500_999
+              - employment_500_999
+              - employment_500_999_flag
+              - employment_500_999_noise_flag
+              - payroll_first_quarter_500_999
+              - payroll_first_quarter_500_999_noise_flag
+              - payroll_annual_500_999
+              - payroll_annual_500_999_noise_flag
+              - establishments_1000
+              - employment_1000
+              - employment_1000_flag
+              - employment_1000_noise_flag
+              - payroll_first_quarter_1000
+              - payroll_first_quarter_1000_noise_flag
+              - payroll_annual_1000
+              - payroll_annual_1000_noise_flag
     columns:
       - name: year
         description: Reference year
@@ -454,10 +464,11 @@ models:
               config:
                 where: __most_recent_year_en__
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_state
         description: FIPS state code
         tests:
@@ -465,10 +476,11 @@ models:
               config:
                 where: __most_recent_year_en__
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: naics
         description: NAICS industry code at its published aggregation level (2 to
           6 digits); vintage varies by year, see naics_version
@@ -477,10 +489,11 @@ models:
               config:
                 where: __most_recent_year_en__
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_2017')
-              field: id_naics
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2017')
+                field: id_naics
       - name: naics_version
         description: NAICS classification vintage the code follows (1997, 2002, 2007,
           2012, 2017)
@@ -723,31 +736,33 @@ models:
       duplicate key at NAICS 62111 out of 48.7M rows.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, id_county, naics]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, id_county, naics]
       - not_null_proportion_multiple_columns:
-          at_least: 1.0
-          ignore_values:
-            - employment_flag
-            - employment_noise_flag
-            - payroll_first_quarter_noise_flag
-            - payroll_annual_noise_flag
-            - establishments_1_4
-            - establishments_5_9
-            - establishments_10_19
-            - establishments_20_49
-            - establishments_50_99
-            - establishments_100_249
-            - establishments_250_499
-            - establishments_500_999
-            - establishments_1000
-            - establishments_1000_1499
-            - establishments_1500_2499
-            - establishments_2500_4999
-            - establishments_5000_more
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 1.0
+            ignore_values:
+              - employment_flag
+              - employment_noise_flag
+              - payroll_first_quarter_noise_flag
+              - payroll_annual_noise_flag
+              - establishments_1_4
+              - establishments_5_9
+              - establishments_10_19
+              - establishments_20_49
+              - establishments_50_99
+              - establishments_100_249
+              - establishments_250_499
+              - establishments_500_999
+              - establishments_1000
+              - establishments_1000_1499
+              - establishments_1500_2499
+              - establishments_2500_4999
+              - establishments_5000_more
     columns:
       - name: year
         description: Reference year
@@ -756,10 +771,11 @@ models:
               config:
                 where: __most_recent_year_en__
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_state
         description: FIPS state code
         tests:
@@ -767,10 +783,11 @@ models:
               config:
                 where: __most_recent_year_en__
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: id_county
         description: FIPS county code, five digits (state + county); a county part
           of 999 means establishments not allocated to a specific county (statewide)
@@ -779,11 +796,12 @@ models:
               config:
                 where: __most_recent_year_en__
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
-              proportion_allowed_failures: 0.02
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
+                proportion_allowed_failures: 0.02
       - name: naics
         description: NAICS industry code at its published aggregation level (2 to
           6 digits); vintage varies by year, see naics_version
@@ -792,10 +810,11 @@ models:
               config:
                 where: __most_recent_year_en__
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__naics_2017')
-              field: id_naics
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__naics_2017')
+                field: id_naics
       - name: naics_version
         description: NAICS classification vintage the code follows (1997, 2002, 2007,
           2012, 2017)
@@ -848,9 +867,11 @@ models:
       form of organization, NAICS vintage, and disclosure/noise flags).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 1.0
+          arguments:
+            at_least: 1.0
     columns:
       - name: id_tabela
         description: Table name the key belongs to

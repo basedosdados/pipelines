@@ -5,7 +5,8 @@ models:
     description: Tabela com o histórico de inscritos do prêmio Oceanos
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, titulo_livro]
+          arguments:
+            combination_of_columns: [ano, titulo_livro]
     columns:
       - name: ano
         description: Ano
@@ -77,8 +78,9 @@ models:
         description: Id
         tests:
           - relationships:
-              to: ref('world_oceanos_mapeamento__historico_inscritos')
-              field: id_inscrito
+              arguments:
+                to: ref('world_oceanos_mapeamento__historico_inscritos')
+                field: id_inscrito
       - name: titulo
         description: Título do livro.
       - name: genero_literario

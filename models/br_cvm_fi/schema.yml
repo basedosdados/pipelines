@@ -6,16 +6,17 @@ models:
       do fundo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - cnpj
-            - data_competencia
-            - tipo_fundo
-            - plano_contabil_balancete
-            - codigo_conta
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - cnpj
+              - data_competencia
+              - tipo_fundo
+              - plano_contabil_balancete
+              - codigo_conta
     columns:
       - name: ano
         description: Ano

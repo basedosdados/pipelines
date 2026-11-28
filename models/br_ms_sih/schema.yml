@@ -24,26 +24,29 @@ models:
         description: Sigla unidade da fedaração
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio_estabelecimento_aih
         description: Município de localização do Estabelecimento Executante da AIH
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_paciente
         description: Município de residência do paciente
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_6
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_6
       - name: id_gestor
         description: Unidade de Federação + Código Município de Gestão ou UF0000 se
           o Estabelecimento Executante está sob Gestão Estadual.
@@ -66,7 +69,7 @@ models:
         description: Procedimento referente ao ato profissional
       - name: cbo_2002_profissional
         description: Identificador de Ocupação Brasileira do Profissional que realizou
-          o ato ou “00000” caso não tenha sido
+          o ato ou "00000" caso não tenha sido
         # tests:
         #   - relationships:
         #       to: ref('br_bd_diretorios_brasil__cbo_2002')
@@ -83,26 +86,27 @@ models:
           de Doenças e Problemas Relacionados com a Saúde (CID)
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cid_10')
-              field: subcategoria
-              ignore_values:
-                - R501
-                - Q314
-                - S571
-                - N182
-                - U109
-                - M723
-                - M725
-                - N975
-                - N184
-                - R500
-                - N183
-                - Q356
-                - B501
-                - N185
-                - U099
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cid_10')
+                field: subcategoria
+                ignore_values:
+                  - R501
+                  - Q314
+                  - S571
+                  - N182
+                  - U109
+                  - M723
+                  - M725
+                  - N975
+                  - N184
+                  - R500
+                  - N183
+                  - Q356
+                  - B501
+                  - N185
+                  - U099
       - name: id_cid_secundario
         description: Identificador secundário da Classificação Internacional de Doenças
           e Problemas Relacionados com a Saúde (CID)
@@ -111,10 +115,11 @@ models:
           de Doenças e Problemas Relacionados com a Saúde (CID)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cid_10')
-              field: subcategoria
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cid_10')
+                field: subcategoria
       - name: complexidade_ato_profissional
         description: Complexidade do ato profissional
       - name: quantidade_atos_profissionais
@@ -155,13 +160,15 @@ models:
       buscar por diretórios.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: id_tabela
         description: ID Tabela
@@ -218,10 +225,11 @@ models:
         description: Município do estabelecimento.
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_6
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_6
       - name: id_estabelecimento_cnes
         description: Código CNES do hospital.
       - name: natureza_juridica_estabelecimento
@@ -238,10 +246,11 @@ models:
         description: Município gestor
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_6
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_6
       - name: tipo_gestor
         description: Tipo de gestor.
       - name: cpf_gestor
@@ -254,29 +263,30 @@ models:
         description: Município de Residência do Paciente
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio_6
-              ignore_values:
-                - '530180'
-                - '530140'
-                - '530040'
-                - '530050'
-                - '530110'
-                - '530080'
-                - '530130'
-                - '530060'
-                - '530070'
-                - '530135'
-                - '530160'
-                - '530100'
-                - '530150'
-                - '530090'
-                - '530170'
-                - '530120'
-                - '530020'
-                - '530030'
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio_6
+                ignore_values:
+                  - '530180'
+                  - '530140'
+                  - '530040'
+                  - '530050'
+                  - '530110'
+                  - '530080'
+                  - '530130'
+                  - '530060'
+                  - '530070'
+                  - '530135'
+                  - '530160'
+                  - '530100'
+                  - '530150'
+                  - '530090'
+                  - '530170'
+                  - '530120'
+                  - '530020'
+                  - '530030'
       - name: cep_paciente
         description: CEP do paciente.
       - name: data_nascimento_paciente
@@ -298,10 +308,11 @@ models:
           – CBO.
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cbo_2002')
-              field: cbo_2002.cbo_2002
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cbo_2002')
+                field: cbo_2002.cbo_2002
       - name: indicador_paciente_homonimo
         description: Indicador se o paciente da AIH é homônimo do paciente de outra
           AIH.
@@ -345,11 +356,12 @@ models:
         description: Subcategoria do CID de Notificação.
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cid_10')
-              field: subcategoria
-              ignore_values: ['0000']
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cid_10')
+                field: subcategoria
+                ignore_values: ['0000']
       - name: cid_causa_categoria
         description: Categoria do CID de causa.
       - name: cid_causa_subcategoria
@@ -360,11 +372,12 @@ models:
         description: Código da subcategoria diagnóstico principal (CID10).
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cid_10')
-              field: subcategoria
-              ignore_values: ['0000']
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cid_10')
+                field: subcategoria
+                ignore_values: ['0000']
       - name: cid_secundario_categoria
         description: Código da categoria do diagnostico secundário (CID10). Preenchido
           com zeros a partir de 201501.

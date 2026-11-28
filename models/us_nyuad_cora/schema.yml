@@ -10,14 +10,16 @@ models:
       resolutions, and a model-assigned Comparative Agendas Project major topic.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [speech_id]
+          arguments:
+            combination_of_columns: [speech_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - bills
-            - joint_resolutions
-            - concurrent_resolutions
-            - simple_resolutions
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - bills
+              - joint_resolutions
+              - concurrent_resolutions
+              - simple_resolutions
     columns:
       - name: year
         description: >-
@@ -46,15 +48,17 @@ models:
           Congress (Bioguide)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__congress_member')
-              field: id_bioguide
+              arguments:
+                to: ref('br_bd_diretorios_us__congress_member')
+                field: id_bioguide
       - name: state_id
         description: >-
           FIPS code of the state or territory represented by the speaker
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: state_abbreviation
         description: >-
           Postal abbreviation of the state or territory represented by the speaker

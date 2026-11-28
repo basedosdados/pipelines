@@ -20,8 +20,9 @@ models:
       from this export in June 2026.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - complaint_id
+          arguments:
+            combination_of_columns:
+              - complaint_id
       # Scoped to the most recent year: unscoped, this test reads every column,
       # including the 3.9 GB narrative, at compile as well as at test time.
       # tags and consumer_complaint_narrative are legitimately sparse in recent
@@ -29,30 +30,33 @@ models:
       # and narratives are released only after the CFPB's scrubbing, which lags
       # the complaint by months.
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [consumer_complaint_narrative, tags]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [consumer_complaint_narrative, tags]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_cfpb_complaints__dicionario')
-          columns_covered_by_dictionary:
-            - product
-            - sub_product
-            - issue
-            - sub_issue
-            - tags
-            - submitted_via
-            - company_public_response
-            - company_response_to_consumer
-            - timely_response
+          arguments:
+            dictionary_model: ref('us_cfpb_complaints__dicionario')
+            columns_covered_by_dictionary:
+              - product
+              - sub_product
+              - issue
+              - sub_issue
+              - tags
+              - submitted_via
+              - company_public_response
+              - company_response_to_consumer
+              - timely_response
     columns:
       - name: year
         description: Calendar year in which the CFPB received the complaint
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: complaint_id
         description: Unique complaint identifier assigned by the CFPB
         tests: [not_null]
@@ -62,8 +66,9 @@ models:
           derived from the published state abbreviation
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: date_received
         description: Date on which the CFPB received the complaint
         tests: [not_null]
@@ -145,9 +150,11 @@ models:
       three successive labels for the same product family.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: Name of the table the key and value refer to

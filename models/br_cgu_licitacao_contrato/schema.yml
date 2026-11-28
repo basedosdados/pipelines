@@ -5,20 +5,23 @@ models:
     description: Dados referentes a contratos de compras
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.25
+          arguments:
+            at_least: 0.25
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_contrato
         description: Número que identifica o contrato no ComprasNet
       - name: objeto
@@ -45,26 +48,30 @@ models:
         description: Data da assinatura do contrato
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_publicacao_dou
         description: Data da publicação do contrato no DOU
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_inicio_vigencia
         description: Data de início da vigência do contrato
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_fim_vigencia
         description: Data de fim da vigência do contrato
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: cpf_cnpj_contratado
         description: CNPJ do contratado
       - name: nome_contratado
@@ -87,20 +94,23 @@ models:
     description: Dados referentes a itens do contrato
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.25
+          arguments:
+            at_least: 0.25
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_contrato
         description: Número que identifica o contrato no ComprasNet
       - name: id_orgao
@@ -125,20 +135,23 @@ models:
     description: Dados referentes a termo aditivo do contrato
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.25
+          arguments:
+            at_least: 0.25
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_contrato
         description: Número que identifica o contrato no ComprasNet
       - name: id_orgao_superior
@@ -163,20 +176,23 @@ models:
     description: Dados referentes a itens da Licitação
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.25
+          arguments:
+            at_least: 0.25
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_licitacao
         description: Número que identifica a licitação no SIASG
       - name: id_unidade_gestora
@@ -209,32 +225,37 @@ models:
     description: Dados referentes a licitação
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.25
+          arguments:
+            at_least: 0.25
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Municipio
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_licitacao
         description: Número que identifica a licitação no SIASG
       - name: id_unidade_gestora
@@ -264,34 +285,39 @@ models:
         description: Data da publicação da Homologação no Diário Oficial da União
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_abertura
         description: Data de abertura para envio das Propostas
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: valor_licitacao
         description: Valor total licitado
   - name: br_cgu_licitacao_contrato__licitacao_participante
     description: Dados referentes a participantes da licitação
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.25
+          arguments:
+            at_least: 0.25
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_licitacao
         description: Número que identifica a licitação no SIASG
       - name: id_unidade_gestora
@@ -322,7 +348,8 @@ models:
     description: Dados referentes a empenho da Licitação
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.25
+          arguments:
+            at_least: 0.25
     columns:
       - name: id_processo
         description: Número do processo da licitação
@@ -340,8 +367,9 @@ models:
         description: Data de Emissão do Empenho
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: observacao
         description: Observação do Empenho
       - name: id_licitacao
@@ -352,20 +380,23 @@ models:
     description: Dados referentes ao apostilamento do contrato
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.25
+          arguments:
+            at_least: 0.25
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_contrato
         description: Número que identifica o contrato no ComprasNet
       - name: id_orgao_superior

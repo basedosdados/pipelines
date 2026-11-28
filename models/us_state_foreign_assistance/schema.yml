@@ -13,32 +13,35 @@ models:
       correções.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - fiscal_period
-            - transaction_date
-            - transaction_type_id
-            - country_id
-            - managing_subagency_id
-            - funding_agency_id
-            - funding_account_id
-            - implementing_partner_id
-            - international_purpose_code
-            - us_sector_id
-            - aid_type_id
-            - activity_id
-            - current_amount
+          arguments:
+            combination_of_columns:
+              - fiscal_period
+              - transaction_date
+              - transaction_type_id
+              - country_id
+              - managing_subagency_id
+              - funding_agency_id
+              - funding_account_id
+              - implementing_partner_id
+              - international_purpose_code
+              - us_sector_id
+              - aid_type_id
+              - activity_id
+              - current_amount
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - transaction_type_id
-            - country_id
-            - managing_agency_id
-            - funding_account_id
-            - international_purpose_code
-            - us_sector_id
-            - aid_type_id
-          dictionary_model: ref('us_state_foreign_assistance__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - transaction_type_id
+              - country_id
+              - managing_agency_id
+              - funding_account_id
+              - international_purpose_code
+              - us_sector_id
+              - aid_type_id
+            dictionary_model: ref('us_state_foreign_assistance__dicionario')
     columns:
       - name: year
         description: >
@@ -48,8 +51,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: fiscal_period
         description: >
           Período fiscal conforme publicado: o ano fiscal, ou 1976TQ para o
@@ -72,10 +76,11 @@ models:
           regionais e Estados extintos
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
               config:
                 where: country_iso3_code is not null
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: country_id
         description: >
           Identificador do receptor no ForeignAssistance.gov: código numérico
@@ -207,29 +212,32 @@ models:
       ForeignAssistance.gov.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - transaction_type_id
-            - country_id
-            - managing_subagency_id
-            - operating_unit
-            - funding_agency_id
-            - funding_account_id
-            - international_purpose_code
-            - us_sector_id
-            - oco_flag
-            - activity_id
+          arguments:
+            combination_of_columns:
+              - year
+              - transaction_type_id
+              - country_id
+              - managing_subagency_id
+              - operating_unit
+              - funding_agency_id
+              - funding_account_id
+              - international_purpose_code
+              - us_sector_id
+              - oco_flag
+              - activity_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [operating_unit, oco_flag]
+          arguments:
+            at_least: 0.05
+            ignore_values: [operating_unit, oco_flag]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - transaction_type_id
-            - country_id
-            - funding_account_id
-            - international_purpose_code
-            - us_sector_id
-          dictionary_model: ref('us_state_foreign_assistance__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - transaction_type_id
+              - country_id
+              - funding_account_id
+              - international_purpose_code
+              - us_sector_id
+            dictionary_model: ref('us_state_foreign_assistance__dicionario')
     columns:
       - name: year
         description: >
@@ -239,8 +247,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: transaction_type_id
         description: >
           Código do tipo de transação: 2 = obrigações (empenhos), 3 =
@@ -253,10 +262,11 @@ models:
           regionais e Estados extintos
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
               config:
                 where: country_iso3_code is not null
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: country_id
         description: >
           Identificador do receptor no ForeignAssistance.gov: código numérico
@@ -342,10 +352,12 @@ models:
       agências, contas, parceiros implementadores, setores e tipos de ajuda).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >

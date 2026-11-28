@@ -10,17 +10,20 @@ models:
       coded values are documented in the dicionario table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [refnumb]
+          arguments:
+            combination_of_columns: [refnumb]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: country_iso3_code
         description: >-
           Country ISO3 code (derived from COUNTRY).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: refnumb
         description: >-
           Reference number
@@ -461,17 +464,20 @@ models:
       coded values are documented in the dicionario table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [respno]
+          arguments:
+            combination_of_columns: [respno]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: country_iso3_code
         description: >-
           Country ISO3 code (derived from COUNTRY).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: respno
         description: >-
           Respondent number
@@ -1469,17 +1475,20 @@ models:
       coded values are documented in the dicionario table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [respno]
+          arguments:
+            combination_of_columns: [respno]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: country_iso3_code
         description: >-
           Country ISO3 code (derived from COUNTRY).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: respno
         description: >-
           Respondent number
@@ -2393,17 +2402,20 @@ models:
       coded values are documented in the dicionario table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [respno]
+          arguments:
+            combination_of_columns: [respno]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: country_iso3_code
         description: >-
           Country ISO3 code (derived from COUNTRY).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: respno
         description: >-
           Respondent number
@@ -3293,17 +3305,20 @@ models:
       coded values are documented in the dicionario table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [respno]
+          arguments:
+            combination_of_columns: [respno]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: country_iso3_code
         description: >-
           Country ISO3 code (derived from COUNTRY).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: country_alpha
         description: >-
           Country in an alphabetical order
@@ -4373,17 +4388,20 @@ models:
       coded values are documented in the dicionario table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [respno]
+          arguments:
+            combination_of_columns: [respno]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: country_iso3_code
         description: >-
           Country ISO3 code (derived from COUNTRY).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: respno
         description: >-
           Respondent Number
@@ -5494,17 +5512,20 @@ models:
       coded values are documented in the dicionario table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [respno]
+          arguments:
+            combination_of_columns: [respno]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: country_iso3_code
         description: >-
           Country ISO3 code (derived from COUNTRY).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: respno
         description: >-
           Respondent number
@@ -6616,16 +6637,18 @@ models:
       failures.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [respno]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [respno]
+            proportion_allowed_failures: 0.05
     columns:
       - name: country_iso3_code
         description: >-
           Country ISO3 code (derived from COUNTRY).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: respno
         description: >-
           Respondent number
@@ -7913,15 +7936,17 @@ models:
       coded values are documented in the dicionario table.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [respno]
+          arguments:
+            combination_of_columns: [respno]
     columns:
       - name: country_iso3_code
         description: >-
           Country ISO3 code (derived from COUNTRY).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: respno
         description: >-
           Respondent number
@@ -9194,7 +9219,8 @@ models:
       o significado de cada valor codificado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
     columns:
       - name: id_tabela
         description: >-

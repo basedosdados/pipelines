@@ -11,28 +11,31 @@ models:
       the rest from iCERT and FLAG.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, case_number]
+          arguments:
+            combination_of_columns: [year, case_number]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [prevailing_wage_tracking_number, withdrawn]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [prevailing_wage_tracking_number, withdrawn]
       - custom_dictionary_coverage_eng:
-          dictionary_model: ref('us_dol_oflc__dictionary')
-          columns_covered_by_dictionary:
-            - case_status
-            - visa_class
-            - full_time_position
-            - wage_unit_of_pay
-            - prevailing_wage_unit_of_pay
-            - prevailing_wage_level
-            - prevailing_wage_source
-            - agent_representing_employer
-            - secondary_entity
-            - h1b_dependent
-            - willful_violator
-            - support_h1b
-            - withdrawn
+          arguments:
+            dictionary_model: ref('us_dol_oflc__dictionary')
+            columns_covered_by_dictionary:
+              - case_status
+              - visa_class
+              - full_time_position
+              - wage_unit_of_pay
+              - prevailing_wage_unit_of_pay
+              - prevailing_wage_level
+              - prevailing_wage_source
+              - agent_representing_employer
+              - secondary_entity
+              - h1b_dependent
+              - willful_violator
+              - support_h1b
+              - withdrawn
     columns:
       - name: year
         description: >-
@@ -41,8 +44,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: case_number
         description: >-
           Case number assigned by the Office of Foreign Labor
@@ -85,9 +89,10 @@ models:
           business address
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                proportion_allowed_failures: 0.05
       - name: employer_postal_code
         description: >-
           ZIP code of the employer's business address
@@ -179,9 +184,10 @@ models:
           worksite
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                proportion_allowed_failures: 0.05
       - name: worksite_postal_code
         description: >-
           ZIP code of the primary worksite
@@ -267,28 +273,31 @@ models:
       worker's citizenship and class of admission.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, case_number]
+          arguments:
+            combination_of_columns: [year, case_number]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [employer_trade_name]
+          arguments:
+            at_least: 0.05
+            ignore_values: [employer_trade_name]
       - custom_dictionary_coverage_eng:
-          dictionary_model: ref('us_dol_oflc__dictionary')
-          columns_covered_by_dictionary:
-            - case_status
-            - full_time_position
-            - wage_unit_of_pay
-            - prevailing_wage_unit_of_pay
-            - prevailing_wage_level
-            - prevailing_wage_source
-            - agent_representing_employer
-            - application_type
-            - refile
-            - schedule_a_sheepherder
-            - minimum_education
-            - required_experience
-            - class_of_admission
-            - foreign_worker_education
-            - is_multiple_worksites
+          arguments:
+            dictionary_model: ref('us_dol_oflc__dictionary')
+            columns_covered_by_dictionary:
+              - case_status
+              - full_time_position
+              - wage_unit_of_pay
+              - prevailing_wage_unit_of_pay
+              - prevailing_wage_level
+              - prevailing_wage_source
+              - agent_representing_employer
+              - application_type
+              - refile
+              - schedule_a_sheepherder
+              - minimum_education
+              - required_experience
+              - class_of_admission
+              - foreign_worker_education
+              - is_multiple_worksites
     columns:
       - name: year
         description: >-
@@ -297,8 +306,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: case_number
         description: >-
           Case number assigned by the Office of Foreign Labor
@@ -333,9 +343,10 @@ models:
           business address
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                proportion_allowed_failures: 0.05
       - name: employer_postal_code
         description: >-
           ZIP code of the employer's business address
@@ -423,9 +434,10 @@ models:
           worksite
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                proportion_allowed_failures: 0.05
       - name: worksite_postal_code
         description: >-
           ZIP code of the primary worksite
@@ -506,25 +518,28 @@ models:
       wage and the housing the employer provides.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, case_number]
+          arguments:
+            combination_of_columns: [year, case_number]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [education_level, overtime_rate_from, overtime_rate_to]
+          arguments:
+            at_least: 0.05
+            ignore_values: [education_level, overtime_rate_from, overtime_rate_to]
       - custom_dictionary_coverage_eng:
-          dictionary_model: ref('us_dol_oflc__dictionary')
-          columns_covered_by_dictionary:
-            - case_status
-            - visa_class
-            - full_time_position
-            - wage_unit_of_pay
-            - agent_representing_employer
-            - type_of_employer_application
-            - h2a_labor_contractor
-            - nature_of_temporary_need
-            - emergency_filing
-            - frequency_of_pay
-            - education_level
-            - meals_provided
+          arguments:
+            dictionary_model: ref('us_dol_oflc__dictionary')
+            columns_covered_by_dictionary:
+              - case_status
+              - visa_class
+              - full_time_position
+              - wage_unit_of_pay
+              - agent_representing_employer
+              - type_of_employer_application
+              - h2a_labor_contractor
+              - nature_of_temporary_need
+              - emergency_filing
+              - frequency_of_pay
+              - education_level
+              - meals_provided
     columns:
       - name: year
         description: >-
@@ -533,8 +548,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: case_number
         description: >-
           Case number assigned by the Office of Foreign Labor
@@ -578,9 +594,10 @@ models:
           business address
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                proportion_allowed_failures: 0.05
       - name: employer_postal_code
         description: >-
           ZIP code of the employer's business address
@@ -634,9 +651,10 @@ models:
           worksite
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                proportion_allowed_failures: 0.05
       - name: worksite_postal_code
         description: >-
           ZIP code of the primary worksite
@@ -746,24 +764,27 @@ models:
       the offered wage.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, case_number]
+          arguments:
+            combination_of_columns: [year, case_number]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [application_type, job_order_number, swa_name]
+          arguments:
+            at_least: 0.05
+            ignore_values: [application_type, job_order_number, swa_name]
       - custom_dictionary_coverage_eng:
-          dictionary_model: ref('us_dol_oflc__dictionary')
-          columns_covered_by_dictionary:
-            - case_status
-            - visa_class
-            - full_time_position
-            - wage_unit_of_pay
-            - prevailing_wage_unit_of_pay
-            - agent_representing_employer
-            - application_type
-            - nature_of_temporary_need
-            - cap_exempt
-            - type_of_employer
-            - education_level
+          arguments:
+            dictionary_model: ref('us_dol_oflc__dictionary')
+            columns_covered_by_dictionary:
+              - case_status
+              - visa_class
+              - full_time_position
+              - wage_unit_of_pay
+              - prevailing_wage_unit_of_pay
+              - agent_representing_employer
+              - application_type
+              - nature_of_temporary_need
+              - cap_exempt
+              - type_of_employer
+              - education_level
     columns:
       - name: year
         description: >-
@@ -772,8 +793,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: case_number
         description: >-
           Case number assigned by the Office of Foreign Labor
@@ -817,9 +839,10 @@ models:
           business address
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                proportion_allowed_failures: 0.05
       - name: employer_postal_code
         description: >-
           ZIP code of the employer's business address
@@ -899,9 +922,10 @@ models:
           worksite
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                proportion_allowed_failures: 0.05
       - name: worksite_postal_code
         description: >-
           ZIP code of the primary worksite
@@ -988,9 +1012,11 @@ models:
       be absent in another.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [table_id, column_name, key]
+          arguments:
+            combination_of_columns: [table_id, column_name, key]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: table_id
         description: >-

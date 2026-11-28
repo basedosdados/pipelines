@@ -6,46 +6,51 @@ models:
       de declaração.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_row_count_variation:
-          history: basedosdados.br_me_caged.microdados_movimentacao
-          min_monthly_change: -0.20
-          max_monthly_change: 0.25
-          min_annual_change: -0.10
-          max_annual_change: 0.35
           config:
             severity: warn
             where: __most_recent_year_month__
+          arguments:
+            history: basedosdados.br_me_caged.microdados_movimentacao
+            min_monthly_change: -0.20
+            max_monthly_change: 0.25
+            min_annual_change: -0.10
+            max_annual_change: 0.35
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - categoria
-            - grau_instrucao
-            - raca_cor
-            - sexo
-            - tipo_empregador
-            - tipo_estabelecimento
-            - tipo_movimentacao
-            - tipo_deficiencia
-            - indicador_trabalho_intermitente
-            - indicador_trabalho_parcial
-            - tamanho_estabelecimento_janeiro
-            - indicador_aprendiz
-            - origem_informacao
-          dictionary_model: ref('br_me_caged__dicionario')
           config:
             where: __most_recent_year_month__
+          arguments:
+            columns_covered_by_dictionary:
+              - categoria
+              - grau_instrucao
+              - raca_cor
+              - sexo
+              - tipo_empregador
+              - tipo_estabelecimento
+              - tipo_movimentacao
+              - tipo_deficiencia
+              - indicador_trabalho_intermitente
+              - indicador_trabalho_parcial
+              - tamanho_estabelecimento_janeiro
+              - indicador_aprendiz
+              - origem_informacao
+            dictionary_model: ref('br_me_caged__dicionario')
       - custom_matching_rows_limit:
-          condition: salario_mensal = 0
-          max_share: 0.02
           config:
             severity: warn
             where: __most_recent_year_month__
+          arguments:
+            condition: salario_mensal = 0
+            max_share: 0.02
       - custom_matching_rows_limit:
-          condition: salario_mensal > 1000000
-          max_rows: 300
           config:
             severity: warn
             where: __most_recent_year_month__
+          arguments:
+            condition: salario_mensal > 1000000
+            max_rows: 300
     columns:
       - name: ano
         description: Ano da divulgação do dado no FTP do CAGED. Para esta tabela,
@@ -59,32 +64,35 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: cnae_2_secao
         description: Classificação Nacional de Atividades Econômicas (CNAE) 2.0 Seção
       - name: cnae_2_subclasse
         description: Subclasse do Código Nacional de Atividades Econômicas 2.0
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: subclasse
-              ignore_values: ['9999999', '8630505']
-              proportion_allowed_failures: 0
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: subclasse
+                ignore_values: ['9999999', '8630505']
+                proportion_allowed_failures: 0
       - name: cbo_2002
         description: Classificação Brasileira de Ocupações (CBO) - 2002
       - name: saldo_movimentacao
         description: Saldo de movimentação (1 para admissão e -1 para desligamento)
         tests:
           - accepted_values:
-              values: [1, -1]
-              quote: false
               config:
                 where: __most_recent_year_month__
+              arguments:
+                values: [1, -1]
+                quote: false
       - name: categoria
         description: Categoria de trabalhador
       - name: grau_instrucao
@@ -93,20 +101,22 @@ models:
         description: Idade do trabalhador
         tests:
           - dbt_utils.accepted_range:
-              min_value: 14
-              max_value: 100
               config:
                 severity: warn
                 where: __most_recent_year_month__
+              arguments:
+                min_value: 14
+                max_value: 100
       - name: horas_contratuais
         description: Horas contratuais
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 60
               config:
                 severity: warn
                 where: __most_recent_year_month__
+              arguments:
+                min_value: 0
+                max_value: 60
       - name: raca_cor
         description: Raça ou Cor do Trabalhador
       - name: sexo
@@ -138,46 +148,51 @@ models:
         description: Indicador fora do prazo
         tests:
           - accepted_values:
-              values: [0, 1]
-              quote: false
               config:
                 where: __most_recent_year_month__
+              arguments:
+                values: [0, 1]
+                quote: false
   - name: br_me_caged__microdados_movimentacao_fora_prazo
     description: Contém dados de movimentações declaradas fora do prazo com competência
       de declaração.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - categoria
-            - grau_instrucao
-            - raca_cor
-            - sexo
-            - tipo_empregador
-            - tipo_estabelecimento
-            - tipo_movimentacao
-            - tipo_deficiencia
-            - indicador_trabalho_intermitente
-            - indicador_trabalho_parcial
-            - tamanho_estabelecimento_janeiro
-            - indicador_aprendiz
-            - origem_informacao
-          dictionary_model: ref('br_me_caged__dicionario')
           config:
             where: __most_recent_year_month__
+          arguments:
+            columns_covered_by_dictionary:
+              - categoria
+              - grau_instrucao
+              - raca_cor
+              - sexo
+              - tipo_empregador
+              - tipo_estabelecimento
+              - tipo_movimentacao
+              - tipo_deficiencia
+              - indicador_trabalho_intermitente
+              - indicador_trabalho_parcial
+              - tamanho_estabelecimento_janeiro
+              - indicador_aprendiz
+              - origem_informacao
+            dictionary_model: ref('br_me_caged__dicionario')
       - custom_matching_rows_limit:
-          condition: salario_mensal = 0
-          max_share: 0.06
           config:
             severity: warn
             where: __most_recent_year_month__
+          arguments:
+            condition: salario_mensal = 0
+            max_share: 0.06
       - custom_matching_rows_limit:
-          condition: salario_mensal > 1000000
-          max_rows: 25
           config:
             severity: warn
             where: __most_recent_year_month__
+          arguments:
+            condition: salario_mensal > 1000000
+            max_rows: 25
     columns:
       - name: ano
         description: Ano da divulgação do dado no FTP do CAGED.
@@ -193,32 +208,35 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: cnae_2_secao
         description: Classificação Nacional de Atividades Econômicas (CNAE) 2.0 Seção
       - name: cnae_2_subclasse
         description: Subclasse do Código Nacional de Atividades Econômicas 2.0
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: subclasse
-              ignore_values: ['9999999', '8630505']
-              proportion_allowed_failures: 0
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: subclasse
+                ignore_values: ['9999999', '8630505']
+                proportion_allowed_failures: 0
       - name: cbo_2002
         description: Classificação Brasileira de Ocupações (CBO) - 2002
       - name: saldo_movimentacao
         description: Saldo de movimentação (1 para admissão e -1 para desligamento)
         tests:
           - accepted_values:
-              values: [1, -1]
-              quote: false
               config:
                 where: __most_recent_year_month__
+              arguments:
+                values: [1, -1]
+                quote: false
       - name: categoria
         description: Categoria de trabalhador
       - name: grau_instrucao
@@ -227,20 +245,22 @@ models:
         description: Idade do trabalhador
         tests:
           - dbt_utils.accepted_range:
-              min_value: 14
-              max_value: 100
               config:
                 severity: warn
                 where: __most_recent_year_month__
+              arguments:
+                min_value: 14
+                max_value: 100
       - name: horas_contratuais
         description: Horas contratuais
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 60
               config:
                 severity: warn
                 where: __most_recent_year_month__
+              arguments:
+                min_value: 0
+                max_value: 60
       - name: raca_cor
         description: Raça ou Cor do Trabalhador
       - name: sexo
@@ -272,45 +292,50 @@ models:
         description: Indicador fora do prazo
         tests:
           - accepted_values:
-              values: [0, 1]
-              quote: false
               config:
                 where: __most_recent_year_month__
+              arguments:
+                values: [0, 1]
+                quote: false
   - name: br_me_caged__microdados_movimentacao_excluida
     description: Contém dados de movimentações excluídas com competência de declaração.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - categoria
-            - grau_instrucao
-            - raca_cor
-            - sexo
-            - tipo_empregador
-            - tipo_estabelecimento
-            - tipo_movimentacao
-            - tipo_deficiencia
-            - indicador_trabalho_intermitente
-            - indicador_trabalho_parcial
-            - tamanho_estabelecimento_janeiro
-            - indicador_aprendiz
-            - origem_informacao
-          dictionary_model: ref('br_me_caged__dicionario')
           config:
             where: __most_recent_year_month__
+          arguments:
+            columns_covered_by_dictionary:
+              - categoria
+              - grau_instrucao
+              - raca_cor
+              - sexo
+              - tipo_empregador
+              - tipo_estabelecimento
+              - tipo_movimentacao
+              - tipo_deficiencia
+              - indicador_trabalho_intermitente
+              - indicador_trabalho_parcial
+              - tamanho_estabelecimento_janeiro
+              - indicador_aprendiz
+              - origem_informacao
+            dictionary_model: ref('br_me_caged__dicionario')
       - custom_matching_rows_limit:
-          condition: salario_mensal = 0
-          max_share: 0.07
           config:
             severity: warn
             where: __most_recent_year_month__
+          arguments:
+            condition: salario_mensal = 0
+            max_share: 0.07
       - custom_matching_rows_limit:
-          condition: salario_mensal > 1000000
-          max_rows: 10
           config:
             severity: warn
             where: __most_recent_year_month__
+          arguments:
+            condition: salario_mensal > 1000000
+            max_rows: 10
     columns:
       - name: ano
         description: Ano da divulgação do dado no FTP do CAGED.
@@ -330,32 +355,35 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: cnae_2_secao
         description: Classificação Nacional de Atividades Econômicas (CNAE 2.0 - Seção)
       - name: cnae_2_subclasse
         description: Subclasse do Código Nacional de Atividades Econômicas 2.0
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: subclasse
-              ignore_values: ['9999999', '8630505']
-              proportion_allowed_failures: 0
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: subclasse
+                ignore_values: ['9999999', '8630505']
+                proportion_allowed_failures: 0
       - name: cbo_2002
         description: Classificação Brasileira de Ocupações (CBO) - 2002
       - name: saldo_movimentacao
         description: Saldo de movimentação
         tests:
           - accepted_values:
-              values: [1, -1]
-              quote: false
               config:
                 where: __most_recent_year_month__
+              arguments:
+                values: [1, -1]
+                quote: false
       - name: categoria
         description: Categoria de trabalhador
       - name: grau_instrucao
@@ -364,20 +392,22 @@ models:
         description: Idade do trabalhador
         tests:
           - dbt_utils.accepted_range:
-              min_value: 14
-              max_value: 100
               config:
                 severity: warn
                 where: __most_recent_year_month__
+              arguments:
+                min_value: 14
+                max_value: 100
       - name: horas_contratuais
         description: Horas contratuais
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 60
               config:
                 severity: warn
                 where: __most_recent_year_month__
+              arguments:
+                min_value: 0
+                max_value: 60
       - name: raca_cor
         description: Raça ou Cor do Trabalhador
       - name: sexo
@@ -406,31 +436,35 @@ models:
         description: Indicador Exclusão
         tests:
           - accepted_values:
-              values: [0, 1]
-              quote: false
               config:
                 where: __most_recent_year_month__
+              arguments:
+                values: [0, 1]
+                quote: false
       - name: indicador_fora_prazo
         description: Indicador fora do prazo
         tests:
           - accepted_values:
-              values: [0, 1]
-              quote: false
               config:
                 where: __most_recent_year_month__
+              arguments:
+                values: [0, 1]
+                quote: false
   - name: br_me_caged__dicionario
     description: Dicionário para tradução dos códigos do conjunto br_me_caged. Para
       taduzir códigos compartilhados entre instituições, como id_municipio, buscar
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: ID Tabela

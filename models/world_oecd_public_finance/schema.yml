@@ -9,9 +9,11 @@ models:
       is a rich source for academic research on fiscal policy.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country]
+          arguments:
+            combination_of_columns: [year, country]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Year
@@ -49,7 +51,8 @@ models:
       - name: cabinet_ideological_composition
         description: New ideological composition of cabinet
       - name: cabinet_ideological_gap
-        description: ‘Ideological gap’ between new and old cabinets
+        description: >
+          ‘Ideological gap’ between new and old cabinets
       - name: cabinet_left
         description: Government composition - cabinet posts of left wing parties in
           percentage of total cabinet posts

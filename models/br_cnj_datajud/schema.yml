@@ -12,26 +12,30 @@ models:
       e as linhas correspondentes não foram materializadas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - sigla_tribunal
-            - ramo_justica
-            - sigla_indicador
+          arguments:
+            combination_of_columns:
+              - ano
+              - sigla_tribunal
+              - ramo_justica
+              - sigla_indicador
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('br_cnj_datajud__dicionario')
-          columns_covered_by_dictionary: [sigla_indicador]
+          arguments:
+            dictionary_model: ref('br_cnj_datajud__dicionario')
+            columns_covered_by_dictionary: [sigla_indicador]
     columns:
       - name: ano
         description: Ano de referência da estatística
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              # The time directory exposes `ano` as a STRUCT; binding to the
-              # bare column name matches the struct and never the value.
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                # The time directory exposes `ano` as a STRUCT; binding to the
+                # bare column name matches the struct and never the value.
+                field: ano.ano
       - name: sigla_tribunal
         description: Sigla do tribunal a que a estatística se refere
         tests: [not_null]
@@ -57,20 +61,23 @@ models:
       estas colunas são categóricas e não caberiam na coluna numérica valor.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_tribunal, ramo_justica]
+          arguments:
+            combination_of_columns: [ano, sigla_tribunal, ramo_justica]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # estrutura is populated in 278 of 1,595 rows; the source
-          # records n/a elsewhere.
-          ignore_values: [estrutura]
+          arguments:
+            at_least: 0.05
+            # estrutura is populated in 278 of 1,595 rows; the source
+            # records n/a elsewhere.
+            ignore_values: [estrutura]
     columns:
       - name: ano
         description: Ano de referência do cadastro do tribunal
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_tribunal
         description: Sigla do tribunal
         tests: [not_null]
@@ -85,8 +92,9 @@ models:
           os tribunais de jurisdição nacional
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: abrangencia
         description: Âmbito territorial de atuação do tribunal
       - name: porte
@@ -102,11 +110,13 @@ models:
       tabela de variáveis que o CNJ distribui junto com a base de dados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # CNJ publishes one variable table with no per-year versioning.
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            # CNJ publishes one variable table with no per-year versioning.
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: Nome da tabela que contém a coluna codificada

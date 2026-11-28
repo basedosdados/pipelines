@@ -18,132 +18,134 @@ models:
     description: Microdados da Pesquisa Nacional da Saúde (PNS) realizada em 2019.
     tests:
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - V0015
-            - V0026
-            - V0031
-            - A005012
-            - A00601
-            - A009010
-            - A018017
-            - A018019
-            - A018021
-            - A018023
-            - A018025
-            - A018027
-            - A01901
-            - A02101
-            - L030
-            - L031
-            - L038
-            - L039
-            - L040
-            - L042
-            - M001
-            - M002
-            - M00302
-            - M005010
-            - N00701
-            - N008
-            - P00901
-            - P01001
-            - P01101
-            - P013
-            - P015
-            - P02001
-            - P02101
-            - P01601
-            - P018
-            - P019
-            - P02002
-            - P02102
-            - P03302
-            - P03303
-            - P035
-            - P036
-            - P03904
-            - P040
-            - P05413
-            - P05416
-            - P05419
-            - P055
-            - P056
-            - P058
-            - Q00502
-            - Q047071
-            - Q047081
-            - Q047091
-            - Q047101
-            - Q047111
-            - Q050
-            - Q05101
-            - Q05301
-            - Q05401
-            - Q05701
-            - Q091
-            - Q10202
-            - Q105
-            - R005
-            - R00601
-            - R007
-            - R009010
-            - R011
-            - R013
-            - R01701
-            - S07901
-            - S097
-            - S098
-            - S099
-            - U02402
-            - U02501
-            - Z001
-            - Z004
-            - Z005
-            - V00204
-            - V00205
-            - V003
-            - V006
-            - V007
-            - V01401
-            - V01402
-            - V01403
-            - V01404
-            - V01405
-            - V015
-            - V018
-            - V019
-            - V02701
-            - V02702
-            - V034
-            - V03502
-            - V03503
-            - V036
-            - V037
-            - V038
-            - V039
-            - Y003
-            - Y004
-            - Y005
-            - H025
-            - H026
-            - H027
-            - H028
-            - H029
-            - H030
-            - W001
-            - VDD004A
-            - VDE001
-            - VDM001
-            - VDP001
-            - VDR001
-          dictionary_model: ref('br_ms_pns__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - V0015
+              - V0026
+              - V0031
+              - A005012
+              - A00601
+              - A009010
+              - A018017
+              - A018019
+              - A018021
+              - A018023
+              - A018025
+              - A018027
+              - A01901
+              - A02101
+              - L030
+              - L031
+              - L038
+              - L039
+              - L040
+              - L042
+              - M001
+              - M002
+              - M00302
+              - M005010
+              - N00701
+              - N008
+              - P00901
+              - P01001
+              - P01101
+              - P013
+              - P015
+              - P02001
+              - P02101
+              - P01601
+              - P018
+              - P019
+              - P02002
+              - P02102
+              - P03302
+              - P03303
+              - P035
+              - P036
+              - P03904
+              - P040
+              - P05413
+              - P05416
+              - P05419
+              - P055
+              - P056
+              - P058
+              - Q00502
+              - Q047071
+              - Q047081
+              - Q047091
+              - Q047101
+              - Q047111
+              - Q050
+              - Q05101
+              - Q05301
+              - Q05401
+              - Q05701
+              - Q091
+              - Q10202
+              - Q105
+              - R005
+              - R00601
+              - R007
+              - R009010
+              - R011
+              - R013
+              - R01701
+              - S07901
+              - S097
+              - S098
+              - S099
+              - U02402
+              - U02501
+              - Z001
+              - Z004
+              - Z005
+              - V00204
+              - V00205
+              - V003
+              - V006
+              - V007
+              - V01401
+              - V01402
+              - V01403
+              - V01404
+              - V01405
+              - V015
+              - V018
+              - V019
+              - V02701
+              - V02702
+              - V034
+              - V03502
+              - V03503
+              - V036
+              - V037
+              - V038
+              - V039
+              - Y003
+              - Y004
+              - Y005
+              - H025
+              - H026
+              - H027
+              - H028
+              - H029
+              - H030
+              - W001
+              - VDD004A
+              - VDE001
+              - VDM001
+              - VDP001
+              - VDR001
+            dictionary_model: ref('br_ms_pns__dicionario')
     columns:
       - name: sigla_uf
         description: Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: id_uf
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: id_uf
       - name: V0024
         description: Estrato
       - name: UPA_PNS
@@ -156,8 +158,9 @@ models:
         description: Ano de referência
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: V0022
         description: Total de moradores
       - name: V0026
@@ -292,20 +295,23 @@ models:
         description: Dia de nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__dia')
-              field: dia.dia
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__dia')
+                field: dia.dia
       - name: C00702
         description: Mês de nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: C00703
         description: Ano de nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: C008
         description: Idade do morador na data de referência
       - name: C009
@@ -1236,7 +1242,7 @@ models:
           ou inquieto(a)?
       - name: N016
         description: Nas duas últimas semanas, com que frequência o(a) Sr(a) se sentiu
-          deprimido(a), “pra baixo” ou sem perspectiva?
+          deprimido(a), "pra baixo" ou sem perspectiva?
       - name: N017
         description: Nas duas últimas semanas, com que frequência o(a) Sr(a) se sentiu
           mal consigo mesmo, se achando um fracasso ou achando que decepcionou sua
@@ -1725,7 +1731,7 @@ models:
           receitados para a hipertensão arterial (pressão alta)?
       - name: Q00801
         description: Algum dos medicamentos para hipertensão arterial foi obtido no
-          “Aqui tem farmácia popular”?
+          "Aqui tem farmácia popular"?
       - name: Q009
         description: Algum dos medicamentos para hipertensão arterial foi obtido em
           serviço público de saúde?
@@ -1822,8 +1828,8 @@ models:
         description: Qual o principal motivo de não ter tomado todos os medicamentos
           orais receitados para controlar o diabetes?
       - name: Q03601
-        description: Algum dos medicamentos orais para diabetes foi obtido no “Aqui
-          tem Farmácia Popular”?
+        description: Algum dos medicamentos orais para diabetes foi obtido no "Aqui
+          tem Farmácia Popular"?
       - name: Q03701
         description: Algum dos medicamentos orais para diabetes foi obtido em serviço
           público de saúde?
@@ -2028,7 +2034,7 @@ models:
           por causa da asma (ou bronquite asmática) ?
       - name: Q07705
         description: Algum dos medicamentos orais para asma (ou bronquite asmática)
-          foi obtido no “Aqui tem Farmácia Popular”?
+          foi obtido no "Aqui tem Farmácia Popular"?
       - name: Q07706
         description: Algum dos medicamentos orais para asma (ou bronquite asmática)
           foi obtido em serviço público de saúde?
@@ -2039,7 +2045,7 @@ models:
           por causa da asma (ou bronquite asmática)
       - name: Q07709
         description: Algum dos aerossóis (bombinha) para asma (ou bronquite asmática)
-          foi obtido no “Aqui tem Farmácia Popular”?
+          foi obtido no "Aqui tem Farmácia Popular"?
       - name: Q07710
         description: Algum dos aerossóis (bombinha) para asma (ou bronquite asmática)
           foi obtido em serviço público de saúde?
@@ -2815,37 +2821,40 @@ models:
       - name: H004
         description: Onde procurou o atendimento médico por este motivo?
       - name: H005
-        description: Você geralmente procura “esse(a) médico(a)" quando adoece ou
+        description: Você geralmente procura "esse(a) médico(a)" quando adoece ou
           precisa de conselhos sobre a sua saúde?
       - name: H006
-        description: “Esse(a)" é o(a) médico(a) que melhor conhece você como pessoa?
+        description: >
+          "Esse(a)" é o(a) médico(a) que melhor conhece você como pessoa?
       - name: H007
-        description: “Esse(a)" é o(a) médico(a) mais responsável por seu atendimento
+        description: >
+          "Esse(a)" é o(a) médico(a) mais responsável por seu atendimento
           de saúde?
       - name: H008
-        description: Quando você tem um novo problema de saúde, você vai à “esse(a)
+        description: Quando você tem um novo problema de saúde, você vai à "esse(a)
           médico(a)" antes de ir a outro serviço de saúde?
       - name: H009
-        description: Quando o(a) “serviço de saúde” está aberto(a), você consegue
+        description: Quando o(a) "serviço de saúde" está aberto(a), você consegue
           aconselhamento rápido pelo telefone se precisar?
       - name: H010
         description: É difícil para você conseguir atendimento médico no(a) "serviço
-          de saúde” quando pensa que é necessário?
+          de saúde" quando pensa que é necessário?
       - name: H011
         description: Quando você vai ao(à) "serviço de saúde", é o(a) mesmo(a) médico(a)
           que atende você todas as vezes?
       - name: H012
         description: Você se sente à vontade contando as suas preocupações ou problemas
-          à “esse(a) médico(a)”?
+          à "esse(a) médico(a)"?
       - name: H013
-        description: “Esse(a) médico(a)” sabe quais problemas são mais importantes
+        description: >
+          "Esse(a) médico(a)" sabe quais problemas são mais importantes
           para você?
       - name: H014
-        description: Se fosse muito fácil, você mudaria do(a) “serviço de saúde” para
+        description: Se fosse muito fácil, você mudaria do(a) "serviço de saúde" para
           outro serviço de saúde?
       - name: H015
         description: Você foi consultar qualquer tipo de especialista ou serviço especializado
-          no período em que você está em acompanhamento com “esse(a) médico(a)"?
+          no período em que você está em acompanhamento com "esse(a) médico(a)"?
       - name: H016
         description: Esse(a) médico(a) sugeriu (indicou, encaminhou) que você fosse
           consultar com esse(a) especialista ou serviço especializado?
@@ -2879,11 +2888,13 @@ models:
       - name: H027
         description: Como prevenir quedas
       - name: H028
-        description: “Esse(a) médico(a)” pergunta as suas ideias e opiniões (o que
+        description: >
+          "Esse(a) médico(a)" pergunta as suas ideias e opiniões (o que
           você pensa) ao planejar o tratamento e cuidado para você ou para um membro
           da sua família?
       - name: H029
-        description: “Esse(a) médico(a)” se reuniria com membros de sua família se
+        description: >
+          "Esse(a) médico(a)" se reuniria com membros de sua família se
           você achasse necessário?
       - name: H030
         description: No seu seviço de saúde são realizadas pesquisas com os pacientes
@@ -2971,138 +2982,141 @@ models:
         description: Data de geração do arquivo de microdados
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
   - name: br_ms_pns__microdados_2013
     description: Microdados da Pesquisa Nacional da Saúde (PNS) realizada em 2013.
     tests:
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - V0015
-            - V0026
-            - V0031
-            - A015
-            - A016
-            - A017
-            - A024
-            - B001
-            - B002
-            - B003
-            - E006
-            - E011
-            - E014
-            - E01601
-            - E027
-            - F001
-            - F007
-            - F008
-            - J060
-            - K001
-            - K020
-            - K021
-            - K022
-            - K023
-            - K024
-            - K025
-            - K026
-            - K027
-            - K028
-            - K029
-            - K051
-            - K053
-            - K056
-            - K059
-            - O038
-            - O039
-            - O040
-            - O041
-            - P033
-            - P036
-            - P040
-            - P045
-            - P049
-            - P050
-            - P052
-            - P05401
-            - P05404
-            - Q005
-            - Q007
-            - Q008
-            - Q009
-            - Q011
-            - Q012
-            - Q015
-            - Q017
-            - Q021
-            - Q022
-            - Q024
-            - Q027
-            - Q028
-            - Q029
-            - Q030
-            - Q032
-            - Q033
-            - Q035
-            - Q073
-            - Q074
-            - Q078
-            - Q083
-            - Q087
-            - Q091
-            - Q094
-            - Q095
-            - Q097
-            - Q098
-            - Q101
-            - Q102
-            - R005
-            - R006
-            - R007
-            - R009
-            - R011
-            - R013
-            - R016
-            - R017
-            - R020
-            - R021
-            - S01405
-            - S019
-            - S020
-            - S021
-            - S022
-            - S023
-            - S024
-            - S025
-            - S026
-            - S027
-            - U001
-            - U004
-            - U005
-            - U006
-            - U009
-            - U010
-            - U011
-            - U014
-            - U015
-            - U021
-            - X02003
-            - X02004
-            - X02005
-            - X02006
-            - X02201
-            - X024
-            - VDD004
-            - VDD004A
-            - VDE001
-            - VDE002
-          dictionary_model: ref('br_ms_pns__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - V0015
+              - V0026
+              - V0031
+              - A015
+              - A016
+              - A017
+              - A024
+              - B001
+              - B002
+              - B003
+              - E006
+              - E011
+              - E014
+              - E01601
+              - E027
+              - F001
+              - F007
+              - F008
+              - J060
+              - K001
+              - K020
+              - K021
+              - K022
+              - K023
+              - K024
+              - K025
+              - K026
+              - K027
+              - K028
+              - K029
+              - K051
+              - K053
+              - K056
+              - K059
+              - O038
+              - O039
+              - O040
+              - O041
+              - P033
+              - P036
+              - P040
+              - P045
+              - P049
+              - P050
+              - P052
+              - P05401
+              - P05404
+              - Q005
+              - Q007
+              - Q008
+              - Q009
+              - Q011
+              - Q012
+              - Q015
+              - Q017
+              - Q021
+              - Q022
+              - Q024
+              - Q027
+              - Q028
+              - Q029
+              - Q030
+              - Q032
+              - Q033
+              - Q035
+              - Q073
+              - Q074
+              - Q078
+              - Q083
+              - Q087
+              - Q091
+              - Q094
+              - Q095
+              - Q097
+              - Q098
+              - Q101
+              - Q102
+              - R005
+              - R006
+              - R007
+              - R009
+              - R011
+              - R013
+              - R016
+              - R017
+              - R020
+              - R021
+              - S01405
+              - S019
+              - S020
+              - S021
+              - S022
+              - S023
+              - S024
+              - S025
+              - S026
+              - S027
+              - U001
+              - U004
+              - U005
+              - U006
+              - U009
+              - U010
+              - U011
+              - U014
+              - U015
+              - U021
+              - X02003
+              - X02004
+              - X02005
+              - X02006
+              - X02201
+              - X024
+              - VDD004
+              - VDD004A
+              - VDE001
+              - VDE002
+            dictionary_model: ref('br_ms_pns__dicionario')
     columns:
       - name: sigla_uf
         description: Código da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: id_uf
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: id_uf
       - name: V0024
         description: Estrato
       - name: UPA_PNS
@@ -3117,8 +3131,9 @@ models:
         description: Ano de referência
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: V0022
         description: Total de moradores
       - name: V0026
@@ -3246,20 +3261,23 @@ models:
         description: Dia de nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__dia')
-              field: dia.dia
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__dia')
+                field: dia.dia
       - name: C00702
         description: Mês de nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: C00703
         description: Ano de nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: C008
         description: Idade do morador na data de referência
       - name: C009
@@ -4073,7 +4091,7 @@ models:
           ou inquieto(a)?
       - name: N016
         description: Nas duas últimas semanas, com que frequência o(a) Sr(a) se sentiu
-          deprimido(a), “pra baixo” ou sem perspectiva?
+          deprimido(a), "pra baixo" ou sem perspectiva?
       - name: N017
         description: Nas duas últimas semanas, com que frequência o(a) Sr(a) se sentiu
           mal consigo mesmo, se achando um fracasso ou achando que decepcionou sua
@@ -5304,20 +5322,23 @@ models:
         description: Em que dia foi o último parto?
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__dia')
-              field: dia.dia
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__dia')
+                field: dia.dia
       - name: R04902
         description: Em que mês foi o último parto?
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: R04903
         description: Em que ano foi o último parto?
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: S001
         description: Na última vez que a Sra esteve grávida, a Sra fez pré-natal?
       - name: S002
@@ -5747,5 +5768,6 @@ models:
         description: Data de geração do arquivo de microdados.
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data

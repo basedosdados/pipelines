@@ -22,47 +22,50 @@ models:
       na tabela vehicle.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_id, case_number]
+          arguments:
+            combination_of_columns: [year, state_id, case_number]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_dot_fars__dicionario')
-          columns_covered_by_dictionary:
-            - city_code
-            - day_of_week_code
-            - route_signing_code
-            - rural_urban_code
-            - road_function_class_code
-            - functional_system_code
-            - road_owner_code
-            - national_highway_system_code
-            - special_jurisdiction_code
-            - first_harmful_event_code
-            - manner_of_collision_code
-            - relation_to_junction_code
-            - within_interchange_code
-            - intersection_type_code
-            - relation_to_roadway_code
-            - work_zone_code
-            - light_condition_code
-            - weather_code
-            - school_bus_related_code
-            - hit_and_run_code
-            - number_of_lanes_code
-            - roadway_alignment_code
-            - roadway_profile_code
-            - surface_condition_code
-            - traffic_control_code
-            - traffic_control_functioning_code
-            - trafficway_flow_code
-            - crash_related_factor_1_code
-            - crash_related_factor_2_code
-            - crash_related_factor_3_code
-            - federal_highway_code
-            - land_use_code
-            - roadway_surface_type_code
-            - atmospheric_condition_1_code
-            - atmospheric_condition_2_code
+          arguments:
+            dictionary_model: ref('us_dot_fars__dicionario')
+            columns_covered_by_dictionary:
+              - city_code
+              - day_of_week_code
+              - route_signing_code
+              - rural_urban_code
+              - road_function_class_code
+              - functional_system_code
+              - road_owner_code
+              - national_highway_system_code
+              - special_jurisdiction_code
+              - first_harmful_event_code
+              - manner_of_collision_code
+              - relation_to_junction_code
+              - within_interchange_code
+              - intersection_type_code
+              - relation_to_roadway_code
+              - work_zone_code
+              - light_condition_code
+              - weather_code
+              - school_bus_related_code
+              - hit_and_run_code
+              - number_of_lanes_code
+              - roadway_alignment_code
+              - roadway_profile_code
+              - surface_condition_code
+              - traffic_control_code
+              - traffic_control_functioning_code
+              - trafficway_flow_code
+              - crash_related_factor_1_code
+              - crash_related_factor_2_code
+              - crash_related_factor_3_code
+              - federal_highway_code
+              - land_use_code
+              - roadway_surface_type_code
+              - atmospheric_condition_1_code
+              - atmospheric_condition_2_code
     columns:
       - name: year
         description: >-
@@ -70,16 +73,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: >-
           Código FIPS de duas posições do estado onde ocorreu o acidente
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_id
         description: >-
           Código FIPS de cinco posições do condado onde ocorreu o acidente
@@ -98,8 +103,9 @@ models:
           Mês-calendário do acidente
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: day
         description: >-
           Dia do mês em que ocorreu o acidente
@@ -309,138 +315,141 @@ models:
       distintos entre 1975 e 2024.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_id
-            - case_number
-            - vehicle_number
+          arguments:
+            combination_of_columns:
+              - year
+              - state_id
+              - case_number
+              - vehicle_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Published only over part of the 1975-2024 span, or
-          # populated for a small subset of rows by construction,
-          # so the pooled non-null share sits below the floor.
-          ignore_values:
-            - crash_type_configuration_code
-            - driver_vision_obscured_1_code
-            - driver_vision_obscured_2_code
-            - driver_vision_obscured_3_code
-            - truck_chassis_type_code
-            - vin_make
-            - vin_vehicle_type
-            - vin_model_year_code
-            - motorcycle_engine_displacement
-            - motorcycle_engine_cycles_code
-            - motorcycle_dry_weight
-            - engine_displacement_cubic_inch
-            - truck_shipping_weight
-            - truck_shipping_weight_variance_code
-            - wheels_and_drive_wheels_code
-            - carburetion
-            - cylinders
-            - fuel_code
-            - original_tire_size
-            - truck_ton_rating
-            - truck_vin_restraint_type
+          arguments:
+            at_least: 0.05
+            # Published only over part of the 1975-2024 span, or
+            # populated for a small subset of rows by construction,
+            # so the pooled non-null share sits below the floor.
+            ignore_values:
+              - crash_type_configuration_code
+              - driver_vision_obscured_1_code
+              - driver_vision_obscured_2_code
+              - driver_vision_obscured_3_code
+              - truck_chassis_type_code
+              - vin_make
+              - vin_vehicle_type
+              - vin_model_year_code
+              - motorcycle_engine_displacement
+              - motorcycle_engine_cycles_code
+              - motorcycle_dry_weight
+              - engine_displacement_cubic_inch
+              - truck_shipping_weight
+              - truck_shipping_weight_variance_code
+              - wheels_and_drive_wheels_code
+              - carburetion
+              - cylinders
+              - fuel_code
+              - original_tire_size
+              - truck_ton_rating
+              - truck_vin_restraint_type
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_dot_fars__dicionario')
-          columns_covered_by_dictionary:
-            - unit_type_code
-            - hit_and_run_code
-            - registration_state_code
-            - owner_code
-            - make_code
-            - make_model_code
-            - body_type_code
-            - tow_vehicle_code
-            - jackknife_code
-            - gross_vehicle_weight_rating_code
-            - vehicle_configuration_code
-            - cargo_body_type_code
-            - hazardous_material_involvement_code
-            - bus_use_code
-            - special_use_code
-            - emergency_use_code
-            - rollover_code
-            - initial_impact_point_code
-            - extent_of_damage_code
-            - most_harmful_event_code
-            - fire_occurrence_code
-            - driver_present_code
-            - driver_drinking_code
-            - driver_license_state_code
-            - driver_license_status_code
-            - driver_license_compliance_code
-            - commercial_license_status_code
-            - speeding_related_code
-            - trafficway_description_code
-            - vehicle_number_of_lanes_code
-            - vehicle_roadway_alignment_code
-            - vehicle_roadway_profile_code
-            - vehicle_surface_condition_code
-            - vehicle_traffic_control_code
-            - vehicle_traffic_control_functioning_code
-            - crash_type_code
-            - driver_maneuver_code
-            - first_harmful_event_code
-            - manner_of_collision_code
-            - most_damaged_area_code
-            - vehicle_role_code
-            - vehicle_towed_code
-            - rollover_location_code
-            - underride_override_code
-            - vehicle_underride_override_code
-            - vehicle_maneuver_code
-            - crash_avoidance_maneuver_code
-            - crash_type_configuration_code
-            - pre_event_movement_code
-            - attempted_avoidance_maneuver_code
-            - pre_impact_stability_code
-            - pre_impact_location_code
-            - vehicle_roadway_surface_type_code
-            - driver_vision_obscured_1_code
-            - driver_vision_obscured_2_code
-            - driver_vision_obscured_3_code
-            - driver_training_code
-            - license_type_code
-            - license_endorsement_compliance_code
-            - license_restriction_compliance_code
-            - license_vehicle_class_compliance_code
-            - previous_suspensions_bac_count_code
-            - previous_other_suspensions_code
-            - violation_charged_1_code
-            - violation_charged_2_code
-            - violation_charged_3_code
-            - driver_related_factor_1_code
-            - driver_related_factor_2_code
-            - driver_related_factor_3_code
-            - driver_related_factor_4_code
-            - vehicle_related_factor_1_code
-            - vehicle_related_factor_2_code
-            - sequence_of_events_1_code
-            - sequence_of_events_2_code
-            - sequence_of_events_3_code
-            - sequence_of_events_4_code
-            - sequence_of_events_5_code
-            - sequence_of_events_6_code
-            - axles_code
-            - hazardous_material_placard_code
-            - hazardous_material_release_code
-            - motor_carrier_id_issuing_authority_code
-            - trailer_1_gross_weight_rating_code
-            - trailer_2_gross_weight_rating_code
-            - trailer_3_gross_weight_rating_code
-            - gross_vehicle_weight_rating_from_code
-            - gross_vehicle_weight_rating_to_code
-            - final_stage_body_class_code
-            - vpic_make_code
-            - vpic_model_code
-            - vpic_body_class_code
-            - truck_chassis_type_code
-            - vin_model_year_code
-            - motorcycle_engine_cycles_code
-            - truck_shipping_weight_variance_code
-            - truck_weight_rating_code
-            - wheels_and_drive_wheels_code
+          arguments:
+            dictionary_model: ref('us_dot_fars__dicionario')
+            columns_covered_by_dictionary:
+              - unit_type_code
+              - hit_and_run_code
+              - registration_state_code
+              - owner_code
+              - make_code
+              - make_model_code
+              - body_type_code
+              - tow_vehicle_code
+              - jackknife_code
+              - gross_vehicle_weight_rating_code
+              - vehicle_configuration_code
+              - cargo_body_type_code
+              - hazardous_material_involvement_code
+              - bus_use_code
+              - special_use_code
+              - emergency_use_code
+              - rollover_code
+              - initial_impact_point_code
+              - extent_of_damage_code
+              - most_harmful_event_code
+              - fire_occurrence_code
+              - driver_present_code
+              - driver_drinking_code
+              - driver_license_state_code
+              - driver_license_status_code
+              - driver_license_compliance_code
+              - commercial_license_status_code
+              - speeding_related_code
+              - trafficway_description_code
+              - vehicle_number_of_lanes_code
+              - vehicle_roadway_alignment_code
+              - vehicle_roadway_profile_code
+              - vehicle_surface_condition_code
+              - vehicle_traffic_control_code
+              - vehicle_traffic_control_functioning_code
+              - crash_type_code
+              - driver_maneuver_code
+              - first_harmful_event_code
+              - manner_of_collision_code
+              - most_damaged_area_code
+              - vehicle_role_code
+              - vehicle_towed_code
+              - rollover_location_code
+              - underride_override_code
+              - vehicle_underride_override_code
+              - vehicle_maneuver_code
+              - crash_avoidance_maneuver_code
+              - crash_type_configuration_code
+              - pre_event_movement_code
+              - attempted_avoidance_maneuver_code
+              - pre_impact_stability_code
+              - pre_impact_location_code
+              - vehicle_roadway_surface_type_code
+              - driver_vision_obscured_1_code
+              - driver_vision_obscured_2_code
+              - driver_vision_obscured_3_code
+              - driver_training_code
+              - license_type_code
+              - license_endorsement_compliance_code
+              - license_restriction_compliance_code
+              - license_vehicle_class_compliance_code
+              - previous_suspensions_bac_count_code
+              - previous_other_suspensions_code
+              - violation_charged_1_code
+              - violation_charged_2_code
+              - violation_charged_3_code
+              - driver_related_factor_1_code
+              - driver_related_factor_2_code
+              - driver_related_factor_3_code
+              - driver_related_factor_4_code
+              - vehicle_related_factor_1_code
+              - vehicle_related_factor_2_code
+              - sequence_of_events_1_code
+              - sequence_of_events_2_code
+              - sequence_of_events_3_code
+              - sequence_of_events_4_code
+              - sequence_of_events_5_code
+              - sequence_of_events_6_code
+              - axles_code
+              - hazardous_material_placard_code
+              - hazardous_material_release_code
+              - motor_carrier_id_issuing_authority_code
+              - trailer_1_gross_weight_rating_code
+              - trailer_2_gross_weight_rating_code
+              - trailer_3_gross_weight_rating_code
+              - gross_vehicle_weight_rating_from_code
+              - gross_vehicle_weight_rating_to_code
+              - final_stage_body_class_code
+              - vpic_make_code
+              - vpic_model_code
+              - vpic_body_class_code
+              - truck_chassis_type_code
+              - vin_model_year_code
+              - motorcycle_engine_cycles_code
+              - truck_shipping_weight_variance_code
+              - truck_weight_rating_code
+              - wheels_and_drive_wheels_code
     columns:
       - name: year
         description: >-
@@ -448,24 +457,27 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: >-
           Código FIPS de duas posições do estado onde ocorreu o acidente
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: case_number
         description: >-
           Número do caso atribuído pelo estado, único dentro do par estado-ano
         tests:
           - not_null
           - relationships:
-              to: ref('us_dot_fars__crash')
-              field: case_number
+              arguments:
+                to: ref('us_dot_fars__crash')
+                field: case_number
       - name: vehicle_number
         description: >-
           Número sequencial do veículo dentro do acidente
@@ -632,8 +644,9 @@ models:
           Mês-calendário do acidente
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: day
         description: >-
           Dia do mês em que ocorreu o acidente
@@ -985,108 +998,111 @@ models:
       não realizado e resultado desconhecido.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_id
-            - case_number
-            - vehicle_number
-            - person_number
+          arguments:
+            combination_of_columns:
+              - year
+              - state_id
+              - case_number
+              - vehicle_number
+              - person_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Published only over part of the 1975-2024 span, or
-          # populated for a small subset of rows by construction,
-          # so the pooled non-null share sits below the floor.
-          ignore_values:
-            - non_motorist_device_type_code
-            - non_motorist_device_motorization_code
-            - vin_make
-            - vin_vehicle_type
-            - vin_model_year_code
-            - vin_length
-            - motorcycle_engine_displacement
-            - motorcycle_engine_cycles_code
-            - motorcycle_dry_weight
-            - engine_displacement_cubic_inch
-            - truck_shipping_weight
-            - truck_shipping_weight_variance_code
-            - wheels_and_drive_wheels_code
-            - carburetion
-            - cylinders
-            - fuel_code
-            - original_tire_size
-            - truck_ton_rating
-            - truck_vin_restraint_type
+          arguments:
+            at_least: 0.05
+            # Published only over part of the 1975-2024 span, or
+            # populated for a small subset of rows by construction,
+            # so the pooled non-null share sits below the floor.
+            ignore_values:
+              - non_motorist_device_type_code
+              - non_motorist_device_motorization_code
+              - vin_make
+              - vin_vehicle_type
+              - vin_model_year_code
+              - vin_length
+              - motorcycle_engine_displacement
+              - motorcycle_engine_cycles_code
+              - motorcycle_dry_weight
+              - engine_displacement_cubic_inch
+              - truck_shipping_weight
+              - truck_shipping_weight_variance_code
+              - wheels_and_drive_wheels_code
+              - carburetion
+              - cylinders
+              - fuel_code
+              - original_tire_size
+              - truck_ton_rating
+              - truck_vin_restraint_type
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_dot_fars__dicionario')
-          columns_covered_by_dictionary:
-            - sex_code
-            - person_type_code
-            - injury_severity_code
-            - seating_position_code
-            - restraint_use_code
-            - restraint_misuse_code
-            - helmet_use_code
-            - air_bag_code
-            - ejection_code
-            - ejection_path_code
-            - extrication_code
-            - police_reported_alcohol_code
-            - alcohol_test_status_code
-            - alcohol_test_type_code
-            - alcohol_test_result_code
-            - drug_involvement_code
-            - drug_test_status_code
-            - transported_to_facility_code
-            - died_at_scene_code
-            - work_injury_code
-            - race_code
-            - hispanic_origin_code
-            - non_motorist_location_code
-            - body_type_code
-            - make_code
-            - rollover_code
-            - first_harmful_event_code
-            - manner_of_collision_code
-            - school_bus_related_code
-            - death_time_code
-            - alcohol_determination_method_code
-            - drug_determination_method_code
-            - drug_test_type_1_code
-            - drug_test_type_2_code
-            - drug_test_type_3_code
-            - drug_test_result_1_code
-            - drug_test_result_2_code
-            - drug_test_result_3_code
-            - toxicology_test_code
-            - person_related_factor_1_code
-            - person_related_factor_2_code
-            - person_related_factor_3_code
-            - helmet_misuse_code
-            - non_motorist_device_type_code
-            - non_motorist_device_motorization_code
-            - striking_vehicle_number_legacy_code
-            - roadway_function_class_person_code
-            - rural_urban_person_code
-            - functional_system_person_code
-            - initial_impact_point_code
-            - most_damaged_area_code
-            - vehicle_role_code
-            - fire_occurrence_code
-            - emergency_use_code
-            - special_use_code
-            - tow_vehicle_code
-            - make_model_code
-            - gross_vehicle_weight_rating_from_code
-            - gross_vehicle_weight_rating_to_code
-            - final_stage_body_class_code
-            - vpic_make_code
-            - vpic_model_code
-            - vpic_body_class_code
-            - vin_model_year_code
-            - motorcycle_engine_cycles_code
-            - truck_shipping_weight_variance_code
-            - truck_weight_rating_code
-            - wheels_and_drive_wheels_code
+          arguments:
+            dictionary_model: ref('us_dot_fars__dicionario')
+            columns_covered_by_dictionary:
+              - sex_code
+              - person_type_code
+              - injury_severity_code
+              - seating_position_code
+              - restraint_use_code
+              - restraint_misuse_code
+              - helmet_use_code
+              - air_bag_code
+              - ejection_code
+              - ejection_path_code
+              - extrication_code
+              - police_reported_alcohol_code
+              - alcohol_test_status_code
+              - alcohol_test_type_code
+              - alcohol_test_result_code
+              - drug_involvement_code
+              - drug_test_status_code
+              - transported_to_facility_code
+              - died_at_scene_code
+              - work_injury_code
+              - race_code
+              - hispanic_origin_code
+              - non_motorist_location_code
+              - body_type_code
+              - make_code
+              - rollover_code
+              - first_harmful_event_code
+              - manner_of_collision_code
+              - school_bus_related_code
+              - death_time_code
+              - alcohol_determination_method_code
+              - drug_determination_method_code
+              - drug_test_type_1_code
+              - drug_test_type_2_code
+              - drug_test_type_3_code
+              - drug_test_result_1_code
+              - drug_test_result_2_code
+              - drug_test_result_3_code
+              - toxicology_test_code
+              - person_related_factor_1_code
+              - person_related_factor_2_code
+              - person_related_factor_3_code
+              - helmet_misuse_code
+              - non_motorist_device_type_code
+              - non_motorist_device_motorization_code
+              - striking_vehicle_number_legacy_code
+              - roadway_function_class_person_code
+              - rural_urban_person_code
+              - functional_system_person_code
+              - initial_impact_point_code
+              - most_damaged_area_code
+              - vehicle_role_code
+              - fire_occurrence_code
+              - emergency_use_code
+              - special_use_code
+              - tow_vehicle_code
+              - make_model_code
+              - gross_vehicle_weight_rating_from_code
+              - gross_vehicle_weight_rating_to_code
+              - final_stage_body_class_code
+              - vpic_make_code
+              - vpic_model_code
+              - vpic_body_class_code
+              - vin_model_year_code
+              - motorcycle_engine_cycles_code
+              - truck_shipping_weight_variance_code
+              - truck_weight_rating_code
+              - wheels_and_drive_wheels_code
     columns:
       - name: year
         description: >-
@@ -1094,24 +1110,27 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: >-
           Código FIPS de duas posições do estado onde ocorreu o acidente
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: case_number
         description: >-
           Número do caso atribuído pelo estado, único dentro do par estado-ano
         tests:
           - not_null
           - relationships:
-              to: ref('us_dot_fars__crash')
-              field: case_number
+              arguments:
+                to: ref('us_dot_fars__crash')
+                field: case_number
       - name: vehicle_number
         description: >-
           Número do veículo em que a pessoa estava; 0 identifica quem não
@@ -1244,8 +1263,9 @@ models:
           Mês-calendário do acidente
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: day
         description: >-
           Dia do mês em que ocorreu o acidente
@@ -1459,11 +1479,12 @@ models:
       intervalo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
     columns:
       - name: id_tabela
         description: >-

@@ -3,6 +3,27 @@
     {% set where = config.get("where", "") %}
 
     {% if where %}
+        {#- Os placeholders abaixo rodam `select max(...)` na tabela ao COMPILAR o
+            teste. Se o modelo ainda não foi materializado no target (ex.: o
+            dataset só existe em prod, como br_mgi_pncp em basedosdados-dev),
+            a query dá 404 e no dbt v2 derruba o `dbt compile` do projeto
+            inteiro. Sem tabela não há partição recente a resolver: devolve a
+            relação sem filtro e o teste falha ao executar com "Not found",
+            que é o erro que interessa. -#}
+        {% if execute and "__most_recent" in where and load_relation(
+            relation
+        ) is none %}
+            {% do log(
+                "Tabela "
+                ~ relation
+                ~ " não existe no target; `where` ("
+                ~ where
+                ~ ") não resolvido",
+                info=True,
+            ) %}
+            {% do return(relation) %}
+        {% endif %}
+
         {% set max_year_query = "" %}
         {% set max_date_query = "" %}
         {% set max_year = "" %}
