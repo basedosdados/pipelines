@@ -8,6 +8,7 @@
             "field": "data_competencia",
             "data_type": "date",
             "granularity": "month",
+            "copy_partitions": true,
         },
         cluster_by=["sigla_uf"],
     )
@@ -111,7 +112,7 @@ left join
 
         {% if most_recent_competencia is none %}
             {% set query_result = run_query(
-                "select format_date('%Y-%m',date_sub(                 max(                   parse_date('%Y%m', partition_id)                 ), interval 1 month               )             ) from `"
+                "select format_date('%Y-%m',date_sub(                 max(                   parse_date('%Y%m', partition_id)                 ), interval 10 month               )             ) from `"
                 ~ this.database
                 ~ "`.`"
                 ~ this.schema

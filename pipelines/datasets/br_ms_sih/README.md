@@ -69,11 +69,13 @@ passa a UF para maiúsculo, e o modelo da `servicos_profissionais` aplica `upper
 
 O `check_update` só dispara o `extract_and_load` quando aparece no FTP uma competência
 nova, a seguinte à última da tabela. Nesse caso, o `extract_and_load` carrega uma janela
-de 3 competências que termina na nova: a nova e as 2 anteriores. O tamanho da janela é
+de 12 competências que termina na nova: a nova e as 11 anteriores. O tamanho da janela é
 `RELOAD_WINDOW_MONTHS`, em `constants.py`. O DATASUS publica um arquivo preliminar por UF
 e competência, publica UFs atrasadas depois das demais e reescreve os arquivos depois.
-Baixar de novo as 2 competências anteriores traz o que foi completado nesse meio-tempo. O
-que for reescrito depois de sair da janela só entra por backfill.
+Pelas datas de gravação no FTP, cada publicação mensal regrava os arquivos das 12
+competências mais recentes. Baixar de novo as 11 competências anteriores traz o que foi
+completado nesse meio-tempo. O que for reescrito depois de sair da janela só entra por
+backfill.
 
 Para cada arquivo carregado, o flow apaga a partição (`ano=…/mes=…/sigla_uf=…`) na
 staging de dev (`gs://basedosdados-dev/staging/br_ms_sih/<tabela>/`) antes de subir os
@@ -84,34 +86,37 @@ Os modelos `br_ms_sih__aihs_reduzidas` e `br_ms_sih__servicos_profissionais` sã
 `data_competencia`, o primeiro dia do mês da competência. Filtro em `ano` ou `mes` não poda
 partição; só filtro em `data_competencia`.
 
-Cada `dbt run` refaz por inteiro, a partir da staging, as partições da penúltima
-competência da tabela em diante, e deixa as anteriores como estão. Por isso rodar de novo
-não faz o mesmo mês entrar duas vezes. Quando o dbt roda depois de um `extract_and_load`
-com competência nova, a tabela ainda não a tem, e o run refaz as 3 competências que o flow
-acabou de recarregar. Se `RELOAD_WINDOW_MONTHS` mudar, o `interval 1 month` do filtro dos
-dois modelos tem de mudar junto (ele vale `RELOAD_WINDOW_MONTHS` − 2). Com
+Cada `dbt run` refaz por inteiro, a partir da staging, as partições da tabela a partir da
+competência 10 meses anterior à mais recente, e deixa as anteriores como estão. Por isso
+rodar de novo não faz o mesmo mês entrar duas vezes. Quando o dbt roda depois de um
+`extract_and_load` com competência nova, a tabela ainda não a tem, e o run refaz as 12
+competências que o flow acabou de recarregar. Se `RELOAD_WINDOW_MONTHS` mudar, o
+`interval 10 month` do filtro dos dois modelos tem de mudar junto (ele vale
+`RELOAD_WINDOW_MONTHS` − 2). Com
 `--vars '{"br_ms_sih_most_recent_competencia": "2024-03"}'`, o run refaz de 2024-03 em
 diante.
 
 Dois detalhes do filtro reduzem o custo de cada run:
 
-- A penúltima competência vem dos metadados de partição (`INFORMATION_SCHEMA.PARTITIONS`),
+- A competência de início vem dos metadados de partição (`INFORMATION_SCHEMA.PARTITIONS`),
   que não custam quase nada. Um `select max(data_competencia)` leria a coluna inteira.
-- O filtro compara `ano` e `mes` da staging com valores fixos
-  (`ano > '2026' or (ano = '2026' and mes in ('7', …, '12'))`), e não com uma subconsulta.
+- O filtro compara `ano` e `mes` da staging com valores fixos (com a tabela em 2026-08,
+  `ano > '2025' or (ano = '2025' and mes in ('10', '11', '12'))`), e não com uma subconsulta.
   Assim o BigQuery lê na staging só as pastas `ano=…/mes=…` dessas competências. Com
   subconsulta, ele lê a staging inteira.
 
 O teste `custom_uf_month_completeness` (`tests-dbt/generic/`), aplicado às duas tabelas,
 falha quando uma UF tem zero linhas num mês, ou menos de 50% da mediana dos 12 meses
-anteriores da mesma UF. Ele olha os últimos 24 meses e ignora as 2 competências mais
-recentes da tabela. Com a janela de 3, cada competência é baixada três vezes (quando sai
-e nos dois runs seguintes) antes de o teste olhar para ela. Se a UF continuar incompleta,
+anteriores da mesma UF. Ele confere as 12 competências mais recentes da tabela
+(`window_months: 12`) menos as 2 mais recentes, e lê só os 24 meses de que precisa. Quando
+o teste começa a olhar uma competência, ela já foi baixada três vezes (quando saiu e nos
+dois runs seguintes), e continua sendo baixada a cada run até sair da janela de recarga.
+Se a UF continuar incompleta,
 o `dbt test` de dev do `build_and_promote` falha, nada é promovido para prod, e o run se
 repete a cada dia com a mesma falha até alguém rodar o backfill.
 
-Os outros testes das duas tabelas olham só as 3 competências mais recentes
-(`where: __most_recent_months__(data_competencia, 3)`, em
+Os outros testes das duas tabelas olham só as 12 competências mais recentes
+(`where: __most_recent_months__(data_competencia, 12)`, em
 `macros/custom_get_where_subquery.sql`), que são as que o run acabou de refazer. A
 competência mais recente vem de `INFORMATION_SCHEMA.PARTITIONS`, e o corte em
 `data_competencia` poda as partições, então o teste não lê a tabela inteira a cada run. Um
@@ -143,7 +148,8 @@ pedidas, de todas as UFs, com a mesma limpeza da staging de dev, e depois o
    lá. Em (a) e (b), apague à mão a pasta da partição em prod antes da recarga. O caso (c)
    pode acontecer num run normal da janela.
 2. **Competência antiga.** O `build_and_promote` roda o dbt sem `--vars`, então uma
-   competência anterior à penúltima da tabela não chega a ela. Depois do backfill, rode o
+   competência anterior à que fica 10 meses antes da mais recente da tabela não chega a
+   ela. Depois do backfill, rode o
    dbt em prod pelo deployment `run_dbt_model_flow` (flow "BD template: Executa DBT model")
    com `--vars '{"br_ms_sih_most_recent_competencia": "AAAA-MM"}'` em `flags`, usando a
    competência mais antiga do backfill.
