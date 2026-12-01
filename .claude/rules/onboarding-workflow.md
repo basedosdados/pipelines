@@ -8,7 +8,8 @@ Work through steps in order. Do not skip steps.
 
 ```
 1.  context              gather raw source URLs, docs, org, coverage
-2.  architecture         fetch or create architecture tables on Drive
+2.  architecture         fetch or create architecture tables on Drive, as native
+                         Google Sheets (see `architecture-drive`)
 3.  download             download raw data files to input/
 4.  clean                write and run data cleaning code → partitioned parquet
 5.  upload               upload parquet to BigQuery dev
