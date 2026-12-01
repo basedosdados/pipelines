@@ -272,6 +272,26 @@ do voto:
 | `Abstenção` | `voto_abstencao` |
 | qualquer outra | `voto_outro` |
 
+#### `sigla_colegiado` e `nome_colegiado`: vazios em parte das votações
+
+As duas colunas vêm do `informeLegislativo` de cada votação em `/votacao`, e não de um campo da
+própria votação. São o colegiado do informe legislativo associado (quase sempre `PLEN`, Plenário do
+Senado Federal). Há exceções: um requerimento da CCJ votado em plenário traz `CCJ`.
+
+O `informeLegislativo` falta em parte das votações, e as duas colunas ficam nulas:
+
+- **no histórico**: 2.486 das 3.660 votações em prod (68%), quase todas antes de 2017. De 1991 a
+  2016, praticamente nenhuma votação tem colegiado. De 2017 a 2021, entre 13% e 42% das votações
+  de cada ano não têm;
+- **nos anos recentes**: de 1 a 4 votações por ano, de 2022 a 2025. Na consulta de 01/12/2026, as
+  de 2023 a 2025 continuavam sem colegiado na fonte; são em geral requerimentos (`RQS`);
+- **nas votações mais recentes**: a API publica a votação antes do informe. As 4 votações de
+  18/11/2026 (destaques do PLP 299/2026) chegaram sem colegiado no run de 19/11, e a fonte as
+  preencheu depois. O próximo run que extrair o ano refaz a partição e preenche as colunas.
+
+Como o ano corrente tem cerca de 100 votações, 4 ou 5 nulos já derrubam a proporção abaixo de 95%.
+Por isso, as duas colunas ficam fora do `not_null_proportion_multiple_columns` (`ignore_values`).
+
 ### processo
 
 `sigla` e `numero` saem da identificação do processo, no formato `<SIGLA> <NUMERO>/<ANO>`; sufixos
