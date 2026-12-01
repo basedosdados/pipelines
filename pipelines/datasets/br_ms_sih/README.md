@@ -26,15 +26,17 @@ o grupo RD de SP em 2025-07.
 | `pipelines/datasets/br_ms_sih/flows.py` | Flows e agendamentos das duas tabelas |
 | `pipelines/datasets/br_ms_sih/tasks.py` | Listagem do FTP, download e conversão para parquet |
 | `pipelines/datasets/br_ms_sih/constants.py` | Ids das tabelas e `RELOAD_WINDOW_MONTHS`, o tamanho da janela de recarga |
-| `pipelines/shared/datasus/tasks.py` | Tasks de FTP, descompressão e conversão, compartilhadas com o SIA e o SINAN |
+| `pipelines/shared/datasus/tasks.py` | Tasks de FTP, compartilhadas com o SIA e o SINAN |
+| `pipelines/shared/datasus/utils.py` | `dbc_files_to_parquet`, que descompacta e converte os arquivos do FTP |
 | `models/br_ms_sih/` | Modelos dbt das duas tabelas e do `dicionario` |
 
 ## Nome dos arquivos parquet
 
-A conversão para parquet é feita por `read_dbf_save_parquet_chunks`, função
-compartilhada pelo SIH, pelo SIA e pelo SINAN. O `tasks.py` do conjunto passa
-`name_by_source_file=True`, então cada parquet leva o nome do arquivo do FTP de onde
-saiu:
+A conversão para parquet é feita por `dbc_files_to_parquet`, que trata um arquivo de cada
+vez: descompacta o DBC, converte o DBF em parquet e apaga o DBF antes de passar ao
+próximo. Assim o disco do pod guarda um DBF por vez, e não os DBF da janela inteira. O
+`tasks.py` do conjunto passa `name_by_source_file=True`, então cada parquet leva o nome
+do arquivo do FTP de onde saiu:
 
 ```text
 ano=2025/mes=7/sigla_uf=SP/aihs_reduzidas_RDSP2507_0.parquet

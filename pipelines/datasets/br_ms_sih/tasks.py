@@ -15,31 +15,15 @@ from pipelines.shared.datasus.tasks import (
     access_ftp_download_files_async,
     check_files_to_parse,
     clear_staging_partitions,
-    decompress_dbc,
     get_datasus_source_max_date,
-    read_dbf_save_parquet_chunks,
 )
+from pipelines.shared.datasus.utils import dbc_files_to_parquet
 from pipelines.utils.metadata.tasks import task_get_api_most_recent_date
 from pipelines.utils.stage_dispatch import (
     ExtractAndLoad,
     SourceInspection,
     pipeline_factory,
 )
-
-# ──────────────────────────────────────────────────────────────────────────────
-# As 2 tabelas — ver constants.py
-#
-# Mesma família de fonte DATASUS/FTP que br_ms_cnes (`check_files_to_parse`
-# -> `list_datasus_dbc_files` -> `ftp.nlst(...)`, listagem leve, sem baixar
-# nenhum arquivo) — único ponto que muda é o passo de conversão: SIH usa
-# `read_dbf_save_parquet_chunks` (DBF -> parquet em chunks, sem
-# pós-processamento por tabela), enquanto CNES usa `decompress_dbf` +
-# `pre_process_files` (DBF -> CSV -> parquet com pós-processamento
-# específico por tabela). Mesmo fallback pra `task_get_api_most_recent_date`
-# quando o FTP não acusa arquivo novo pro próximo período
-# (`get_datasus_source_max_date` devolve `None`) — ver comentário equivalente
-# em `pipelines/datasets/br_ms_cnes/tasks.py`.
-# ──────────────────────────────────────────────────────────────────────────────
 
 
 def reload_window(reference_date: date, months: int) -> str:
@@ -112,8 +96,7 @@ def make_extract_load_data(table_id: str) -> Callable[[dict], ExtractAndLoad]:
         dbc_files = access_ftp_download_files_async(
             file_list=ftp_files, dataset_id=DATASET_ID, table_id=table_id
         )
-        decompress_dbc(file_list=dbc_files, dataset_id=DATASET_ID)
-        files_path = read_dbf_save_parquet_chunks(
+        files_path = dbc_files_to_parquet(
             file_list=dbc_files,
             table_id=table_id,
             dataset_id=DATASET_ID,

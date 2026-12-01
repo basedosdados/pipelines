@@ -5,7 +5,9 @@ General purpose functions for the br_ms_cnes project
 import asyncio
 import gc
 import os
+import shutil
 import struct
+import subprocess
 from datetime import datetime
 from ftplib import FTP
 from pathlib import Path
@@ -118,6 +120,95 @@ def dbf_to_parquet(
         raise err
 
     return str(parquet)
+
+
+def build_blast_dbf(dataset_id: str) -> str:
+    """Clona e compila o blast-dbf em `/tmp/<dataset_id>/blast-dbf`.
+
+    Args:
+        dataset_id: Conjunto da Base dos Dados.
+
+    Returns:
+        O caminho do executável `blast-dbf`.
+    """
+    blast_dir = os.path.join("/tmp", dataset_id, "blast-dbf")
+    os.makedirs(blast_dir, exist_ok=True)
+    log("------ Cloning blast-dbf repository")
+    subprocess.run(
+        ["git", "clone", "https://github.com/eaglebh/blast-dbf", blast_dir],
+        check=False,
+    )
+    log("------ Compiling blast-dbf repository")
+    subprocess.run(["make"], cwd=blast_dir, check=True)
+    return os.path.join(blast_dir, "blast-dbf")
+
+
+def dbc_to_dbf(dbc_file: str, blast_dbf: str) -> str:
+    """Descompacta um arquivo DBC em DBF, na mesma pasta, e apaga o DBC.
+
+    Args:
+        dbc_file: Caminho do arquivo `.dbc`.
+        blast_dbf: Caminho do executável `blast-dbf`.
+
+    Returns:
+        O caminho do arquivo `.dbf`.
+
+    Raises:
+        ValueError: Se o arquivo não tem extensão `.dbc`.
+    """
+    dbc_path = Path(dbc_file)
+    if dbc_path.suffix.lower() != ".dbc":
+        raise ValueError(f"Not a DBC file: {dbc_path}")
+
+    dbf_path = dbc_path.with_suffix(".dbf")
+    log(f"------ Decompressing {dbc_path.name} file")
+    subprocess.run([blast_dbf, str(dbc_path), str(dbf_path)], check=True)
+    log(f"------ Removing {dbc_path.name} file")
+    dbc_path.unlink()
+    return str(dbf_path)
+
+
+def dbc_files_to_parquet(
+    file_list: list[str],
+    table_id: str,
+    dataset_id: str,
+    chunk_size: int = 100000,
+    name_by_source_file: bool = False,
+) -> str:
+    """Converte arquivos DBC em parquet, um arquivo de cada vez.
+
+    Cada arquivo é descompactado, convertido em parquet e tem o DBF apagado
+    antes de o próximo arquivo ser descompactado.
+
+    Args:
+        file_list: Caminhos dos arquivos `.dbc` baixados do FTP.
+        table_id: Tabela da Base dos Dados.
+        dataset_id: Conjunto da Base dos Dados.
+        chunk_size: Número de linhas de cada arquivo parquet.
+        name_by_source_file: Nomeia o parquet pelo arquivo do FTP
+            (`producao_ambulatorial_PASP2507a_0.parquet`), e não pela
+            posição dele na lista.
+
+    Returns:
+        O diretório com os parquets particionados.
+    """
+    blast_dbf = build_blast_dbf(dataset_id)
+
+    for position, dbc_file in enumerate(file_list):
+        dbf_file = dbc_to_dbf(dbc_file=dbc_file, blast_dbf=blast_dbf)
+        file_id = Path(dbf_file).stem if name_by_source_file else position
+        log(f"-------- Reading {dbf_file}")
+        dbf_to_parquet(
+            dbf=dbf_file,
+            table_id=table_id,
+            file_id=file_id,
+            chunk_size=chunk_size,
+        )
+        log(f"------ Removing {Path(dbf_file).name} file")
+        Path(dbf_file).unlink()
+
+    shutil.rmtree(os.path.dirname(blast_dbf), ignore_errors=True)
+    return os.path.join("/tmp", dataset_id, "output", table_id)
 
 
 def list_datasus_dbc_files(
