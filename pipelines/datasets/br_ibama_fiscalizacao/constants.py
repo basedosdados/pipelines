@@ -8,9 +8,6 @@ DATASET_ID = "br_ibama_fiscalizacao"
 AUTO_INFRACAO_TABLE_ID = "auto_infracao"
 AREA_EMBARGADA_TABLE_ID = "area_embargada"
 
-# tabelas com pipeline; o dicionario é derivado delas no dbt
-DATA_TABLES = [AUTO_INFRACAO_TABLE_ID, AREA_EMBARGADA_TABLE_ID]
-
 BLOB_BASE = (
     "https://stibamadadosabertosprd.blob.core.windows.net/dados-abertos/dados"
 )

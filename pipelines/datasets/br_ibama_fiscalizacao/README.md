@@ -51,8 +51,8 @@ free e pro); a materialização recalcula a janela e as Row Access Policies a ca
 pipeline. Um código novo na fonte faz falhar o teste `custom_dictionary_coverage` da
 tabela de fatos.
 
-## Onboarding
+## Arquitetura
 
-`models/br_ibama_fiscalizacao/code/` tem o tratamento único
-(`br_ibama_fiscalizacao_clean.py`, que importa `utils.py`), o upload para o staging de
-dev (`upload.py`) e o registro de metadados (`register_metadata.py`).
+A arquitetura das tabelas fica no Drive, em `Conjuntos/br_ibama_fiscalizacao/architecture/`
+(uma planilha por tabela); os metadados ficam no backend. Para recarregar o histórico,
+basta disparar o `check_update`: cada execução já sobe a fonte inteira.

@@ -1,8 +1,7 @@
 """
 Utils for br_ibama_fiscalizacao.
 
-Funções puras (sem prefect), usadas pela pipeline e pelo onboarding em
-``models/br_ibama_fiscalizacao/code/``. Gera parquet particionado por ``ano``,
+Funções puras (sem prefect) de download e tratamento. Gera parquet particionado por ``ano``,
 com todas as colunas STRING; o dbt faz o ``safe_cast``.
 """
 
@@ -25,7 +24,6 @@ import requests
 
 from pipelines.datasets.br_ibama_fiscalizacao.constants import (
     BLOB_BASE,
-    DATA_TABLES,
     SOURCE_FILES,
 )
 
@@ -131,11 +129,6 @@ def download_files(input_dir: Path, names: list[str]) -> Path:
                 z.extractall(out)
             target.unlink()
     return input_dir
-
-
-def download_all(input_dir: Path) -> Path:
-    """baixa todos os arquivos da fonte (onboarding)."""
-    return download_files(input_dir, list(SOURCE_FILES))
 
 
 # ------------------------------------------------------------------------ helpers
@@ -502,18 +495,4 @@ def clean_table(table: str, input_dir: Path, output_dir: Path) -> dict:
         "max_date": extracao[table],
         "rows": rows,
         "diagnostics": dict(diag),
-    }
-
-
-def clean_all(input_dir: Path, output_dir: Path) -> dict:
-    """trata as duas tabelas (onboarding)."""
-    out = {t: clean_table(t, input_dir, output_dir) for t in DATA_TABLES}
-    return {
-        **{t: r["path"] for t, r in out.items()},
-        "data_extracao": max(r["data_extracao"] for r in out.values()),
-        "max_date": {t: r["max_date"] for t, r in out.items()},
-        "rows": {t: r["rows"] for t, r in out.items()},
-        "diagnostics": {
-            k: v for r in out.values() for k, v in r["diagnostics"].items()
-        },
     }
