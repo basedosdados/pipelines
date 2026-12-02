@@ -32,6 +32,10 @@ check_update  ──▶  extract_and_load  ──▶  build_and_promote
 
 - **`check_update`**: faz HEAD nos arquivos da tabela e compara o maior
   `Last-Modified` com a cobertura. Se for mais novo, dispara o próximo estágio.
+  Como o Ibama regera os arquivos todo dia, a data do arquivo fica sempre à frente
+  da maior data do ato, e a carga roda toda quarta. Isso é proposital: mesmo sem
+  ato novo, campos como `situacao_debito` mudam sem alterar a data do ato (21.754
+  autos entre as extrações de 23/09 e 26/11).
 - **`extract_and_load`**: baixa só os arquivos da tabela, trata (`utils.py`) e grava
   `ano=aaaa/data.parquet`, todas as colunas STRING, com `dump_mode="overwrite"`.
 - **`build_and_promote`**: estágio comum a todos os conjuntos
@@ -44,6 +48,14 @@ Horários: `auto_infracao` às 7h29 e `area_embargada` às 7h41 de quarta.
 As duas tabelas são `part_bdpro`: os últimos 6 meses ficam no BD Pro. O tier vem do
 backend (`coverage_entity = date` em `data_auto` e `data_embargo`, mais as coverages
 free e pro); a materialização recalcula a janela e as Row Access Policies a cada run.
+
+## Testes
+
+- `area_embargada.id_auto` → `auto_infracao.id_auto` aceita até 0,5% de órfãos
+  (`proportion_allowed_failures: 0.005`): embargos que citam um auto ausente do arquivo
+  de autos. Medido em 02/12/2026: 61 de 96.925 embargos com `id_auto` (0,063%). Na
+  carga de 26/11 eram 60 de 96.492 (0,062%); com ~47 embargos novos por semana, o pior
+  caso estimado fica em torno de 0,11%.
 
 ## Dicionário
 

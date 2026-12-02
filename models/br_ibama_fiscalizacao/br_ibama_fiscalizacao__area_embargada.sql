@@ -3,11 +3,6 @@
         schema="br_ibama_fiscalizacao",
         alias="area_embargada",
         materialized="table",
-        partition_by={
-            "field": "ano",
-            "data_type": "int64",
-            "range": {"start": 1970, "end": 2031, "interval": 1},
-        },
     )
 }}
 

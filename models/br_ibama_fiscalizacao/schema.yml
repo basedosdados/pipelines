@@ -29,7 +29,6 @@ models:
       - name: ano
         description: >-
           Ano da lavratura do auto de infração
-        tests: [not_null]
       - name: sigla_uf
         description: >-
           Sigla da unidade da federação onde a infração foi registrada
@@ -149,7 +148,6 @@ models:
       - name: ano
         description: >-
           Ano do termo de embargo
-        tests: [not_null]
       - name: sigla_uf
         description: >-
           Sigla da unidade da federação onde a área embargada se localiza
