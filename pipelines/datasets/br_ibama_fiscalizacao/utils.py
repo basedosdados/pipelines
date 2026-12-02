@@ -121,6 +121,12 @@ def download_files(input_dir: Path, names: list[str]) -> Path:
             r.raise_for_status()
             with open(target, "wb") as f:
                 shutil.copyfileobj(r.raw, f, length=1 << 20)
+            expected = r.headers.get("Content-Length")
+        # download truncado sobrescreveria a tabela com dados parciais
+        if expected and target.stat().st_size != int(expected):
+            raise OSError(
+                f"{remote}: {target.stat().st_size} de {expected} bytes"
+            )
         # ai.zip -> ai/, mt.zip -> mt/
         if target.suffix == ".zip":
             out = input_dir / target.stem
