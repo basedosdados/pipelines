@@ -124,6 +124,21 @@ competência mais recente vem de `INFORMATION_SCHEMA.PARTITIONS`, e o corte em
 `data_competencia` poda as partições, então o teste não lê a tabela inteira a cada run. Um
 problema em competência mais antiga só aparece numa consulta à parte.
 
+### Troca de partições por cópia (`copy_partitions`)
+
+Os dois modelos têm `"copy_partitions": true` no `partition_by`. Com isso, o dbt não roda
+`merge`: grava as competências do run numa tabela temporária e copia cada partição dela
+sobre a partição correspondente da tabela (`aihs_reduzidas$202608`, por exemplo), que é
+substituída inteira. A cópia de partição não é cobrada, e o `merge` era. O custo do run fica
+sendo a leitura da staging na criação da temporária.
+
+Em dev, um run que refaz 2 competências custa 1,78 GiB na `aihs_reduzidas` e 10,70 GiB na
+`servicos_profissionais`; com `merge`, custava 4,69 GiB e 33,7 GiB. Um run com competência
+nova refaz 12 competências e custa 10,23 GiB e 61,22 GiB.
+
+A cópia mantém as row access policies da tabela. Isso foi conferido em dev com uma política
+que não filtra linhas, que continuou nas duas tabelas depois de dois runs.
+
 ### Backfill
 
 Para recarregar competências antigas, dispare à mão o deployment do `extract_and_load` da
