@@ -10,8 +10,9 @@ for data at most six days fresher.
 
 BD Pro rolling window: both fact tables are refreshed more often than monthly,
 so both paywall their most recent six months, keyed on the date of the act
-(``data_auto``, ``data_embargo``). ``dicionario`` has no date column and takes no
-coverage spec.
+(``data_auto``, ``data_embargo``). The tier is read from the backend
+(``Column.coverage_entity`` + the table's Coverage records), not declared here.
+``dicionario`` has no date column and is not registered.
 
 Deploy: `.github/workflows/scripts/deploy_flows.py` auto-discovers
 `br_ibama_fiscalizacao_flow`; the dev pool ignores the schedule, the prod pool
@@ -23,10 +24,7 @@ import tempfile
 
 from prefect.schedules import Cron
 
-from pipelines.datasets.br_ibama_fiscalizacao.constants import (
-    COVERAGE,
-    constants,
-)
+from pipelines.datasets.br_ibama_fiscalizacao.constants import constants
 from pipelines.datasets.br_ibama_fiscalizacao.tasks import (
     clean_ibama,
     download_ibama,
@@ -117,7 +115,6 @@ def br_ibama_fiscalizacao_flow(
                 table_id=table,
                 bucket_name=bucket_name,
                 dump_mode="overwrite",
-                source_format="parquet",
             )
 
         # Run every model, then test every model. The dictionary and the
@@ -140,11 +137,10 @@ def br_ibama_fiscalizacao_flow(
             )
 
         if materialize_to_prod and update_metadata:
-            for table, coverage in COVERAGE.items():
+            for table in constants.DATA_TABLES.value:
                 register_table_materialization_task(
                     dataset_id=DATASET_ID,
                     table_id=table,
-                    coverage=coverage,
                     env="prod",
                     bq_project="basedosdados",
                 )

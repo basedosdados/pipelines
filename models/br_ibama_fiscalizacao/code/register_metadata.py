@@ -26,10 +26,6 @@ from databasis_mcp.gql import _gql, _strip_id
 
 from models.br_ibama_fiscalizacao.code import translations as tr
 from models.br_ibama_fiscalizacao.code.constants import DATASET_ID
-from pipelines.datasets.br_ibama_fiscalizacao.constants import (
-    COVERAGE as FLOW_COVERAGE,
-)
-from pipelines.utils.metadata.domain import PartBdpro
 
 # create_update_update.latest is a DateTime, not a Date.
 NOW = datetime.now().replace(microsecond=0).isoformat()
@@ -54,6 +50,14 @@ OBSERVATION_LEVELS = {
         "act": ["id_embargo"],
     },
     "dicionario": {},
+}
+
+# Temporal column per fact table, marked with Column.coverage_entity = date. The
+# backend derives the coverage spec from this mark plus the Coverage records:
+# free + pro makes the table part_bdpro, read by register_table_materialization.
+COVERAGE_COLUMN = {
+    "auto_infracao": "data_auto",
+    "area_embargada": "data_embargo",
 }
 
 COVERAGE = {
@@ -136,7 +140,7 @@ REFERENCES = {
     "status": ["under_review", "published"],
     "organization": ["ibama"],
     "theme": ["environment"],
-    "entity": ["year", "municipality", "act", "day"],
+    "entity": ["year", "municipality", "act", "day", "date"],
     "license": ["unknown"],
     "availability": ["online"],
 }
@@ -190,6 +194,34 @@ def coverages_by_tier(table_id: str) -> dict[bool, list[dict]]:
             }
         )
     return out
+
+
+def mark_coverage_entity(
+    column_id: str, column_name: str, table_id: str, entity_id: str
+) -> None:
+    """Set Column.coverage_entity; the MCP update_column does not expose it."""
+    q = """
+    mutation($input: CreateUpdateColumnInput!) {
+      CreateUpdateColumn(input: $input) {
+        errors { field messages }
+        column { id coverageEntity { slug } }
+      }
+    }
+    """
+    res = _gql(
+        q,
+        {
+            "input": {
+                "id": column_id,
+                "name": column_name,
+                "table": table_id,
+                "coverageEntity": entity_id,
+            }
+        },
+        env=ENV,
+    )["CreateUpdateColumn"]
+    if res["errors"]:
+        sys.exit(f"coverage_entity on {column_name} failed: {res['errors']}")
 
 
 def arch_rows(table: str):
@@ -365,6 +397,14 @@ def main() -> None:
                     f"    linked {col_name} -> observation level {entity_slug}"
                 )
 
+        # Marked after the OL links so no later column write can clear it.
+        if table in COVERAGE_COLUMN:
+            col_name = COVERAGE_COLUMN[table]
+            mark_coverage_entity(
+                col_ids[col_name], col_name, table_id, ref["entity"]["date"]
+            )
+            log(f"    coverage_entity date -> {col_name}")
+
         # cloud table
         prior_cloud = (was.get("cloud_tables") or [{}])[0].get("id")
         bd_mcp_write.create_update_cloud_table(
@@ -395,7 +435,7 @@ def main() -> None:
             is_closed=False,
             env=ENV,
         )
-        if isinstance(FLOW_COVERAGE.get(table), PartBdpro):
+        if table in COVERAGE_COLUMN:
             # The flow owns both ranges of a part_bdpro table: it recomputes the
             # free/pro boundary from the data on every run. A static range here
             # would move that boundary and release the paid window, so this only

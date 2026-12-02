@@ -12,13 +12,6 @@ The cleaning transform lives in ``utils.py``; the one-shot onboarding scripts in
 
 from enum import Enum
 
-from pipelines.utils.metadata.domain import (
-    DateFormat,
-    DateOnly,
-    FreeLag,
-    PartBdpro,
-)
-
 
 class constants(Enum):
     """Constants for the br_ibama_fiscalizacao pipeline.
@@ -57,35 +50,3 @@ class constants(Enum):
 
     # Every dbt model, in build order: the dictionary reads both fact models.
     ALL_TABLES = ["auto_infracao", "area_embargada", "dicionario"]
-
-
-# Coverage spec per table, read by the flow and by the onboarding's
-# register_metadata.py, so the static registration and the flow cannot disagree
-# on which tables are part_bdpro.
-#
-# Both fact tables refresh more often than monthly, so both paywall their most
-# recent six months, keyed on the date of the act. Each run recomputes
-# free_end = max(<date>) - 6 months, rewrites both DateTimeRanges and re-issues
-# the BigQuery Row Access Policies, so the window slides on its own.
-#
-# The window is only as sane as max(<date>): Ibama prints a few embargo dates
-# centuries ahead (2925-09-25), which would push free_end past every row and
-# paywall nothing. The dbt models null any act date later than its extraction
-# date for that reason.
-#
-# part_bdpro requires BOTH a free (is_closed=False) and a pro (is_closed=True)
-# Coverage to already exist on the table, or assert_coverage_topology raises
-# before anything is written. register_metadata.py creates the pro one.
-# `dicionario` has no date column and takes no spec.
-COVERAGE: dict[str, PartBdpro] = {
-    "auto_infracao": PartBdpro(
-        date_column=DateOnly(col="data_auto"),
-        date_format=DateFormat.YEAR_MD,
-        free_lag=FreeLag(unit="months", value=6),
-    ),
-    "area_embargada": PartBdpro(
-        date_column=DateOnly(col="data_embargo"),
-        date_format=DateFormat.YEAR_MD,
-        free_lag=FreeLag(unit="months", value=6),
-    ),
-}
