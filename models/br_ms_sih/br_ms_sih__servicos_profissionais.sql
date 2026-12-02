@@ -111,6 +111,7 @@ left join
         ) %}
 
         {% if most_recent_competencia is none %}
+            {# 10 = RELOAD_WINDOW_MONTHS (12) - 2; mudar os dois juntos #}
             {% set query_result = run_query(
                 "select format_date('%Y-%m',date_sub(                 max(                   parse_date('%Y%m', partition_id)                 ), interval 10 month               )             ) from `"
                 ~ this.database
