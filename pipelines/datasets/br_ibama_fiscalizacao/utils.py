@@ -171,7 +171,9 @@ def to_date(v: str | None) -> str | None:
         if not m:
             return None
         d, mo, y = m.groups()
-    if not (1 <= int(mo) <= 12 and 1 <= int(d) <= 31):
+    try:
+        date(int(y), int(mo), int(d))
+    except ValueError:
         return None
     return f"{y}-{mo}-{d}"
 
