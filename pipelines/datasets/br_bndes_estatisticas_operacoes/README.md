@@ -42,9 +42,9 @@ O nome tem a entidade do recorte primeiro e a medida depois; os recortes em dól
 | BNDES Exim por subsetor CNAE agrupado, em dólar | `exim_subsetor_cnae_aprovacao_dolar` | `exim_subsetor_cnae_consulta_dolar` | `setor_cnae`, `subsetor_cnae_agrupado` |
 
 Toda tabela tem `ano`, `mes`, as colunas de categoria e o valor: `valor_aprovado` nas aprovações e
-`valor_consulta` nas consultas, em BRL ou em USD. A chave é `ano`, `mes` e as colunas de categoria. A
-partição é por `ano`. Todas são abertas (`all_free`): o CKAN declara publicação trimestral, abaixo do
-limite mensal a partir do qual a BD reserva a janela mais recente ao BD Pro.
+`valor_consulta` nas consultas, em BRL ou em USD. A chave é `ano`, `mes` e as colunas de categoria.
+Todas são abertas (`all_free`): o CKAN declara publicação trimestral, abaixo do limite mensal a
+partir do qual a BD reserva a janela mais recente ao BD Pro.
 
 ## Do formato largo para o longo
 

@@ -3,11 +3,6 @@
         alias="exim_setor_cnae_consulta_dolar",
         schema="br_bndes_estatisticas_operacoes",
         materialized="table",
-        partition_by={
-            "field": "ano",
-            "data_type": "int64",
-            "range": {"start": 1995, "end": 2031, "interval": 1},
-        },
         labels={"project_id": "basedosdados"},
     )
 }}
