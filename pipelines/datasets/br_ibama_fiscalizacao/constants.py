@@ -3,8 +3,8 @@
 Ibama publishes its enforcement records on the open-data portal as full-history
 files regenerated every day: the autos de infração (SIFISC, one CSV per year in a
 zip), the termos de embargo (one CSV) and the SICAFI fine series that supplies
-the debt status of each auto. Every run downloads all three and overwrites the
-staging tables (``dump_mode="overwrite"``).
+the debt status of each auto. Each table downloads only its own files and
+overwrites its staging table (``dump_mode="overwrite"``).
 
 The cleaning transform lives in ``utils.py``; the one-shot onboarding scripts in
 ``models/br_ibama_fiscalizacao/code/`` import it from there.
@@ -44,9 +44,19 @@ class constants(Enum):
         ),
     }
 
-    # Tables built from staging. `dicionario` is a dbt model derived from these
-    # two, so it has no staging table and is never uploaded.
+    # Tables with a pipeline. `dicionario` is a dbt model derived from these
+    # two, with fixed labels; it stays outside the pipeline.
     DATA_TABLES = ["auto_infracao", "area_embargada"]
 
-    # Every dbt model, in build order: the dictionary reads both fact models.
-    ALL_TABLES = ["auto_infracao", "area_embargada", "dicionario"]
+    # Source files each table reads (keys of SOURCE_FILES).
+    TABLE_SOURCES = {
+        "auto_infracao": ["auto_infracao", "multas_bens_tutelados"],
+        "area_embargada": ["termo_de_embargo"],
+    }
+
+    # Weekly, Wednesday morning: Ibama rewrites the files overnight (the SICAFI
+    # series last, around 06:10 BRT). One minute per table, none used by others.
+    CHECK_UPDATE_CRON = {
+        "auto_infracao": "29 7 * * 3",
+        "area_embargada": "41 7 * * 3",
+    }
