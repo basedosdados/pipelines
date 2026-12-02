@@ -303,7 +303,7 @@ provisório pelo rótulo de código sem significado. As outras linhas são chave
 | #1721 (31/07/2026) | `equipe.tipo_equipe` | 81 | EqAE - Equipe de Atenção Especializada | Portaria SAES/MS nº 3.200/2025, Art. 5º |
 | #1721 (31/07/2026) | `equipe.tipo_equipe` | 82 | E-DOT - Equipe Hospitalar de Doação para Transplantes | CNES 4.8.40, via terceiros |
 | #2320 (18/11/2026) | `equipe.tipo_equipe` | 83 | EMCP-Ped - Equipe Macrorregional de Cuidados Paliativos com Pediatra | Portaria SAES/MS nº 4.288/2026, Anexo II, via Conass Informa 140/2026 |
-| #2331 | `leito.tipo_especialidade_leito` | 96 | Suporte Ventilatório Pulmonar | Portaria SAES/MS nº 550/2023, via [Conass Informa nº 94/2023](https://www.conass.org.br/conass-informa-n-94-2023-republicada-a-portaria-saes-n-550-que-reativa-o-leito-96-suporte-ventilatorio-pulmonar-no-cadastro-nacional-de-estabelecimentos-de-saude-cnes-e-inclui-pro/) |
+| #2320 (18/11/2026) | `leito.tipo_especialidade_leito` | 96 | Suporte Ventilatório Pulmonar | Portaria SAES/MS nº 550/2023, via [Conass Informa nº 94/2023](https://www.conass.org.br/conass-informa-n-94-2023-republicada-a-portaria-saes-n-550-que-reativa-o-leito-96-suporte-ventilatorio-pulmonar-no-cadastro-nacional-de-estabelecimentos-de-saude-cnes-e-inclui-pro/) |
 | #2358 (26/11/2026) | `estabelecimento.tipo_unidade` | 16 | Código 16: sem significado nas fontes oficiais (nota da BD) | nenhuma; pedido via LAI ([#2367](https://github.com/basedosdados/pipelines/issues/2367)), ver "Particularidades por coluna" |
 | #2358 (26/11/2026) | `habilitacao.tipo_habilitacao` | 72 códigos | ver abaixo | `tb_habilitacao` do SIGTAP, competência 2026-10 |
 | #2358 (26/11/2026) | `incentivos.tipo_habilitacao` | 38 códigos | ver abaixo | portaria que criou cada incentivo |
