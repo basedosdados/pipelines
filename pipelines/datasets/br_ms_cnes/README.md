@@ -213,8 +213,12 @@ Crons em `America/Sao_Paulo`, declarados em `flows.py`:
 | estabelecimento_ensino | sem cron |
 | regra_contratual | sem cron |
 
-`estabelecimento` roda antes de `leito` e `profissional` porque os dois buscam nele o
-`id_municipio` da mesma competência.
+`leito` e `profissional` buscam o `id_municipio` no `estabelecimento` de prod, na mesma
+competência; se carregarem antes dele, o `id_municipio` sai nulo em todas as linhas. Por isso o
+`estabelecimento` roda antes dos dois, e o `check_update` de cada um lê no backend a competência
+mais recente do `estabelecimento` (`estabelecimento_has_competence`, em `tasks.py`). Só segue se
+ela for igual ou posterior à competência nova do FTP; se não for, registra no log e espera o
+próximo agendamento.
 
 ---
 
