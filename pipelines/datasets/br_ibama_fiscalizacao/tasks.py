@@ -1,17 +1,20 @@
-"""Staged-pipeline callables for br_ibama_fiscalizacao.
-
-One check_update/extract_and_load pair per table. The check is a HEAD on the
-table's source blobs (Last-Modified), so nothing is downloaded until the
-extract_and_load runs.
+"""
+Tasks for br_ibama_fiscalizacao.
 """
 
-import tempfile
+import datetime
+import shutil
 from collections.abc import Callable
-from pathlib import Path
 
 from prefect import task
 
-from pipelines.datasets.br_ibama_fiscalizacao.constants import constants
+from pipelines.constants import constants as repo_constants
+from pipelines.datasets.br_ibama_fiscalizacao.constants import (
+    DATASET_ID,
+    PATH_INPUT,
+    PATH_OUTPUT,
+    TABLE_SOURCES,
+)
 from pipelines.datasets.br_ibama_fiscalizacao.utils import (
     clean_table,
     download_files,
@@ -24,58 +27,49 @@ from pipelines.utils.stage_dispatch import (
 )
 
 
+@task(
+    retries=repo_constants.TASK_MAX_RETRIES.value,
+    retry_delay_seconds=repo_constants.TASK_RETRY_DELAY.value,
+)
+def get_ultima_modificacao(table_id: str) -> datetime.date:
+    """wrapper prefect de `source_last_modified`."""
+    return source_last_modified(TABLE_SOURCES[table_id])
+
+
+# o ibama regera os arquivos no lugar; um download no meio disso pode cortar
 @task(retries=2, retry_delay_seconds=120)
-def download_ibama(input_dir: Path, names: list[str]) -> Path:
-    """Download the given source files; retries because Ibama rewrites them in place."""
-    return download_files(input_dir, names)
+def baixar_arquivos(table_id: str) -> None:
+    """baixa os arquivos da fonte usados pela tabela."""
+    input_dir = PATH_INPUT / table_id
+    shutil.rmtree(input_dir, ignore_errors=True)
+    download_files(input_dir, TABLE_SOURCES[table_id])
 
 
 def make_get_latest_update(table_id: str) -> Callable[[], SourceInspection]:
-    """Build the check_update callable for one table.
-
-    Args:
-        table_id: One of ``constants.DATA_TABLES``.
-
-    Returns:
-        A callable returning the latest Last-Modified date of the table's
-        source blobs, compared against the table's coverage.
-    """
-    names = constants.TABLE_SOURCES.value[table_id]
+    """check_update de uma tabela: última modificação dos arquivos dela."""
 
     def get_latest_update() -> SourceInspection:
-        return SourceInspection(reference_date=source_last_modified(names))
+        return SourceInspection(
+            reference_date=get_ultima_modificacao(table_id)
+        )
 
     return get_latest_update
 
 
 def make_extract_load_data(table_id: str) -> Callable[[dict], ExtractAndLoad]:
-    """Build the extract_and_load callable for one table.
-
-    Args:
-        table_id: One of ``constants.DATA_TABLES``.
-
-    Returns:
-        A callable that downloads the table's source files, cleans them and
-        returns the hive-partitioned output. Every file ships the full history,
-        so the staging table is overwritten.
-    """
-    names = constants.TABLE_SOURCES.value[table_id]
+    """extract_and_load de uma tabela: baixa e trata o histórico inteiro."""
 
     def extract_load_data(download_params: dict) -> ExtractAndLoad:
-        # not cleaned up: the worker container is discarded after the run
-        work_dir = Path(tempfile.mkdtemp(prefix=f"ibama_{table_id}_"))
-        input_dir = download_ibama(work_dir / "input", names)
-        result = clean_table(table_id, input_dir, work_dir / "output")
+        baixar_arquivos(table_id)
+        result = clean_table(table_id, PATH_INPUT / table_id, PATH_OUTPUT)
+        # a fonte traz o histórico completo a cada publicação
         return ExtractAndLoad(
-            data_path=str(result["path"]),
-            dump_mode="overwrite",
+            data_path=str(result["path"]), dump_mode="overwrite"
         )
 
     return extract_load_data
 
 
 make_pipeline = pipeline_factory(
-    constants.DATASET_ID.value,
-    make_get_latest_update,
-    make_extract_load_data,
+    DATASET_ID, make_get_latest_update, make_extract_load_data
 )

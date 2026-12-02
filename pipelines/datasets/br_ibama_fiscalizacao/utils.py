@@ -1,14 +1,9 @@
-"""Download + cleaning transform for br_ibama_fiscalizacao.
+"""
+Utils for br_ibama_fiscalizacao.
 
-Pure functions (no Prefect), shared by the recurring pipeline (wrapped in @task in
-``tasks.py``) and the one-shot onboarding script
-``models/br_ibama_fiscalizacao/code/br_ibama_fiscalizacao_clean.py``.
-
-Reads the raw CSVs published at dadosabertos.ibama.gov.br and writes
-hive-partitioned, all-STRING parquet ready for the Data Basis staging bucket.
-Staging is all-STRING by house convention: the dbt model safe_casts each column
-to its architecture type. Values are normalised to the *textual* form safe_cast
-parses (dot decimals, ISO dates), never to typed arrow columns.
+Funções puras (sem prefect), usadas pela pipeline e pelo onboarding em
+``models/br_ibama_fiscalizacao/code/``. Gera parquet particionado por ``ano``,
+com todas as colunas STRING; o dbt faz o ``safe_cast``.
 """
 
 from __future__ import annotations
@@ -28,7 +23,11 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import requests
 
-from pipelines.datasets.br_ibama_fiscalizacao.constants import constants
+from pipelines.datasets.br_ibama_fiscalizacao.constants import (
+    BLOB_BASE,
+    DATA_TABLES,
+    SOURCE_FILES,
+)
 
 log = logging.getLogger("br_ibama_fiscalizacao")
 
@@ -100,19 +99,11 @@ _EMB_EXTRACTED = EMBARGO_COLS.index("data_extracao")
 
 # ----------------------------------------------------------------------- download
 def source_last_modified(names: list[str]) -> date:
-    """Latest Last-Modified among the given source blobs, as a BRT date.
-
-    A HEAD per blob, nothing is downloaded. Ibama regenerates the files every
-    night, so this moves forward whenever the source publishes again.
-
-    Args:
-        names: Keys of ``constants.SOURCE_FILES``.
-    """
-    base = constants.BLOB_BASE.value
+    """maior Last-Modified dos arquivos, em data de brasília; só faz HEAD."""
     dates = []
     for name in names:
-        remote, _ = constants.SOURCE_FILES.value[name]
-        r = requests.head(f"{base}/{remote}", timeout=60)
+        remote, _ = SOURCE_FILES[name]
+        r = requests.head(f"{BLOB_BASE}/{remote}", timeout=60)
         r.raise_for_status()
         stamp = parsedate_to_datetime(r.headers["Last-Modified"])
         dates.append(stamp.astimezone(ZoneInfo("America/Sao_Paulo")).date())
@@ -120,30 +111,19 @@ def source_last_modified(names: list[str]) -> date:
 
 
 def download_files(input_dir: Path, names: list[str]) -> Path:
-    """Download the given source files and extract the zips.
-
-    ``auto_infracao`` lands in ``input_dir/ai/*.csv`` (one file per year),
-    ``multas_bens_tutelados`` in ``input_dir/mt/*.csv`` and
-    ``termo_de_embargo`` as ``input_dir/termo_de_embargo.csv``. Each zip is
-    deleted after extraction.
-
-    Args:
-        input_dir: Directory to download into; created if absent.
-        names: Keys of ``constants.SOURCE_FILES``.
-
-    Returns:
-        ``input_dir``.
-    """
+    """baixa os arquivos da fonte em `input_dir` e extrai os zips."""
     input_dir.mkdir(parents=True, exist_ok=True)
-    base = constants.BLOB_BASE.value
     for name in names:
-        remote, local = constants.SOURCE_FILES.value[name]
+        remote, local = SOURCE_FILES[name]
         target = input_dir / local
         log.info("downloading %s", remote)
-        with requests.get(f"{base}/{remote}", stream=True, timeout=600) as r:
+        with requests.get(
+            f"{BLOB_BASE}/{remote}", stream=True, timeout=600
+        ) as r:
             r.raise_for_status()
             with open(target, "wb") as f:
                 shutil.copyfileobj(r.raw, f, length=1 << 20)
+        # ai.zip -> ai/, mt.zip -> mt/
         if target.suffix == ".zip":
             out = input_dir / target.stem
             out.mkdir(exist_ok=True)
@@ -154,8 +134,8 @@ def download_files(input_dir: Path, names: list[str]) -> Path:
 
 
 def download_all(input_dir: Path) -> Path:
-    """Download every source file; see :func:`download_files`."""
-    return download_files(input_dir, list(constants.SOURCE_FILES.value))
+    """baixa todos os arquivos da fonte (onboarding)."""
+    return download_files(input_dir, list(SOURCE_FILES))
 
 
 # ------------------------------------------------------------------------ helpers
@@ -492,26 +472,15 @@ def clean_embargo(
 
 
 def clean_table(table: str, input_dir: Path, output_dir: Path) -> dict:
-    """Build one staging table from the downloaded source files.
+    """trata uma tabela e grava `output_dir/<table>/ano=<ano>/data.parquet`.
 
-    Args:
-        table: ``auto_infracao`` (reads ``ai/`` and ``mt/``) or
-            ``area_embargada`` (reads ``termo_de_embargo.csv``).
-        input_dir: Directory filled by :func:`download_files`.
-        output_dir: Directory to write ``<table>/ano=<year>/data.parquet`` into.
-            The table's directory is removed first, so a partition that
-            vanished from the source does not linger from an earlier run.
-
-    Returns:
-        ``{"path": Path, "data_extracao": str, "max_date": str, "rows": int,
-        "diagnostics": {name: int}}``. ``data_extracao`` is the latest
-        extraction stamp Ibama printed in the file (YYYY-MM-DD). ``max_date``
-        is the latest act date no later than today; dates in the future are
-        source typos and are excluded.
+    devolve `path`, `data_extracao`, `max_date` (maior data do ato até hoje),
+    `rows` e `diagnostics`.
     """
     diag: Counter = Counter()
     extracao = {"max": "", "auto_infracao": "", "area_embargada": ""}
     path = output_dir / table
+    # partição que sumiu da fonte não fica de uma execução anterior
     shutil.rmtree(path, ignore_errors=True)
 
     if table == "auto_infracao":
@@ -521,10 +490,10 @@ def clean_table(table: str, input_dir: Path, output_dir: Path) -> dict:
     elif table == "area_embargada":
         counts = clean_embargo(input_dir, path, diag, extracao)
     else:
-        raise ValueError(f"unknown table {table}")
+        raise ValueError(f"Tabela desconhecida: {table}.")
 
     if not extracao["max"]:
-        raise ValueError(f"no extraction date found in the {table} source")
+        raise ValueError(f"Sem data de extração na fonte de {table}.")
     rows = sum(counts.values())
     log.info("%s: %s rows in %d partitions", table, f"{rows:,}", len(counts))
     return {
@@ -537,17 +506,8 @@ def clean_table(table: str, input_dir: Path, output_dir: Path) -> dict:
 
 
 def clean_all(input_dir: Path, output_dir: Path) -> dict:
-    """Build both staging tables; used by the one-shot onboarding script.
-
-    Returns:
-        ``{"auto_infracao": Path, "area_embargada": Path, "data_extracao": str,
-        "max_date": {table: str}, "rows": {table: int},
-        "diagnostics": {name: int}}``, merging :func:`clean_table` per table.
-    """
-    out = {
-        t: clean_table(t, input_dir, output_dir)
-        for t in constants.DATA_TABLES.value
-    }
+    """trata as duas tabelas (onboarding)."""
+    out = {t: clean_table(t, input_dir, output_dir) for t in DATA_TABLES}
     return {
         **{t: r["path"] for t, r in out.items()},
         "data_extracao": max(r["data_extracao"] for r in out.values()),

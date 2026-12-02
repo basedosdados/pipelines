@@ -10,6 +10,9 @@ Idempotent by construction: every create_update_* call is given the id of the
 record it is updating when that record already exists, because create_update_*
 otherwise creates a duplicate rather than updating (see
 reference_databasis_create_update_not_idempotent).
+
+Coverage is not registered here: it lives in the backend
+(``coverage_entity`` + free/pro Coverage), see the pipeline README.
 """
 
 from __future__ import annotations
@@ -22,7 +25,7 @@ from pathlib import Path
 
 import databasis_mcp.tools.metadata as bd_mcp_metadata
 import databasis_mcp.tools.write as bd_mcp_write
-from databasis_mcp.gql import _gql, _strip_id
+from databasis_mcp.gql import _gql
 
 from models.br_ibama_fiscalizacao.code import translations as tr
 from models.br_ibama_fiscalizacao.code.constants import DATASET_ID
@@ -50,20 +53,6 @@ OBSERVATION_LEVELS = {
         "act": ["id_embargo"],
     },
     "dicionario": {},
-}
-
-# Temporal column per fact table, marked with Column.coverage_entity = date. The
-# backend derives the coverage spec from this mark plus the Coverage records:
-# free + pro makes the table part_bdpro, read by register_table_materialization.
-COVERAGE_COLUMN = {
-    "auto_infracao": "data_auto",
-    "area_embargada": "data_embargo",
-}
-
-COVERAGE = {
-    "auto_infracao": (1977, 2026),
-    "area_embargada": (1987, 2026),
-    "dicionario": (1977, 2026),
 }
 
 # Same UUIDs on staging and prod; only the slug differs (PT on staging,
@@ -140,7 +129,7 @@ REFERENCES = {
     "status": ["under_review", "published"],
     "organization": ["ibama"],
     "theme": ["environment"],
-    "entity": ["year", "municipality", "act", "day", "date"],
+    "entity": ["year", "municipality", "act", "day"],
     "license": ["unknown"],
     "availability": ["online"],
 }
@@ -166,62 +155,6 @@ def dataset_status(dataset_id: str) -> str | None:
     q = "query($id: ID) { allDataset(id: $id) { edges { node { status { slug } } } } }"
     edges = _gql(q, {"id": dataset_id}, env=ENV)["allDataset"]["edges"]
     return edges[0]["node"]["status"]["slug"] if edges else None
-
-
-def coverages_by_tier(table_id: str) -> dict[bool, list[dict]]:
-    """A table's coverages grouped by is_closed (False = free, True = BD Pro).
-
-    get_dataset returns coverages as a bare list with no is_closed and no stable
-    order, and on prod a part_bdpro table may list its pro coverage first.
-    Picking by position would write the free range over the BD Pro window.
-    """
-    q = """
-    query($id: ID) { allTable(id: $id) { edges { node { coverages { edges {
-        node { id isClosed datetimeRanges { edges { node { id } } } }
-    } } } } } }
-    """
-    edges = _gql(q, {"id": table_id}, env=ENV)["allTable"]["edges"]
-    out: dict[bool, list[dict]] = {False: [], True: []}
-    for e in edges[0]["node"]["coverages"]["edges"] if edges else []:
-        n = e["node"]
-        out[bool(n["isClosed"])].append(
-            {
-                "id": _strip_id(n["id"]),
-                "ranges": [
-                    _strip_id(r["node"]["id"])
-                    for r in n["datetimeRanges"]["edges"]
-                ],
-            }
-        )
-    return out
-
-
-def mark_coverage_entity(
-    column_id: str, column_name: str, table_id: str, entity_id: str
-) -> None:
-    """Set Column.coverage_entity; the MCP update_column does not expose it."""
-    q = """
-    mutation($input: CreateUpdateColumnInput!) {
-      CreateUpdateColumn(input: $input) {
-        errors { field messages }
-        column { id coverageEntity { slug } }
-      }
-    }
-    """
-    res = _gql(
-        q,
-        {
-            "input": {
-                "id": column_id,
-                "name": column_name,
-                "table": table_id,
-                "coverageEntity": entity_id,
-            }
-        },
-        env=ENV,
-    )["CreateUpdateColumn"]
-    if res["errors"]:
-        sys.exit(f"coverage_entity on {column_name} failed: {res['errors']}")
 
 
 def arch_rows(table: str):
@@ -397,14 +330,6 @@ def main() -> None:
                     f"    linked {col_name} -> observation level {entity_slug}"
                 )
 
-        # Marked after the OL links so no later column write can clear it.
-        if table in COVERAGE_COLUMN:
-            col_name = COVERAGE_COLUMN[table]
-            mark_coverage_entity(
-                col_ids[col_name], col_name, table_id, ref["entity"]["date"]
-            )
-            log(f"    coverage_entity date -> {col_name}")
-
         # cloud table
         prior_cloud = (was.get("cloud_tables") or [{}])[0].get("id")
         bd_mcp_write.create_update_cloud_table(
@@ -416,50 +341,6 @@ def main() -> None:
             env=ENV,
         )
         log(f"    cloud table -> {GCP_PROJECT}.{DATASET_ID}.{table}")
-
-        # coverage + temporal range
-        area_id = bd_mcp_metadata.lookup_id(
-            slug="br", category="area", env=ENV
-        )
-        area_id = (
-            area_id["id"]
-            if isinstance(area_id, dict)
-            else json.loads(area_id)["id"]
-        )
-        tiers = coverages_by_tier(table_id)
-        free = (tiers[False] or [{}])[0]
-        cov = bd_mcp_write.create_update_coverage(
-            id=free.get("id"),
-            table_id=table_id,
-            area_id=area_id,
-            is_closed=False,
-            env=ENV,
-        )
-        if table in COVERAGE_COLUMN:
-            # The flow owns both ranges of a part_bdpro table: it recomputes the
-            # free/pro boundary from the data on every run. A static range here
-            # would move that boundary and release the paid window, so this only
-            # makes sure the pro Coverage exists, which assert_coverage_topology
-            # requires before the first run.
-            if not tiers[True]:
-                pro = bd_mcp_write.create_update_coverage(
-                    table_id=table_id, area_id=area_id, is_closed=True, env=ENV
-                )
-                log(f"    pro coverage created -> {pro['id']}")
-            log(
-                f"    coverage free {cov['id']} + pro; ranges left to the flow"
-            )
-        else:
-            start, end = COVERAGE[table]
-            bd_mcp_write.create_update_datetime_range(
-                id=(free.get("ranges") or [None])[0],
-                coverage_id=cov["id"],
-                start_year=start,
-                end_year=end,
-                interval=1,
-                env=ENV,
-            )
-            log(f"    coverage {start}-{end} -> {cov['id']}")
 
         # Table-anchored Update: `latest` is when WE last refreshed the table,
         # not the max date in the data. The source republishes daily.
