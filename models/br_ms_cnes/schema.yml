@@ -1416,7 +1416,6 @@ models:
           dictionary_model: ref('br_ms_cnes__dicionario')
           config:
             where: __most_recent_year_month__
-            severity: warn
       - not_null_proportion_multiple_columns:
           at_least: 0.99
           config:
@@ -1497,7 +1496,6 @@ models:
           dictionary_model: ref('br_ms_cnes__dicionario')
           config:
             where: __most_recent_year_month__
-            severity: warn
       - not_null_proportion_multiple_columns:
           at_least: 0.99
           ignore_values: [portaria]
@@ -1669,7 +1667,6 @@ models:
           dictionary_model: ref('br_ms_cnes__dicionario')
           config:
             where: __most_recent_year_month__
-            severity: warn
       - not_null_proportion_multiple_columns:
           at_least: 0.99
           ignore_values:

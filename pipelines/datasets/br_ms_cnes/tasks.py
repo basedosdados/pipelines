@@ -3,11 +3,16 @@ Tasks for br_ms_cnes.
 """
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 
 import pandas as pd
 
-from pipelines.datasets.br_ms_cnes.constants import DATASET_ID
+from pipelines.datasets.br_ms_cnes.constants import (
+    DATASET_ID,
+    ESTABELECIMENTO_TABLE_ID,
+    LEITO_TABLE_ID,
+    PROFISSIONAL_TABLE_ID,
+)
 from pipelines.shared.datasus.tasks import (
     access_ftp_download_files_async,
     check_files_to_parse,
@@ -23,6 +28,7 @@ from pipelines.utils.stage_dispatch import (
     SourceInspection,
     pipeline_factory,
 )
+from pipelines.utils.utils import log
 
 # ──────────────────────────────────────────────────────────────────────────────
 # As 13 tabelas — ver constants.py
@@ -45,6 +51,24 @@ from pipelines.utils.stage_dispatch import (
 # ──────────────────────────────────────────────────────────────────────────────
 
 
+def estabelecimento_has_competence(competence: date) -> bool:
+    """Checks whether the backend coverage of estabelecimento reaches a competence.
+
+    Args:
+        competence: First day of the competence month.
+
+    Returns:
+        True when the most recent coverage date of estabelecimento in the prod
+        backend is equal to or later than `competence`.
+    """
+    estabelecimento_max_date = task_get_api_most_recent_date(
+        dataset_id=DATASET_ID,
+        table_id=ESTABELECIMENTO_TABLE_ID,
+        date_format="%Y-%m",
+    )
+    return estabelecimento_max_date >= competence
+
+
 def make_get_latest_update(table_id: str) -> Callable[[], SourceInspection]:
     def get_latest_update() -> SourceInspection:
         ftp_files = check_files_to_parse(
@@ -53,6 +77,17 @@ def make_get_latest_update(table_id: str) -> Callable[[], SourceInspection]:
             year_month_to_extract="",
         )
         source_max_date = get_datasus_source_max_date(ftp_files)
+        if (
+            source_max_date is not None
+            and table_id in (PROFISSIONAL_TABLE_ID, LEITO_TABLE_ID)
+            and not estabelecimento_has_competence(source_max_date)
+        ):
+            log(
+                f"A competência {source_max_date:%Y-%m} ainda não chegou ao "
+                f"estabelecimento no backend; {table_id} espera o próximo "
+                "agendamento."
+            )
+            source_max_date = None
         if source_max_date is None:
             source_max_date = task_get_api_most_recent_date(
                 dataset_id=DATASET_ID,
