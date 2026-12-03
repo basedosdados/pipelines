@@ -85,13 +85,8 @@ EMBARGO_COLS = [
     "data_extracao",
 ]
 
-# Position of the fields the deduplication compares, so the rows below stay
-# plain lists without the indices drifting from the column specs.
-_AUTO_ID = AUTO_COLS.index("id_auto")
-_AUTO_ALTERED = AUTO_COLS.index("data_ultima_alteracao")
+# posição de data_extracao nas linhas, que são listas simples
 _AUTO_EXTRACTED = AUTO_COLS.index("data_extracao")
-_EMB_ID = EMBARGO_COLS.index("id_embargo")
-_EMB_ALTERED = EMBARGO_COLS.index("data_ultima_alteracao")
 _EMB_EXTRACTED = EMBARGO_COLS.index("data_extracao")
 
 
@@ -300,8 +295,6 @@ def clean_auto(
     extracao: dict[str, str],
 ) -> dict[str, int]:
     rows_by_year: dict[str, list[list[str | None]]] = defaultdict(list)
-    latest: dict[str, tuple[str, list[str | None]]] = {}
-    superseded = 0
 
     for path in sorted((input_dir / "ai").glob("auto_infracao_*.csv")):
         # Ibama names each yearly file auto_infracao_<YYYY>.csv. That year is
@@ -363,28 +356,8 @@ def clean_auto(
                     and extracao["auto_infracao"] < data_auto <= TODAY
                 ):
                     extracao["auto_infracao"] = data_auto
+                rows_by_year[ano].append(out)
 
-                # Deduplicate on id_auto, keeping the most recently amended version.
-                # Within one extraction this is a no-op; across vintages the source
-                # republishes amended records under the same id.
-                key = out[_AUTO_ID]
-                if key is None:
-                    rows_by_year[ano].append(out)  # AIe Mob rows carry no SEQ
-                    diag["auto_no_id"] += 1
-                    continue
-                prev = latest.get(key)
-                if prev is None or (out[_AUTO_ALTERED] or "") >= (
-                    prev[1][_AUTO_ALTERED] or ""
-                ):
-                    if prev is not None:
-                        superseded += 1
-                    latest[key] = (ano, out)
-                else:
-                    superseded += 1
-
-    for ano, out in latest.values():
-        rows_by_year[ano].append(out)
-    diag["auto_superseded"] = superseded
     return write_partitions(rows_by_year, AUTO_COLS, out_dir)
 
 
@@ -393,8 +366,6 @@ def clean_embargo(
     input_dir: Path, out_dir: Path, diag: Counter, extracao: dict[str, str]
 ) -> dict[str, int]:
     rows_by_year: dict[str, list[list[str | None]]] = defaultdict(list)
-    latest: dict[str, tuple[str, list[str | None]]] = {}
-    superseded = 0
 
     with open(
         input_dir / "termo_de_embargo.csv", newline="", encoding="utf-8-sig"
@@ -450,25 +421,8 @@ def clean_embargo(
                 and extracao["area_embargada"] < data_embargo <= TODAY
             ):
                 extracao["area_embargada"] = data_embargo
+            rows_by_year[ano].append(out)
 
-            key = out[_EMB_ID]
-            if key is None:
-                rows_by_year[ano].append(out)
-                diag["emb_no_id"] += 1
-                continue
-            prev = latest.get(key)
-            if prev is None or (out[_EMB_ALTERED] or "") >= (
-                prev[1][_EMB_ALTERED] or ""
-            ):
-                if prev is not None:
-                    superseded += 1
-                latest[key] = (ano, out)
-            else:
-                superseded += 1
-
-    for ano, out in latest.values():
-        rows_by_year[ano].append(out)
-    diag["emb_superseded"] = superseded
     return write_partitions(rows_by_year, EMBARGO_COLS, out_dir)
 
 

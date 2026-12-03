@@ -12,11 +12,18 @@ models:
           config:
             where: id_auto is not null
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          at_least: 0.99
           ignore_values:
+            - id_auto
+            - serie_auto_infracao
+            - tipo_infracao
             - gravidade
+            - valor_multa
             - moeda
             - situacao_debito
+            - situacao_auto
+            - tipo_pessoa_infrator
+            - cpf_cnpj_infrator
             - latitude
             - longitude
             - indicador_coordenada_valida
@@ -129,16 +136,25 @@ models:
           config:
             where: id_embargo is not null
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          at_least: 0.99
           ignore_values:
-            - tipo_area
+            - id_embargo
+            - serie_tad
+            - id_auto
+            - numero_auto_infracao
             - area_ha
+            - tipo_area
             - nome_imovel
+            - tipo_pessoa_embargado
+            - cpf_cnpj_embargado
+            - nome_embargado
             - latitude
             - longitude
             - indicador_coordenada_valida
+            - geometria
             - indicador_desembargado
             - data_desembargo
+            - data_ultima_alteracao
       - custom_dictionary_coverage:
           dictionary_model: ref('br_ibama_fiscalizacao__dicionario')
           columns_covered_by_dictionary:

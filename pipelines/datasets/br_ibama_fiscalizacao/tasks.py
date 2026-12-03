@@ -45,6 +45,13 @@ def baixar_arquivos(table_id: str) -> None:
     download_files(input_dir, TABLE_SOURCES[table_id])
 
 
+@task
+def tratar_tabela(table_id: str) -> str:
+    """trata a tabela e devolve o diretório particionado."""
+    result = clean_table(table_id, PATH_INPUT / table_id, PATH_OUTPUT)
+    return str(result["path"])
+
+
 def make_get_latest_update(table_id: str) -> Callable[[], SourceInspection]:
     """check_update de uma tabela: última modificação dos arquivos dela."""
 
@@ -61,11 +68,9 @@ def make_extract_load_data(table_id: str) -> Callable[[dict], ExtractAndLoad]:
 
     def extract_load_data(download_params: dict) -> ExtractAndLoad:
         baixar_arquivos(table_id)
-        result = clean_table(table_id, PATH_INPUT / table_id, PATH_OUTPUT)
+        data_path = tratar_tabela(table_id)
         # a fonte traz o histórico completo a cada publicação
-        return ExtractAndLoad(
-            data_path=str(result["path"]), dump_mode="overwrite"
-        )
+        return ExtractAndLoad(data_path=data_path, dump_mode="overwrite")
 
     return extract_load_data
 

@@ -51,6 +51,15 @@ free e pro); a materialização recalcula a janela e as Row Access Policies a ca
 
 ## Testes
 
+- `not_null_proportion_multiple_columns` exige 99% de preenchimento. Ficam de fora
+  as colunas que a fonte publica com menos que isso (preenchimento medido em dev em
+  02/12/2026):
+
+| Tabela | Colunas |
+|---|---|
+| `auto_infracao` | `id_auto` (98,97%), `serie_auto_infracao` (86,7%), `tipo_infracao` (60,4%), `gravidade` (6,1%), `valor_multa` (98,43%), `moeda` (97,0%), `situacao_debito` (97,0%), `situacao_auto` (98,97%), `tipo_pessoa_infrator` (95,4%), `cpf_cnpj_infrator` (95,4%), `latitude` (41,9%), `longitude` (42,0%), `indicador_coordenada_valida` (41,8%) |
+| `area_embargada` | `id_embargo` (97,3%), `serie_tad` (72,3%), `id_auto` (82,5%), `numero_auto_infracao` (85,7%), `area_ha` (62,1%), `tipo_area` (38,7%), `nome_imovel` (14,3%), `tipo_pessoa_embargado` (91,1%), `cpf_cnpj_embargado` (91,1%), `nome_embargado` (94,6%), `latitude` (86,5%), `longitude` (85,3%), `indicador_coordenada_valida` (85,3%), `geometria` (51,4%), `indicador_desembargado` (16,9%), `data_desembargo` (16,9%), `data_ultima_alteracao` (97,3%) |
+
 - `area_embargada.id_auto` → `auto_infracao.id_auto` aceita até 0,5% de órfãos
   (`proportion_allowed_failures: 0.005`): embargos que citam um auto ausente do arquivo
   de autos. Medido em 02/12/2026: 61 de 96.925 embargos com `id_auto` (0,063%). Na
