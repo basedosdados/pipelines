@@ -184,28 +184,17 @@ def _dispatch_inline() -> bool:
     """`True` fora do pool de prod — pool local (`scripts/dev_local.sh`) ou
     o pool compartilhado `basedosdados-dev`.
 
-    Lê a tag `env:dev` (já disponível no contexto do flow run, sem chamada
-    de API) — `deploy_flow()` (`deploy_flows.py`) adiciona essa tag pra
-    qualquer pool cujo nome contenha `"dev"`, o que cobre tanto
-    `basedosdados-dev` quanto `local-dev` (`LOCAL_POOL_NAME`).
+    Lê a tag `env:dev` (sem chamada de API) — `deploy_flow()`
+    (`deploy_flows.py`) adiciona essa tag pra qualquer pool cujo nome
+    contenha `"dev"`, cobrindo `basedosdados-dev` e `local-dev`
+    (`LOCAL_POOL_NAME`) num único check.
 
     Usado por `check_update_and_dispatch`/`dispatch_build_and_promote` pra
-    decidir se chamam o próximo estágio direto (`_run_flow_locally()`) em
-    vez de `run_deployment()`. Motivo, em cada pool:
-
-    - `local-dev`: `run_deployment()` chamado de dentro de um flow já em
-      execução quebra com `422 Unprocessable Entity` contra o servidor
-      Prefect local — não ocorre contra o servidor real.
-    - `basedosdados-dev`: `run_deployment()` despacharia pro deployment
-      com aquele nome **que estiver registrado no momento** — não
-      necessariamente a branch/PR de quem disparou a cadeia. Dois
-      engenheiros testando datasets diferentes que dispatcham pro mesmo
-      nome de deployment (ex. o `build_and_promote` genérico, que não leva
-      prefixo `dev-` — ver `deployment_name()`) acabam um rodando o código
-      do outro, ou um redeploy sobrescrevendo o deployment que o outro
-      estava usando pra testar. Chamando a função direto, cada flow run usa
-      só o código já clonado no próprio pod (a branch que o disparou),
-      nunca o que estiver registrado em outro deployment.
+    despachar o próximo estágio direto (`_run_flow_locally()`), em vez de
+    `run_deployment()` — que em `local-dev` quebra com `422` contra o
+    servidor Prefect local, e em `basedosdados-dev` dispatcharia pro
+    deployment que **estiver registrado no momento**, não necessariamente
+    a branch de quem chamou (risco de colisão entre PRs, ver #2339).
 
     Returns:
         `True` se a tag `env:dev` está presente nas tags do flow run.
