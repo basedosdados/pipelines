@@ -3,8 +3,9 @@
 `Etapa`, `SourceInspection`, `ExtractAndLoad`: tipos compartilhados entre
 as etapas. `deploy_tags`/`deployment_name`/`_flow_name`: convenção de nome
 de deployment. `check_update_and_dispatch`/`dispatch_build_and_promote`:
-dispatch entre etapas via `run_deployment()` (ou, no pool local, chamando
-o próximo estágio direto — ver `_run_flow_locally()`). `pipeline_factory`/
+dispatch entre etapas via `run_deployment()` em prod; fora de prod (pool
+local ou `basedosdados-dev`), chamam o próximo estágio direto, no mesmo
+pod — ver `_dispatch_inline()`/`_run_flow_locally()`. `pipeline_factory`/
 `CheckThenExtractLoadPipeline`: interface recomendada pra um `flows.py` de
 dataset na variante padrão (check_update e extract_and_load separados).
 """
@@ -179,27 +180,57 @@ def _dev_prefix() -> str:
     return "dev-" if "env:dev" in runtime.flow_run.tags else ""
 
 
-def _is_local() -> bool:
-    """`True` quando o flow run atual está no pool local do `scripts/dev_local.sh`.
+def _dispatch_inline() -> bool:
+    """`True` fora do pool de prod — pool local (`scripts/dev_local.sh`) ou
+    o pool compartilhado `basedosdados-dev`.
 
-    Lê a tag `env:local` (já disponível no contexto do flow run, sem
-    chamada de API), que `deploy_flow()` (`deploy_flows.py`) adiciona só
-    quando o deploy é feito com `--local` — mesmo padrão de `_dev_prefix()`.
+    Lê a tag `env:dev` (já disponível no contexto do flow run, sem chamada
+    de API) — `deploy_flow()` (`deploy_flows.py`) adiciona essa tag pra
+    qualquer pool cujo nome contenha `"dev"`, o que cobre tanto
+    `basedosdados-dev` quanto `local-dev` (`LOCAL_POOL_NAME`).
+
+    Usado por `check_update_and_dispatch`/`dispatch_build_and_promote` pra
+    decidir se chamam o próximo estágio direto (`_run_flow_locally()`) em
+    vez de `run_deployment()`. Motivo, em cada pool:
+
+    - `local-dev`: `run_deployment()` chamado de dentro de um flow já em
+      execução quebra com `422 Unprocessable Entity` contra o servidor
+      Prefect local — não ocorre contra o servidor real.
+    - `basedosdados-dev`: `run_deployment()` despacharia pro deployment
+      com aquele nome **que estiver registrado no momento** — não
+      necessariamente a branch/PR de quem disparou a cadeia. Dois
+      engenheiros testando datasets diferentes que dispatcham pro mesmo
+      nome de deployment (ex. o `build_and_promote` genérico, que não leva
+      prefixo `dev-` — ver `deployment_name()`) acabam um rodando o código
+      do outro, ou um redeploy sobrescrevendo o deployment que o outro
+      estava usando pra testar. Chamando a função direto, cada flow run usa
+      só o código já clonado no próprio pod (a branch que o disparou),
+      nunca o que estiver registrado em outro deployment.
 
     Returns:
-        `True` se a tag `env:local` está presente nas tags do flow run.
+        `True` se a tag `env:dev` está presente nas tags do flow run.
     """
-    return "env:local" in runtime.flow_run.tags
+    return "env:dev" in runtime.flow_run.tags
 
 
 def _run_flow_locally(deployment_full_name: str, parameters: dict) -> Any:
     """Roda o próximo estágio chamando a função do flow direto (`.fn`),
-    sem passar por `run_deployment()`.
+    sem passar por `run_deployment()` — ver `_dispatch_inline()` pro motivo
+    em cada pool de dev. `validate_parameters()` aplica a mesma coerção de
+    tipos que `run_deployment()` faria.
 
-    `run_deployment()` chamado de dentro de um flow já em execução quebra
-    com `422 Unprocessable Entity` contra o servidor Prefect local
-    (`scripts/dev_local.sh`) — não ocorre em produção. `validate_parameters()`
-    aplica a mesma coerção de tipos que `run_deployment()` faria.
+    O código importado é sempre o do checkout local deste pod (o
+    `entrypoint` registrado é só uma string `arquivo:função` relativa à
+    raiz do repo) — nunca o da branch de origem do deployment cujo nome foi
+    usado pra achar esse entrypoint. Por isso resolve a colisão entre
+    branches/PRs: não importa QUEM registrou `deployment_full_name` por
+    último, o código executado é sempre o desta run.
+
+    Limitação: `deployment_full_name` precisa **existir** (mesmo que
+    aponte pra código de outra branch) — se o próximo estágio nunca foi
+    deployado nesse pool (ex. só o dataset de quem chamou foi deployado
+    nesta PR, não o `build_and_promote` genérico), `read_deployment_by_name`
+    levanta `ObjectNotFound`.
 
     Args:
         deployment_full_name: `"<flow name>/<deployment name>"`, mesmo
@@ -244,14 +275,16 @@ def deployment_name(
 
     Args:
         dataset_id: ID do dataset (ou `prefect_dataset_id`).
-        etapa: etapa do deployment. `build_and_promote` é genérico — um
-            deployment só, nome fixo, **sempre no pool de prod**, mesmo
-            quando quem despacha rodou em dev (só a service account do
-            pool prod tem permissão de escrita real pra promover dado) —
-            por isso não leva o prefixo `dev-`, ao contrário das outras
-            etapas. Exceção: no pool local, `deploy_flows.py` prefixa
-            `dev-` em **tudo** (inclusive `build_and_promote`, que lá não
-            existe separado por ambiente) — `_is_local()` cobre esse caso.
+        etapa: etapa do deployment. `build_and_promote`, quando o
+            dispatch roda de verdade via `run_deployment()` (prod), é
+            genérico — um deployment só, nome fixo, sem prefixo `dev-`,
+            porque só a service account do pool prod tem permissão de
+            escrita real pra promover dado. Fora de prod (`_dispatch_inline()`
+            — pool local ou `basedosdados-dev`), o dispatch nunca passa por
+            `run_deployment()` de qualquer forma (chama a função direto),
+            mas o prefixo `dev-` ainda é usado aqui pra resolver o
+            `deployment_id` certo na busca de entrypoint em
+            `_run_flow_locally()`.
         deployment: sobrescreve a segunda metade (depois da barra), quando
             a variável do flow não se chama literalmente `<etapa>`.
 
@@ -259,7 +292,7 @@ def deployment_name(
         O identificador `"<flow name>/<deployment name>"`.
     """
     if etapa == Etapa.BUILD_AND_PROMOTE:
-        prefix = "dev-" if _is_local() else ""
+        prefix = "dev-" if _dispatch_inline() else ""
         return f"build_and_promote/{prefix}build_and_promote"
     prefix = _dev_prefix()
     return (
@@ -285,8 +318,9 @@ def check_update_and_dispatch(
     `reference_date` contra o alvo de comparação no backend; se houver,
     comita o Update (`commit_source_update_task`) e dispara o deployment
     de `next_etapa` via `run_deployment()` (`timeout=0`, `as_subflow=True`)
-    — ou, no pool local (`_is_local()`), chama a função do próximo estágio
-    direto, sem passar por `run_deployment()` (ver `_run_flow_locally()`).
+    — ou, fora de prod (`_dispatch_inline()`), chama a função do próximo
+    estágio direto, sem passar por `run_deployment()` (ver
+    `_run_flow_locally()`).
 
     Args:
         prefect_dataset_id: convenção de nome usada por `deployment_name()`
@@ -336,7 +370,7 @@ def check_update_and_dispatch(
         **(extra_download_params or {}),
     }
     name = deployment_name(prefect_dataset_id, next_etapa, next_deployment)
-    if _is_local():
+    if _dispatch_inline():
         _run_flow_locally(name, {"download_params": download_params})
     else:
         run_deployment(
@@ -355,7 +389,8 @@ def dispatch_build_and_promote(
     env: str = "prod",
 ) -> None:
     """Dispara o `build_and_promote` genérico via `run_deployment()` (ou,
-    no pool local, chamando a função direto — ver `_run_flow_locally()`).
+    fora de prod, chamando a função direto — ver `_dispatch_inline()`/
+    `_run_flow_locally()`).
 
     `promote_to_prod` não vem de `result`: é derivado de `_dev_prefix()` —
     quem despachou (o `extract_and_load` chamando esta função) só promove
@@ -383,7 +418,7 @@ def dispatch_build_and_promote(
         "dump_mode": result.dump_mode,
     }
     name = deployment_name(dataset_id, Etapa.BUILD_AND_PROMOTE)
-    if _is_local():
+    if _dispatch_inline():
         _run_flow_locally(name, parameters)
     else:
         run_deployment(
