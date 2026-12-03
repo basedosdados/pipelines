@@ -1,0 +1,13 @@
+name,bigquery_type,description,temporal_coverage,covered_by_dictionary,directory_column,measurement_unit,has_sensitive_data,observations,original_name
+ano,INT64,Ano de aplicação do Saeb,,no,br_bd_diretorios_data_tempo.ano:ano,year,no,Partição,id_saeb
+sigla_uf,STRING,Sigla da unidade da federação da escola,,no,br_bd_diretorios_brasil.uf:sigla,,no,Partição,2019=id_uf | 2023=co_uf
+id_municipio,STRING,ID do município (IBGE 7 dígitos) da escola,,no,br_bd_diretorios_brasil.municipio:id_municipio,,no,Na rede municipal coincide com o ente avaliado; na rede estadual o ente é a UF,2019=id_municipio | 2023=co_municipio
+rede,STRING,Rede de ensino da escola (estadual ou municipal),,no,,,no,"Convertida do código de dependência administrativa (2 = estadual, 3 = municipal). Define o ente: rede estadual -> UF; rede municipal -> município",id_dependencia_adm
+id_aluno,STRING,"Código do aluno no Saeb, mascarado pelo Inep",,no,,,no,Máscara própria desta base; não liga a br_inep_saeb,id_aluno
+serie,STRING,Ano ou série escolar do estudante,,yes,,,no,,id_serie
+proficiencia_matematica,FLOAT64,Proficiência em matemática na escala única do Saeb (média 250 e desvio padrão 50 no Saeb 1997),,no,,score_point,no,,proficiencia_mt_saeb
+proficiencia_lingua_portuguesa,FLOAT64,Proficiência em língua portuguesa na escala única do Saeb (média 250 e desvio padrão 50 no Saeb 1997),,no,,score_point,no,,proficiencia_lp_saeb
+peso_aluno,FLOAT64,Peso amostral do estudante,,no,,,no,"Peso adimensional, sem unidade de medida. Idêntico a peso_aluno_mt e peso_aluno_lp da fonte (verificado em todas as linhas), que não são carregados",peso_aluno
+ppi,STRING,"Indica se o estudante é preto, pardo ou indígena",,yes,,,no,Nulo quando sem informação de raça/cor ('.' na fonte),ppi
+ppi_imputado,STRING,Indica se a raça/cor do estudante foi imputada pelo Inep,,yes,,,no,,ppi_imput
+grupo_nivel_socioeconomico,STRING,Grupo de nível socioeconômico do estudante dentro do ente,,yes,,,no,"Grupos definidos por quartis, tercis ou mediana dentro de cada ente, conforme o número de estudantes avaliados. Nulo quando sem informação",nse_grupo
