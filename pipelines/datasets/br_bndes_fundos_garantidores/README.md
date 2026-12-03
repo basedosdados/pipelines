@@ -103,43 +103,11 @@ em dev impede a publicação em produção.
 Não há teste de unicidade: a fonte não publica identificador da operação, e as linhas
 idênticas são operações mantidas como publicadas (ver "Particularidades da fonte").
 
-## Como o flow funciona
-
-Só os fundos ativos têm flow: Tradicional, PEAC 2022 e FG Sebrae. Cada um segue o
-pipeline em estágios (`pipelines/utils/stage_dispatch.py`):
-
-1. **`check_update`**: `buscar_item_central` lê a posição na Central, e o pipeline
-   compara o primeiro dia do mês da posição com o fim da cobertura da tabela. Se a
-   fonte não estiver à frente, termina com `Não há novas atualizações na fonte
-   original`.
-2. **`extract_and_load`**: baixa o CSV, aplica `limpar` e substitui a staging em
-   `basedosdados-dev` (`dump_mode="overwrite"`).
-3. **`build_and_promote`**: roda e testa o dbt e, em produção, atualiza a tabela e a
-   cobertura.
-
-Com posição em 31/10/2026, a fonte vale 2026-10-01 e a cobertura vai até 2026-10-30:
-sem novidade. A posição de novembro passa a valer 2026-11-01.
-
-**Execução verde não quer dizer que ingeriu.** Para saber se entrou dado, procure no
-log o disparo do `extract_and_load` ou veja se a cobertura andou.
-
 ## Agendamento
 
 Toda segunda-feira, no horário de Brasília: Tradicional às 2h40, PEAC 2022 às 2h45 e
 FG Sebrae às 2h55 (`constants.CHECK_UPDATE_CRON`). Como a publicação não tem dia fixo,
 a nova posição entra em até uma semana.
-
-## Parâmetros
-
-O `check_update` não recebe parâmetros. O `extract_and_load` recebe os que o
-`check_update` repassa:
-
-| parâmetro | conteúdo |
-|---|---|
-| `reference_date` | primeiro dia do mês da posição |
-| `posicao` | data da posição |
-
-O download não depende deles: sempre baixa o arquivo atual.
 
 ## Rodar manualmente e reprocessar
 
