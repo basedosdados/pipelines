@@ -64,15 +64,10 @@ def transfer_files_to_prod_flow(
         env: backend de destino.
         bq_project: projeto BigQuery onde a tabela vive.
         prefect_mode: resolve o projeto de billing.
-        flags: argumentos extras pro `dbt run` de prod (ex.
-            `"--full-refresh"`) — ver `pipelines.utils.tasks.run_dbt` pro
-            porquê de só valer quando `dbt_command` inclui `"run"`, nunca
-            em `"test"`. Não confundir com `is_full_promotion`/
-            `folders=None` abaixo, que é sobre copiar a tabela inteira do
-            staging, não sobre a estratégia de materialização do dbt.
-            Mantido em sincronia com o mesmo valor passado ao `dbt run` de
-            dev em `build_and_promote`, pra não promover prod com uma
-            estratégia diferente da que acabou de rodar em dev.
+        flags: argumentos extras pro `dbt run` (ex. `"--full-refresh"`) —
+            só vale quando `dbt_command` inclui `"run"`, nunca `"test"`
+            (ver `run_dbt`). Não é sobre `folders`/`is_full_promotion`
+            abaixo (cópia de staging, não estratégia de dbt).
     """
     rename_flow_run_dataset_table(
         prefix="Materialização Prod: ",

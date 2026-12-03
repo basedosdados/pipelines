@@ -104,24 +104,10 @@ def build_and_promote(
             automático nunca passa `update_metadata=True`, só invocação
             manual chega nessa combinação), o registro tenta ler de prod,
             onde a materialização em dev não existe.
-        flags: argumentos extras pro `dbt run` de dev (ex.
-            `"--full-refresh"`, pra reconstruir um modelo incremental do
-            zero — necessário depois de uma mudança de schema/lógica que
-            o `merge` incremental não reflete sozinho, ex. troca de chave
-            única, coluna nova que precisa de backfill). Aberto (não só
-            `full_refresh: bool`) pra cobrir qualquer flag de `dbt run`
-            numa invocação manual, não só esse caso — ver
-            `pipelines.utils.tasks.run_dbt` pro porquê de só valer pro
-            `run`, nunca pro `test` (`dbt test` não aceita a maioria das
-            flags de `run`, incluindo `--full-refresh`). Repassado também
-            pra `transfer_files_to_prod_flow`, pra prod rodar com a mesma
-            estratégia que acabou de rodar em dev — promover sem isso
-            deixaria prod com o modelo incremental antigo, mesmo com dev
-            já reconstruído do zero. `table-approve`
-            (`.github/workflows/scripts/prefect_run_dbt.py`) sempre passa
-            `"--full-refresh"` aqui — o dev→prod dele já copia a tabela
-            inteira (`partition_folders=None`), então faz sentido o dbt
-            também reconstruir do zero, não só a cópia de arquivo.
+        flags: argumentos extras pro `dbt run` (ex. `"--full-refresh"`) —
+            só vale pro `run`, nunca pro `test` (ver `run_dbt`). Repassado
+            também pra `transfer_files_to_prod_flow`, pra prod seguir a
+            mesma estratégia de dev.
     """
     rename_flow_run_dataset_table(
         prefix="Build and Promote: ",
