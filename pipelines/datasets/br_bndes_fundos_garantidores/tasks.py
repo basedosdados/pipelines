@@ -4,19 +4,35 @@ import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
+from prefect import task
+
+from pipelines.datasets.br_bndes_fundos_garantidores import utils
 from pipelines.datasets.br_bndes_fundos_garantidores.constants import (
     constants,
-)
-from pipelines.datasets.br_bndes_fundos_garantidores.utils import (
-    baixar_csv,
-    buscar_item_central,
-    limpar,
 )
 from pipelines.utils.stage_dispatch import (
     ExtractAndLoad,
     SourceInspection,
     pipeline_factory,
 )
+
+
+@task(retries=3, retry_delay_seconds=60)
+def buscar_item_central(nome: str) -> dict:
+    """lê o item `nome` na central de downloads."""
+    return utils.buscar_item_central(nome)
+
+
+@task(retries=3, retry_delay_seconds=60)
+def baixar_csv(url: str, destino: Path) -> Path:
+    """baixa o csv de `url` em `destino`."""
+    return utils.baixar_csv(url, destino)
+
+
+@task
+def limpar(csv_path: Path, pasta_saida: Path, table_id: str) -> Path:
+    """limpa o csv e grava o parquet particionado."""
+    return utils.limpar(csv_path, pasta_saida, table_id)
 
 
 def make_get_latest_update(table_id: str) -> Callable[[], SourceInspection]:
