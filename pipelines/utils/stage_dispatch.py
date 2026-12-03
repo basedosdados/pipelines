@@ -139,7 +139,7 @@ def deploy_tags(
 
     Returns:
         Lista com `"staged-pipeline"` (todo flow que passa por essa
-        cápsula, pra achar todos os migrados de uma vez — issue #1867), a
+        cápsula, pra achar todos os migrados de uma vez), a
         tag da etapa, `<dataset_id>`, e `<dataset_id>__<table_id>` quando
         `table_id` é passado — todas sem prefixo, mesmo padrão da tag de
         etapa.
@@ -194,7 +194,8 @@ def _dispatch_inline() -> bool:
     `run_deployment()` — que em `local-dev` quebra com `422` contra o
     servidor Prefect local, e em `basedosdados-dev` dispatcharia pro
     deployment que **estiver registrado no momento**, não necessariamente
-    a branch de quem chamou (risco de colisão entre PRs, ver #2339).
+    a branch de quem chamou (risco de colisão entre PRs testando datasets
+    diferentes ao mesmo tempo).
 
     Returns:
         `True` se a tag `env:dev` está presente nas tags do flow run.
