@@ -5,6 +5,7 @@ fontes por edição e chama `build_table`. Os dados brutos ficam em `code/input/
 e o parquet em `code/output/`, ambos fora do git (`.gitignore`).
 """
 
+import hashlib
 import shutil
 import ssl
 import zipfile
@@ -37,9 +38,17 @@ HEADERS = {"User-Agent": "Mozilla/5.0"}
 # verificação TLS falha. Em vez de desligar a verificação, buscamos o
 # intermediário no endereço indicado pelo próprio certificado (campo AIA) e o
 # somamos às raízes do certifi. A cadeia continua validada até a raiz
-# GlobalSign R46; se o Inep trocar de emissor, troque esta URL.
+# GlobalSign R46.
+#
+# O AIA é servido por HTTP, então o arquivo baixado só entra no bundle se o
+# SHA-256 bater com o fixado abaixo (conferido com `openssl verify` contra a
+# raiz GlobalSign R46 do certifi; vale até 19/11/2030). Se o Inep trocar de
+# emissor, troque a URL e o SHA-256 juntos.
 INEP_INTERMEDIATE_URL = (
     "http://secure.globalsign.com/cacert/rnpicpedugr46ovtlsca2025.crt"
+)
+INEP_INTERMEDIATE_SHA256 = (
+    "e10747d4da7bab09cba9952f019d3534cb9fba070bf13d8791b1699cd2ff59dd"
 )
 
 
@@ -81,7 +90,15 @@ def inep_ca_bundle() -> Path:
     bundle = INPUT / "inep_ca_bundle.pem"
     if not bundle.exists():
         INPUT.mkdir(parents=True, exist_ok=True)
-        der = _session().get(INEP_INTERMEDIATE_URL, timeout=60).content
+        r = _session().get(INEP_INTERMEDIATE_URL, timeout=60)
+        r.raise_for_status()
+        der = r.content
+        digest = hashlib.sha256(der).hexdigest()
+        if digest != INEP_INTERMEDIATE_SHA256:
+            raise ValueError(
+                f"{INEP_INTERMEDIATE_URL}: SHA-256 {digest} difere do fixado "
+                f"({INEP_INTERMEDIATE_SHA256}); o certificado não foi usado"
+            )
         bundle.write_text(
             Path(certifi.where()).read_text()
             + "\n"
@@ -119,12 +136,20 @@ def _xlsx(fonte: Fonte) -> Path:
         return arquivo
     destino = INPUT / fonte.membro
     if not destino.exists():
-        with (
-            zipfile.ZipFile(arquivo) as z,
-            z.open(fonte.membro) as src,
-            open(destino, "wb") as dst,
-        ):
-            shutil.copyfileobj(src, dst)
+        # Extrai para `.part` e só renomeia no fim, para uma extração
+        # interrompida não deixar um .xlsx incompleto no cache.
+        parcial = destino.with_suffix(destino.suffix + ".part")
+        try:
+            with (
+                zipfile.ZipFile(arquivo) as z,
+                z.open(fonte.membro) as src,
+                open(parcial, "wb") as dst,
+            ):
+                shutil.copyfileobj(src, dst)
+        except BaseException:
+            parcial.unlink(missing_ok=True)
+            raise
+        parcial.rename(destino)
     return destino
 
 
@@ -270,10 +295,23 @@ def upload(table_id: str) -> int:
 
     gcs.Client.bucket = bucket
 
-    bd.Storage(dataset_id=DATASET_ID, table_id=table_id).delete_table(
-        mode="staging", not_found_ok=True
-    )
-    bd.Table(dataset_id=DATASET_ID, table_id=table_id).create(
+    # O projeto e o bucket da staging vêm do ~/.basedosdados/config.toml, não
+    # de BILLING_PROJECT. Confere antes de apagar ou subir qualquer coisa.
+    storage = bd.Storage(dataset_id=DATASET_ID, table_id=table_id)
+    tabela = bd.Table(dataset_id=DATASET_ID, table_id=table_id)
+    staging = tabela.table_full_name["staging"]
+    if (
+        not staging.startswith(f"{BILLING_PROJECT}.")
+        or storage.bucket_name != BILLING_PROJECT
+        or tabela.bucket_name != BILLING_PROJECT
+    ):
+        raise RuntimeError(
+            f"a staging configurada é {staging} (bucket {storage.bucket_name}), "
+            f"não {BILLING_PROJECT}; ajuste o ~/.basedosdados/config.toml"
+        )
+
+    storage.delete_table(mode="staging", not_found_ok=True)
+    tabela.create(
         path=str(OUTPUT / table_id),
         source_format="parquet",
         if_table_exists="replace",
@@ -282,10 +320,10 @@ def upload(table_id: str) -> int:
     )
     n = int(
         bd.read_sql(
-            f"select count(*) n from `{BILLING_PROJECT}.{DATASET_ID}_staging.{table_id}`",
+            f"select count(*) n from `{staging}`",
             billing_project_id=BILLING_PROJECT,
             from_file=True,
         )["n"].iloc[0]
     )
-    print(f"{table_id}: {n} linhas na staging de dev")
+    print(f"{table_id}: {n} linhas em {staging}")
     return n

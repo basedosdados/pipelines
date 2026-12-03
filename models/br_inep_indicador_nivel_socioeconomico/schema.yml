@@ -32,6 +32,7 @@ models:
       - name: cobertura_temporal
         description: >-
           Cobertura temporal
+        tests: [not_null]
       - name: valor
         description: >-
           Valor
@@ -59,12 +60,15 @@ models:
       - name: area
         description: >-
           Área da escola em relação ao município (capital ou interior)
+        tests: [not_null]
       - name: rede
         description: >-
           Rede escolar (dependência administrativa)
+        tests: [not_null]
       - name: tipo_localizacao
         description: >-
           Tipo de localização (urbana ou rural)
+        tests: [not_null]
       - name: quantidade_alunos_inse
         description: >-
           Quantidade de alunos com Inse calculado utilizada no cálculo das médias
@@ -202,10 +206,11 @@ models:
       Indicador de Nível Socioeconômico (Inse) por município, calculado pelo Inep
       a partir do questionário do estudante do Saeb. Cada linha é um estrato do
       município definido por rede e localização, em que o código 0 indica o total.
-      O Inep só calcula o Inse para estratos com pelo menos 10 alunos e 50% de
-      participação; estratos sem alunos têm inse nulo (o Inep os preenche com
-      média 0). A planilha de 2023 do Inep repete linhas idênticas, que foram
-      descartadas.
+      Estratos sem alunos têm inse nulo (o Inep os preenche com média 0). Em 2023,
+      o inse também é nulo em todos os estratos da rede privada (rede 4), porque a
+      planilha do Inep traz a quantidade de alunos e os percentuais, mas deixa a
+      média em branco. A planilha de 2023 do Inep repete linhas idênticas, que
+      foram descartadas.
     tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [ano, id_municipio, rede, tipo_localizacao]
@@ -238,9 +243,11 @@ models:
       - name: rede
         description: >-
           Rede escolar (dependência administrativa)
+        tests: [not_null]
       - name: tipo_localizacao
         description: >-
           Tipo de localização (urbana ou rural)
+        tests: [not_null]
       - name: quantidade_alunos_inse
         description: >-
           Quantidade de alunos com Inse calculado utilizada no cálculo das médias
@@ -317,12 +324,15 @@ models:
       - name: area
         description: >-
           Área da escola em relação ao município (capital ou interior)
+        tests: [not_null]
       - name: rede
         description: >-
           Rede escolar (dependência administrativa)
+        tests: [not_null]
       - name: tipo_localizacao
         description: >-
           Tipo de localização (urbana ou rural)
+        tests: [not_null]
       - name: quantidade_alunos_inse
         description: >-
           Quantidade de alunos com Inse calculado utilizada no cálculo das médias

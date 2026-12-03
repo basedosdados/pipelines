@@ -54,6 +54,20 @@ def cobertura(anos: list[int]) -> str:
 
 
 def codigos(table_id: str) -> list[dict]:
+    """Linhas do dicionário para as colunas de `ROTULOS` presentes na tabela.
+
+    A cobertura de cada código é a dos anos em que ele aparece no parquet da
+    tabela, não a da tabela inteira.
+
+    Args:
+        table_id: Tabela cujo parquet em `OUTPUT` é lido.
+
+    Returns:
+        Uma linha (`COLUNAS`) por coluna e código observado.
+
+    Raises:
+        ValueError: Se algum código observado não tem rótulo em `ROTULOS`.
+    """
     df = pd.read_parquet(OUTPUT / table_id)
     df["ano"] = df["ano"].astype(int)
     linhas = []
@@ -80,6 +94,19 @@ def codigos(table_id: str) -> list[dict]:
 
 
 def classificacao() -> list[dict]:
+    """Linhas do dicionário para `escola.classificacao`.
+
+    Ao contrário de `codigos`, emite todos os textos de `CLASSIFICACAO` de cada
+    edição, mesmo os que não aparecem nos dados; a cobertura é o próprio ano da
+    edição. Os dados servem só para validar.
+
+    Returns:
+        Uma linha (`COLUNAS`) por edição e classificação.
+
+    Raises:
+        ValueError: Se alguma classificação do parquet de `escola` não tem
+            texto em `CLASSIFICACAO` para o seu ano.
+    """
     df = pd.read_parquet(OUTPUT / "escola", columns=["ano", "classificacao"])
     df["ano"] = df["ano"].astype(int)
     for ano in df["ano"].unique().tolist():
@@ -103,6 +130,13 @@ def classificacao() -> list[dict]:
 
 
 def main() -> None:
+    """Monta o dicionário, grava `output/dicionario/data.parquet` e, com
+    `--upload` na linha de comando, sobe para a staging de dev.
+
+    Raises:
+        ValueError: Se duas linhas têm a mesma tabela, coluna, chave e
+            cobertura.
+    """
     linhas = [linha for t in TABELAS for linha in codigos(t)] + classificacao()
     df = pd.DataFrame(linhas, columns=COLUNAS).sort_values(COLUNAS[:4])
 

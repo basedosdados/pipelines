@@ -3,11 +3,6 @@
         schema="br_inep_indicador_nivel_socioeconomico",
         alias="municipio",
         materialized="table",
-        partition_by={
-            "field": "ano",
-            "data_type": "int64",
-            "range": {"start": 2019, "end": 2028, "interval": 1},
-        },
     )
 }}
 
