@@ -10,25 +10,28 @@ models:
       históricos do Budget Paper No. 1 e do Apêndice B do Final Budget Outcome.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - release_id
-            - financial_year
-            - sector
-            - measure
+          arguments:
+            combination_of_columns:
+              - release_id
+              - financial_year
+              - sector
+              - measure
       # value_percent_real_growth is ignored below because real growth is
       # published only for payments, and only from the year that series begins:
       # 4.1 per cent of rows carry it. Measured, not assumed, and the share falls
       # as older releases are added.
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [value_percent_real_growth]
+          arguments:
+            at_least: 0.05
+            ignore_values: [value_percent_real_growth]
       - custom_dictionary_coverage:
-          dictionary_model: ref('au_treasury_budget__dicionario')
-          columns_covered_by_dictionary:
-            - release_type
-            - sector
-            - measure
-            - estimate_type
+          arguments:
+            dictionary_model: ref('au_treasury_budget__dicionario')
+            columns_covered_by_dictionary:
+              - release_type
+              - sector
+              - measure
+              - estimate_type
     columns:
       - name: year
         description: >-
@@ -81,15 +84,18 @@ models:
       e a divulgação que a linha informa costumam diferir. Taxas nominais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - source_release_id
-            - series_release_id
-            - payment_program
+          arguments:
+            combination_of_columns:
+              - source_release_id
+              - series_release_id
+              - payment_program
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('au_treasury_budget__dicionario')
-          columns_covered_by_dictionary: [payment_program, growth_basis]
+          arguments:
+            dictionary_model: ref('au_treasury_budget__dicionario')
+            columns_covered_by_dictionary: [payment_program, growth_basis]
     columns:
       - name: year
         description: >-
@@ -130,20 +136,23 @@ models:
       legíveis por máquina e não estão presentes.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [financial_year, scenario, measure]
+          arguments:
+            combination_of_columns: [financial_year, scenario, measure]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
+          arguments:
+            at_least: 0.05
+            ignore_values:
             # Expectativa de vida (3.0 por cento das linhas) e taxa de
             # fecundidade (1.5 por cento) são medidas únicas dentro de uma tabela
             # de 47 medidas. Proporções medidas, não supostas.
-            - value_years
-            - value_births_per_woman
+              - value_years
+              - value_births_per_woman
       # `measure` is deliberately not listed: its 47 values are the report's own
       # indicator and program names, which the dictionary does not define.
       - custom_dictionary_coverage:
-          dictionary_model: ref('au_treasury_budget__dicionario')
-          columns_covered_by_dictionary: [scenario, measure_category]
+          arguments:
+            dictionary_model: ref('au_treasury_budget__dicionario')
+            columns_covered_by_dictionary: [scenario, measure_category]
     columns:
       - name: year
         description: >-
@@ -192,12 +201,14 @@ models:
       fiscal não é o saldo de caixa com outro nome.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       # cobertura_temporal is filled only when an entry's coverage differs from
       # the table's. No entry differs, so the column is entirely null.
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: Slug da tabela de au_treasury_budget que a entrada descreve

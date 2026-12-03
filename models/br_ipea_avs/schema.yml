@@ -10,34 +10,39 @@ models:
       região metropolitana
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_municipio
-            - raca_cor
-            - sexo
-            - localizacao
-            - udh
-            - ano
+          arguments:
+            combination_of_columns:
+              - id_municipio
+              - raca_cor
+              - sexo
+              - localizacao
+              - udh
+              - ano
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: raca_cor
         description: Raça/Cor
       - name: sexo
@@ -48,26 +53,30 @@ models:
         description: Índice de Vulnerabilidade Social
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: ivs_infraestrutura_urbana
         description: Índice de Vulnerabilidade Social - Dimensão Infraestrutura Urbana
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: ivs_capital_humano
         description: Índice de Vulnerabilidade Social - Dimensão Capital Humano
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: ivs_renda_trabalho
         description: Índice de Vulnerabilidade Social - Dimensão Renda e Trabalho
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: udh
         description: ID do Nome da Unidade de Habitação
       - name: nome_udh
@@ -76,39 +85,45 @@ models:
         description: Índice de Desenvolvimento Humano Municipal
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: idhm_l
         description: Índice de Desenvolvimento Humano Municipal - Dimensão Longevidade
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: idhm_e
         description: Índice de Desenvolvimento Humano Municipal - Dimensão Educação
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: idhm_r
         description: Índice de Desenvolvimento Humano Municipal - Dimensão Renda
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: idhm_subescolaridade
         description: Índice de Desenvolvimento Humano Municipal - Dimensão Sub Escolaridade
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: idhm_subfrequencia
         description: Índice de Desenvolvimento Humano Municipal - Dimensão Frequência
           Escolar
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+              arguments:
+                min_value: 0
+                max_value: 1
       - name: prosperidade_social
         description: Prosperidade Social
       - name: proporcao_vulnerabilidade_socioeconomica

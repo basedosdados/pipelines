@@ -21,16 +21,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: Código ISO 3166-1 alfa-3 do país.
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
-              ignore_values: [XKX]
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
+                ignore_values: [XKX]
       - name: match_confidence
         description: >
           Confiança da correspondência com o Party Facts (coberta pelo
@@ -52,17 +54,19 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >
           Código ISO 3166-1 alfa-3 do país, derivado do nome do país.
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
-              ignore_values: [XKX]
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
+                ignore_values: [XKX]
   - name: world_dasanaike_sage__netherlands_preference_votes
     description: >
       Votos preferenciais em nível de candidato por seção eleitoral
@@ -71,23 +75,26 @@ models:
       lista partidária naquela seção.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - year
-            - gemeente_code
-            - stembureau_id
-            - party_id
-            - candidate_id
-          proportion_allowed_failures: 0.01
+          arguments:
+            combination_of_columns:
+              - year
+              - gemeente_code
+              - stembureau_id
+              - party_id
+              - candidate_id
+            proportion_allowed_failures: 0.01
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Ano da eleição.
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
   - name: world_dasanaike_sage__germany_erststimme
     description: >
       Resultados de candidatos em nível de distrito (Wahlkreis) para o primeiro
@@ -95,18 +102,21 @@ models:
       2021.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, wahlkreis_nr, party, candidate]
+          arguments:
+            combination_of_columns: [year, wahlkreis_nr, party, candidate]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [constituency_votes]
+          arguments:
+            at_least: 0.05
+            ignore_values: [constituency_votes]
     columns:
       - name: year
         description: Ano da eleição.
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
   - name: world_dasanaike_sage__dicionario
     description: >-
       Dicionário de valores codificados do conjunto SAGE. Cobre as colunas

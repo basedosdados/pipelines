@@ -36,10 +36,11 @@ models:
     # as colunas, e a tabela tem 26 GB.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [id_licitacao_bd, id_licitacao, modalidade_licitacao]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [id_licitacao_bd, id_licitacao, modalidade_licitacao]
     columns:
       - name: ano
         description: Ano do exercício orçamentário ao qual a despesa pertence
@@ -127,9 +128,11 @@ models:
       vínculo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [sigla_uf, id_licitacao_bd]
+          arguments:
+            combination_of_columns: [sigla_uf, id_licitacao_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano de abertura do processo de contratação
@@ -208,9 +211,11 @@ models:
       uma vez no mesmo processo, com fornecedor, lote ou preço diferentes.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [sigla_uf, id_item_bd]
+          arguments:
+            combination_of_columns: [sigla_uf, id_item_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano de referência do item licitado
@@ -293,9 +298,11 @@ models:
       ordem bancária, incluindo lançamentos devolvidos e cancelados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [sigla_uf, id_pagamento_bd]
+          arguments:
+            combination_of_columns: [sigla_uf, id_pagamento_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano do exercício em que o pagamento foi lançado
@@ -364,9 +371,11 @@ models:
       movimentos e inclui anulações de liquidação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [sigla_uf, id_liquidacao_bd]
+          arguments:
+            combination_of_columns: [sigla_uf, id_liquidacao_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano do exercício em que a liquidação foi lançada
@@ -423,16 +432,18 @@ models:
     # por junção, não um vínculo legítimo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - sigla_uf
-            - id_licitacao_bd
-            - id_licitacao_origem
-            - id_empenho
-            - numero_empenho
-            - instrumento_orcamentario
-            - dotacao_orcamentaria
+          arguments:
+            combination_of_columns:
+              - sigla_uf
+              - id_licitacao_bd
+              - id_licitacao_origem
+              - id_empenho
+              - numero_empenho
+              - instrumento_orcamentario
+              - dotacao_orcamentaria
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: sigla_uf
         description: Sigla da unidade da federação do governo estadual
@@ -468,14 +479,16 @@ models:
       subfunção, que seguem a classificação funcional federal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - sigla_uf
-            - id_tabela
-            - nome_coluna
-            - chave
-            - valor
+          arguments:
+            combination_of_columns:
+              - sigla_uf
+              - id_tabela
+              - nome_coluna
+              - chave
+              - valor
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: Nome da tabela à qual a coluna codificada pertence
@@ -506,15 +519,17 @@ models:
     # multiplicação grosseira por junção.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - sigla_uf
-            - ano
-            - mes
-            - dotacao_orcamentaria
-            - id_unidade_gestora
-          proportion_allowed_failures: 0.06
+          arguments:
+            combination_of_columns:
+              - sigla_uf
+              - ano
+              - mes
+              - dotacao_orcamentaria
+              - id_unidade_gestora
+            proportion_allowed_failures: 0.06
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano do exercício orçamentário
@@ -592,17 +607,19 @@ models:
     # está entre as colunas exportadas. Nenhuma linha é idêntica em todas as colunas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - sigla_uf
-            - ano
-            - orgao
-            - id_unidade_gestora
-            - fonte_recurso
-            - documento_credor
-            - natureza_despesa
-          proportion_allowed_failures: 0.01
+          arguments:
+            combination_of_columns:
+              - sigla_uf
+              - ano
+              - orgao
+              - id_unidade_gestora
+              - fonte_recurso
+              - documento_credor
+              - natureza_despesa
+            proportion_allowed_failures: 0.01
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano do exercício orçamentário
@@ -669,30 +686,32 @@ models:
       unicidade.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - ano
-            - id_unidade_gestora
-            - unidade_orcamentaria
-            - orgao
-            - funcao
-            - subfuncao
-            - programa
-            - acao
-            - gestao
-            - modalidade_aplicacao
-            - categoria_economica
-            - grupo_despesa
-            - fonte_recurso
-            - elemento_despesa
-            - subelemento_despesa
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_unidade_gestora
+              - unidade_orcamentaria
+              - orgao
+              - funcao
+              - subfuncao
+              - programa
+              - acao
+              - gestao
+              - modalidade_aplicacao
+              - categoria_economica
+              - grupo_despesa
+              - fonte_recurso
+              - elemento_despesa
+              - subelemento_despesa
           # This test measures the LARGEST duplicate-key group over the row count, not the
           # repeated-row share. The 55 dups are all pairs, so the largest group is 2 of
           # 176,525 rows (~0.0000113); 0.0001 sits ~9x above that -- loose enough for the
           # known pairs, tight enough that any real duplication regression (a group past
           # ~17 rows) would fail.
-          proportion_allowed_failures: 0.0001
+            proportion_allowed_failures: 0.0001
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano do exercício da posição orçamentária
@@ -798,10 +817,12 @@ models:
     # todas as colunas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [sigla_uf, ano, numero_empenho, id_credor]
-          proportion_allowed_failures: 0.03
+          arguments:
+            combination_of_columns: [sigla_uf, ano, numero_empenho, id_credor]
+            proportion_allowed_failures: 0.03
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano do exercício orçamentário
@@ -847,10 +868,12 @@ models:
     # vezes o mesmo item -- e 238 linhas são idênticas em todas as colunas, na fonte.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [sigla_uf, id_item_bd, documento]
-          proportion_allowed_failures: 0.01
+          arguments:
+            combination_of_columns: [sigla_uf, id_item_bd, documento]
+            proportion_allowed_failures: 0.01
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano do processo de aquisição
@@ -923,9 +946,11 @@ models:
       cobertura os dois campos permanecem anonimizados e data_assinatura é nula.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [sigla_uf, id_contrato_bd]
+          arguments:
+            combination_of_columns: [sigla_uf, id_contrato_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -1001,10 +1026,12 @@ models:
       unitário homologado no contrato, então valor_unitario é sempre nulo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [sigla_uf, id_item_bd]
+          arguments:
+            combination_of_columns: [sigla_uf, id_item_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [valor_unitario]
+          arguments:
+            at_least: 0.05
+            ignore_values: [valor_unitario]
     columns:
       - name: ano
         description: Ano de assinatura do contrato
@@ -1020,8 +1047,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_execucao_estadual__contrato')
-              field: id_contrato_bd
+              arguments:
+                to: ref('br_bd_execucao_estadual__contrato')
+                field: id_contrato_bd
       - name: id_item_bd
         description: >
           Identificador do item construído pela Data Basis, único por (contrato, produto,
@@ -1093,9 +1121,11 @@ models:
       versão mais recente. Existe só para Minas Gerais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [sigla_uf, id_nota_fiscal_bd]
+          arguments:
+            combination_of_columns: [sigla_uf, id_nota_fiscal_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano de referência do arquivo de origem, igual ao ano de registro
@@ -1162,9 +1192,11 @@ models:
       só para Minas Gerais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [sigla_uf, id_item_bd]
+          arguments:
+            combination_of_columns: [sigla_uf, id_item_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano de referência do arquivo de origem
@@ -1240,10 +1272,12 @@ models:
       contrato e não ao fiscal. Existe só para Minas Gerais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [sigla_uf, id_fiscal_bd]
+          arguments:
+            combination_of_columns: [sigla_uf, id_fiscal_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [masp]
+          arguments:
+            at_least: 0.05
+            ignore_values: [masp]
     columns:
       - name: ano
         description: Ano de publicação do contrato
@@ -1306,20 +1340,22 @@ models:
       Gerais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [sigla_uf, id_sancao_bd]
+          arguments:
+            combination_of_columns: [sigla_uf, id_sancao_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.02
-          ignore_values:
-            - tipo_societario
-            - tipo_penalidade
-            - conduta
-            - fase
-            - data_inicio
-            - data_fim
-            - id_unidade_gestora
-            - nome_orgao_lesado
-            - valor_multa
-            - processo
+          arguments:
+            at_least: 0.02
+            ignore_values:
+              - tipo_societario
+              - tipo_penalidade
+              - conduta
+              - fase
+              - data_inicio
+              - data_fim
+              - id_unidade_gestora
+              - nome_orgao_lesado
+              - valor_multa
+              - processo
     columns:
       - name: ano
         description: >
@@ -1417,15 +1453,17 @@ models:
       para Minas Gerais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [sigla_uf, id_plano_item_bd]
+          arguments:
+            combination_of_columns: [sigla_uf, id_plano_item_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - versao
-            - versao_detalhe
-            - justificativa_desativacao
-            - data_conclusao_processo
-            - numero_processo
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - versao
+              - versao_detalhe
+              - justificativa_desativacao
+              - data_conclusao_processo
+              - numero_processo
     columns:
       - name: ano
         description: Ano-base do plano de contratações

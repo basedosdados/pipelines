@@ -5,26 +5,30 @@ models:
     description: Informações sobre o prefeito atual
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_municipio]
+          arguments:
+            combination_of_columns: [ano, id_municipio]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: nome
         description: Nome
       - name: exercendo_mandato
@@ -48,26 +52,30 @@ models:
     description: Habitação
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_municipio]
+          arguments:
+            combination_of_columns: [ano, id_municipio]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: caracterizacao_orgao_gestor_planejamento_urbano
         description: Caracterização do órgão gestor do planejamento urbano no município
       - name: informacoes_gestor_sexo
@@ -87,16 +95,18 @@ models:
         description: Plano diretor - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: plano_diretor_foi_revisto
         description: Plano diretor - Foi revisto
       - name: plano_diretor_ano_ultima_atualizacao
         description: Plano diretor - Ano da última atualização
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: plano_diretor_numero_lei
         description: Plano diretor - Número da lei
       - name: plano_diretor_elaborando_revendo
@@ -261,8 +271,9 @@ models:
       - name: demais_instrumentos_perimetro_urbano_ano_lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
         description: Demais instrumentos - Lei de perímetro urbano - Ano da lei
       - name: demais_instrumentos_parcelamento_solo_existencia
         description: Demais instrumentos - Legislação sobre parcelamento do solo -
@@ -272,8 +283,9 @@ models:
           Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_zoneamento_ocupacao_solo_existencia
         description: Demais instrumentos - Legislação sobre zoneamento ou uso e ocupação
           do solo - Existência
@@ -282,8 +294,9 @@ models:
           do solo - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_solo_criado_existencia
         description: Demais instrumentos - Legislação sobre solo criado ou outorga
           onerosa do direito de construir - Existência
@@ -292,8 +305,9 @@ models:
           onerosa do direito de construir - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_contribuicao_melhoria_existencia
         description: Demais instrumentos - Legislação sobre contribuição de melhoria
           - Existência
@@ -302,8 +316,9 @@ models:
           - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_operacao_urbana_consorciada_existencia
         description: Demais instrumentos - Legislação sobre operação urbana consorciada
           - Existência
@@ -312,8 +327,9 @@ models:
           - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_estudo_impacto_vizinhanca_existencia
         description: Demais instrumentos - Legislação sobre estudo de impacto de vizinhança
           - Existência
@@ -322,16 +338,18 @@ models:
           - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_codigo_obras_existencia
         description: Demais instrumentos - Código de obras - Existência
       - name: demais_instrumentos_codigo_obras_ano_lei
         description: Demais instrumentos - Código de obras - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_codigo_obras_normas_acessibilidade
         description: Demais instrumentos - Código de obras - Orienta-se pelas regras
           previstas nas normas técnicas de acessibilidade
@@ -341,8 +359,9 @@ models:
         description: Demais instrumentos - Código de posturas - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_lei_transferencia_direito_construir_existencia
         description: Demais instrumentos - Lei de Transferência do Direito de Construir
           - Existência
@@ -351,8 +370,9 @@ models:
           - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_lei_iptu_progressivo_existencia
         description: Demais instrumentos - Lei de Imposto Predial e Territorial Urbano
           Progressivo - Existência
@@ -361,8 +381,9 @@ models:
           Progressivo - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_lei_concessao_direito_real_uso_existencia
         description: Demais instrumentos - Lei de Concessão do Direito Real de Uso
           - Existência
@@ -371,8 +392,9 @@ models:
           - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_lei_parcelamento_edificacao_utilizacao_compulsorios_existencia
         description: Demais instrumentos - Lei de Parcelamento, Edificação ou Utilização
           Compulsórios - Existência
@@ -381,8 +403,9 @@ models:
           Compulsórios - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_lei_desapropriacao_pagamento_titulos_existencia
         description: Demais instrumentos - Lei de Desapropriação com Pagamento em
           Títulos - Existência
@@ -391,16 +414,18 @@ models:
           Títulos - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_lei_direito_preempcao_existencia
         description: Demais instrumentos - Lei de Direito de Preempção - Existência
       - name: demais_instrumentos_lei_direito_preempcao_ano_lei
         description: Demais instrumentos - Lei de Direito de Preempção - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_zoneamento_ambiental_existencia
         description: Demais instrumentos - Legislação sobre zoneamento ambiental ou
           zoneamento ecológico-econômico - Existência
@@ -409,8 +434,9 @@ models:
           zoneamento ecológico-econômico - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_servidao_administrativa_existencia
         description: Demais instrumentos - Legislação sobre servidão administrativa
           - Existência
@@ -419,16 +445,18 @@ models:
           - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_tombamento_existencia
         description: Demais instrumentos - Legislação sobre tombamento - Existência
       - name: demais_instrumentos_tombamento_ano_lei
         description: Demais instrumentos - Legislação sobre tombamento - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_unidade_conservacao_existencia
         description: Demais instrumentos - Legislação sobre unidade de conservação
           - Existência
@@ -437,8 +465,9 @@ models:
           - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_concessao_uso_especial_fins_moradia_existencia
         description: Demais instrumentos - Legislação sobre concessão de uso especial
           para fins de moradia - Existência
@@ -447,8 +476,9 @@ models:
           para fins de moradia - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_usucapiao_especial_imovel_urbano_existencia
         description: Demais instrumentos - Legislação sobre usucapião especial de
           imóvel urbano - Existência
@@ -457,8 +487,9 @@ models:
           imóvel urbano - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_direito_superficie_existencia
         description: Demais instrumentos - Legislação sobre direito de superfície
           - Existência
@@ -467,8 +498,9 @@ models:
           - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_regularizacao_fundiaria_existencia
         description: Demais instrumentos - Legislação sobre regularização fundiária
           - Existência
@@ -477,8 +509,9 @@ models:
           - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_legitimacao_posse_existencia
         description: Demais instrumentos - Legislação sobre a legitimação de posse
           - Existência
@@ -487,8 +520,9 @@ models:
           - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: demais_instrumentos_estudo_previo_impacto_ambiental_existencia
         description: Demais instrumentos - Legislação sobre estudo prévio de impacto
           ambiental - Existência
@@ -497,14 +531,16 @@ models:
           ambiental - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: lei_organica_ano_lei
         description: Lei orgânica do município - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: lei_diretrizes_orcamentarias
         description: Lei de diretrizes orçamentárias (LDO) - existência
       - name: lei_orcamento_anual
@@ -672,26 +708,30 @@ models:
     description: Recursos humanos
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_municipio]
+          arguments:
+            combination_of_columns: [ano, id_municipio]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: adm_direta
         description: Total de funcionários ativos da administração direta
       - name: adm_direta_sem_instrucao
@@ -960,26 +1000,30 @@ models:
     description: Recursos para gestão
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_municipio]
+          arguments:
+            combination_of_columns: [ano, id_municipio]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: iptu_cadastro_imobiliario_existencia
         description: IPTU - Cadastro imobiliário - Existência
       - name: iptu_cadastro_imobiliario_informatizado_existencia
@@ -1017,8 +1061,9 @@ models:
         description: IPTU - O município cobra IPTU - Ano da lei
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: iptu_municipio_cobra_numero_lei
         description: IPTU - O município cobra IPTU - Número da lei
       - name: iptu_planta_generica_valores_existencia
@@ -1511,26 +1556,30 @@ models:
     description: Meio Ambiente
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_municipio]
+          arguments:
+            combination_of_columns: [ano, id_municipio]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: caracterizacao_orgao_gestor
         description: Caracterização do órgão gestor do meio ambiente no município
       - name: informacoes_gestor_escolaridade

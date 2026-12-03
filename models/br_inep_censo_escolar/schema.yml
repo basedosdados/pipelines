@@ -10,26 +10,30 @@ models:
       a única tabela do Censo Escolar liberada pelo INEP a partir de 2021.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_escola]
+          arguments:
+            combination_of_columns: [ano, id_escola]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_escola
         description: ID Escola - Inep
       - name: rede
@@ -48,14 +52,16 @@ models:
         description: Data do início do ano letivo da escola
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_ano_letivo_termino
         description: Data do fim do ano letivo da escola
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: vinculo_secretaria_educacao
         description: A escola pública está vinculada à Secretaria de Educação/Ministério
           da Educação
@@ -180,18 +186,19 @@ models:
         description: Código da Instituição de Ensino Superior (IES) vinculada à escola
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__instituicao_ensino_superior')
-              field: id_ies
-              ignore_values:  # 6 ocorrências unicas de incompatibilidade
-                - '21869'
-                - '21869'
-                - '21869'
-                - '18210'
-                - '19333'
-                - '21869'
-                - '23890'
-                - '24378'
-                - '23890'
+              arguments:
+                to: ref('br_bd_diretorios_brasil__instituicao_ensino_superior')
+                field: id_ies
+                ignore_values:  # 6 ocorrências unicas de incompatibilidade
+                  - '21869'
+                  - '21869'
+                  - '21869'
+                  - '18210'
+                  - '19333'
+                  - '21869'
+                  - '23890'
+                  - '24378'
+                  - '23890'
       - name: local_funcionamento_predio_escolar
         description: O local de funcionamento da escola é um prédio escolar
       - name: tipo_local_funcionamento_predio_escolar
@@ -1166,25 +1173,29 @@ models:
         description: Ano do Censo
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Código da UF da escola
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Código do Município da escola
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: rede
         description: Rede Escolar
         tests:
           - accepted_values:
-              values: [municipal, estadual, federal, privada]
+              arguments:
+                values: [municipal, estadual, federal, privada]
       - name: id_escola
         description: Código da Escola
       - name: id_turma
@@ -1362,13 +1373,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: ID Tabela

@@ -9,9 +9,11 @@ models:
       na área de conectividade.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_municipio]
+          arguments:
+            combination_of_columns: [ano, id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
@@ -19,14 +21,16 @@ models:
         description: Sigla da Unidade Federativa
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Código IBGE do município
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: ibc
         description: Índice Brasileiro de Conectividade
       - name: cobertura_pop_4g5g

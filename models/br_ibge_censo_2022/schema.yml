@@ -7,11 +7,12 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
     columns:
       - name: id_tabela
         description: ID Tabela
@@ -27,19 +28,21 @@ models:
     description: Insert table description here
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_municipio
-            - cor_raca
-            - sexo
-            - grupo_idade
-            - alfabetizacao
+          arguments:
+            combination_of_columns:
+              - id_municipio
+              - cor_raca
+              - sexo
+              - grupo_idade
+              - alfabetizacao
     columns:
       - name: id_municipio
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: cor_raca
         description: Cor ou raça
       - name: sexo
@@ -57,30 +60,34 @@ models:
       para o ano de 2022.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_endereco]
-      - custom_dictionaries:
-          columns_covered_by_dictionary:
-            - descricao_estabelecimento
-            - tipo_especie
-            - tipo_estabelecimento
-            - tipo_construcao
-            - tipo_finalidade_construcao
-            - tipo_edificacao_domicilio
-            - nivel_geocodificacao_coordenadas
-          dictionary_model: ref('br_ibge_censo_2022__dicionario')
+          arguments:
+            combination_of_columns: [id_endereco]
+      - custom_dictionary_coverage:
+          arguments:
+            columns_covered_by_dictionary:
+              - descricao_estabelecimento
+              - tipo_especie
+              - tipo_estabelecimento
+              - tipo_construcao
+              - tipo_finalidade_construcao
+              - tipo_edificacao_domicilio
+              - nivel_geocodificacao_coordenadas
+            dictionary_model: ref('br_ibge_censo_2022__dicionario')
     columns:
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_distrito
         description: ID do Distrito
       - name: id_subdistrito
@@ -91,8 +98,9 @@ models:
         description: CEP
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cep')
-              field: cep.cep
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cep')
+                field: cep.cep
       - name: id_endereco
         description: Identificador do endereço
       - name: numero_quadra
@@ -156,25 +164,28 @@ models:
       do lixo, segundo grupos de idade e cor ou raça
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - tipo_destino_lixo
-            - grupo_idade
-            - cor_raca
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - tipo_destino_lixo
+              - grupo_idade
+              - cor_raca
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_municipio
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: tipo_destino_lixo
         description: Destino do lixo
       - name: grupo_idade
@@ -188,25 +199,28 @@ models:
       de esgotamento sanitário, segundo grupos de idade e cor ou raça
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - tipo_esgotamento_sanitario
-            - grupo_idade
-            - cor_raca
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - tipo_esgotamento_sanitario
+              - grupo_idade
+              - cor_raca
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_municipio
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: tipo_esgotamento_sanitario
         description: Tipo de esgotamento sanitário
       - name: grupo_idade
@@ -221,25 +235,28 @@ models:
       de água, segundo grupos de idade e cor ou raça
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - tipo_ligacao_rede_geral
-            - grupo_idade
-            - cor_raca
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - tipo_ligacao_rede_geral
+              - grupo_idade
+              - cor_raca
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_municipio
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: tipo_ligacao_rede_geral
         description: Existência de ligação à rede geral de distribuição de água e
           principal forma de abastecimento de água
@@ -253,14 +270,16 @@ models:
     description: Domicílios recenseados, por espécie
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_municipio, especie]
+          arguments:
+            combination_of_columns: [id_municipio, especie]
     columns:
       - name: id_municipio
         description: ID Município IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: especie
         description: Classificação do domicílio
       - name: domicilios
@@ -270,7 +289,8 @@ models:
       ou raça
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_municipio, cor_raca]
+          arguments:
+            combination_of_columns: [ano, id_municipio, cor_raca]
     columns:
       - name: ano
         description: Ano
@@ -278,8 +298,9 @@ models:
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: cor_raca
         description: Cor ou Raça
       - name: indice_envelhecimento
@@ -292,14 +313,16 @@ models:
     description: Tabela de indicadores no nível de município
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_municipio]
+          arguments:
+            combination_of_columns: [id_municipio]
     columns:
       - name: id_municipio
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sigla_uf
         description: Sigla UF
       - name: domicilios
@@ -329,25 +352,28 @@ models:
       e sexo
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - localizacao_domicilio
-            - grupo_idade
-            - sexo
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - localizacao_domicilio
+              - grupo_idade
+              - sexo
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_municipio
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: localizacao_domicilio
         description: Localização do Domicílio
       - name: grupo_idade
@@ -361,12 +387,13 @@ models:
       e sexo
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - grupo_idade
-            - sexo
-            - cor_raca
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - grupo_idade
+              - sexo
+              - cor_raca
     columns:
       - name: ano
         description: Ano
@@ -374,8 +401,9 @@ models:
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: grupo_idade
         description: Grupo de Idade
       - name: sexo
@@ -389,12 +417,13 @@ models:
       sexo e quesito de declaração indígena, segundo as Terras Indígenas
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_terra_indigena
-            - quesito_declaracao_indigena
-            - sexo
-            - idade
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_terra_indigena
+              - quesito_declaracao_indigena
+              - sexo
+              - idade
     columns:
       - name: ano
         description: Ano
@@ -406,8 +435,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: quesito_declaracao_indigena
         description: Quesito declaração indígena
       - name: sexo
@@ -427,27 +457,30 @@ models:
       por idade e sexo, segundo os Territórios Quilombolas
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - territorio_quilombola
-            - sigla_uf
-            - sexo
-            - idade
+          arguments:
+            combination_of_columns:
+              - ano
+              - territorio_quilombola
+              - sigla_uf
+              - sexo
+              - idade
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: territorio_quilombola
         description: Território Quilombola
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: sexo
         description: Sexo
       - name: idade_anos
@@ -463,25 +496,28 @@ models:
       do domicílio, segundo grupos de idade e cor ou raça.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_municipio
-            - tipo_domicilio
-            - grupo_idade
-            - cor_raca
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_municipio
+              - tipo_domicilio
+              - grupo_idade
+              - cor_raca
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_municipio
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: tipo_domicilio
         description: Tipo de domicílio
       - name: grupo_idade
@@ -494,22 +530,26 @@ models:
     description: Insert table description here
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_municipio, grupo_idade, sexo]
+          arguments:
+            combination_of_columns: [ano, id_municipio, grupo_idade, sexo]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_municipio
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: grupo_idade
         description: Grupo de Idade
       - name: sexo
@@ -520,18 +560,20 @@ models:
     description: População por idade e sexo
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_municipio
-            - forma_declaracao_idade
-            - idade
-            - sexo
+          arguments:
+            combination_of_columns:
+              - id_municipio
+              - forma_declaracao_idade
+              - idade
+              - sexo
     columns:
       - name: id_municipio
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: forma_declaracao_idade
         description: Forma de declaração da idade
       - name: sexo
@@ -550,7 +592,8 @@ models:
       ocupados em territórios quilombolas, segundo os Territórios Quilombolas
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_territorio_quilombola]
+          arguments:
+            combination_of_columns: [id_territorio_quilombola]
     columns:
       - name: id_territorio_quilombola
         description: ID do Território Quilombola
@@ -560,8 +603,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: domicilios
         description: Domicílios particulares permanentes ocupados localizados em territórios
           quilombolas
@@ -575,7 +619,8 @@ models:
     description: População residente em terras indígenas, total e indígenas
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_terra_indigena]
+          arguments:
+            combination_of_columns: [id_terra_indigena]
     columns:
       - name: id_terra_indigena
         description: Código da Terra Indígena
@@ -585,8 +630,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: domicilios
         description: Domicílios particulares permanentes ocupados localizados em terras
           indígenas
@@ -601,20 +647,23 @@ models:
       alfabetização,características dos domicílios, cor ou raca, óbitos e parentesco
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_setor_censitario]
+          arguments:
+            combination_of_columns: [id_setor_censitario]
     columns:
       - name: id_uf
         description: ID da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: id_uf
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: id_uf
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_setor_censitario
         description: Geocódigo de Setor Censitário
       - name: area
@@ -4705,22 +4754,26 @@ models:
       dos moradores e relações de parentesco, bem como intersecções entre essas características
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_distrito]
+          arguments:
+            combination_of_columns: [id_distrito]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: id_uf
         description: ID da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: id_uf
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: id_uf
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_distrito
         description: ID do Distrito
       - name: area

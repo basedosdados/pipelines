@@ -5,20 +5,23 @@ models:
     description: Receitas Públicas do Governo Federal
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano_exercicio
         description: Ano do Exercício
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: data_lancamento
         description: Data de Lançamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_orgao_superior
         description: Código Órgão Superior
       - name: nome_orgao_superior

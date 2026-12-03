@@ -13,13 +13,14 @@ models:
       in exportapproved slaughterhouses.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - municipality_id_production
-            - municipality_id_logistics_hub
-            - exporter_name
-            - importer_name
-            - country_first_import_iso3_id
+          arguments:
+            combination_of_columns:
+              - year
+              - municipality_id_production
+              - municipality_id_logistics_hub
+              - exporter_name
+              - importer_name
+              - country_first_import_iso3_id
     columns:
       - name: year
         description: Year
@@ -29,24 +30,27 @@ models:
         description: ISO3 code for the country where the soybeans production occurred
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: state_production
         description: State acronym where the cattle production occurred
       - name: municipality_id_production
         description: Municipality ID (IBGE-7) where the production of cattle occurred
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: municipality_production
         description: Municipality name where the production of cattle occurred
       - name: municipality_id_logistics_hub
         description: Municipality name (IBGE-7) of aggregation of cattle
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: municipality_logistics_hub
         description: Municipality name where the production of cattle occurred
       - name: exporter_name
@@ -61,8 +65,9 @@ models:
         description: ISO3 code for the country of destination of the first import
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: country_first_import_name
         description: Country of destination of the first import
       - name: economic_bloc
@@ -92,7 +97,8 @@ models:
       information
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [slaugtherhouse_id]
+          arguments:
+            combination_of_columns: [slaugtherhouse_id]
     columns:
       - name: geom_id
         description: Geom ID
@@ -144,14 +150,15 @@ models:
       these facilities to municipalities that produce soy.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - municipality_id_production
-            - municipality_id_logistics_hub
-            - exporter_name
-            - importer_name
-            - export_port
-            - country_first_import_iso3_id
+          arguments:
+            combination_of_columns:
+              - year
+              - municipality_id_production
+              - municipality_id_logistics_hub
+              - exporter_name
+              - importer_name
+              - export_port
+              - country_first_import_iso3_id
     columns:
       - name: year
         description: Year
@@ -161,8 +168,9 @@ models:
         description: ISO3 code for the country where the soybeans production occurred
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: state_production
         description: State acronym where the cattle production occurred
       - name: municipality_name_production
@@ -171,8 +179,9 @@ models:
         description: Municipality ID (IBGE-7) where the production of soy beans occurred
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: municipality_name_logistics_hub
         description: Municipality name of aggregation of soy. Either containing a
           farm of a silo/storage facility that is closest to the municipality of production
@@ -182,8 +191,9 @@ models:
           production
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: export_port
         description: Porf of Export
       - name: exporter_name
@@ -198,8 +208,9 @@ models:
         description: ISO3 code for the country of destination of the first import
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: country_first_import_name
         description: Country of destination of the first import
       - name: economic_bloc_first_import_name
@@ -232,7 +243,8 @@ models:
       information about storage facilities
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [cnpj_cpf]
+          arguments:
+            combination_of_columns: [cnpj_cpf]
     columns:
       - name: geom_id
         description: Geom ID
@@ -244,8 +256,9 @@ models:
         description: Municipality ID
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: state
         description: State acronym
       - name: cnpj_cpf
@@ -268,7 +281,8 @@ models:
       information about refining facilities
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, refining_facility_id, company]
+          arguments:
+            combination_of_columns: [year, refining_facility_id, company]
     columns:
       - name: year
         description: Year
@@ -282,8 +296,9 @@ models:
         description: Municipality ID
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: state
         description: State acronym
       - name: refining_facility_Id
@@ -299,7 +314,8 @@ models:
       information about crushing facilities
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, crushing_facility_Id, cnpj]
+          arguments:
+            combination_of_columns: [year, crushing_facility_Id, cnpj]
     columns:
       - name: year
         description: Year
@@ -313,8 +329,9 @@ models:
         description: Municipality ID
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: state
         description: State acronym
       - name: crushing_facility_Id

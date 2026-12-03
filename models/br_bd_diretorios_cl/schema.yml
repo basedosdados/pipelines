@@ -8,10 +8,12 @@ models:
       del Censo de Población y Vivienda 2024 del INE.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_region]
+          arguments:
+            combination_of_columns: [id_region]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [numero_romano]
+          arguments:
+            at_least: 0.05
+            ignore_values: [numero_romano]
     columns:
       - name: id_region
         description: >
@@ -41,9 +43,11 @@ models:
       administrativa del Censo de Población y Vivienda 2024 del INE.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_provincia]
+          arguments:
+            combination_of_columns: [id_provincia]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_provincia
         description: >
@@ -55,8 +59,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_cl__region')
-              field: id_region
+              arguments:
+                to: ref('br_bd_diretorios_cl__region')
+                field: id_region
       - name: nombre
         description: >
           Nombre de la provincia
@@ -70,9 +75,11 @@ models:
       a nivel comunal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_comuna]
+          arguments:
+            combination_of_columns: [id_comuna]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_comuna
         description: >
@@ -84,16 +91,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_cl__provincia')
-              field: id_provincia
+              arguments:
+                to: ref('br_bd_diretorios_cl__provincia')
+                field: id_provincia
       - name: id_region
         description: >
           Código de la región a la que pertenece la comuna
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_cl__region')
-              field: id_region
+              arguments:
+                to: ref('br_bd_diretorios_cl__region')
+                field: id_region
       - name: nombre
         description: >
           Nombre de la comuna

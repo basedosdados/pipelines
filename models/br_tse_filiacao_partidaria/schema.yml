@@ -5,8 +5,9 @@ models:
     description: Microdados antigos de filiação partidária do TSE.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.10
-          ignore_values: [data_regularizacao]
+          arguments:
+            at_least: 0.10
+            ignore_values: [data_regularizacao]
     columns:
       - name: sigla_partido
         description: Sigla do partido
@@ -14,15 +15,17 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
       - name: zona
@@ -37,8 +40,9 @@ models:
         description: Data da filiação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: situacao_registro
         description: Situação do registro
       - name: tipo_registro
@@ -47,26 +51,30 @@ models:
         description: Data de processamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_desfiliacao
         description: Data de desfiliação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_cancelamento
         description: Data de cancelamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_regularizacao
         description: Data de regularização
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: motivo_cancelamento
         description: Motivo de cancelamento
   - name: br_tse_filiacao_partidaria__microdados
@@ -79,21 +87,23 @@ models:
       filiação aparece uma vez em cada extração em que constava.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
-          ignore_values:
-            - data_desfiliacao
-            - data_exclusao
-            - data_cadastro_desfiliacao
-            - motivo_desfiliacao
-            - motivo_cancelamento
-            - data_cancelamento
-            - nome_social
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            at_least: 0.97
+            ignore_values:
+              - data_desfiliacao
+              - data_exclusao
+              - data_cadastro_desfiliacao
+              - motivo_desfiliacao
+              - motivo_cancelamento
+              - data_cancelamento
+              - nome_social
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, registro_filiacao]
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            combination_of_columns: [data_extracao, registro_filiacao]
     columns:
       - name: registro_filiacao
         description: Sequecia do registro filiação
@@ -103,19 +113,21 @@ models:
         description: Sigla da unidade da federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [ZZ]
               config:
                 where: __most_recent__(data_extracao)
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [ZZ]
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent__(data_extracao)
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_tse
         description: ID Município - TSE
       - name: zona
@@ -146,47 +158,53 @@ models:
         description: Data da filiação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent__(data_extracao)
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_desfiliacao
         description: Data de desfiliação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent__(data_extracao)
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_cadastro_desfiliacao
         description: Data do cadastro da desfiliação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent__(data_extracao)
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_cancelamento
         description: Data de cancelamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent__(data_extracao)
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_exclusao
         description: Data de exclusão
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent__(data_extracao)
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_extracao
         description: Data de extração
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent__(data_extracao)
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data

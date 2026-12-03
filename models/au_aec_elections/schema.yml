@@ -9,9 +9,11 @@ models:
       referendo de 2023. Serve de chave para todas as demais tabelas por election_id.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [election_id]
+          arguments:
+            combination_of_columns: [election_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -19,15 +21,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Estado ou território ao qual o evento se restringe, quando aplicável
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -49,10 +53,12 @@ models:
       2004 não publica latitude e longitude.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, election_id, polling_place_id]
+          arguments:
+            combination_of_columns: [year, election_id, polling_place_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [premises_address_2, premises_address_3]
+          arguments:
+            at_least: 0.05
+            ignore_values: [premises_address_2, premises_address_3]
     columns:
       - name: year
         description: >-
@@ -60,15 +66,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Sigla do estado ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -94,8 +102,9 @@ models:
           Sigla do estado do estabelecimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: premises_name
         description: >-
           Nome do estabelecimento que sedia o local de votação
@@ -128,15 +137,17 @@ models:
       identifica a linha.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - state_abbreviation
-            - party_abbreviation
-            - registered_party_abbreviation
-            - party_name
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - state_abbreviation
+              - party_abbreviation
+              - registered_party_abbreviation
+              - party_name
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -144,8 +155,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Estado ou território de registro do partido, ou NAT para registro nacional
@@ -171,10 +183,12 @@ models:
       partido, divisão e indicação de eleição.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, election_id, candidate_id]
+          arguments:
+            combination_of_columns: [year, election_id, candidate_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [sitting_member]
+          arguments:
+            at_least: 0.05
+            ignore_values: [sitting_member]
     columns:
       - name: year
         description: >-
@@ -182,15 +196,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Sigla do estado ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -234,14 +250,16 @@ models:
       não publicam apuração por divisão.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - division_id
-            - candidate_id
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - division_id
+              - candidate_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [sitting_member]
+          arguments:
+            at_least: 0.05
+            ignore_values: [sitting_member]
     columns:
       - name: year
         description: >-
@@ -249,15 +267,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Sigla do estado ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -325,15 +345,17 @@ models:
       de votação e pessoa candidata. Inclui eleições gerais e suplementares.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - division_id
-            - polling_place_id
-            - candidate_id
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - division_id
+              - polling_place_id
+              - candidate_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [sitting_member]
+          arguments:
+            at_least: 0.05
+            ignore_values: [sitting_member]
     columns:
       - name: year
         description: >-
@@ -341,15 +363,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Sigla do estado ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -408,15 +432,17 @@ models:
       divisão, por local de votação. Inclui eleições gerais e suplementares.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - division_id
-            - polling_place_id
-            - candidate_id
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - division_id
+              - polling_place_id
+              - candidate_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [sitting_member]
+          arguments:
+            at_least: 0.05
+            ignore_values: [sitting_member]
     columns:
       - name: year
         description: >-
@@ -424,15 +450,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Sigla do estado ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -491,9 +519,11 @@ models:
       Liberal/National, por divisão. Cobre apenas as eleições gerais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, election_id, division_id]
+          arguments:
+            combination_of_columns: [year, election_id, division_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -501,15 +531,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Sigla do estado ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -548,13 +580,15 @@ models:
       Liberal/National, por local de votação. Inclui eleições gerais e suplementares.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - division_id
-            - polling_place_id
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - division_id
+              - polling_place_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -562,15 +596,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Sigla do estado ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -614,10 +650,12 @@ models:
       de eleição para quem foi eleito.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, election_id, candidate_id]
+          arguments:
+            combination_of_columns: [year, election_id, candidate_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [sitting_member, elected_order]
+          arguments:
+            at_least: 0.05
+            ignore_values: [sitting_member, elected_order]
     columns:
       - name: year
         description: >-
@@ -625,15 +663,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Sigla do estado ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -672,13 +712,15 @@ models:
       candidata e tipo de voto. Inclui as linhas acima da cédula.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - division_id
-            - candidate_id
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - division_id
+              - candidate_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -686,15 +728,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Sigla do estado ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -756,9 +800,11 @@ models:
       por divisão e apuração. A coluna chamber separa Câmara, Senado e referendo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, election_id, chamber, division_id]
+          arguments:
+            combination_of_columns: [year, election_id, chamber, division_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -766,15 +812,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Sigla do estado ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -838,14 +886,16 @@ models:
       por local de votação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - question_number
-            - division_id
-            - polling_place_id
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - question_number
+              - division_id
+              - polling_place_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -853,15 +903,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbreviation
         description: >-
           Sigla do estado ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela AEC
@@ -920,8 +972,9 @@ models:
       ou por quem recebeu, e a mesma doação pode constar dos dois lados.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [election_name]
+          arguments:
+            at_least: 0.05
+            ignore_values: [election_name]
     columns:
       - name: year
         description: >-
@@ -929,8 +982,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: disclosure_type
         description: >-
           Tipo de declaração: anual, de eleição ou de referendo
@@ -966,7 +1020,8 @@ models:
       da AEC, incluindo doações, contribuições de filiados e outros recebimentos.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -974,8 +1029,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: financial_year
         description: >-
           Exercício financeiro australiano da declaração, no formato original da AEC
@@ -1005,18 +1061,19 @@ models:
       eleitoral das declarações de terceiros não são carregadas.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - lodged_on_behalf_of
-            - party_group
-            - associated_parties
-            - client_type
-            - client_file_id
-            - abn
-            - acn
-            - total_expenditure
-            - electoral_expenditure
-            - number_of_donors
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - lodged_on_behalf_of
+              - party_group
+              - associated_parties
+              - client_type
+              - client_file_id
+              - abn
+              - acn
+              - total_expenditure
+              - electoral_expenditure
+              - number_of_donors
     columns:
       - name: year
         description: >-
@@ -1024,8 +1081,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: financial_year
         description: >-
           Exercício financeiro australiano da declaração, no formato original da AEC
@@ -1093,7 +1151,8 @@ models:
       Senado, com doações recebidas e despesa eleitoral aberta por categoria.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -1101,8 +1160,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_name
         description: >-
           Nome do evento eleitoral ao qual a declaração se refere
@@ -1166,7 +1226,8 @@ models:
       significado.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >-

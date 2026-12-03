@@ -7,27 +7,28 @@ models:
       dos dados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - sigla_uf
-            - id_municipio
-            - codigo_operadora
-            - razao_social
-            - cnpj
-            - modalidade_operadora
-            - sexo
-            - faixa_etaria
-            - faixa_etaria_reajuste
-            - codigo_plano
-            - tipo_vigencia_plano
-            - contratacao_beneficiario
-            - segmentacao_beneficiario
-            - abrangencia_beneficiario
-            - cobertura_assistencia_beneficiario
-            - tipo_vinculo
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - sigla_uf
+              - id_municipio
+              - codigo_operadora
+              - razao_social
+              - cnpj
+              - modalidade_operadora
+              - sexo
+              - faixa_etaria
+              - faixa_etaria_reajuste
+              - codigo_plano
+              - tipo_vigencia_plano
+              - contratacao_beneficiario
+              - segmentacao_beneficiario
+              - abrangencia_beneficiario
+              - cobertura_assistencia_beneficiario
+              - tipo_vinculo
     columns:
       - name: ano
         description: Competência dos dados (AAAA)
@@ -37,26 +38,29 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [XX]
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [XX]
       - name: id_municipio
         description: ID do Município IBGE - 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sexo
         description: Sexo (M, F)
         tests:
           - accepted_values:
-              values: [M, F]
               config:
                 where: __most_recent_year_month__
+              arguments:
+                values: [M, F]
       - name: faixa_etaria
         description: Faixa etária do beneficiário
       - name: faixa_etaria_reajuste
@@ -73,16 +77,17 @@ models:
           à saúde de acordo com seu estatuto jurídico
         tests:
           - accepted_values:
-              values:
-                - Filantropia
-                - Autogestao
-                - Medicina De Grupo
-                - Odontologia De Grupo
-                - Cooperativa Odontologica
-                - Seguradora Especializada Em Saude
-                - Cooperativa Medica
               config:
                 where: __most_recent_year_month__
+              arguments:
+                values:
+                  - Filantropia
+                  - Autogestao
+                  - Medicina De Grupo
+                  - Odontologia De Grupo
+                  - Cooperativa Odontologica
+                  - Seguradora Especializada Em Saude
+                  - Cooperativa Medica
       - name: codigo_plano
         description: Código do plano registrado ou cadastrado na ANS no qual o beneficiário
           possui vínculo
@@ -98,16 +103,18 @@ models:
         description: Tipo de cobertura de plano do beneficiário
         tests:
           - accepted_values:
-              values: [Medico-Hospitalar, Odontologico]
               config:
                 where: __most_recent_year_month__
+              arguments:
+                values: [Medico-Hospitalar, Odontologico]
       - name: tipo_vinculo
         description: Tipo de vinculo do beneficiário
         tests:
           - accepted_values:
-              values: [Titular, Dependente, Nao Identificado]
               config:
                 where: __most_recent_year_month__
+              arguments:
+                values: [Titular, Dependente, Nao Identificado]
       - name: quantidade_beneficiario_ativo
         description: Quantidade de beneficiários ativos na competência
       - name: quantidade_beneficiario_aderido

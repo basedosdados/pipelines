@@ -11,20 +11,23 @@ models:
       tabela a report_value e a hospital_financial.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [form_version, report_id]
+          arguments:
+            combination_of_columns: [form_version, report_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [npi, special_indicator]
+          arguments:
+            at_least: 0.05
+            ignore_values: [npi, special_indicator]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_cms_hcris__dicionario')
-          columns_covered_by_dictionary:
-            - adr_vendor_code
-            - form_version
-            - initial_report_indicator
-            - last_report_indicator
-            - provider_control_type_code
-            - report_status_code
-            - utilization_code
+          arguments:
+            dictionary_model: ref('us_cms_hcris__dicionario')
+            columns_covered_by_dictionary:
+              - adr_vendor_code
+              - form_version
+              - initial_report_indicator
+              - last_report_indicator
+              - provider_control_type_code
+              - report_status_code
+              - utilization_code
     columns:
       - name: year
         description: >-
@@ -32,8 +35,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: report_id
         description: >-
           Identificador do relatório de custos atribuído pelo HCRIS
@@ -47,8 +51,9 @@ models:
           Código FIPS de duas posições do estado onde o hospital está localizado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: state_abbreviation
         description: >-
           Sigla postal de duas letras do estado onde o hospital está localizado
@@ -120,18 +125,21 @@ models:
       estão em hospital_financial.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - form_version
-            - report_id
-            - worksheet_code
-            - line_number
-            - column_number
+          arguments:
+            combination_of_columns:
+              - form_version
+              - report_id
+              - worksheet_code
+              - line_number
+              - column_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [alpha_value]
+          arguments:
+            at_least: 0.05
+            ignore_values: [alpha_value]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_cms_hcris__dicionario')
-          columns_covered_by_dictionary: [form_version]
+          arguments:
+            dictionary_model: ref('us_cms_hcris__dicionario')
+            columns_covered_by_dictionary: [form_version]
     columns:
       - name: year
         description: >-
@@ -139,8 +147,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: report_id
         description: >-
           Identificador do relatório de custos atribuído pelo HCRIS
@@ -180,19 +189,22 @@ models:
       relatórios para o mesmo ano.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [form_version, report_id]
+          arguments:
+            combination_of_columns: [form_version, report_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - beds_burn_intensive_care_unit
-            - beds_coronary_care_unit
-            - beds_other_special_care
-            - beds_surgical_intensive_care_unit
-            - uncompensated_care_charges
-            - uncompensated_care_cost
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - beds_burn_intensive_care_unit
+              - beds_coronary_care_unit
+              - beds_other_special_care
+              - beds_surgical_intensive_care_unit
+              - uncompensated_care_charges
+              - uncompensated_care_cost
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_cms_hcris__dicionario')
-          columns_covered_by_dictionary: [form_version, report_status_code]
+          arguments:
+            dictionary_model: ref('us_cms_hcris__dicionario')
+            columns_covered_by_dictionary: [form_version, report_status_code]
     columns:
       - name: year
         description: >-
@@ -200,8 +212,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: report_id
         description: >-
           Identificador do relatório de custos atribuído pelo HCRIS
@@ -215,8 +228,9 @@ models:
           Código FIPS de duas posições do estado onde o hospital está localizado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: state_abbreviation
         description: >-
           Sigla postal de duas letras do estado onde o hospital está localizado
@@ -446,9 +460,11 @@ models:
       transcrito da documentação da própria CMS.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >-

@@ -10,17 +10,20 @@ models:
       e unidades_ausentes é um limite inferior da não resposta de unidade.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, semestre, sigla_uf]
+          arguments:
+            combination_of_columns: [ano, semestre, sigla_uf]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano de referência do ciclo de coleta
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: semestre
         description: Semestre de referência do ciclo de coleta (1 ou 2)
         tests: [not_null]
@@ -29,8 +32,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: ciclo
         description: Número do ciclo de coleta do SISDEPEN, de 1 (2016/2) a 19 (2025/2)
       - name: geracao_esquema
@@ -94,10 +98,12 @@ models:
       Dicionário das colunas codificadas do conjunto de dados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: Nome da tabela que contém a coluna codificada
@@ -123,23 +129,26 @@ models:
       quantidade.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - semestre
-            - id_unidade
-            - caracteristica
-            - categoria
-            - sexo
+          arguments:
+            combination_of_columns:
+              - ano
+              - semestre
+              - id_unidade
+              - caracteristica
+              - categoria
+              - sexo
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano de referência do ciclo de coleta
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: semestre
         description: Semestre de referência do ciclo de coleta (1 ou 2)
         tests: [not_null]
@@ -148,14 +157,16 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador IBGE de 7 dígitos do município do estabelecimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_unidade
         description: >-
           Identificador estável do estabelecimento prisional, construído pelo
@@ -188,24 +199,27 @@ models:
       pela fonte foram descartados para evitar dupla contagem.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - semestre
-            - id_unidade
-            - situacao_processual
-            - regime
-            - esfera_justica
-            - sexo
+          arguments:
+            combination_of_columns:
+              - ano
+              - semestre
+              - id_unidade
+              - situacao_processual
+              - regime
+              - esfera_justica
+              - sexo
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano de referência do ciclo de coleta
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: semestre
         description: Semestre de referência do ciclo de coleta (1 ou 2)
         tests: [not_null]
@@ -214,14 +228,16 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador IBGE de 7 dígitos do município do estabelecimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_unidade
         description: >-
           Identificador estável do estabelecimento prisional, construído pelo
@@ -255,17 +271,20 @@ models:
       tabelas por estabelecimento.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, semestre, sigla_uf]
+          arguments:
+            combination_of_columns: [ano, semestre, sigla_uf]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano de referência do ciclo de coleta
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: semestre
         description: Semestre de referência do ciclo de coleta (1 ou 2)
         tests: [not_null]
@@ -274,8 +293,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: ciclo
         description: Número do ciclo de coleta do SISDEPEN, de 1 (2016/2) a 19 (2025/2)
       - name: geracao_esquema
@@ -306,17 +326,20 @@ models:
       melhor candidato e se o vínculo é ambíguo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, semestre, id_unidade]
+          arguments:
+            combination_of_columns: [ano, semestre, id_unidade]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano de referência do ciclo de coleta
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: semestre
         description: Semestre de referência do ciclo de coleta (1 ou 2)
         tests: [not_null]
@@ -325,14 +348,16 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador IBGE de 7 dígitos do município do estabelecimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_unidade
         description: >-
           Identificador estável do estabelecimento prisional, construído pelo
@@ -361,18 +386,21 @@ models:
       Cobre os 19 ciclos semestrais do SISDEPEN, de 2016/2 a 2025/2.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, semestre, id_unidade, tipo_regime]
+          arguments:
+            combination_of_columns: [ano, semestre, id_unidade, tipo_regime]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [descricao_outro_regime]
+          arguments:
+            at_least: 0.05
+            ignore_values: [descricao_outro_regime]
     columns:
       - name: ano
         description: Ano de referência do ciclo de coleta
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: semestre
         description: Semestre de referência do ciclo de coleta (1 ou 2)
         tests: [not_null]
@@ -381,14 +409,16 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador IBGE de 7 dígitos do município do estabelecimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_unidade
         description: >-
           Identificador estável do estabelecimento prisional, construído pelo

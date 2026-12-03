@@ -6,7 +6,8 @@ models:
       20 Features.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.35
+          arguments:
+            at_least: 0.35
     columns:
       - name: id
         description: movie ID
@@ -18,8 +19,9 @@ models:
         description: Year
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: duration
         description: Duration
       - name: rating_mpa

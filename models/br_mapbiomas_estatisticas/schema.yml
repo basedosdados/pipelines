@@ -9,9 +9,11 @@ models:
       por mais de um bioma aparecem em uma linha por bioma.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_municipio, bioma, id_classe]
+          arguments:
+            combination_of_columns: [ano, id_municipio, bioma, id_classe]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -19,24 +21,27 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >
           Sigla da Unidade da Federação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >
           Código IBGE de sete dígitos do município
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
               # 4300001 (Lagoa Mirim) e 4300002 (Lagoa dos Patos) recebem
               # código do IBGE na malha municipal mas não são municípios, e
               # por isso não constam do diretório. São mantidos na tabela, e
@@ -49,8 +54,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_mapbiomas_estatisticas__classe')
-              field: chave
+              arguments:
+                to: ref('br_mapbiomas_estatisticas__classe')
+                field: chave
       - name: bioma
         description: >
           Bioma ao qual pertence a porção do território descrita nesta linha
@@ -79,9 +85,11 @@ models:
       de 0,09% em todos os 1.107 pares estado-ano.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_uf, bioma, id_classe]
+          arguments:
+            combination_of_columns: [ano, sigla_uf, bioma, id_classe]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -89,24 +97,27 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >
           Sigla da Unidade da Federação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_classe
         description: >
           Código da classe de cobertura e uso da terra na legenda do MapBiomas
         tests:
           - not_null
           - relationships:
-              to: ref('br_mapbiomas_estatisticas__classe')
-              field: chave
+              arguments:
+                to: ref('br_mapbiomas_estatisticas__classe')
+                field: chave
       - name: bioma
         description: >
           Bioma ao qual pertence a porção do território descrita nesta linha
@@ -133,14 +144,16 @@ models:
       consecutivos de 1985 a 2025.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - sigla_uf
-            - bioma
-            - id_classe_de
-            - id_classe_para
+          arguments:
+            combination_of_columns:
+              - ano
+              - sigla_uf
+              - bioma
+              - id_classe_de
+              - id_classe_para
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -148,40 +161,45 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: ano_inicial
         description: >
           Ano inicial do período de transição
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >
           Sigla da Unidade da Federação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_classe_de
         description: >
           Código da classe de cobertura e uso da terra inicial da transição
         tests:
           - not_null
           - relationships:
-              to: ref('br_mapbiomas_estatisticas__classe')
-              field: chave
+              arguments:
+                to: ref('br_mapbiomas_estatisticas__classe')
+                field: chave
       - name: id_classe_para
         description: >
           Código da classe de cobertura e uso da terra final da transição
         tests:
           - not_null
           - relationships:
-              to: ref('br_mapbiomas_estatisticas__classe')
-              field: chave
+              arguments:
+                to: ref('br_mapbiomas_estatisticas__classe')
+                field: chave
       - name: bioma
         description: >
           Bioma ao qual pertence a porção do território descrita nesta linha
@@ -196,14 +214,16 @@ models:
       cinco anos de 1985 a 2025.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - sigla_uf
-            - bioma
-            - id_classe_de
-            - id_classe_para
+          arguments:
+            combination_of_columns:
+              - ano
+              - sigla_uf
+              - bioma
+              - id_classe_de
+              - id_classe_para
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -211,40 +231,45 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: ano_inicial
         description: >
           Ano inicial do período de transição
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >
           Sigla da Unidade da Federação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_classe_de
         description: >
           Código da classe de cobertura e uso da terra inicial da transição
         tests:
           - not_null
           - relationships:
-              to: ref('br_mapbiomas_estatisticas__classe')
-              field: chave
+              arguments:
+                to: ref('br_mapbiomas_estatisticas__classe')
+                field: chave
       - name: id_classe_para
         description: >
           Código da classe de cobertura e uso da terra final da transição
         tests:
           - not_null
           - relationships:
-              to: ref('br_mapbiomas_estatisticas__classe')
-              field: chave
+              arguments:
+                to: ref('br_mapbiomas_estatisticas__classe')
+                field: chave
       - name: bioma
         description: >
           Bioma ao qual pertence a porção do território descrita nesta linha
@@ -259,14 +284,16 @@ models:
       dez anos de 1990 a 2020.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - sigla_uf
-            - bioma
-            - id_classe_de
-            - id_classe_para
+          arguments:
+            combination_of_columns:
+              - ano
+              - sigla_uf
+              - bioma
+              - id_classe_de
+              - id_classe_para
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -274,40 +301,45 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: ano_inicial
         description: >
           Ano inicial do período de transição
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >
           Sigla da Unidade da Federação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_classe_de
         description: >
           Código da classe de cobertura e uso da terra inicial da transição
         tests:
           - not_null
           - relationships:
-              to: ref('br_mapbiomas_estatisticas__classe')
-              field: chave
+              arguments:
+                to: ref('br_mapbiomas_estatisticas__classe')
+                field: chave
       - name: id_classe_para
         description: >
           Código da classe de cobertura e uso da terra final da transição
         tests:
           - not_null
           - relationships:
-              to: ref('br_mapbiomas_estatisticas__classe')
-              field: chave
+              arguments:
+                to: ref('br_mapbiomas_estatisticas__classe')
+                field: chave
       - name: bioma
         description: >
           Bioma ao qual pertence a porção do território descrita nesta linha
@@ -325,12 +357,14 @@ models:
       publica legenda nesse idioma.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [chave]
+          arguments:
+            combination_of_columns: [chave]
       # observacoes é preenchida apenas para as classes cuja presença nas
       # estatísticas diverge da legenda publicada, hoje duas de 34.
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [observacoes]
+          arguments:
+            at_least: 0.05
+            ignore_values: [observacoes]
     columns:
       - name: chave
         description: >

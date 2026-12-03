@@ -12,36 +12,40 @@ models:
       conversão para reais nominais pelo salário mínimo vigente na competência.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - sigla_uf
-            - id_municipio
-            - especie_beneficio
-            - clientela
-            - sexo
-            - faixa_etaria
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - sigla_uf
+              - id_municipio
+              - especie_beneficio
+              - clientela
+              - sexo
+              - faixa_etaria
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano da competência da concessão
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês da competência da concessão
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: sigla_uf
         description: >
           Sigla da Unidade da Federação de residência do titular. Extraída do
@@ -49,10 +53,11 @@ models:
           da Previdência Social concessora
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >
           ID Município IBGE 7 dígitos de residência do titular. Nulo quando a
@@ -60,19 +65,21 @@ models:
           7% das linhas nas competências recentes
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: especie_beneficio
         description: Código da espécie do benefício, conforme publicado pelo INSS
         tests:
           - not_null
           - relationships:
-              to: ref('br_mps_beneficios__dicionario_especie')
-              field: especie_beneficio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_mps_beneficios__dicionario_especie')
+                field: especie_beneficio
       - name: categoria_beneficio
         description: >
           Agrupamento funcional das espécies, construído sobre o código e
@@ -109,44 +116,49 @@ models:
       espécies; categoria_beneficio está sempre preenchida.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - sigla_uf
-            - id_municipio
-            - especie_beneficio_rotulo
-            - clientela
-            - sexo
-            - faixa_etaria
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - sigla_uf
+              - id_municipio
+              - especie_beneficio_rotulo
+              - clientela
+              - sexo
+              - faixa_etaria
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano da competência da folha
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês da competência da folha
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: sigla_uf
         description: Sigla da Unidade da Federação de residência do titular
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >
           ID Município IBGE 7 dígitos de residência do titular. A fonte trunca
@@ -154,10 +166,11 @@ models:
           truncada completa, que inclui o código da Gerência-Executiva
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: especie_beneficio
         description: >
           Código da espécie do benefício, preenchido apenas quando o rótulo
@@ -166,10 +179,11 @@ models:
           cobre as espécies 8, 41 e 81 — e nesses casos o código é nulo
         tests:
           - relationships:
-              to: ref('br_mps_beneficios__dicionario_especie')
-              field: especie_beneficio
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_mps_beneficios__dicionario_especie')
+                field: especie_beneficio
       - name: especie_beneficio_rotulo
         description: >
           Rótulo da espécie exatamente como publicado, truncado em 20
@@ -205,7 +219,8 @@ models:
       Constitucional 103/2019.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [especie_beneficio]
+          arguments:
+            combination_of_columns: [especie_beneficio]
     columns:
       - name: especie_beneficio
         description: Código da espécie do benefício

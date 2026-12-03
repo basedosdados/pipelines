@@ -10,10 +10,12 @@ models:
       reported financials. One row per FDIC certificate number.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [cert]
+          arguments:
+            combination_of_columns: [cert]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [insurance_end_date]
+          arguments:
+            at_least: 0.05
+            ignore_values: [insurance_end_date]
     columns:
       - name: extraction_date
         description: Date the institution directory was extracted from the FDIC API
@@ -178,9 +180,11 @@ models:
       column in the financials table when it has one. Decodes financials_indicator.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [indicator_id]
+          arguments:
+            combination_of_columns: [indicator_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: indicator_id
         description: FDIC mnemonic of the line item
@@ -213,12 +217,14 @@ models:
       from the thousands the FDIC publishes.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, cert]
+          arguments:
+            combination_of_columns: [year, quarter, cert]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - loans_to_nondep_financial_inst_con
-            - total_deposits_for_ratio
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - loans_to_nondep_financial_inst_con
+              - total_deposits_for_ratio
     columns:
       - name: year
         description: Calendar year of the quarterly report
@@ -234,9 +240,10 @@ models:
         tests:
           - not_null
           - custom_relationships:
-              to: ref('us_fdic_bankfind__institution')
-              field: cert
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('us_fdic_bankfind__institution')
+                field: cert
+                proportion_allowed_failures: 0.02
       - name: rssd_id
         description: Federal Reserve RSSD identifier of the institution
       - name: net_income_quarterly_netincq
@@ -882,13 +889,15 @@ models:
       the institution reported the item.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, cert, indicator_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, quarter, cert, indicator_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Calendar year of the quarterly report
@@ -915,11 +924,12 @@ models:
               config:
                 where: __most_recent_year_en__
           - custom_relationships:
-              to: ref('us_fdic_bankfind__institution')
-              field: cert
-              proportion_allowed_failures: 0.02
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('us_fdic_bankfind__institution')
+                field: cert
+                proportion_allowed_failures: 0.02
       - name: indicator_id
         description: FDIC mnemonic of the reported line item
         tests:
@@ -927,9 +937,10 @@ models:
               config:
                 where: __most_recent_year_en__
           - relationships:
-              to: ref('us_fdic_bankfind__indicator')
-              field: indicator_id
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('us_fdic_bankfind__indicator')
+                field: indicator_id
       - name: value
         description: Reported value of the line item

@@ -2,7 +2,7 @@
     config(
         alias="municipio_tipo",
         schema="br_senatran_estatisticas",
-        materialization="incremental",
+        meta={"materialization": "incremental"},
         partition_by={
             "field": "ano",
             "data_type": "int64",

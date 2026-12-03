@@ -10,22 +10,25 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: sequencial_nascimento
         description: Sequencial do Nascimento
       - name: id_municipio_nascimento
         description: ID do município de nascimento - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: local_nascimento
         description: Local onde ocorreu o nascimento
       - name: codigo_estabelecimento
@@ -35,8 +38,9 @@ models:
         description: Data do nascimento do recém nascido
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: hora_nascimento
         description: Horário exato ou aproximado do nascimento do recém nascido
       - name: sexo
@@ -88,41 +92,44 @@ models:
         description: Código do município de naturalidade da mãe
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_pais_residencia
         description: Código do país de residência
       - name: id_municipio_residencia
         description: ID Município de Residência - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
-              where: |
-                id_municipio_residencia not in (
-                  '3345014','3345022','3345030','3345048','3345055','3345063',
-                  '3345071','3345089','3345097','3345105','3345113','3345121',
-                  '3345139','3345147','3345154','3345162','3345170','3345188',
-                  '3345196','3345204','3345212','3345220','3345238','3345246',
-                  '3345253','3345261','3345279','3345287','3345295','3345303',
-                  '3580016','3580040','3580214','3580271','3580297','3580305',
-                  '3580370','3580453','3580495','3580586','4314530',
-                  '5301007','5302005','5303003','5304001','5305008','5306006',
-                  '5307004','5308002','5309000','5310008','5311006','5312004',
-                  '5313002','5314000','5315007','5316005','5317003','5318001'
-                )
               config:
                 description: >
                   Exclui municípios históricos extintos ou desmembrados confirmados
                   (59 códigos de RJ, SP, RS e GO/DF) que existiam à época do registro
                   mas não constam no diretório atual. Qualquer código fora do diretório
                   que não esteja nessa lista é tratado como erro.
+                where: |
+                  id_municipio_residencia not in (
+                    '3345014','3345022','3345030','3345048','3345055','3345063',
+                    '3345071','3345089','3345097','3345105','3345113','3345121',
+                    '3345139','3345147','3345154','3345162','3345170','3345188',
+                    '3345196','3345204','3345212','3345220','3345238','3345246',
+                    '3345253','3345261','3345279','3345287','3345295','3345303',
+                    '3580016','3580040','3580214','3580271','3580297','3580305',
+                    '3580370','3580453','3580495','3580586','4314530',
+                    '5301007','5302005','5303003','5304001','5305008','5306006',
+                    '5307004','5308002','5309000','5310008','5311006','5312004',
+                    '5313002','5314000','5315007','5316005','5317003','5318001'
+                  )
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: data_nascimento_mae
         description: Data de nascimento da mãe
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: idade_mae
         description: Idade da mãe
       - name: escolaridade_mae
@@ -149,8 +156,9 @@ models:
         description: Data da última menstruação (DUM)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: tipo_apresentacao
         description: Tipo de apresentação do recém nascido
       - name: inducao_parto
@@ -169,8 +177,9 @@ models:
         description: Data de registro do recém nascido no cartório
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: origem
         description: Banco de dados de Origem
       - name: numero_lote
@@ -181,20 +190,23 @@ models:
         description: Data da declaração do nascido vivo no sistema
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_recebimento
         description: Data do último recebimento do lote (Sisnet)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_recebimento_original
         description: Data de recebimento original calculado pelo sistema
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: diferenca_data
         description: Diferença entre a data de óbito e data do recebimento original
           da DO
@@ -202,8 +214,9 @@ models:
         description: Data do preenchimento da declaração
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: funcao_responsavel
         description: Função exercida pelo responsável pelo preenchimento da declaração
       - name: documento_responsavel
@@ -226,13 +239,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: ID Tabela

@@ -8,9 +8,11 @@ models:
       holdings.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [record_date]
+          arguments:
+            combination_of_columns: [record_date]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -18,8 +20,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: record_date
         description: >-
           Date the debt figure was reported, published on business days
@@ -43,9 +46,11 @@ models:
       of the debt components.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [record_date]
+          arguments:
+            combination_of_columns: [record_date]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -53,8 +58,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: record_date
         description: >-
           Date the debt figure reports, the last day of the fiscal year
@@ -73,9 +79,11 @@ models:
       statement line.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [record_date, src_line_nbr]
+          arguments:
+            combination_of_columns: [record_date, src_line_nbr]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -83,16 +91,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Calendar month of the record date
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: record_date
         description: >-
           Last day of the month the statement reports
@@ -138,9 +148,11 @@ models:
       fiscal year to date, and prior fiscal year to date.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [record_date, src_line_nbr]
+          arguments:
+            combination_of_columns: [record_date, src_line_nbr]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -148,16 +160,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Calendar month of the record date
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: record_date
         description: >-
           Last day of the month the statement reports
@@ -221,9 +235,11 @@ models:
       current month, current fiscal year to date, and prior fiscal year to date.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [record_date, src_line_nbr]
+          arguments:
+            combination_of_columns: [record_date, src_line_nbr]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -231,16 +247,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Calendar month of the record date
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: record_date
         description: >-
           Last day of the month the statement reports
@@ -305,9 +323,11 @@ models:
       disposition of the surplus, with net transactions and account balances.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [record_date, src_line_nbr]
+          arguments:
+            combination_of_columns: [record_date, src_line_nbr]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -315,16 +335,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Calendar month of the record date
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: record_date
         description: >-
           Last day of the month the statement reports
@@ -378,9 +400,11 @@ models:
       marketable and non-marketable securities, one row per month and security.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [record_date, security_type, security_desc]
+          arguments:
+            combination_of_columns: [record_date, security_type, security_desc]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -388,16 +412,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Calendar month of the record date
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: record_date
         description: >-
           Last day of the month the average interest rate reports
@@ -428,13 +454,15 @@ models:
       currency.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - record_date
-            - country
-            - currency
-            - effective_date
+          arguments:
+            combination_of_columns:
+              - record_date
+              - country
+              - currency
+              - effective_date
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -442,8 +470,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: record_date
         description: >-
           Last day of the quarter the exchange rate reports

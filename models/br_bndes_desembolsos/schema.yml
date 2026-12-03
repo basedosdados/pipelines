@@ -8,22 +8,24 @@ models:
       porte da empresa, município e setores. Cobertura nacional.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - sigla_uf
-            - id_municipio
-            - forma_apoio
-            - produto
-            - instrumento_financeiro
-            - indicador_inovacao
-            - porte_empresa
-            - setor_cnae
-            - subsetor_cnae_agrupado
-            - setor_bndes
-            - subsetor_bndes
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - sigla_uf
+              - id_municipio
+              - forma_apoio
+              - produto
+              - instrumento_financeiro
+              - indicador_inovacao
+              - porte_empresa
+              - setor_cnae
+              - subsetor_cnae_agrupado
+              - setor_bndes
+              - subsetor_bndes
       - not_null_proportion_multiple_columns:
-          at_least: 0.90
+          arguments:
+            at_least: 0.90
     columns:
       - name: ano
         description: >-
@@ -31,24 +33,27 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: >-
           Mês da liberação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: sigla_uf
         description: >-
           Sigla da unidade federativa onde o investimento foi realizado ou onde
           o cliente está registrado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >-
           Código IBGE do município onde o investimento foi realizado ou onde o
@@ -56,8 +61,9 @@ models:
           como DIVERSOS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: forma_apoio
         description: >-
           Forma de apoio do financiamento: direta, solicitada ao BNDES, ou

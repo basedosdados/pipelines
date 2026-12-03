@@ -9,12 +9,15 @@ models:
       pela DGE. Uma linha por siren, date_cloture_exercice e type_bilan.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [siren, date_cloture_exercice, type_bilan]
+          arguments:
+            combination_of_columns: [siren, date_cloture_exercice, type_bilan]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [type_bilan]
-          dictionary_model: ref('fr_inpi_ratios_financiers__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [type_bilan]
+            dictionary_model: ref('fr_inpi_ratios_financiers__dicionario')
     columns:
       - name: annee
         description: >
@@ -22,8 +25,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: siren
         description: >
           Número SIREN da empresa (identificador de 9 dígitos da unidade legal)

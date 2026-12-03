@@ -7,16 +7,18 @@ models:
       enrollments, and SAT/ACT score distributions, one row per institution per year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - act_writing_25th
-            - act_writing_75th
-            - admssnan
-            - enrlan
-            - enrlftan
-            - enrlptan
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - act_writing_25th
+              - act_writing_75th
+              - admssnan
+              - enrlan
+              - enrlftan
+              - enrlptan
     columns:
       - name: year
         description: >-
@@ -24,8 +26,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -379,9 +382,11 @@ models:
       one row per institution per year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -389,8 +394,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -626,15 +632,17 @@ models:
       level, and year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - unitid
-            - cipcode
-            - major_number
-            - award_level
+          arguments:
+            combination_of_columns:
+              - year
+              - unitid
+              - cipcode
+              - major_number
+              - award_level
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cdistedp]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cdistedp]
     columns:
       - name: year
         description: >-
@@ -642,8 +650,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -1092,32 +1101,34 @@ models:
       and faculty status, one row per institution, position category, and year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - unitid
-            - eapcat
-            - eaprectp
-            - ftpt
-            - typecd
-            - functcd
+          arguments:
+            combination_of_columns:
+              - year
+              - unitid
+              - eapcat
+              - eaprectp
+              - ftpt
+              - typecd
+              - functcd
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - eapftmed
-            - eapptmed
-            - fstat1
-            - fstat2
-            - fstat3
-            - fstat4
-            - fstat5
-            - fstat6
-            - typecd
-            - xfstat1
-            - xfstat2
-            - xfstat3
-            - xfstat4
-            - xfstat5
-            - xfstat6
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - eapftmed
+              - eapptmed
+              - fstat1
+              - fstat2
+              - fstat3
+              - fstat4
+              - fstat5
+              - fstat6
+              - typecd
+              - xfstat1
+              - xfstat2
+              - xfstat3
+              - xfstat4
+              - xfstat5
+              - xfstat6
     columns:
       - name: year
         description: >-
@@ -1125,8 +1136,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -1255,21 +1267,23 @@ models:
       and year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid, efalevel, line, section]
+          arguments:
+            combination_of_columns: [year, unitid, efalevel, line, section]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - efgndran
-            - efgndrkn
-            - efgndrua
-            - efgndrun
-            - xefgndra
-            - xefgndran
-            - xefgndrk
-            - xefgndrkn
-            - xefgndru
-            - xefgndrua
-            - xefgndrun
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - efgndran
+              - efgndrkn
+              - efgndrua
+              - efgndrun
+              - xefgndra
+              - xefgndran
+              - xefgndrk
+              - xefgndrkn
+              - xefgndru
+              - xefgndrua
+              - xefgndrun
     columns:
       - name: year
         description: >-
@@ -1277,8 +1291,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -1772,10 +1787,12 @@ models:
       and year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid, efbage, line, lstudy]
+          arguments:
+            combination_of_columns: [year, unitid, efbage, line, lstudy]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [section]
+          arguments:
+            at_least: 0.05
+            ignore_values: [section]
     columns:
       - name: year
         description: >-
@@ -1783,8 +1800,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -1862,9 +1880,11 @@ models:
       component), one row per institution, state of residence, and year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid, efcstate, line]
+          arguments:
+            combination_of_columns: [year, unitid, efcstate, line]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -1872,8 +1892,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -1908,23 +1929,25 @@ models:
       fall enrollment component), one row per institution per year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - cdactga
-            - cdactua
-            - cnactua
-            - fyrpyear
-            - tostucg
-            - tostucp
-            - tostucu
-            - xcdactga
-            - xcdactua
-            - xcnactua
-            - xtostucg
-            - xtostucp
-            - xtostucu
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cdactga
+              - cdactua
+              - cnactua
+              - fyrpyear
+              - tostucg
+              - tostucp
+              - tostucu
+              - xcdactga
+              - xcdactua
+              - xcnactua
+              - xtostucg
+              - xtostucp
+              - xtostucu
     columns:
       - name: year
         description: >-
@@ -1932,8 +1955,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -2092,9 +2116,11 @@ models:
       and gender, one row per institution, student level, and year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid, effyalev, effylev, lstudy]
+          arguments:
+            combination_of_columns: [year, unitid, effyalev, effylev, lstudy]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -2102,8 +2128,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -2584,9 +2611,11 @@ models:
       per year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -2594,8 +2623,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -2672,7 +2702,8 @@ models:
       year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
     columns:
       - name: year
         description: >-
@@ -2680,8 +2711,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -4379,7 +4411,8 @@ models:
       standards, one row per institution per fiscal year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
     columns:
       - name: year
         description: >-
@@ -4387,8 +4420,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -5922,27 +5956,29 @@ models:
       per fiscal year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - f3e043
-            - f3e044
-            - f3e045
-            - f3e046
-            - f3e047
-            - f3e103
-            - f3e104
-            - f3e105
-            - f3e106
-            - f3e107
-            - f3g01
-            - f3g02
-            - f3g03
-            - f3g04
-            - f3g05
-            - f3g06
-            - f3g07
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - f3e043
+              - f3e044
+              - f3e045
+              - f3e046
+              - f3e047
+              - f3e103
+              - f3e104
+              - f3e105
+              - f3e106
+              - f3e107
+              - f3g01
+              - f3g02
+              - f3g03
+              - f3g04
+              - f3g05
+              - f3g06
+              - f3g07
     columns:
       - name: year
         description: >-
@@ -5950,8 +5986,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -7003,42 +7040,44 @@ models:
       and parent/child reporting status, one row per institution per year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - cohrtaid
-            - fp_ef
-            - fp_ic
-            - idx_eap
-            - idx_s
-            - idx_sa
-            - imp_eap
-            - imp_s
-            - imp_sa
-            - lock_eap
-            - lock_s
-            - lock_sa
-            - ndst2005
-            - pcc_m
-            - pceap_f
-            - pceap_m
-            - pcef_m
-            - pcf_m
-            - pcffp_f
-            - pcffp_m
-            - pcgr_m
-            - pcs_f
-            - pcs_m
-            - pcsa_f
-            - pcsa_m
-            - pcsfa_m
-            - prch_eap
-            - prch_s
-            - prch_sa
-            - rev_eap
-            - rev_s
-            - rev_sa
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cohrtaid
+              - fp_ef
+              - fp_ic
+              - idx_eap
+              - idx_s
+              - idx_sa
+              - imp_eap
+              - imp_s
+              - imp_sa
+              - lock_eap
+              - lock_s
+              - lock_sa
+              - ndst2005
+              - pcc_m
+              - pceap_f
+              - pceap_m
+              - pcef_m
+              - pcf_m
+              - pcffp_f
+              - pcffp_m
+              - pcgr_m
+              - pcs_f
+              - pcs_m
+              - pcsa_f
+              - pcsa_m
+              - pcsfa_m
+              - prch_eap
+              - prch_s
+              - prch_sa
+              - rev_eap
+              - rev_s
+              - rev_sa
     columns:
       - name: year
         description: >-
@@ -7046,8 +7085,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -7616,16 +7656,18 @@ models:
       and year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - unitid
-            - grtype
-            - chrtstat
-            - section
-            - cohort
-            - line
+          arguments:
+            combination_of_columns:
+              - year
+              - unitid
+              - grtype
+              - chrtstat
+              - section
+              - cohort
+              - line
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -7633,8 +7675,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -8092,9 +8135,11 @@ models:
       per year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -8102,8 +8147,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -8318,46 +8364,48 @@ models:
       in the United States, one row per institution per year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - affil
-            - c00carnegie
-            - carnegiealf
-            - carnegieapm
-            - carnegiegpm
-            - carnegieic
-            - carnegiersch
-            - carnegiesaec
-            - carnegiesize
-            - cindfam
-            - cindoff
-            - cindon
-            - cinsfam
-            - cinsoff
-            - cinson
-            - cotsfam
-            - cotsoff
-            - cotson
-            - cufasb
-            - cugasb
-            - pctmin1
-            - pctmin2
-            - pctmin3
-            - pctmin4
-            - ptacipef
-            - r_form_f
-            - rev_c
-            - rev_eap
-            - rev_ef
-            - rev_f
-            - rev_gr
-            - rev_s
-            - rev_sa
-            - rev_sfa
-            - transver
-            - twoyrcat
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - affil
+              - c00carnegie
+              - carnegiealf
+              - carnegieapm
+              - carnegiegpm
+              - carnegieic
+              - carnegiersch
+              - carnegiesaec
+              - carnegiesize
+              - cindfam
+              - cindoff
+              - cindon
+              - cinsfam
+              - cinsoff
+              - cinson
+              - cotsfam
+              - cotsoff
+              - cotson
+              - cufasb
+              - cugasb
+              - pctmin1
+              - pctmin2
+              - pctmin3
+              - pctmin4
+              - ptacipef
+              - r_form_f
+              - rev_c
+              - rev_eap
+              - rev_ef
+              - rev_f
+              - rev_gr
+              - rev_s
+              - rev_sa
+              - rev_sfa
+              - transver
+              - twoyrcat
     columns:
       - name: year
         description: >-
@@ -8365,8 +8413,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -8999,10 +9048,12 @@ models:
       year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [enrhsst, enrhsst1, enrhsst2, ptstu]
+          arguments:
+            at_least: 0.05
+            ignore_values: [enrhsst, enrhsst1, enrhsst2, ptstu]
     columns:
       - name: year
         description: >-
@@ -9010,8 +9061,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -9807,19 +9859,21 @@ models:
       fees, and cost of attendance, one row per institution per year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - cmp1ay0
-            - cmp1gtd
-            - cmp2ay0
-            - cmp2gtd
-            - cmp3ay0
-            - cmp3gtd
-            - xcmp1ay0
-            - xcmp2ay0
-            - xcmp3ay0
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cmp1ay0
+              - cmp1gtd
+              - cmp2ay0
+              - cmp2gtd
+              - cmp3ay0
+              - cmp3gtd
+              - xcmp1ay0
+              - xcmp2ay0
+              - xcmp3ay0
     columns:
       - name: year
         description: >-
@@ -9827,8 +9881,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -10743,9 +10798,11 @@ models:
       row per institution per year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -10753,8 +10810,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -11202,10 +11260,12 @@ models:
       per year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid, omchrt]
+          arguments:
+            combination_of_columns: [year, unitid, omchrt]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [omflag, omrcht8, xomrcht8]
+          arguments:
+            at_least: 0.05
+            ignore_values: [omflag, omrcht8, xomrcht8]
     columns:
       - name: year
         description: >-
@@ -11213,8 +11273,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -11500,10 +11561,12 @@ models:
       rank and gender, one row per institution, academic rank, and year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid, arank]
+          arguments:
+            combination_of_columns: [year, unitid, arank]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [sa11mam]
+          arguments:
+            at_least: 0.05
+            ignore_values: [sa11mam]
     columns:
       - name: year
         description: >-
@@ -11511,8 +11574,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution
@@ -11937,7 +12001,8 @@ models:
       year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, unitid]
+          arguments:
+            combination_of_columns: [year, unitid]
     columns:
       - name: year
         description: >-
@@ -11945,8 +12010,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: unitid
         description: >-
           Unique identification number of the institution

@@ -10,29 +10,31 @@ models:
       atributos do candidato e do partido.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - state_acronym
-            - assembly_number
-            - constituency_number
-            - poll_type
-            - position
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - state_acronym
+              - assembly_number
+              - constituency_number
+              - poll_type
+              - position
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - sub_region
-            - same_constituency
-            - same_party
-            - last_party
-            - last_party_id
-            - last_constituency_name
-            - education_level
-            - profession_main_category
-            - profession_main_type
-            - profession_secondary_category
-            - profession_secondary_type
-            - candidate_id
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - sub_region
+              - same_constituency
+              - same_party
+              - last_party
+              - last_party_id
+              - last_constituency_name
+              - education_level
+              - profession_main_category
+              - profession_main_type
+              - profession_secondary_category
+              - profession_secondary_type
+              - candidate_id
     columns:
       - name: year
         description: Ano em que a eleição foi realizada
@@ -45,8 +47,9 @@ models:
           Índia
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_in__state')
-              field: acronym
+              arguments:
+                to: ref('br_bd_diretorios_in__state')
+                field: acronym
       - name: assembly_number
         description: >
           Número da legislatura conforme a ECI (Lok Sabha para eleições gerais;
@@ -199,31 +202,33 @@ models:
       participação, margem e atributos do candidato e do partido.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - state_acronym
-            - assembly_number
-            - constituency_number
-            - poll_type
-            - position
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - state_acronym
+              - assembly_number
+              - constituency_number
+              - poll_type
+              - position
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - sub_region
-            - same_constituency
-            - same_party
-            - last_party
-            - last_party_id
-            - last_constituency_name
-            - education_level
-            - profession_main_category
-            - profession_main_type
-            - profession_secondary_category
-            - profession_secondary_type
-            - candidate_id
-            - candidate_age
-            - district_name
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - sub_region
+              - same_constituency
+              - same_party
+              - last_party
+              - last_party_id
+              - last_constituency_name
+              - education_level
+              - profession_main_category
+              - profession_main_type
+              - profession_secondary_category
+              - profession_secondary_type
+              - candidate_id
+              - candidate_age
+              - district_name
     columns:
       - name: year
         description: Ano em que a eleição foi realizada
@@ -236,8 +241,9 @@ models:
           Índia
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_in__state')
-              field: acronym
+              arguments:
+                to: ref('br_bd_diretorios_in__state')
+                field: acronym
       - name: assembly_number
         description: >
           Número da legislatura conforme a ECI (Lok Sabha para eleições gerais;
@@ -393,7 +399,8 @@ models:
       estaduais do TCPD Lok Dhaba, com o rótulo correspondente a cada chave.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [table_id, column_name, key]
+          arguments:
+            combination_of_columns: [table_id, column_name, key]
     columns:
       - name: table_id
         description: Nome da tabela à qual a entrada do dicionário se refere

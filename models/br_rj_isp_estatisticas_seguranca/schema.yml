@@ -8,22 +8,26 @@ models:
       do ISP e não existem no diretório IBGE.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_cisp]
+          arguments:
+            combination_of_columns: [ano, mes, id_cisp]
       - not_null_proportion_multiple_columns:
-          at_least: 0.20
+          arguments:
+            at_least: 0.20
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_cisp
         description: Identificador da circunscrição onde ocorreu o fato
       - name: id_aisp
@@ -34,28 +38,29 @@ models:
         description: Identificador IBGE de 7 dígitos do município da circunscrição
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
-              ignore_values:
-                - 9999992
-                - 9999991
-                - 9999984
-                - 9999985
-                - 9999993
-                - 9999997
-                - 9999986
-                - 9999987
-                - 9999998
-                - 9999981
-                - 9999982
-                - 9999983
-                - 9999988
-                - 999999
-                - 9999996
-                - 999994
-                - 9999994
-                - 9999995
-                - 9999999
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
+                ignore_values:
+                  - 9999992
+                  - 9999991
+                  - 9999984
+                  - 9999985
+                  - 9999993
+                  - 9999997
+                  - 9999986
+                  - 9999987
+                  - 9999998
+                  - 9999981
+                  - 9999982
+                  - 9999983
+                  - 9999988
+                  - 999999
+                  - 9999996
+                  - 999994
+                  - 9999994
+                  - 9999995
+                  - 9999999
       - name: regiao
         description: Região do Rio de Janeiro
       - name: quantidade_homicidio_doloso
@@ -174,28 +179,33 @@ models:
     description: Série histórica mensal por município desde 2014
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_municipio]
+          arguments:
+            combination_of_columns: [ano, mes, id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.10
+          arguments:
+            at_least: 0.10
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_municipio
         description: Identificador IBGE de 7 dígitos do município da circunscrição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: regiao
         description: Região do Rio de Janeiro
       - name: quantidade_homicidio_doloso
@@ -314,22 +324,26 @@ models:
     description: Série histórica mensal no estado desde 01/1991
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes]
+          arguments:
+            combination_of_columns: [ano, mes]
       - not_null_proportion_multiple_columns:
-          at_least: 0.30
+          arguments:
+            at_least: 0.30
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: quantidade_homicidio_doloso
         description: Homicídio doloso
       - name: quantidade_latrocinio
@@ -446,22 +460,26 @@ models:
     description: Série histórica mensal por área de delegacia desde 01/2003
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_cisp]
+          arguments:
+            combination_of_columns: [ano, mes, id_cisp]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_cisp
         description: Identificador da circunscrição onde ocorreu o fato
       - name: quantidade_policial_militar_morto_servico
@@ -473,22 +491,26 @@ models:
       desde 10/2016
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_cisp, id_municipio]
+          arguments:
+            combination_of_columns: [ano, mes, id_cisp, id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_cisp
         description: Identificador da circunscrição onde ocorreu o fato
       - name: id_aisp
@@ -499,8 +521,9 @@ models:
         description: Identificador IBGE de 7 dígitos do município da circunscrição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: quantidade_morte_feminicidio
         description: Feminicídios consumados
       - name: quantidade_tentativa_feminicidio
@@ -512,28 +535,33 @@ models:
       mil habitantes)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_municipio]
+          arguments:
+            combination_of_columns: [ano, mes, id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.01
+          arguments:
+            at_least: 0.01
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_municipio
         description: Identificador IBGE de 7 dígitos do município da circunscrição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: regiao
         description: Região do Rio de Janeiro
       - name: taxa_homicidio_doloso
@@ -657,16 +685,19 @@ models:
     description: Série histórica anual no estado desde 1991 (taxas por 100 mil habitantes)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, regiao, delito]
+          arguments:
+            combination_of_columns: [ano, regiao, delito]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: regiao
         description: Região do Rio de Janeiro
       - name: delito
@@ -681,22 +712,26 @@ models:
     description: Taxa de evolução mensal no Estado por 100 mil habitantes
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes]
+          arguments:
+            combination_of_columns: [ano, mes]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: taxa_homicidio_doloso
         description: Homicídio doloso por 100 mil habitantes
       - name: taxa_latrocinio
@@ -818,46 +853,51 @@ models:
     description: Série histórica mensal por área de delegacia (01/2003 a 12/2006)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_cisp]
+          arguments:
+            combination_of_columns: [ano, mes, id_cisp]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_municipio
         description: Identificador IBGE de 7 dígitos do município da circunscrição
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
-              ignore_values:
-                - 9999992
-                - 9999991
-                - 9999984
-                - 9999985
-                - 9999993
-                - 9999997
-                - 9999986
-                - 9999987
-                - 9999998
-                - 9999981
-                - 9999982
-                - 9999983
-                - 9999988
-                - 999999
-                - 9999996
-                - 999994
-                - 9999995
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
+                ignore_values:
+                  - 9999992
+                  - 9999991
+                  - 9999984
+                  - 9999985
+                  - 9999993
+                  - 9999997
+                  - 9999986
+                  - 9999987
+                  - 9999998
+                  - 9999981
+                  - 9999982
+                  - 9999983
+                  - 9999988
+                  - 999999
+                  - 9999996
+                  - 999994
+                  - 9999995
       - name: id_cisp
         description: Identificador da circunscrição onde ocorreu o fato
       - name: id_aisp
@@ -871,22 +911,26 @@ models:
       (01/2007 a 06/2021)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_upp]
+          arguments:
+            combination_of_columns: [ano, mes, id_upp]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_upp
         description: Identificador da Unidade de Polícia Pacificadora (UPP)
       - name: nome
@@ -969,9 +1013,11 @@ models:
       (RISP) no estado do Rio de Janeiro
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_cisp, id_aisp, id_risp, id_municipio]
+          arguments:
+            combination_of_columns: [id_cisp, id_aisp, id_risp, id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: id_aisp
         description: Número da Área Integrada de Segurança Pública
@@ -982,8 +1028,9 @@ models:
       - name: id_municipio
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
         description: Código IBGE de 7 dígitos do município
       - name: unidade_territorial
         description: Unidade Territorial
@@ -993,16 +1040,19 @@ models:
     description: Série histórica anual no estado desde 1991 (taxas por 100 mil habitantes)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano]
+          arguments:
+            combination_of_columns: [ano]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: taxa_homicidio_doloso
         description: Homicídio doloso por 100 mil habitantes
       - name: taxa_latrocinio
@@ -1125,22 +1175,26 @@ models:
       habitantes)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_municipio]
+          arguments:
+            combination_of_columns: [ano, id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.01
+          arguments:
+            at_least: 0.01
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_municipio
         description: Código IBGE de 7 dígitos do município
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: regiao
         description: Região do Rio de Janeiro
       - name: taxa_homicidio_doloso
@@ -1264,22 +1318,26 @@ models:
     description: Série histórica mensal por área de delegacia desde 01/2007
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_cisp]
+          arguments:
+            combination_of_columns: [ano, mes, id_cisp]
       - not_null_proportion_multiple_columns:
-          at_least: 0.5
+          arguments:
+            at_least: 0.5
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_cisp
         description: Número da circunscrição onde ocorreu o fato
       - name: id_aisp

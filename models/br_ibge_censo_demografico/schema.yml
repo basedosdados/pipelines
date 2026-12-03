@@ -12419,16 +12419,18 @@ models:
       instituições, como id_municipio e sigla_uf, buscar por diretórios.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          # 0.90, não 0.95 como nas tabelas de 2022: `chave` está em 94,23%
-          # (222 nulos, todos nas tabelas de 1970-2010). Sobe para 0.95 quando
-          # o dicionário histórico for reconstruído a partir da fonte.
-          at_least: 0.9
+          arguments:
+            # 0.90, não 0.95 como nas tabelas de 2022: `chave` está em 94,23%
+            # (222 nulos, todos nas tabelas de 1970-2010). Sobe para 0.95 quando
+            # o dicionário histórico for reconstruído a partir da fonte.
+            at_least: 0.9
     columns:
       - name: id_tabela
         description: ID Tabela
@@ -12449,12 +12451,14 @@ models:
       omitidas; subamostra de 50% dos domicílios com fração amostral de 100%.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_uf, controle]
+          arguments:
+            combination_of_columns: [ano, sigla_uf, controle]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          # Preenchida só para domicílios com a condição correspondente no
-          # questionário; vazia no restante por desenho da coleta.
-          ignore_values: [d0290]
+          arguments:
+            at_least: 0.95
+            # Preenchida só para domicílios com a condição correspondente no
+            # questionário; vazia no restante por desenho da coleta.
+            ignore_values: [d0290]
     columns:
       - name: ano
         description: >-
@@ -12462,16 +12466,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >-
           Unidade da Federação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_regiao
         description: >-
           Grande Região
@@ -12646,79 +12652,81 @@ models:
       omitidas; subamostra de 50% dos domicílios com fração amostral de 100%.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_uf, controle, numero_ordem]
+          arguments:
+            combination_of_columns: [ano, sigla_uf, controle, numero_ordem]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          # Variáveis condicionais do questionário: perguntadas apenas a quem se
-          # aplica (migrantes, indígenas e quilombolas, ocupados, quem estuda,
-          # quem tem renda), logo vazias na maioria das linhas por desenho.
-          ignore_values:
-            - p0230
-            - p0240
-            - p0250
-            - p0260
-            - p0270
-            - p0280
-            - p0290
-            - p0320
-            - p0330
-            - p0340
-            - p0350
-            - p0360
-            - p0370
-            - p0380
-            - p0390
-            - p0400
-            - p0410
-            - p0490
-            - p0530
-            - p0540
-            - p0550
-            - p0560
-            - p0570
-            - p0600
-            - p0610
-            - p0640
-            - p0660
-            - p0670
-            - p0680
-            - p0690
-            - p0700
-            - p0710
-            - p0720
-            - p0730
-            - p0740
-            - p0800
-            - p0810
-            - p0840
-            - p0850
-            - p0860
-            - p0870
-            - p0880
-            - p0890
-            - p0900
-            - p0930
-            - p0940
-            - p0950
-            - p0960
-            - p0990
-            - p1000
-            - p1010
-            - p1020
-            - p1050
-            - p1060
-            - p1070
-            - p1080
-            - p1090
-            - p1100
-            - p1110
-            - p1120
-            - p1130
-            - p1160
-            - p1170
-            - p1180
-            - p1190
-            - p1220
+          arguments:
+            at_least: 0.95
+            # Variáveis condicionais do questionário: perguntadas apenas a quem se
+            # aplica (migrantes, indígenas e quilombolas, ocupados, quem estuda,
+            # quem tem renda), logo vazias na maioria das linhas por desenho.
+            ignore_values:
+              - p0230
+              - p0240
+              - p0250
+              - p0260
+              - p0270
+              - p0280
+              - p0290
+              - p0320
+              - p0330
+              - p0340
+              - p0350
+              - p0360
+              - p0370
+              - p0380
+              - p0390
+              - p0400
+              - p0410
+              - p0490
+              - p0530
+              - p0540
+              - p0550
+              - p0560
+              - p0570
+              - p0600
+              - p0610
+              - p0640
+              - p0660
+              - p0670
+              - p0680
+              - p0690
+              - p0700
+              - p0710
+              - p0720
+              - p0730
+              - p0740
+              - p0800
+              - p0810
+              - p0840
+              - p0850
+              - p0860
+              - p0870
+              - p0880
+              - p0890
+              - p0900
+              - p0930
+              - p0940
+              - p0950
+              - p0960
+              - p0990
+              - p1000
+              - p1010
+              - p1020
+              - p1050
+              - p1060
+              - p1070
+              - p1080
+              - p1090
+              - p1100
+              - p1110
+              - p1120
+              - p1130
+              - p1160
+              - p1170
+              - p1180
+              - p1190
+              - p1220
     columns:
       - name: ano
         description: >-
@@ -12726,16 +12734,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >-
           Unidade da Federação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_regiao
         description: >-
           Grande Região
@@ -13266,23 +13276,25 @@ models:
       do arquivo público.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_uf, controle, numero_ordem]
+          arguments:
+            combination_of_columns: [ano, sigla_uf, controle, numero_ordem]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          # Bloco do responsável pela família única ou convivente principal:
-          # vazio para as famílias conviventes secundárias, que são 5,84% do
-          # total — daí as seis primeiras ficarem em 94,16%. f0220 é o
-          # complemento exato (só as secundárias) e f0270 é a participação no
-          # rendimento familiar.
-          ignore_values:
-            - f0170
-            - f0180
-            - f0190
-            - f0200
-            - f0210
-            - f0230
-            - f0220
-            - f0270
+          arguments:
+            at_least: 0.95
+            # Bloco do responsável pela família única ou convivente principal:
+            # vazio para as famílias conviventes secundárias, que são 5,84% do
+            # total — daí as seis primeiras ficarem em 94,16%. f0220 é o
+            # complemento exato (só as secundárias) e f0270 é a participação no
+            # rendimento familiar.
+            ignore_values:
+              - f0170
+              - f0180
+              - f0190
+              - f0200
+              - f0210
+              - f0230
+              - f0220
+              - f0270
     columns:
       - name: ano
         description: >-
@@ -13290,16 +13302,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >-
           Unidade da Federação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_regiao
         description: >-
           Grande Região
@@ -13384,9 +13398,11 @@ models:
       restrições de confidencialidade do arquivo público.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_uf, controle, numero_ordem]
+          arguments:
+            combination_of_columns: [ano, sigla_uf, controle, numero_ordem]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >-
@@ -13394,16 +13410,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >-
           Unidade da Federação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_regiao
         description: >-
           Grande Região

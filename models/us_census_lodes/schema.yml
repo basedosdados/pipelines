@@ -12,62 +12,68 @@ models:
       do Census Bureau.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, job_type, block_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, job_type, block_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - jobs_education_bachelors_or_higher
-            - jobs_education_high_school
-            - jobs_education_less_than_high_school
-            - jobs_education_some_college
-            - jobs_ethnicity_hispanic
-            - jobs_ethnicity_not_hispanic
-            - jobs_race_american_indian_alaska_native
-            - jobs_race_asian
-            - jobs_race_black
-            - jobs_race_native_hawaiian_pacific_islander
-            - jobs_race_two_or_more
-            - jobs_race_white
-            - jobs_sex_female
-            - jobs_sex_male
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - jobs_education_bachelors_or_higher
+              - jobs_education_high_school
+              - jobs_education_less_than_high_school
+              - jobs_education_some_college
+              - jobs_ethnicity_hispanic
+              - jobs_ethnicity_not_hispanic
+              - jobs_race_american_indian_alaska_native
+              - jobs_race_asian
+              - jobs_race_black
+              - jobs_race_native_hawaiian_pacific_islander
+              - jobs_race_two_or_more
+              - jobs_race_white
+              - jobs_sex_female
+              - jobs_sex_male
     columns:
       - name: year
         description: Ano de referência dos dados
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: Código FIPS do estado do bloco censitário de residência
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_id
         description: Código FIPS do condado do bloco censitário de residência
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
       - name: census_tract_id
         description: Código do setor censitário de 2020 do bloco de residência
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__census_tract_2020')
-              field: id_census_tract
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__census_tract_2020')
+                field: id_census_tract
       - name: block_id
         description: Código do bloco censitário de tabulação de 2020 de residência
         tests: [not_null]
@@ -182,72 +188,78 @@ models:
       de relacionamento do Census Bureau.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, job_type, block_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, job_type, block_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - jobs_education_bachelors_or_higher
-            - jobs_education_high_school
-            - jobs_education_less_than_high_school
-            - jobs_education_some_college
-            - jobs_ethnicity_hispanic
-            - jobs_ethnicity_not_hispanic
-            - jobs_firm_age_0_to_1
-            - jobs_firm_age_11_or_more
-            - jobs_firm_age_2_to_3
-            - jobs_firm_age_4_to_5
-            - jobs_firm_age_6_to_10
-            - jobs_firm_size_0_to_19
-            - jobs_firm_size_20_to_49
-            - jobs_firm_size_250_to_499
-            - jobs_firm_size_500_or_more
-            - jobs_firm_size_50_to_249
-            - jobs_race_american_indian_alaska_native
-            - jobs_race_asian
-            - jobs_race_black
-            - jobs_race_native_hawaiian_pacific_islander
-            - jobs_race_two_or_more
-            - jobs_race_white
-            - jobs_sex_female
-            - jobs_sex_male
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - jobs_education_bachelors_or_higher
+              - jobs_education_high_school
+              - jobs_education_less_than_high_school
+              - jobs_education_some_college
+              - jobs_ethnicity_hispanic
+              - jobs_ethnicity_not_hispanic
+              - jobs_firm_age_0_to_1
+              - jobs_firm_age_11_or_more
+              - jobs_firm_age_2_to_3
+              - jobs_firm_age_4_to_5
+              - jobs_firm_age_6_to_10
+              - jobs_firm_size_0_to_19
+              - jobs_firm_size_20_to_49
+              - jobs_firm_size_250_to_499
+              - jobs_firm_size_500_or_more
+              - jobs_firm_size_50_to_249
+              - jobs_race_american_indian_alaska_native
+              - jobs_race_asian
+              - jobs_race_black
+              - jobs_race_native_hawaiian_pacific_islander
+              - jobs_race_two_or_more
+              - jobs_race_white
+              - jobs_sex_female
+              - jobs_sex_male
     columns:
       - name: year
         description: Ano de referência dos dados
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: Código FIPS do estado do bloco censitário de trabalho
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_id
         description: Código FIPS do condado do bloco censitário de trabalho
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
       - name: census_tract_id
         description: Código do setor censitário de 2020 do bloco de trabalho
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__census_tract_2020')
-              field: id_census_tract
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__census_tract_2020')
+                field: id_census_tract
       - name: block_id
         description: Código do bloco censitário de tabulação de 2020 de trabalho
         tests: [not_null]
@@ -380,40 +392,42 @@ models:
       versão.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [block_id]
+          arguments:
+            combination_of_columns: [block_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - alaska_native_corporation_id
-            - alaska_native_corporation_name
-            - block_group_name
-            - cbsa_id
-            - cbsa_name
-            - census_tract_name
-            - congressional_district_id
-            - congressional_district_name
-            - county_subdivision_id
-            - county_subdivision_name
-            - military_installation_id
-            - military_installation_name
-            - place_id
-            - place_name
-            - school_district_id
-            - school_district_name
-            - secondary_school_district_id
-            - secondary_school_district_name
-            - state_legislative_district_lower_id
-            - state_legislative_district_lower_name
-            - state_legislative_district_upper_id
-            - state_legislative_district_upper_name
-            - tribal_area_id
-            - tribal_area_name
-            - tribal_subdivision_id
-            - tribal_subdivision_name
-            - workforce_board_id
-            - workforce_board_name
-            - zcta_id
-            - zcta_name
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - alaska_native_corporation_id
+              - alaska_native_corporation_name
+              - block_group_name
+              - cbsa_id
+              - cbsa_name
+              - census_tract_name
+              - congressional_district_id
+              - congressional_district_name
+              - county_subdivision_id
+              - county_subdivision_name
+              - military_installation_id
+              - military_installation_name
+              - place_id
+              - place_name
+              - school_district_id
+              - school_district_name
+              - secondary_school_district_id
+              - secondary_school_district_name
+              - state_legislative_district_lower_id
+              - state_legislative_district_lower_name
+              - state_legislative_district_upper_id
+              - state_legislative_district_upper_name
+              - tribal_area_id
+              - tribal_area_name
+              - tribal_subdivision_id
+              - tribal_subdivision_name
+              - workforce_board_id
+              - workforce_board_name
+              - zcta_id
+              - zcta_name
     columns:
       - name: block_id
         description: Código do bloco censitário de tabulação de 2020
@@ -422,9 +436,10 @@ models:
         description: Código FIPS do estado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
               config: {}
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: state_abbreviation
         description: Sigla USPS do estado
       - name: state_name
@@ -433,18 +448,20 @@ models:
         description: Código FIPS do condado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
               config: {}
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
       - name: county_name
         description: Nome do condado ou equivalente
       - name: census_tract_id
         description: Código do setor censitário de 2020
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__census_tract_2020')
-              field: id_census_tract
               config: {}
+              arguments:
+                to: ref('br_bd_diretorios_us__census_tract_2020')
+                field: id_census_tract
       - name: census_tract_name
         description: Nome do setor censitário, com condado e estado
       - name: block_group_id

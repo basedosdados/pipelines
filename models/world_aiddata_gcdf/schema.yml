@@ -9,54 +9,56 @@ models:
       Development Finance Dataset segundo a metodologia TUFF 3.0
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_record]
+          arguments:
+            combination_of_columns: [id_record]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - indirect_receiving_agencies
-            - indirect_receiving_agencies_type
-            - on_lending
-            - guarantor
-            - guarantor_agency_type
-            - insurance_provider
-            - insurance_provider_agency_type
-            - collateral_provider
-            - collateral_provider_agency_type
-            - security_agent
-            - security_agent_type
-            - collateral
-            - financial_distress
-            - actual_implementation_start_date_estimated
-            - deviation_planned_implementation_start_date
-            - actual_completion_date_estimated
-            - deviation_planned_completion_date
-            - management_fee
-            - commitment_fee
-            - insurance_fee_percent
-            - insurance_fee_nominal_usd
-            - default_interest_rate
-            - suppliers_credit
-            - interest_free_loan
-            - refinancing
-            - mergers_acquisitions
-            - working_capital
-            - epcf
-            - lease
-            - fxsl_bop
-            - cc_irs
-            - rcf
-            - gcl
-            - pbc
-            - pxf_commodity_prepayment
-            - inter_bank_loan
-            - overseas_project_contracting_loan
-            - dpa
-            - project_finance
-            - involving_multilateral
-            - short_term
-            - rescue
-            - jv_spv_host_government_ownership
-            - jv_spv_chinese_government_ownership
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - indirect_receiving_agencies
+              - indirect_receiving_agencies_type
+              - on_lending
+              - guarantor
+              - guarantor_agency_type
+              - insurance_provider
+              - insurance_provider_agency_type
+              - collateral_provider
+              - collateral_provider_agency_type
+              - security_agent
+              - security_agent_type
+              - collateral
+              - financial_distress
+              - actual_implementation_start_date_estimated
+              - deviation_planned_implementation_start_date
+              - actual_completion_date_estimated
+              - deviation_planned_completion_date
+              - management_fee
+              - commitment_fee
+              - insurance_fee_percent
+              - insurance_fee_nominal_usd
+              - default_interest_rate
+              - suppliers_credit
+              - interest_free_loan
+              - refinancing
+              - mergers_acquisitions
+              - working_capital
+              - epcf
+              - lease
+              - fxsl_bop
+              - cc_irs
+              - rcf
+              - gcl
+              - pbc
+              - pxf_commodity_prepayment
+              - inter_bank_loan
+              - overseas_project_contracting_loan
+              - dpa
+              - project_finance
+              - involving_multilateral
+              - short_term
+              - rescue
+              - jv_spv_host_government_ownership
+              - jv_spv_chinese_government_ownership
     columns:
       - name: year
         description: >
@@ -64,17 +66,19 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >
           Código ISO 3166-1 alfa-3 do país receptor
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
               config:
                 where: country_iso3_code is not null
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: recipient_name
         description: >
           País receptor, ou região quando envolve múltiplos países receptores

@@ -9,14 +9,16 @@ models:
       (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [pmid, pmcid, mag_id, apc_list_usd, apc_paid_usd]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
+            ignore_values: [pmid, pmcid, mag_id, apc_list_usd, apc_paid_usd]
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -111,13 +113,15 @@ models:
       resumo. Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -135,14 +139,16 @@ models:
       autor correspondente. Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, author_sequence]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, author_sequence]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [raw_orcid]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
+            ignore_values: [raw_orcid]
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -153,10 +159,11 @@ models:
               config:
                 where: publication_year >= extract(year from current_date()) - 1
           - relationships:
-              to: ref('ca_ourresearch_openalex__work')
-              field: work_id
               config:
                 where: publication_year >= extract(year from current_date()) - 1
+              arguments:
+                to: ref('ca_ourresearch_openalex__work')
+                field: work_id
       - name: author_sequence
         description: Ordem do autor na lista de autoria do trabalho
         tests:
@@ -182,13 +189,15 @@ models:
       cada trabalho. Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, author_sequence, institution_id]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, author_sequence, institution_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -216,16 +225,18 @@ models:
       snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - work_id
-            - author_sequence
-            - affiliation_sequence
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns:
+              - work_id
+              - author_sequence
+              - affiliation_sequence
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -257,13 +268,15 @@ models:
       (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, author_sequence, country_code]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, author_sequence, country_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -292,18 +305,21 @@ models:
       Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, location_sequence]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, location_sequence]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('ca_ourresearch_openalex__dicionario')
-          columns_covered_by_dictionary: [license]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            dictionary_model: ref('ca_ourresearch_openalex__dicionario')
+            columns_covered_by_dictionary: [license]
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -314,10 +330,11 @@ models:
               config:
                 where: publication_year >= extract(year from current_date()) - 1
           - relationships:
-              to: ref('ca_ourresearch_openalex__work')
-              field: work_id
               config:
                 where: publication_year >= extract(year from current_date()) - 1
+              arguments:
+                to: ref('ca_ourresearch_openalex__work')
+                field: work_id
       - name: location_sequence
         description: Ordem do local na lista do trabalho
         tests:
@@ -362,13 +379,15 @@ models:
       snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, topic_id]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, topic_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -385,10 +404,11 @@ models:
               config:
                 where: publication_year >= extract(year from current_date()) - 1
           - relationships:
-              to: ref('ca_ourresearch_openalex__topic')
-              field: topic_id
               config:
                 where: publication_year >= extract(year from current_date()) - 1
+              arguments:
+                to: ref('ca_ourresearch_openalex__topic')
+                field: topic_id
       - name: topic_rank
         description: Ordem do tópico por escore, 1 = tópico principal
       - name: score
@@ -398,13 +418,15 @@ models:
       de confiança. Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, keyword_id]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, keyword_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -428,18 +450,21 @@ models:
       do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, sdg_id]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, sdg_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('ca_ourresearch_openalex__dicionario')
-          columns_covered_by_dictionary: [sdg_id]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            dictionary_model: ref('ca_ourresearch_openalex__dicionario')
+            columns_covered_by_dictionary: [sdg_id]
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -463,13 +488,15 @@ models:
       licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, descriptor_id, qualifier_id]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, descriptor_id, qualifier_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -491,13 +518,15 @@ models:
       (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, award_id]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, award_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -522,13 +551,15 @@ models:
       do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, funder_id]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, funder_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -550,13 +581,15 @@ models:
       OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, referenced_work_id]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, referenced_work_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -577,13 +610,15 @@ models:
       anos. Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, year]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, year]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -606,13 +641,15 @@ models:
       DOAJ, arXiv, DataCite). Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [work_id, index_name]
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            combination_of_columns: [work_id, index_name]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: publication_year >= extract(year from current_date()) - 1
+          arguments:
+            at_least: 0.05
     columns:
       - name: publication_year
         description: Ano de publicação do trabalho
@@ -635,9 +672,11 @@ models:
       (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [author_id]
+          arguments:
+            combination_of_columns: [author_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: author_id
         description: Identificador do autor no OpenAlex
@@ -668,9 +707,11 @@ models:
       Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [author_id, alternative_name]
+          arguments:
+            combination_of_columns: [author_id, alternative_name]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: author_id
         description: Identificador do autor no OpenAlex
@@ -683,9 +724,11 @@ models:
       com aquela afiliação. Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [author_id, institution_id, year]
+          arguments:
+            combination_of_columns: [author_id, institution_id, year]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Ano em que o autor publicou com esta afiliação
@@ -701,9 +744,11 @@ models:
       do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [author_id, institution_id]
+          arguments:
+            combination_of_columns: [author_id, institution_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: author_id
         description: Identificador do autor no OpenAlex
@@ -717,9 +762,11 @@ models:
       (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [author_id, topic_id]
+          arguments:
+            combination_of_columns: [author_id, topic_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: author_id
         description: Identificador do autor no OpenAlex
@@ -729,8 +776,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('ca_ourresearch_openalex__topic')
-              field: topic_id
+              arguments:
+                to: ref('ca_ourresearch_openalex__topic')
+                field: topic_id
       - name: works_count
         description: Número de trabalhos do autor neste tópico
       - name: topic_share
@@ -741,9 +789,11 @@ models:
       (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [author_id, year]
+          arguments:
+            combination_of_columns: [author_id, year]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Ano de referência
@@ -763,10 +813,12 @@ models:
       snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [award_id]
+          arguments:
+            combination_of_columns: [award_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [doi]
+          arguments:
+            at_least: 0.05
+            ignore_values: [doi]
     columns:
       - name: award_id
         description: Identificador do financiamento (award) no OpenAlex
@@ -815,10 +867,12 @@ models:
       licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [award_id, investigator_sequence]
+          arguments:
+            combination_of_columns: [award_id, investigator_sequence]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [orcid]
+          arguments:
+            at_least: 0.05
+            ignore_values: [orcid]
     columns:
       - name: award_id
         description: Identificador do financiamento (award) no OpenAlex
@@ -845,9 +899,11 @@ models:
       snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [award_id, institution_id]
+          arguments:
+            combination_of_columns: [award_id, institution_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: award_id
         description: Identificador do financiamento (award) no OpenAlex
@@ -861,9 +917,11 @@ models:
       CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [award_id, topic_id]
+          arguments:
+            combination_of_columns: [award_id, topic_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: award_id
         description: Identificador do financiamento (award) no OpenAlex
@@ -880,9 +938,11 @@ models:
       licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [institution_id]
+          arguments:
+            combination_of_columns: [institution_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: institution_id
         description: Identificador da instituição no OpenAlex
@@ -934,12 +994,14 @@ models:
       filha ou relacionada. Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - institution_id
-            - associated_institution_id
-            - relationship
+          arguments:
+            combination_of_columns:
+              - institution_id
+              - associated_institution_id
+              - relationship
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: institution_id
         description: Identificador da instituição no OpenAlex
@@ -957,9 +1019,11 @@ models:
       (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [source_id]
+          arguments:
+            combination_of_columns: [source_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: source_id
         description: Identificador da fonte (periódico, repositório, conferência)
@@ -1021,9 +1085,11 @@ models:
       do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [source_id, issn]
+          arguments:
+            combination_of_columns: [source_id, issn]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: source_id
         description: Identificador da fonte (periódico, repositório, conferência)
@@ -1038,10 +1104,12 @@ models:
       licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [publisher_id]
+          arguments:
+            combination_of_columns: [publisher_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [parent_publisher_id]
+          arguments:
+            at_least: 0.05
+            ignore_values: [parent_publisher_id]
     columns:
       - name: publisher_id
         description: Identificador da editora no OpenAlex
@@ -1081,9 +1149,11 @@ models:
       Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [funder_id]
+          arguments:
+            combination_of_columns: [funder_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: funder_id
         description: Identificador do financiador no OpenAlex
@@ -1125,9 +1195,11 @@ models:
       do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [topic_id]
+          arguments:
+            combination_of_columns: [topic_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: topic_id
         description: Identificador do tópico no OpenAlex
@@ -1140,8 +1212,9 @@ models:
         description: Subárea do tópico
         tests:
           - relationships:
-              to: ref('ca_ourresearch_openalex__subfield')
-              field: subfield_id
+              arguments:
+                to: ref('ca_ourresearch_openalex__subfield')
+                field: subfield_id
       - name: field_id
         description: Área do tópico
       - name: domain_id
@@ -1164,9 +1237,11 @@ models:
       CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [subfield_id]
+          arguments:
+            combination_of_columns: [subfield_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: subfield_id
         description: Identificador da subárea no OpenAlex
@@ -1179,8 +1254,9 @@ models:
         description: Área da subárea
         tests:
           - relationships:
-              to: ref('ca_ourresearch_openalex__field')
-              field: field_id
+              arguments:
+                to: ref('ca_ourresearch_openalex__field')
+                field: field_id
       - name: domain_id
         description: Domínio da subárea
       - name: works_count
@@ -1196,9 +1272,11 @@ models:
       (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [field_id]
+          arguments:
+            combination_of_columns: [field_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: field_id
         description: Identificador da área no OpenAlex
@@ -1211,8 +1289,9 @@ models:
         description: Domínio da área
         tests:
           - relationships:
-              to: ref('ca_ourresearch_openalex__domain')
-              field: domain_id
+              arguments:
+                to: ref('ca_ourresearch_openalex__domain')
+                field: domain_id
       - name: works_count
         description: Número de trabalhos associados
       - name: cited_by_count
@@ -1226,9 +1305,11 @@ models:
       físicas e da saúde. Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [domain_id]
+          arguments:
+            combination_of_columns: [domain_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: domain_id
         description: Identificador do domínio no OpenAlex
@@ -1250,9 +1331,11 @@ models:
       Fonte: snapshot do OpenAlex (OurResearch), licença CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [keyword_id]
+          arguments:
+            combination_of_columns: [keyword_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: keyword_id
         description: Identificador da palavra-chave no OpenAlex
@@ -1273,10 +1356,12 @@ models:
       CC0.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: ID da tabela

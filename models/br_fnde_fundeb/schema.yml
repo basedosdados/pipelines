@@ -7,36 +7,42 @@ models:
       linha por unidade da federação, bimestre e indicador.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, bimestre, sigla_uf, id_indicador]
+          arguments:
+            combination_of_columns: [ano, bimestre, sigla_uf, id_indicador]
       # As duas colunas de valor ficam de fora porque cada linha preenche
       # exatamente uma delas: valor_percentual é ~60% não-nula e valor_real
       # ~40%, por desenho.
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [valor_percentual, valor_real]
+          arguments:
+            at_least: 0.95
+            ignore_values: [valor_percentual, valor_real]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [id_indicador]
-          dictionary_model: ref('br_fnde_fundeb__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [id_indicador]
+            dictionary_model: ref('br_fnde_fundeb__dicionario')
     columns:
       - name: ano
         description: Ano do exercício financeiro declarado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: bimestre
         description: >-
           Bimestre do exercício a que se refere a declaração, de 1 a 6
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__bimestre')
-              field: bimestre.bimestre
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__bimestre')
+                field: bimestre.bimestre
       - name: sigla_uf
         description: Sigla da unidade federativa do ente declarante
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_indicador
         description: Código do indicador no SIOPE
       - name: codigo_indicador
@@ -53,42 +59,49 @@ models:
       bimestre e indicador.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, bimestre, id_municipio, id_indicador]
+          arguments:
+            combination_of_columns: [ano, bimestre, id_municipio, id_indicador]
       # As duas colunas de valor ficam de fora porque cada linha preenche
       # exatamente uma delas: valor_percentual é ~60% não-nula e valor_real
       # ~40%, por desenho.
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [valor_percentual, valor_real]
+          arguments:
+            at_least: 0.95
+            ignore_values: [valor_percentual, valor_real]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [id_indicador]
-          dictionary_model: ref('br_fnde_fundeb__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [id_indicador]
+            dictionary_model: ref('br_fnde_fundeb__dicionario')
     columns:
       - name: ano
         description: Ano do exercício financeiro declarado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: bimestre
         description: >-
           Bimestre do exercício a que se refere a declaração, de 1 a 6
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__bimestre')
-              field: bimestre.bimestre
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__bimestre')
+                field: bimestre.bimestre
       - name: sigla_uf
         description: Sigla da unidade federativa do ente declarante
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Código IBGE de 7 dígitos do município declarante
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_indicador
         description: Código do indicador no SIOPE
       - name: codigo_indicador
@@ -105,13 +118,15 @@ models:
       buscar por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: id_tabela
         description: ID Tabela

@@ -10,16 +10,18 @@ models:
       de parlamentar é o mesmo usado nos dados administrativos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_senador]
+          arguments:
+            combination_of_columns: [id_senador]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values:
-            - sigla_uf
-            - sigla_partido
-            - titular_suplente
-            - mandato
-            - data_nascimento
-            - email
+          arguments:
+            at_least: 0.95
+            ignore_values:
+              - sigla_uf
+              - sigla_partido
+              - titular_suplente
+              - mandato
+              - data_nascimento
+              - email
     columns:
       - name: id_senador
         description: >
@@ -41,8 +43,9 @@ models:
           apenas para senadores em exercício
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: sigla_partido
         description: >
           Sigla do partido do senador, informada apenas para senadores em exercício
@@ -71,10 +74,12 @@ models:
       valor reembolsado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_despesa]
+          arguments:
+            combination_of_columns: [ano, id_despesa]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [detalhamento]
+          arguments:
+            at_least: 0.95
+            ignore_values: [detalhamento]
     columns:
       - name: ano
         description: >
@@ -82,16 +87,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: >
           Mês de referência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_despesa
         description: >
           Código identificador da despesa
@@ -101,10 +108,11 @@ models:
           Código identificador do senador, referenciando a tabela senador
         tests:
           - relationships:
-              to: ref('br_senado_dados_abertos_administrativos__senador')
-              field: id_senador
               config:
                 where: id_senador is not null
+              arguments:
+                to: ref('br_senado_dados_abertos_administrativos__senador')
+                field: id_senador
       - name: tipo_despesa
         description: >
           Natureza da despesa reembolsada
@@ -135,10 +143,12 @@ models:
       e chefe de gabinete. A identificação do senador está na tabela senador.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, id_senador]
+          arguments:
+            combination_of_columns: [data_extracao, id_senador]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [fax, chefe_gabinete]
+          arguments:
+            at_least: 0.95
+            ignore_values: [fax, chefe_gabinete]
     columns:
       - name: data_extracao
         description: >
@@ -149,10 +159,11 @@ models:
           Código identificador do senador, referenciando a tabela senador
         tests:
           - relationships:
-              to: ref('br_senado_dados_abertos_administrativos__senador')
-              field: id_senador
               config:
                 where: id_senador is not null
+              arguments:
+                to: ref('br_senado_dados_abertos_administrativos__senador')
+                field: id_senador
       - name: endereco
         description: >
           Endereço do gabinete no complexo do Senado Federal
@@ -172,10 +183,12 @@ models:
       tabela senador.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, id_senador, nome_escritorio]
+          arguments:
+            combination_of_columns: [data_extracao, id_senador, nome_escritorio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [sigla_setor, telefone]
+          arguments:
+            at_least: 0.95
+            ignore_values: [sigla_setor, telefone]
     columns:
       - name: data_extracao
         description: >
@@ -187,10 +200,11 @@ models:
           senador
         tests:
           - relationships:
-              to: ref('br_senado_dados_abertos_administrativos__senador')
-              field: id_senador
               config:
                 where: id_senador is not null
+              arguments:
+                to: ref('br_senado_dados_abertos_administrativos__senador')
+                field: id_senador
       - name: nome_escritorio
         description: >
           Denominação do escritório de apoio
@@ -209,9 +223,11 @@ models:
       funcional. A identificação do senador está na tabela senador.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, id_senador]
+          arguments:
+            combination_of_columns: [data_extracao, id_senador]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -223,10 +239,11 @@ models:
           em um registro publicado pela fonte sem identificação
         tests:
           - relationships:
-              to: ref('br_senado_dados_abertos_administrativos__senador')
-              field: id_senador
               config:
                 where: id_senador is not null
+              arguments:
+                to: ref('br_senado_dados_abertos_administrativos__senador')
+                field: id_senador
       - name: indicador_auxilio_moradia
         description: >
           Indica se o senador recebe auxílio-moradia
@@ -240,14 +257,16 @@ models:
       Social dos Congressistas (PSSC).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - nome
-            - tipo_beneficio
-            - regime
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - nome
+              - tipo_beneficio
+              - regime
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [data_fim, valor_remuneracao]
+          arguments:
+            at_least: 0.95
+            ignore_values: [data_fim, valor_remuneracao]
     columns:
       - name: data_extracao
         description: >
@@ -282,20 +301,22 @@ models:
       por situação e por tipo de vínculo oferecidos pela fonte.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, id_servidor]
+          arguments:
+            combination_of_columns: [data_extracao, id_servidor]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values:
-            - cargo
-            - especialidade
-            - padrao
-            - codigo_funcao
-            - funcao
-            - sigla_lotacao
-            - lotacao
-            - tipo_cessao
-            - orgao_origem
-            - orgao_destino
+          arguments:
+            at_least: 0.95
+            ignore_values:
+              - cargo
+              - especialidade
+              - padrao
+              - codigo_funcao
+              - funcao
+              - sigla_lotacao
+              - lotacao
+              - tipo_cessao
+              - orgao_origem
+              - orgao_destino
     columns:
       - name: data_extracao
         description: >
@@ -355,8 +376,9 @@ models:
           Ano de admissão do servidor
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
   - name: br_senado_dados_abertos_administrativos__servidor_ativo
     description: >
       Servidores em atividade, com data de admissão, jornada semanal, afastamento,
@@ -366,15 +388,17 @@ models:
       pelo nome.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, nome, sigla_lotacao]
+          arguments:
+            combination_of_columns: [data_extracao, nome, sigla_lotacao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values:
-            - cargo
-            - categoria
-            - funcao
-            - afastamento
-            - isencao_ponto
+          arguments:
+            at_least: 0.95
+            ignore_values:
+              - cargo
+              - categoria
+              - funcao
+              - afastamento
+              - isencao_ponto
     columns:
       - name: data_extracao
         description: >
@@ -428,9 +452,11 @@ models:
       folha.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_remuneracao, tipo_folha]
+          arguments:
+            combination_of_columns: [ano, mes, id_remuneracao, tipo_folha]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >
@@ -438,16 +464,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: >
           Mês de referência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_remuneracao
         description: >
           Código sequencial identificador do registro de remuneração, repetido entre
@@ -511,9 +539,11 @@ models:
       `servidor_hora_extra_dia`.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, id_hora_extra, mes_ano_prestacao]
+          arguments:
+            combination_of_columns: [ano, mes, id_hora_extra, mes_ano_prestacao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >
@@ -521,16 +551,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: >
           Mês de referência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_hora_extra
         description: >
           Código sequencial identificador do registro de horas extras
@@ -553,14 +585,16 @@ models:
       o setor de prestação. Junta-se a `servidor_hora_extra` pelo par `ano` e `id_hora_extra`.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - id_hora_extra
-            - mes_ano_prestacao
-            - data
-            - sigla_setor_prestacao
+          arguments:
+            combination_of_columns:
+              - ano
+              - id_hora_extra
+              - mes_ano_prestacao
+              - data
+              - sigla_setor_prestacao
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >
@@ -568,16 +602,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: >
           Mês de referência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_hora_extra
         description: >
           Código sequencial do registro de horas extras a que o dia pertence
@@ -606,9 +642,11 @@ models:
       com a data e o tipo de aposentadoria.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, matricula, tipo_quadro]
+          arguments:
+            combination_of_columns: [data_extracao, matricula, tipo_quadro]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -642,9 +680,11 @@ models:
       data de entrada em exercício e a data da vacância.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, matricula, data_vacancia]
+          arguments:
+            combination_of_columns: [data_extracao, matricula, data_vacancia]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -674,10 +714,12 @@ models:
       que a fonte expressa apenas pelo endpoint consultado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, matricula, tipo_cessao]
+          arguments:
+            combination_of_columns: [data_extracao, matricula, tipo_cessao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [cargo, categoria, lotacao, data_exercicio]
+          arguments:
+            at_least: 0.95
+            ignore_values: [cargo, categoria, lotacao, data_exercicio]
     columns:
       - name: data_extracao
         description: >
@@ -717,10 +759,12 @@ models:
       o instituidor e as datas de óbito e de início do benefício.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, id_pensionista]
+          arguments:
+            combination_of_columns: [data_extracao, id_pensionista]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [codigo_funcao, funcao]
+          arguments:
+            at_least: 0.95
+            ignore_values: [codigo_funcao, funcao]
     columns:
       - name: data_extracao
         description: >
@@ -762,8 +806,9 @@ models:
           Ano de exercício de referência do registro
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: data_obito
         description: >
           Data do óbito do instituidor, quando informada
@@ -778,21 +823,23 @@ models:
       sem filtro omite os encerrados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - tipo_contratacao
-            - id_contratacao
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - tipo_contratacao
+              - id_contratacao
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values:
-            - numero_formatado
-            - status
-            - numero_licitacao
-            - sigla_unidade_gestora
-            - unidade_gestora
-            - fundamentacao_legal
-            - data_publicacao
-            - data_fim_vigencia
+          arguments:
+            at_least: 0.95
+            ignore_values:
+              - numero_formatado
+              - status
+              - numero_licitacao
+              - sigla_unidade_gestora
+              - unidade_gestora
+              - fundamentacao_legal
+              - data_publicacao
+              - data_fim_vigencia
     columns:
       - name: data_extracao
         description: >
@@ -875,14 +922,16 @@ models:
       da contratação, de modo que o órgão é identificado pela sigla.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - tipo_contratacao
-            - id_contratacao
-            - sigla_orgao_gestor
-            - tipo_gestao
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - tipo_contratacao
+              - id_contratacao
+              - sigla_orgao_gestor
+              - tipo_gestao
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -911,13 +960,15 @@ models:
       Itens que compõem cada contratação, com descrição e quantidade contratada.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - tipo_contratacao
-            - id_contratacao
-            - id_item
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - tipo_contratacao
+              - id_contratacao
+              - id_item
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -953,14 +1004,16 @@ models:
       Garantias prestadas pelas empresas contratadas, com tipo, valor e data de vencimento.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - tipo_contratacao
-            - id_contratacao
-            - id_garantia
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - tipo_contratacao
+              - id_contratacao
+              - id_garantia
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [data_vencimento]
+          arguments:
+            at_least: 0.95
+            ignore_values: [data_vencimento]
     columns:
       - name: data_extracao
         description: >
@@ -995,14 +1048,16 @@ models:
       a contratos encerrados, que só aparecem quando a consulta percorre os status.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - tipo_contratacao
-            - id_contratacao
-            - id_pagamento
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - tipo_contratacao
+              - id_contratacao
+              - id_pagamento
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [observacao]
+          arguments:
+            at_least: 0.95
+            ignore_values: [observacao]
     columns:
       - name: data_extracao
         description: >
@@ -1044,14 +1099,16 @@ models:
       nível da contratação, que é o seu verdadeiro grão.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - tipo_contratacao
-            - id_contratacao
-            - id_documento_fiscal
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - tipo_contratacao
+              - id_contratacao
+              - id_documento_fiscal
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [data_emissao, data_vencimento]
+          arguments:
+            at_least: 0.95
+            ignore_values: [data_emissao, data_vencimento]
     columns:
       - name: data_extracao
         description: >
@@ -1086,14 +1143,16 @@ models:
       variam de pagamento para pagamento.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - tipo_contratacao
-            - id_contratacao
-            - id_pagamento
-            - id_empenho
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - tipo_contratacao
+              - id_contratacao
+              - id_pagamento
+              - id_empenho
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -1134,10 +1193,12 @@ models:
       e publicação. Existem apenas para a espécie contratos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, id_contratacao, id_aditivo]
+          arguments:
+            combination_of_columns: [data_extracao, id_contratacao, id_aditivo]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [valor, data_publicacao]
+          arguments:
+            at_least: 0.95
+            ignore_values: [valor, data_publicacao]
     columns:
       - name: data_extracao
         description: >
@@ -1172,12 +1233,14 @@ models:
       Existem apenas para a espécie atas de registro de preço.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - id_contratacao
-            - id_acionamento
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - id_contratacao
+              - id_acionamento
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -1203,10 +1266,12 @@ models:
       situação, edital e órgão de origem.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, id_licitacao]
+          arguments:
+            combination_of_columns: [data_extracao, id_licitacao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [situacao]
+          arguments:
+            at_least: 0.95
+            ignore_values: [situacao]
     columns:
       - name: data_extracao
         description: >
@@ -1246,9 +1311,11 @@ models:
       criação e link para o documento na fonte.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, id_licitacao, id_detalhamento]
+          arguments:
+            combination_of_columns: [data_extracao, id_licitacao, id_detalhamento]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -1281,9 +1348,11 @@ models:
       pelo CPF ou CNPJ.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, id_empresa]
+          arguments:
+            combination_of_columns: [data_extracao, id_empresa]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -1306,9 +1375,11 @@ models:
       o contrato de origem e a unidade de lotação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, cpf, nome, id_item_contrato]
+          arguments:
+            combination_of_columns: [data_extracao, cpf, nome, id_item_contrato]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -1347,9 +1418,11 @@ models:
       e o órgão de lotação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, cpf, nome, fornecedor]
+          arguments:
+            combination_of_columns: [data_extracao, cpf, nome, fornecedor]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -1381,9 +1454,11 @@ models:
       e o órgão de lotação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_extracao, nome, sigla_orgao]
+          arguments:
+            combination_of_columns: [data_extracao, nome, sigla_orgao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -1409,10 +1484,12 @@ models:
       e executados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, codigo_ato_concessao]
+          arguments:
+            combination_of_columns: [ano, codigo_ato_concessao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [prazo_aplicacao, prazo_comprovacao]
+          arguments:
+            at_least: 0.95
+            ignore_values: [prazo_aplicacao, prazo_comprovacao]
     columns:
       - name: ano
         description: >
@@ -1420,8 +1497,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: codigo_ato_concessao
         description: >
           Código identificador do ato de concessão
@@ -1489,9 +1567,11 @@ models:
       com rubrica orçamentária e valores concedido e executado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, codigo_ato_concessao, numero]
+          arguments:
+            combination_of_columns: [ano, codigo_ato_concessao, numero]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >
@@ -1499,8 +1579,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: codigo_ato_concessao
         description: >
           Código do ato de concessão a que o empenho se vincula
@@ -1533,9 +1614,11 @@ models:
       tipo de documento, rubricas e valor. O detalhamento por objeto está em `suprido_transacao_objeto`.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_transacao]
+          arguments:
+            combination_of_columns: [ano, id_transacao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >
@@ -1543,8 +1626,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_transacao
         description: >
           Código identificador da transação
@@ -1586,9 +1670,11 @@ models:
       de despesa, quantidade e valores unitário e total.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_transacao, id_objeto]
+          arguments:
+            combination_of_columns: [ano, id_transacao, id_objeto]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >
@@ -1596,8 +1682,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_transacao
         description: >
           Código da transação a que o objeto pertence
@@ -1633,9 +1720,11 @@ models:
       rubricas e valor. O detalhamento por subtipo de despesa está em `suprido_movimentacao_subtipo`.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_movimentacao]
+          arguments:
+            combination_of_columns: [ano, id_movimentacao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >
@@ -1643,8 +1732,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_movimentacao
         description: >
           Código identificador da movimentação
@@ -1686,9 +1776,11 @@ models:
       de despesa, com o valor imputado a cada rubrica.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_movimentacao, id_subtipo]
+          arguments:
+            combination_of_columns: [ano, id_movimentacao, id_subtipo]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >
@@ -1696,8 +1788,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_movimentacao
         description: >
           Código da movimentação a que o subtipo pertence
@@ -1729,52 +1822,54 @@ models:
       são omitidas por serem deriváveis do par de períodos ANTERIOR e ATUAL.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - data_referencia
-            - quadro
-            - periodo
-            - categoria
-            - classe
-            - grupo
-            - cargo
-            - nivel
-            - especialidade
-            - referencia
-            - tabela_vencimento
-            - plano_carreira
-            - nivel_escolaridade
-            - padrao_nivel_referencia
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - data_referencia
+              - quadro
+              - periodo
+              - categoria
+              - classe
+              - grupo
+              - cargo
+              - nivel
+              - especialidade
+              - referencia
+              - tabela_vencimento
+              - plano_carreira
+              - nivel_escolaridade
+              - padrao_nivel_referencia
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values:
-            - data_referencia
-            - categoria
-            - classe
-            - grupo
-            - cargo
-            - nivel
-            - especialidade
-            - referencia
-            - tabela_vencimento
-            - plano_carreira
-            - nivel_escolaridade
-            - padrao_nivel_referencia
-            - quantidade_cargos
-            - quantidade_ocupados
-            - quantidade_vagos
-            - quantidade_subtotal
-            - quantidade_total
-            - quantidade_com_opcao
-            - quantidade_sem_opcao
-            - quantidade_sem_vinculo
-            - quantidade_estaveis
-            - quantidade_nao_estaveis
-            - quantidade_total_ativo
-            - quantidade_aposentados
-            - quantidade_instituidores_pensao
-            - quantidade_beneficiarios_pensao
-            - quantidade_total_inativo
+          arguments:
+            at_least: 0.95
+            ignore_values:
+              - data_referencia
+              - categoria
+              - classe
+              - grupo
+              - cargo
+              - nivel
+              - especialidade
+              - referencia
+              - tabela_vencimento
+              - plano_carreira
+              - nivel_escolaridade
+              - padrao_nivel_referencia
+              - quantidade_cargos
+              - quantidade_ocupados
+              - quantidade_vagos
+              - quantidade_subtotal
+              - quantidade_total
+              - quantidade_com_opcao
+              - quantidade_sem_opcao
+              - quantidade_sem_vinculo
+              - quantidade_estaveis
+              - quantidade_nao_estaveis
+              - quantidade_total_ativo
+              - quantidade_aposentados
+              - quantidade_instituidores_pensao
+              - quantidade_beneficiarios_pensao
+              - quantidade_total_inativo
     columns:
       - name: data_extracao
         description: >
@@ -1881,19 +1976,21 @@ models:
       de nulos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - sigla_setor
-            - matricula_titular
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - sigla_setor
+              - matricula_titular
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values:
-            - matricula_substituto
-            - nome_substituto
-            - data_inicio_substituicao
-            - data_fim_substituicao
-            - telefone
-            - endereco
+          arguments:
+            at_least: 0.95
+            ignore_values:
+              - matricula_substituto
+              - nome_substituto
+              - data_inicio_substituicao
+              - data_fim_substituicao
+              - telefone
+              - endereco
     columns:
       - name: data_extracao
         description: >
@@ -1951,14 +2048,16 @@ models:
       contribuição normal, por cargo, categoria e mês em que o direito é alcançado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - cargo
-            - categoria
-            - ano_direito
-            - mes_direito
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - cargo
+              - categoria
+              - ano_direito
+              - mes_direito
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_extracao
         description: >
@@ -1976,15 +2075,17 @@ models:
           Ano em que o direito à aposentadoria é alcançado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_direito
         description: >
           Mês em que o direito à aposentadoria é alcançado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: quantidade
         description: >
           Quantidade de servidores que alcançam o direito no período
@@ -1994,10 +2095,12 @@ models:
       os cargos e as lotações publicados pela fonte como listas de referência.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.95
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >

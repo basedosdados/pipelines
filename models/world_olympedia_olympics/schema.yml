@@ -5,9 +5,11 @@ models:
     description: Each role represents an Olympic athlete and their biological information
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [athlete_id]
+          arguments:
+            combination_of_columns: [athlete_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.30
+          arguments:
+            at_least: 0.30
     columns:
       - name: athlete_id
         description: Unique Athlete ID
@@ -19,14 +21,16 @@ models:
         description: Date of Birth
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: birth_year
         description: Year of birth
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: height
         description: Height of Athlete
       - name: weight
@@ -46,7 +50,8 @@ models:
       ID based on the different year the sport was played.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.10
+          arguments:
+            at_least: 0.10
     columns:
       - name: edition
         description: Year - Summer / Winter - Olympics
@@ -77,16 +82,19 @@ models:
       Olympics game. Each role reprents a country in each of the Olympics game played.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [edition_id, country_noc]
+          arguments:
+            combination_of_columns: [edition_id, country_noc]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: year
         description: Year which the game was hosted
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: edition
         description: Year - Summer / Winter - Olympics
       - name: edition_id
@@ -109,9 +117,11 @@ models:
       country code
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [name]
+          arguments:
+            combination_of_columns: [name]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: noc
         description: Country Code
@@ -122,9 +132,11 @@ models:
       sporting event.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [result_id]
+          arguments:
+            combination_of_columns: [result_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: result_id
         description: Unique result id
@@ -154,16 +166,19 @@ models:
       The games only includes Winter and Summer Olympic games.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [edition_id]
+          arguments:
+            combination_of_columns: [edition_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.07
+          arguments:
+            at_least: 0.07
     columns:
       - name: year
         description: year of the Olympics game
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: edition
         description: Year - Summer / Winter - Olympics
       - name: edition_id
@@ -180,16 +195,18 @@ models:
         description: Start date of the olympics event
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
-              proportion_allowed_failures: 0.2
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
+                proportion_allowed_failures: 0.2
       - name: end_date
         description: End date of the olympic event
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
-              proportion_allowed_failures: 0.2
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
+                proportion_allowed_failures: 0.2
       - name: competition_date
         description: Date of the competition
       - name: is_held

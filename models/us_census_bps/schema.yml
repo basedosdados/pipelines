@@ -26,15 +26,17 @@ models:
       redelineated. Measured unmatched share is 2.7 percent.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - state_id
-            - permit_office_id
-            - structure_type
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - state_id
+              - permit_office_id
+              - structure_type
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [central_city]
+          arguments:
+            at_least: 0.05
+            ignore_values: [central_city]
     columns:
       - name: year
         description: >-
@@ -42,42 +44,47 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Reference month of the survey period, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: state_id
         description: >-
           Two-digit FIPS state code
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_id
         description: >-
           Five-digit FIPS county code, state code followed by county code
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
-              ignore_values: ['']
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
+                ignore_values: ['']
+                proportion_allowed_failures: 0.02
       - name: place_id
         description: >-
           Seven-digit FIPS place code, state code followed by place code
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__place')
-              field: id_place
-              ignore_values: ['']
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__place')
+                field: id_place
+                ignore_values: ['']
+                proportion_allowed_failures: 0.02
       - name: mcd_id
         description: >-
           Seven-digit FIPS minor civil division code, state code followed by
@@ -87,10 +94,11 @@ models:
           Five-digit Core Based Statistical Area code
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__cbsa_2023')
-              field: id_cbsa
-              ignore_values: ['']
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__cbsa_2023')
+                field: id_cbsa
+                ignore_values: ['']
+                proportion_allowed_failures: 0.05
       - name: csa_id
         description: >-
           Three-digit Combined Statistical Area code
@@ -169,14 +177,16 @@ models:
       2.7 percent.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_id
-            - permit_office_id
-            - structure_type
+          arguments:
+            combination_of_columns:
+              - year
+              - state_id
+              - permit_office_id
+              - structure_type
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [central_city]
+          arguments:
+            at_least: 0.05
+            ignore_values: [central_city]
     columns:
       - name: year
         description: >-
@@ -184,34 +194,38 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: >-
           Two-digit FIPS state code
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: county_id
         description: >-
           Five-digit FIPS county code, state code followed by county code
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
-              ignore_values: ['']
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
+                ignore_values: ['']
+                proportion_allowed_failures: 0.02
       - name: place_id
         description: >-
           Seven-digit FIPS place code, state code followed by place code
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__place')
-              field: id_place
-              ignore_values: ['']
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__place')
+                field: id_place
+                ignore_values: ['']
+                proportion_allowed_failures: 0.02
       - name: mcd_id
         description: >-
           Seven-digit FIPS minor civil division code, state code followed by
@@ -221,10 +235,11 @@ models:
           Five-digit Core Based Statistical Area code
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__cbsa_2023')
-              field: id_cbsa
-              ignore_values: ['']
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__cbsa_2023')
+                field: id_cbsa
+                ignore_values: ['']
+                proportion_allowed_failures: 0.05
       - name: csa_id
         description: >-
           Three-digit Combined Statistical Area code
@@ -308,14 +323,16 @@ models:
       have since been split.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - state_id
-            - county_id
-            - structure_type
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - state_id
+              - county_id
+              - structure_type
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -323,33 +340,37 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Reference month of the survey period, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: county_id
         description: >-
           Five-digit FIPS county code, state code followed by county code
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
-              ignore_values: ['']
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
+                ignore_values: ['']
+                proportion_allowed_failures: 0.02
       - name: state_id
         description: >-
           Two-digit FIPS state code
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: region_id
         description: >-
           Census region code, from 1 to 4
@@ -397,9 +418,11 @@ models:
       regions in 2022 and the Alaska census areas that have since been split.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_id, county_id, structure_type]
+          arguments:
+            combination_of_columns: [year, state_id, county_id, structure_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -407,25 +430,28 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: county_id
         description: >-
           Five-digit FIPS county code, state code followed by county code
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
-              ignore_values: ['']
-              proportion_allowed_failures: 0.02
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
+                ignore_values: ['']
+                proportion_allowed_failures: 0.02
       - name: state_id
         description: >-
           Two-digit FIPS state code
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: region_id
         description: >-
           Census region code, from 1 to 4
@@ -475,9 +501,11 @@ models:
       unmatched share is 2.7 percent.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, month, cbsa_id, structure_type]
+          arguments:
+            combination_of_columns: [year, month, cbsa_id, structure_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -485,26 +513,29 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Reference month of the survey period, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: cbsa_id
         description: >-
           Five-digit Core Based Statistical Area code
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__cbsa_2023')
-              field: id_cbsa
-              ignore_values: ['']
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__cbsa_2023')
+                field: id_cbsa
+                ignore_values: ['']
+                proportion_allowed_failures: 0.05
       - name: csa_id
         description: >-
           Three-digit Combined Statistical Area code the CBSA belongs to
@@ -557,9 +588,11 @@ models:
       redelineated. Measured unmatched share is 2.7 percent.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, cbsa_id, structure_type]
+          arguments:
+            combination_of_columns: [year, cbsa_id, structure_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -567,18 +600,20 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: cbsa_id
         description: >-
           Five-digit Core Based Statistical Area code
         tests:
           - not_null
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__cbsa_2023')
-              field: id_cbsa
-              ignore_values: ['']
-              proportion_allowed_failures: 0.05
+              arguments:
+                to: ref('br_bd_diretorios_us__cbsa_2023')
+                field: id_cbsa
+                ignore_values: ['']
+                proportion_allowed_failures: 0.05
       - name: csa_id
         description: >-
           Three-digit Combined Statistical Area code the CBSA belongs to
@@ -628,14 +663,16 @@ models:
       directory.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - msa_cmsa_id
-            - pmsa_id
-            - structure_type
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - msa_cmsa_id
+              - pmsa_id
+              - structure_type
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -643,16 +680,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Reference month of the survey period, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: msa_cmsa_id
         description: >-
           Four-digit Metropolitan or Consolidated Metropolitan Statistical Area
@@ -699,9 +738,11 @@ models:
       does not join to permit_cbsa_annual or to the CBSA directory.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, msa_cmsa_id, pmsa_id, structure_type]
+          arguments:
+            combination_of_columns: [year, msa_cmsa_id, pmsa_id, structure_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -709,8 +750,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: msa_cmsa_id
         description: >-
           Four-digit Metropolitan or Consolidated Metropolitan Statistical Area
@@ -757,9 +799,11 @@ models:
       geography, month and structure type.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, month, geography_id, structure_type]
+          arguments:
+            combination_of_columns: [year, month, geography_id, structure_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -767,16 +811,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Reference month of the survey period, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: geography_level
         description: >-
           Level of the geography the row describes
@@ -790,8 +836,9 @@ models:
           Two-digit FIPS state code
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: region_id
         description: >-
           Census region code, from 1 to 4
@@ -836,9 +883,11 @@ models:
       structure type.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, geography_id, structure_type]
+          arguments:
+            combination_of_columns: [year, geography_id, structure_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -846,8 +895,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: geography_level
         description: >-
           Level of the geography the row describes
@@ -861,8 +911,9 @@ models:
           Two-digit FIPS state code
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: region_id
         description: >-
           Census region code, from 1 to 4

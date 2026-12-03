@@ -9,9 +9,11 @@ models:
       disponíveis em várias escalas geográficas e por vários anos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_municipio]
+          arguments:
+            combination_of_columns: [id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_municipio
         description: ID Município IBGE - 7 Dígitos

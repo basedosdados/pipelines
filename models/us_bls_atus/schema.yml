@@ -7,9 +7,11 @@ models:
       force status, earnings, the ATUS final weight, and derived time-use totals.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, tucaseid]
+          arguments:
+            combination_of_columns: [year, tucaseid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -17,8 +19,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tucaseid
         description: >-
           ATUS case identification number; primary key that links all ATUS files.
@@ -472,9 +475,11 @@ models:
       household member and the respondent's nonhousehold children under 18.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, tucaseid, tulineno]
+          arguments:
+            combination_of_columns: [year, tucaseid, tulineno]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -482,8 +487,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tucaseid
         description: >-
           ATUS case identification number; primary key that links all ATUS files.
@@ -509,9 +515,11 @@ models:
       collected 2 to 5 months before the ATUS interview.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, tucaseid, tulineno]
+          arguments:
+            combination_of_columns: [year, tucaseid, tulineno]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -519,8 +527,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tucaseid
         description: >-
           ATUS case identification number; primary key that links all ATUS files.
@@ -550,8 +559,9 @@ models:
           Federal Processing Information Standards (FIPS) state code
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: gtcbsa
         description: >-
           Specific metropolitan core based statistical area (CBSA) code
@@ -1378,9 +1388,11 @@ models:
       information.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, tucaseid, tuactivity_n]
+          arguments:
+            combination_of_columns: [year, tucaseid, tuactivity_n]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -1388,8 +1400,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tucaseid
         description: >-
           ATUS case identification number; primary key that links all ATUS files.
@@ -1501,14 +1514,16 @@ models:
       ATUS who file: the people who were present during each activity episode.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - tucaseid
-            - tuactivity_n
-            - tuwho_code
-            - tulineno
+          arguments:
+            combination_of_columns:
+              - year
+              - tucaseid
+              - tuactivity_n
+              - tuwho_code
+              - tulineno
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -1516,8 +1531,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tucaseid
         description: >-
           ATUS case identification number; primary key that links all ATUS files.
@@ -1545,9 +1561,11 @@ models:
       stored).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, tucaseid, activity_code]
+          arguments:
+            combination_of_columns: [year, tucaseid, activity_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -1555,8 +1573,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tucaseid
         description: >-
           ATUS case identification number; primary key that links all ATUS files.
@@ -1576,9 +1595,11 @@ models:
       the recipient's age, relationship, and duration of care provided.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, tucaseid, tueclno]
+          arguments:
+            combination_of_columns: [year, tucaseid, tueclno]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -1586,8 +1607,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tucaseid
         description: >-
           ATUS case identification number; primary key that links all ATUS files.
@@ -1621,9 +1643,11 @@ models:
       and standard-error estimation.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, tucaseid]
+          arguments:
+            combination_of_columns: [year, tucaseid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -1631,8 +1655,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tucaseid
         description: >-
           ATUS case identification number; primary key that links all ATUS files.
@@ -2284,9 +2309,11 @@ models:
       per case under the 2020 weighting method.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, tucaseid]
+          arguments:
+            combination_of_columns: [year, tucaseid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -2294,8 +2321,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tucaseid
         description: >-
           ATUS case identification number; primary key that links all ATUS files.
@@ -2947,9 +2975,11 @@ models:
       codes, reported-activity counts, and interviewer/case identifiers.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, tucaseid]
+          arguments:
+            combination_of_columns: [year, tucaseid]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -2957,8 +2987,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tucaseid
         description: >-
           ATUS case identification number; primary key that links all ATUS files.

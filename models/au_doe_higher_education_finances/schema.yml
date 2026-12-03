@@ -8,13 +8,15 @@ models:
       Sourced from the Department of Education Finance Publication.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - institution_type
-            - line_number
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - institution_type
+              - line_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -22,16 +24,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: institution_id
         description: >-
           Identifier of the Australian higher education institution
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: institution_type
         description: >-
           Sector of the provider the amount covers: whole institution, its higher
@@ -60,13 +64,15 @@ models:
       Sourced from the Department of Education Finance Publication.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - institution_type
-            - line_number
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - institution_type
+              - line_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -74,16 +80,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: institution_id
         description: >-
           Identifier of the Australian higher education institution
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: institution_type
         description: >-
           Sector of the provider the amount covers: whole institution, its higher
@@ -112,13 +120,15 @@ models:
       Sourced from the Department of Education Finance Publication.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - institution_type
-            - line_number
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - institution_type
+              - line_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -126,16 +136,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: institution_id
         description: >-
           Identifier of the Australian higher education institution
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: institution_type
         description: >-
           Sector of the provider the amount covers: whole institution, its higher
@@ -165,13 +177,15 @@ models:
       Education Finance Publication.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - institution_type
-            - line_number
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - institution_type
+              - line_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -179,16 +193,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: institution_id
         description: >-
           Identifier of the Australian higher education institution
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: institution_type
         description: >-
           Sector of the provider the amount covers: whole institution, its higher
@@ -219,13 +235,15 @@ models:
       that year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - institution_id
-            - category
-            - sub_category
+          arguments:
+            combination_of_columns:
+              - year
+              - institution_id
+              - category
+              - sub_category
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -233,16 +251,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: institution_id
         description: >-
           Identifier of the Australian higher education institution
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__higher_education_institution')
-              field: id_higher_education_institution
+              arguments:
+                to: ref('br_bd_diretorios_au__higher_education_institution')
+                field: id_higher_education_institution
       - name: category
         description: >-
           HERDC research income category, from 1 to 4
@@ -261,9 +281,11 @@ models:
       needed to read a long panel on any single line.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [statement, line_item]
+          arguments:
+            combination_of_columns: [statement, line_item]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: statement
         description: >-
@@ -288,9 +310,11 @@ models:
       au_doe_higher_education_finances tables.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >-

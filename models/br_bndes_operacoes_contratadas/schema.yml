@@ -22,7 +22,8 @@ models:
         description: CNPJ do cliente
         tests:
           - dbt_utils.not_null_proportion:
-              at_least: 0.99
+              arguments:
+                at_least: 0.99
       - name: nome_cliente
         description: Razão Social do cliente
         tests: [not_null]
@@ -42,7 +43,8 @@ models:
         description: Fonte de recursos registrada nos desembolsos do contrato
         tests:
           - dbt_utils.not_null_proportion:
-              at_least: 0.90
+              arguments:
+                at_least: 0.90
       - name: custo_financeiro
         description: Custo financeiro do cliente
         tests: [not_null]
@@ -82,32 +84,37 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: secao
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: secao
       - name: divisao_cnae
         description: Divisão CNAE 2
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: divisao
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: divisao
       - name: grupo_cnae
         description: Grupo CNAE 2
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: grupo
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: grupo
       - name: classe_cnae
         description: Classe CNAE 2
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: classe
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: classe
       - name: subclasse_cnae
         description: Subclasse CNAE 2
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: subclasse
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: subclasse
       - name: descricao_cnae
         description: Descrição do nível mais granular CNAE disponível
       - name: setor_bndes
@@ -145,7 +152,8 @@ models:
       operações com pessoas físicas. Cobertura nacional, 2002–2026.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -153,8 +161,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: data_contratacao
         description: >
           Data da efetiva contratação no sistema BNDES.
@@ -164,16 +173,18 @@ models:
           está registrado.
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >
           Código IBGE do município onde o investimento foi realizado ou o
           cliente está registrado.
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: cnpj_cliente
         description: >
           Número de inscrição no CNPJ do cliente (mascarado na origem).
@@ -284,7 +295,8 @@ models:
       Cobertura nacional, 1994–2026.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >-
@@ -292,24 +304,27 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: >-
           Sigla da unidade federativa onde o investimento foi realizado ou o
           ente público está registrado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >-
           Código IBGE de 7 dígitos do município onde o investimento foi
           realizado ou o ente público está registrado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: ente_publico
         description: >-
           Esfera do ente da administração pública direta atendido (União,
@@ -356,7 +371,8 @@ models:
       2002–2026.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >-
@@ -364,8 +380,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: data_contratacao
         description: >-
           Data da efetiva contratação da operação no sistema BNDES
@@ -375,15 +392,17 @@ models:
           Sigla da unidade federativa do endereço da empresa exportadora
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: sigla_pais_destino
         description: >-
           Código ISO 3166-1 alfa-3 do país de destino dos bens exportados
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: id_operacao
         description: >-
           Número da operação no BNDES; nas operações da linha Exim Automático
@@ -464,7 +483,8 @@ models:
       Cobertura nacional, 1998–2015.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >-
@@ -472,8 +492,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: data_contratacao
         description: >-
           Data da efetiva contratação da operação no sistema BNDES
@@ -483,15 +504,17 @@ models:
           Sigla da unidade federativa do endereço da empresa exportadora
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: sigla_pais_destino
         description: >-
           Código ISO 3166-1 alfa-3 do país de destino da exportação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: id_operacao
         description: >-
           Número da operação no BNDES. Não identifica a linha de forma única,
@@ -585,7 +608,8 @@ models:
       nacional, 2002–2026.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: >-
@@ -593,8 +617,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: data_contratacao
         description: >-
           Data da efetiva contratação da operação no sistema BNDES
@@ -605,16 +630,18 @@ models:
           o cliente está registrado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >-
           Código IBGE do município onde o investimento foi realizado ou onde o
           cliente está registrado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: cnpj_cliente
         description: >-
           CNPJ do cliente, mascarado na origem

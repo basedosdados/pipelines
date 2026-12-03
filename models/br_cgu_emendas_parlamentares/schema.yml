@@ -5,25 +5,27 @@ models:
     description: Dados referente a emendas parlamentares
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano_emenda
-            - id_emenda
-            - localidade
-            - sigla_uf_gasto
-            - id_municipio_gasto
-            - tipo_emenda
-            - nome_plano_orcamentario
-            - id_programa
-            - id_acao
-            - nome_funcao
-            - nome_subfuncao
+          arguments:
+            combination_of_columns:
+              - ano_emenda
+              - id_emenda
+              - localidade
+              - sigla_uf_gasto
+              - id_municipio_gasto
+              - tipo_emenda
+              - nome_plano_orcamentario
+              - id_programa
+              - id_acao
+              - nome_funcao
+              - nome_subfuncao
     columns:
       - name: ano_emenda
         description: Ano em que emenda foi proposta.
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_emenda
         description: Identificador da emenda parlamentar.
       - name: numero_emenda
@@ -41,16 +43,18 @@ models:
           campo poderá estar em branco, a depender da localidade de aplicação.
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio_gasto
         description: Código IBGE do município de destinação do recurso. Este campo
           poderá estar em branco, a depender da localidade de aplicação.
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
-              ignore_values: [Sem informação]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
+                ignore_values: [Sem informação]
       - name: id_funcao
         description: Código da Função em que foi classificada a despesa associada
           à emenda parlamentar.

@@ -9,8 +9,10 @@ models:
       governo federal, dos estados, do Distrito Federal e dos municípios.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [cnpj]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [cnpj]
     columns:
       - name: cnpj
         description: CNPJ
@@ -82,8 +84,10 @@ models:
       etc.'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_municipio]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_municipio]
     columns:
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
@@ -147,8 +151,10 @@ models:
       aos seus pontos de geolocalização.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [cep]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [cep]
     columns:
       - name: cep
         description: Número do CEP
@@ -168,8 +174,10 @@ models:
     description: Diretório da Classificação Nacional de Atividades Econômicas 1.0.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [cnae_1]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [cnae_1]
     columns:
       - name: cnae_1
         description: Classificação Nacional de Atividades Econômicas (CNAE) 1.0
@@ -193,8 +201,10 @@ models:
       2.3.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [cnae_2_3_subclasses]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [cnae_2_3_subclasses]
     columns:
       - name: cnae_2_3_subclasses
         description: Classificação Nacional de Atividades Econômicas (CNAE) - Subclasses
@@ -222,8 +232,10 @@ models:
     description: Diretório da Classificação Brasileira de Ocupações 1994.
     tests:
       - custom_unique_combinations_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [cbo_1994]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [cbo_1994]
     columns:
       - name: cbo_1994
         description: Classificação Brasileira de Ocupações 1994
@@ -233,10 +245,13 @@ models:
     description: Diretório da Classificação Brasileira de Ocupações 2002.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [cbo_2002]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [cbo_2002]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: cbo_2002
         description: Classificação Brasileira de Ocupações 2002
@@ -265,8 +280,10 @@ models:
     description: Diretório da Classificação Brasileira de Ocupações 1994.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_uf]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_uf]
     columns:
       - name: id_uf
         description: ID Unidade da Federação - IBGE
@@ -280,8 +297,10 @@ models:
     description: Diretório da Classificação Internacional de Doenças (CID) 10.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [subcategoria]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [subcategoria]
     columns:
       - name: subcategoria
         description: Subcategoria da CID-10
@@ -311,8 +330,10 @@ models:
     description: Diretório da Classificação Internacional de Doenças (CID) 9.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [categoria]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [categoria]
     columns:
       - name: categoria
         description: Categoria da CID-9
@@ -323,8 +344,10 @@ models:
       de Classificação (Concla)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_natureza_juridica]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_natureza_juridica]
     columns:
       - name: id_natureza_juridica
         description: ID da Natureza Jurídica
@@ -338,8 +361,10 @@ models:
       etc)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_setor_censitario]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_setor_censitario]
     columns:
       - name: id_setor_censitario
         description: ID do setor censitário
@@ -347,8 +372,9 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: nome_municipio
         description: Nome do município
       - name: id_regiao_metropolitana
@@ -384,8 +410,10 @@ models:
       etc).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_setor_censitario]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_setor_censitario]
     columns:
       - name: id_setor_censitario
         description: ID do setor censitário
@@ -399,14 +427,16 @@ models:
         description: Nome da UF
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: nome
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: nome
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: nome_municipio
         description: Nome do município
       - name: id_distrito
@@ -444,8 +474,10 @@ models:
       de Pessoal de Nível Superior (CAPES)
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [especialidade]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [especialidade]
     columns:
       - name: especialidade
         description: Classificação da especialidade
@@ -468,8 +500,10 @@ models:
       seu código do INEP até a área onde o curso se insere
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_curso]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_curso]
     columns:
       - name: id_curso
         description: ID Curso - INEP
@@ -485,8 +519,10 @@ models:
     description: Diretório de distritos de 1991.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_distrito]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_distrito]
     columns:
       - name: id_distrito
         description: ID Distrito - IBGE 9 Dígitos
@@ -500,8 +536,10 @@ models:
     description: Diretório de distritos de 2000.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_distrito]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_distrito]
     columns:
       - name: id_distrito
         description: ID Distrito - IBGE 9 Dígitos
@@ -515,8 +553,10 @@ models:
     description: Diretório de distritos de 2010.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_distrito]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_distrito]
     columns:
       - name: id_distrito
         description: ID Distrito - IBGE 9 Dígitos
@@ -530,8 +570,10 @@ models:
     description: Diretório de distritos de 2022.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_distrito]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_distrito]
     columns:
       - name: id_distrito
         description: ID Distrito - IBGE 9 Dígitos
@@ -546,8 +588,10 @@ models:
       do Inep.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_escola]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_escola]
     columns:
       - name: id_escola
         description: ID Escola - Inep
@@ -598,8 +642,10 @@ models:
       e Hospitalar - SIA/SUS e SIH/SUS - 'https://bvsms.saude.gov.br/bvs/saudelegis/sas/2010/prt0508_28_09_2010.html'
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_etnia_indigena]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_etnia_indigena]
     columns:
       - name: id_etnia_indigena
         description: ID da etnia indígena
@@ -610,8 +656,10 @@ models:
       Tem-se desde o nome e seu código até o sua dependência com o setor público.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_ies]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_ies]
     columns:
       - name: id_ies
         description: ID da Instituição de Ensino Superior
@@ -631,8 +679,10 @@ models:
     description: Subatividade Econômica segundo IBGE
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_subatividade]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_subatividade]
     columns:
       - name: id_subatividade
         description: ID da subatividade econômica
@@ -642,9 +692,11 @@ models:
     description: Insert table description here
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [subclasse]
+          arguments:
+            combination_of_columns: [subclasse]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: subclasse
         description: Subclasse da CNAE

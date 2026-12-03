@@ -12,36 +12,39 @@ models:
       cadastro e as extrações são empilhadas, formando um painel.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [extraction_date, npi]
+          arguments:
+            combination_of_columns: [extraction_date, npi]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Legitimately sparse: these fields are
-          # optional in the NPI application.
-          ignore_values:
-            - authorized_official_name_suffix
-            - deactivation_date
-            - name_suffix
-            - other_credential
-            - other_first_name
-            - other_last_name
-            - other_last_name_type_code
-            - other_middle_name
-            - other_name_prefix
-            - other_name_suffix
-            - parent_organization_legal_business_name
-            - reactivation_date
-            - replacement_npi
+          arguments:
+            at_least: 0.05
+            # Legitimately sparse: these fields are
+            # optional in the NPI application.
+            ignore_values:
+              - authorized_official_name_suffix
+              - deactivation_date
+              - name_suffix
+              - other_credential
+              - other_first_name
+              - other_last_name
+              - other_last_name_type_code
+              - other_middle_name
+              - other_name_prefix
+              - other_name_suffix
+              - parent_organization_legal_business_name
+              - reactivation_date
+              - replacement_npi
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - entity_type_code
-            - other_organization_name_type_code
-            - other_last_name_type_code
-            - sex_code
-            - is_sole_proprietor
-            - is_organization_subpart
-            - mailing_address_country_code
-            - practice_address_country_code
-          dictionary_model: ref('us_hhs_nppes__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - entity_type_code
+              - other_organization_name_type_code
+              - other_last_name_type_code
+              - sex_code
+              - is_sole_proprietor
+              - is_organization_subpart
+              - mailing_address_country_code
+              - practice_address_country_code
+            dictionary_model: ref('us_hhs_nppes__dicionario')
     columns:
       - name: extraction_date
         description: >
@@ -227,14 +230,17 @@ models:
       60 colunas do arquivo original.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [extraction_date, npi, taxonomy_sequence]
+          arguments:
+            combination_of_columns: [extraction_date, npi, taxonomy_sequence]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - is_primary_taxonomy
-            - taxonomy_group_code
-          dictionary_model: ref('us_hhs_nppes__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - is_primary_taxonomy
+              - taxonomy_group_code
+            dictionary_model: ref('us_hhs_nppes__dicionario')
     columns:
       - name: extraction_date
         description: >
@@ -281,12 +287,15 @@ models:
       repetido de 200 colunas do arquivo original.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [extraction_date, npi, identifier_sequence]
+          arguments:
+            combination_of_columns: [extraction_date, npi, identifier_sequence]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [other_identifier_type_code]
-          dictionary_model: ref('us_hhs_nppes__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [other_identifier_type_code]
+            dictionary_model: ref('us_hhs_nppes__dicionario')
     columns:
       - name: extraction_date
         description: >
@@ -325,17 +334,20 @@ models:
       arquivo mensal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - extraction_date
-            - npi
-            - other_organization_name
-            - other_organization_name_type_code
-            - created_date
+          arguments:
+            combination_of_columns:
+              - extraction_date
+              - npi
+              - other_organization_name
+              - other_organization_name_type_code
+              - created_date
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [other_organization_name_type_code]
-          dictionary_model: ref('us_hhs_nppes__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [other_organization_name_type_code]
+            dictionary_model: ref('us_hhs_nppes__dicionario')
     columns:
       - name: extraction_date
         description: >
@@ -369,26 +381,29 @@ models:
       # Checked after the model's SELECT DISTINCT: the
       # source repeats byte-identical rows per NPI.
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - extraction_date
-            - npi
-            - address_line_1
-            - address_line_2
-            - address_city
-            - address_state
-            - address_postal_code
-            - address_country_code
-            - telephone_number
-            - telephone_extension
-            - fax_number
+          arguments:
+            combination_of_columns:
+              - extraction_date
+              - npi
+              - address_line_1
+              - address_line_2
+              - address_city
+              - address_state
+              - address_postal_code
+              - address_country_code
+              - telephone_number
+              - telephone_extension
+              - fax_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Legitimately sparse: these fields are
-          # optional in the NPI application.
-          ignore_values: [telephone_extension]
+          arguments:
+            at_least: 0.05
+            # Legitimately sparse: these fields are
+            # optional in the NPI application.
+            ignore_values: [telephone_extension]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [address_country_code]
-          dictionary_model: ref('us_hhs_nppes__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [address_country_code]
+            dictionary_model: ref('us_hhs_nppes__dicionario')
     columns:
       - name: extraction_date
         description: >
@@ -441,34 +456,37 @@ models:
       # Checked after the model's SELECT DISTINCT: the
       # source repeats byte-identical rows per NPI.
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - extraction_date
-            - npi
-            - endpoint_type
-            - endpoint_address
-            - endpoint_description
-            - use_code
-            - other_use_description
-            - content_type
-            - other_content_description
-            - affiliation
-            - affiliation_legal_business_name
-            - affiliation_address_line_1
-            - affiliation_address_line_2
-            - affiliation_address_city
-            - affiliation_address_state
-            - affiliation_address_postal_code
-            - affiliation_address_country_code
+          arguments:
+            combination_of_columns:
+              - extraction_date
+              - npi
+              - endpoint_type
+              - endpoint_address
+              - endpoint_description
+              - use_code
+              - other_use_description
+              - content_type
+              - other_content_description
+              - affiliation
+              - affiliation_legal_business_name
+              - affiliation_address_line_1
+              - affiliation_address_line_2
+              - affiliation_address_city
+              - affiliation_address_state
+              - affiliation_address_postal_code
+              - affiliation_address_country_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - endpoint_type
-            - use_code
-            - content_type
-            - affiliation
-            - affiliation_address_country_code
-          dictionary_model: ref('us_hhs_nppes__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - endpoint_type
+              - use_code
+              - content_type
+              - affiliation
+              - affiliation_address_country_code
+            dictionary_model: ref('us_hhs_nppes__dicionario')
     columns:
       - name: extraction_date
         description: >
@@ -538,12 +556,14 @@ models:
       comercial.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          # Legitimately sparse: these fields are
-          # optional in the NPI application.
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            # Legitimately sparse: these fields are
+            # optional in the NPI application.
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >

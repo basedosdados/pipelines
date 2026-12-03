@@ -9,24 +9,28 @@ models:
       momentos do jogo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_partida, tempo]
+          arguments:
+            combination_of_columns: [id_partida, tempo]
       - not_null_proportion_multiple_columns:
-          at_least: 0.15
+          arguments:
+            at_least: 0.15
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_partida
         description: Id da partida
       - name: data
         description: Data da partida
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: hora
         description: Hora da partida
       - name: temporada
@@ -205,24 +209,28 @@ models:
       do jogo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_partida, tempo]
+          arguments:
+            combination_of_columns: [id_partida, tempo]
       - not_null_proportion_multiple_columns:
-          at_least: 0.14
+          arguments:
+            at_least: 0.14
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_partida
         description: Id da partida
       - name: data
         description: Data da partida
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: hora
         description: Hora da partida
       - name: temporada

@@ -7,10 +7,12 @@ models:
       em pinyin e chinês, sexo, dinastia, anos de nascimento e morte e local de origem.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [person_id]
+          arguments:
+            combination_of_columns: [person_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [flourished_earliest_year, flourished_latest_year]
+          arguments:
+            at_least: 0.05
+            ignore_values: [flourished_earliest_year, flourished_latest_year]
     columns:
       - name: person_id
         description: >
@@ -82,9 +84,11 @@ models:
       por meio de um código de relação de parentesco.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [person_id, kin_person_id, kinship_code]
+          arguments:
+            combination_of_columns: [person_id, kin_person_id, kinship_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: person_id
         description: >
@@ -92,16 +96,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_harvard_cbdb__person')
-              field: person_id
+              arguments:
+                to: ref('us_harvard_cbdb__person')
+                field: person_id
       - name: kin_person_id
         description: >
           Identificador da pessoa aparentada
         tests:
           - not_null
           - relationships:
-              to: ref('us_harvard_cbdb__person')
-              field: person_id
+              arguments:
+                to: ref('us_harvard_cbdb__person')
+                field: person_id
       - name: kinship_code
         description: >
           Código do tipo de relação de parentesco
@@ -121,9 +127,11 @@ models:
       imperial, com anos de início e fim e tipo de nomeação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [office_code, posting_id]
+          arguments:
+            combination_of_columns: [office_code, posting_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: person_id
         description: >
@@ -131,8 +139,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_harvard_cbdb__person')
-              field: person_id
+              arguments:
+                to: ref('us_harvard_cbdb__person')
+                field: person_id
       - name: office_code
         description: >
           Código do cargo ocupado
@@ -174,20 +183,22 @@ models:
       cada registro liga duas pessoas por um tipo de associação, com anos e local.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - person_id
-            - assoc_person_id
-            - association_code
-            - kinship_code
-            - kin_person_id
-            - assoc_kinship_code
-            - assoc_kin_person_id
-            - text_title
-            - first_year
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns:
+              - person_id
+              - assoc_person_id
+              - association_code
+              - kinship_code
+              - kin_person_id
+              - assoc_kinship_code
+              - assoc_kin_person_id
+              - text_title
+              - first_year
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [last_year]
+          arguments:
+            at_least: 0.05
+            ignore_values: [last_year]
     columns:
       - name: person_id
         description: >
@@ -195,16 +206,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_harvard_cbdb__person')
-              field: person_id
+              arguments:
+                to: ref('us_harvard_cbdb__person')
+                field: person_id
       - name: assoc_person_id
         description: >
           Identificador da pessoa associada
         tests:
           - not_null
           - relationships:
-              to: ref('us_harvard_cbdb__person')
-              field: person_id
+              arguments:
+                to: ref('us_harvard_cbdb__person')
+                field: person_id
       - name: association_code
         description: >
           Código do tipo de associação
@@ -217,8 +230,9 @@ models:
           Parente da pessoa focal envolvido na associação
         tests:
           - relationships:
-              to: ref('us_harvard_cbdb__person')
-              field: person_id
+              arguments:
+                to: ref('us_harvard_cbdb__person')
+                field: person_id
       - name: assoc_kinship_code
         description: >
           Código de parentesco pelo qual a pessoa associada se liga à associação
@@ -227,8 +241,9 @@ models:
           Parente da pessoa associada envolvido na associação
         tests:
           - relationships:
-              to: ref('us_harvard_cbdb__person')
-              field: person_id
+              arguments:
+                to: ref('us_harvard_cbdb__person')
+                field: person_id
       - name: first_year
         description: >
           Primeiro ano da associação (calendário ocidental)
@@ -257,14 +272,16 @@ models:
       cada registro liga uma pessoa a um lugar por um tipo de endereço, com anos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - person_id
-            - address_code
-            - address_type_code
-            - sequence
+          arguments:
+            combination_of_columns:
+              - person_id
+              - address_code
+              - address_type_code
+              - sequence
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [first_year, last_year]
+          arguments:
+            at_least: 0.05
+            ignore_values: [first_year, last_year]
     columns:
       - name: person_id
         description: >
@@ -272,8 +289,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_harvard_cbdb__person')
-              field: person_id
+              arguments:
+                to: ref('us_harvard_cbdb__person')
+                field: person_id
       - name: address_code
         description: >
           Código do lugar
@@ -310,10 +328,12 @@ models:
       chinês e tradução em inglês, por dinastia.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [office_code]
+          arguments:
+            combination_of_columns: [office_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [name_english_alt]
+          arguments:
+            at_least: 0.05
+            ignore_values: [name_english_alt]
     columns:
       - name: office_code
         description: >
@@ -349,9 +369,11 @@ models:
       tipo administrativo e coordenadas geográficas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [address_code]
+          arguments:
+            combination_of_columns: [address_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: address_code
         description: >
@@ -396,9 +418,11 @@ models:
       e a distância genealógica em gerações e passos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [kinship_code]
+          arguments:
+            combination_of_columns: [kinship_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: kinship_code
         description: >
@@ -440,9 +464,11 @@ models:
       e chinês e o tipo de papel.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [association_code]
+          arguments:
+            combination_of_columns: [association_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: association_code
         description: >
@@ -469,9 +495,11 @@ models:
       nas demais tabelas do conjunto.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >

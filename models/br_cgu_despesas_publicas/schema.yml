@@ -15,53 +15,57 @@ models:
       linhas e não distingue 'SEM EMENDA' de 'Informação do autor não disponível'.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_orgao_superior
-            - id_orgao_subordinado
-            - id_unidade_gestora
-            - id_gestao
-            - id_unidade_orcamentaria
-            - id_funcao
-            - id_subfuncao
-            - id_programa_orcamentario
-            - id_acao
-            - id_plano_orcamentario
-            - id_programa_governo
-            - id_subtitulo
-            - id_localizador
-            - id_autor_emenda
-            - id_categoria_economica
-            - id_grupo_despesa
-            - id_elemento_despesa
-            - id_modalidade_despesa
-            - nome_plano_orcamentario
-            - sigla_uf
-            - nome_municipio
-            - sigla_localizador
-            - descricao_complementar_localizador
-            - nome_autor_emenda
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - id_orgao_superior
+              - id_orgao_subordinado
+              - id_unidade_gestora
+              - id_gestao
+              - id_unidade_orcamentaria
+              - id_funcao
+              - id_subfuncao
+              - id_programa_orcamentario
+              - id_acao
+              - id_plano_orcamentario
+              - id_programa_governo
+              - id_subtitulo
+              - id_localizador
+              - id_autor_emenda
+              - id_categoria_economica
+              - id_grupo_despesa
+              - id_elemento_despesa
+              - id_modalidade_despesa
+              - nome_plano_orcamentario
+              - sigla_uf
+              - nome_municipio
+              - sigla_localizador
+              - descricao_complementar_localizador
+              - nome_autor_emenda
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [id_autor_emenda, nome_municipio]
           config:
             where: __most_recent_year_month__
+          arguments:
+            at_least: 0.05
+            ignore_values: [id_autor_emenda, nome_municipio]
     columns:
       - name: ano
         description: Ano do lançamento da despesa
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês do lançamento da despesa
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_orgao_superior
         description: Código do órgão superior responsável pela despesa, em geral um
           ministério
@@ -118,8 +122,9 @@ models:
         description: Sigla da unidade da federação do localizador da despesa
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: nome_municipio
         description: Nome do município do localizador da despesa
       - name: id_subtitulo
@@ -187,37 +192,41 @@ models:
       conforme o uso.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_favorecido
-            - nome_favorecido
-            - sigla_uf
-            - nome_municipio
-            - id_orgao_superior
-            - id_orgao
-            - id_unidade_gestora
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_favorecido
+              - nome_favorecido
+              - sigla_uf
+              - nome_municipio
+              - id_orgao_superior
+              - id_orgao
+              - id_unidade_gestora
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_month__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano do lançamento do recebimento
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês do lançamento do recebimento
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_favorecido
         description: 'Código do favorecido: CNPJ para pessoa jurídica, CPF parcialmente
           mascarado para pessoa física'
@@ -227,8 +236,6 @@ models:
         description: Sigla da unidade da federação do favorecido
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 # 'EX' (exterior) and '-1' (sem informação) are documented
                 # source sentinels, not UFs — 0.59% of rows. Excluding them
@@ -236,6 +243,9 @@ models:
                 # deleting it. The placeholder is string-substituted by
                 # custom_get_where_subquery, so it composes with a filter.
                 where: __most_recent_year_month__ and sigla_uf not in ('EX', '-1')
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: nome_municipio
         description: Nome do município do favorecido
       - name: id_orgao_superior

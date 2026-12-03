@@ -5,7 +5,8 @@ models:
     description: Números do Novo Bolsa Família
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano_competencia
         description: Ano a que se refere a parcela
@@ -19,8 +20,9 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sigla_uf
         description: Sigla da Unidade Federativa do beneficiário do Novo Bolsa Família
       - name: cpf_favorecido
@@ -38,7 +40,8 @@ models:
     description: Números do Garantia Safra
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano_referencia
         description: Ano da folha de pagamento
@@ -48,8 +51,9 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sigla_uf
         description: Sigla da Unidade Federativa do beneficiário do Garantia Safra
       - name: nis_favorecido
@@ -64,7 +68,8 @@ models:
     description: Números do Benefício de Prestação Continuada
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano_competencia
         description: Ano a que se refere a parcela
@@ -78,8 +83,9 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sigla_uf
         description: Sigla da Unidade Federativa do beneficiário do BPC
       - name: nis_favorecido
@@ -106,44 +112,51 @@ models:
     description: Dados sobre o Auxílio Brasil
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano_competencia
         description: Ano a que se refere a parcela
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano
       - name: mes_competencia
         description: Mês a que se refere a parcela
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes
       - name: ano_referencia
         description: Ano da folha de pagamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano
       - name: mes_referencia
         description: Mês da folha de pagamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes
       - name: sigla_uf
         description: Sigla da Unidade Federativa do beneficiário do Auxílio Brasil
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Código IBGE do município do beneficiário do Auxílio Brasil
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: cpf_favorecido
         description: Número no Cadastro de Pessoas Físicas (CPF) do beneficiário do
           Auxílio Brasil, caso possua
@@ -160,44 +173,51 @@ models:
       2021.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano_competencia
         description: Ano a que se refere a parcela
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano
       - name: mes_competencia
         description: Mês a que se refere a parcela
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes
       - name: ano_referencia
         description: Ano da folha de pagamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano
       - name: mes_referencia
         description: Mês da folha de pagamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes
       - name: sigla_uf
         description: Sigla da Unidade Federativa do beneficiário do Auxílio Brasil
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Código IBGE do município do beneficiário do Auxílio Brasil
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: cpf_favorecido
         description: Número no Cadastro de Pessoas Físicas (CPF) do beneficiário do
           Auxílio Brasil, caso possua
@@ -214,45 +234,51 @@ models:
       a nível de indivíduo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_municipio
-            - nis_beneficiario
-            - cpf_beneficiario
-            - nome_beneficiario
-            - nome_responsavel
-            - enquadramento
-            - observacao
-            - parcela
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_municipio
+              - nis_beneficiario
+              - cpf_beneficiario
+              - nome_beneficiario
+              - nome_responsavel
+              - enquadramento
+              - observacao
+              - parcela
       - not_null_proportion_multiple_columns:
-          at_least: 0.02  # A coluna "observacao" tem poucos valores preenchidos.
+          arguments:
+            at_least: 0.02  # A coluna "observacao" tem poucos valores preenchidos.
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: BR
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: BR
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: nis_beneficiario
         description: Número de Identificação Social (NIS), caso possua
       - name: cpf_beneficiario

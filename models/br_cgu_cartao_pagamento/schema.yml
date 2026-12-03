@@ -7,23 +7,27 @@ models:
       utilizamos em nosso dia a dia, porém dentro de limites e regras específicas.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.80
+          arguments:
+            at_least: 0.80
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [transacao]
-          dictionary_model: ref('br_cgu_cartao_pagamento__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [transacao]
+            dictionary_model: ref('br_cgu_cartao_pagamento__dicionario')
     columns:
       - name: ano_extrato
         description: Ano do extrato de transações
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_extrato
         description: Mês do extrato de transações
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: codigo_orgao_superior
         description: Código do Órgão Superior da unidade gestora em nome da qual foi
           gerado o cartão.
@@ -56,8 +60,9 @@ models:
         description: Data em que a transação foi efetuada
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: valor_transacao
         description: Valor da transação realizada com o cartão
   - name: br_cgu_cartao_pagamento__microdados_compras_centralizadas
@@ -66,23 +71,27 @@ models:
       para beneficiar diversas áreas da administração pública.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.80
+          arguments:
+            at_least: 0.80
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [transacao]
-          dictionary_model: ref('br_cgu_cartao_pagamento__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [transacao]
+            dictionary_model: ref('br_cgu_cartao_pagamento__dicionario')
     columns:
       - name: ano_extrato
         description: Ano do extrato de transações
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_extrato
         description: Mês do extrato de transações
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: codigo_orgao_superior
         description: Código do Órgão Superior da unidade gestora em nome da qual foi
           gerado o cartão.
@@ -113,8 +122,9 @@ models:
         description: Data em que a transação foi efetuada
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: valor_transacao
         description: Valor da transação realizada com o cartão
   - name: br_cgu_cartao_pagamento__microdados_defesa_civil
@@ -123,23 +133,27 @@ models:
       do Distrito Federal e municipais com recursos transferidos pela União.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [transacao]
-          dictionary_model: ref('br_cgu_cartao_pagamento__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [transacao]
+            dictionary_model: ref('br_cgu_cartao_pagamento__dicionario')
     columns:
       - name: ano_extrato
         description: Ano do extrato de transações
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_extrato
         description: Mês do extrato de transações
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: codigo_orgao_superior
         description: Código do Órgão Superior da unidade gestora em nome da qual foi
           gerado o cartão.
@@ -182,8 +196,9 @@ models:
         description: Data em que a transação foi efetuada
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: valor_transacao
         description: Valor da transação realizada com o cartão
   - name: br_cgu_cartao_pagamento__dicionario
@@ -192,13 +207,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: ID Tabela

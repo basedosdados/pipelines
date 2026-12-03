@@ -4,68 +4,14 @@ DBT-related flow (Prefect 3).
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
 from typing import Any
 
-from dbt.cli.main import dbtRunner
 from prefect import task
 
 from pipelines.utils.flow import flow
-from pipelines.utils.tasks import _resolve_dbt_model_path
-
-
-@task
-def run_dbt_task(
-    dataset_id: str,
-    table_id: str | None,
-    dbt_command: str,
-    target: str,
-    flags: str | None,
-    dbt_vars: dict[str, Any] | str | None,
-) -> None:
-    if dbt_command not in ["run", "test", "run and test", "run/test"]:
-        raise ValueError(f"Invalid dbt_command: {dbt_command}")
-
-    models_folder = Path("models") / dataset_id
-    if table_id is not None:
-        model_path = _resolve_dbt_model_path(dataset_id, table_id)
-        selected = model_path.as_posix()
-    else:
-        model_path = models_folder
-        selected = models_folder.as_posix()
-
-    if not model_path.is_dir() and not model_path.exists():
-        raise FileNotFoundError(f"Modelo dbt não encontrado: {model_path}")
-
-    variables = (
-        json.loads(dbt_vars) if isinstance(dbt_vars, str) else (dbt_vars or {})
-    )
-
-    commands: list[str] = []
-    if "run" in dbt_command:
-        commands.append("run")
-    if "test" in dbt_command:
-        commands.append("test")
-
-    runner = dbtRunner()
-    for cmd in commands:
-        cli_args = [cmd, "--select", selected, "--target", target]
-        if flags and flags.startswith("--full-refresh") and cmd == "run":
-            cli_args.insert(1, "--full-refresh")
-        elif flags:
-            cli_args.extend(flags.split())
-        cli_args.extend(["--vars", json.dumps(variables)])
-
-        print(f"dbt | executing: {' '.join(cli_args)}")
-        result = runner.invoke(cli_args)
-        if result.exception:
-            raise Exception(f"dbt {cmd} exception: {result.exception}")
-        if not result.success:
-            # pyrefly: ignore [not-iterable]
-            for event in result.result or []:
-                print(f"dbt | {getattr(event, 'message', event)}")
-            raise Exception(f"dbt {cmd} falhou para {selected}")
+from pipelines.utils.tasks import (
+    run_dbt,
+)
 
 
 @task
@@ -91,13 +37,13 @@ def run_dbt_model_flow(
     dbt_vars: dict[str, Any] | str | None = None,
     download_csv_file: bool = True,
 ) -> None:
-    dbt_done = run_dbt_task.submit(
+    dbt_done = run_dbt.submit(
         dataset_id=dataset_id,
         table_id=table_id,
         dbt_command=dbt_command,
         target=target,
         flags=flags,
-        dbt_vars=dbt_vars,
+        _vars=dbt_vars,
     )
 
     if download_csv_file and table_id is not None:

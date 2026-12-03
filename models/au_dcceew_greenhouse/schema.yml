@@ -15,31 +15,33 @@ models:
       indirect emissions for the same underlying inventory.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - geography
-            - unfccc_level_1
-            - unfccc_level_2
-            - unfccc_level_3
-            - unfccc_level_4
-            - unfccc_level_5
-            - unfccc_level_6
-            - unfccc_level_7
-            - unfccc_level_8
-            - unfccc_level_9
-            - unfccc_level_10
-            - gas_level_0
-            - gas_level_1
-            - gas_level_2
-            - gas_level_3
+          arguments:
+            combination_of_columns:
+              - year
+              - geography
+              - unfccc_level_1
+              - unfccc_level_2
+              - unfccc_level_3
+              - unfccc_level_4
+              - unfccc_level_5
+              - unfccc_level_6
+              - unfccc_level_7
+              - unfccc_level_8
+              - unfccc_level_9
+              - unfccc_level_10
+              - gas_level_0
+              - gas_level_1
+              - gas_level_2
+              - gas_level_3
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - unfccc_level_8
-            - unfccc_level_9
-            - unfccc_level_10
-            - gas_level_2
-            - gas_level_3
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - unfccc_level_8
+              - unfccc_level_9
+              - unfccc_level_10
+              - gas_level_2
+              - gas_level_3
     columns:
       - name: year
         description: Reference year of the inventory (Australian financial year ending;
@@ -47,8 +49,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: geography
         description: Geographic area — 'australia' (national) or a state/territory,
           plus 'et'
@@ -96,18 +99,20 @@ models:
       industry that produced the emissions — do not sum the two tables together.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - geography
-            - anzsic_level_1
-            - anzsic_level_2
-            - anzsic_level_3
-            - gas_level_0
-            - gas_level_1
-            - gas_level_2
-            - gas_level_3
+          arguments:
+            combination_of_columns:
+              - year
+              - geography
+              - anzsic_level_1
+              - anzsic_level_2
+              - anzsic_level_3
+              - gas_level_0
+              - gas_level_1
+              - gas_level_2
+              - gas_level_3
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the inventory (Australian financial year ending;
@@ -115,8 +120,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: geography
         description: Geographic area — 'australia' (national) or a state/territory,
           plus 'et'
@@ -150,13 +156,15 @@ models:
       not be added to them (that would double-count electricity emissions).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - geography
-            - scopetwo_level_1
-            - scopetwo_level_2
+          arguments:
+            combination_of_columns:
+              - year
+              - geography
+              - scopetwo_level_1
+              - scopetwo_level_2
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the inventory (Australian financial year ending;
@@ -164,8 +172,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: geography
         description: Geographic area — 'australia' (national) or a state/territory
         tests: [not_null]

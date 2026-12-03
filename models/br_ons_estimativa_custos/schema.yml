@@ -4,7 +4,8 @@ models:
   - name: br_ons_estimativa_custos__custo_marginal_operacao_semi_horario
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data, hora, id_subsistema]
+          arguments:
+            combination_of_columns: [data, hora, id_subsistema]
     description: Valores do custo, por unidade de energia produzida, para atender
       ao incremento de uma unidade de carga no SIN, chamado de Custo Marginal de Operação
       – CMO. Este CMO é estimado pelo modelo DESSEM para cada barra do sistema em
@@ -30,7 +31,8 @@ models:
   - name: br_ons_estimativa_custos__custo_marginal_operacao_semanal
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data, id_subsistema]
+          arguments:
+            combination_of_columns: [data, id_subsistema]
     description: Valores do custo, por unidade de energia produzida, para atender
       ao incremento de uma unidade de carga no SIN, chamado de Custo Marginal de Operação
       – CMO. Valores para cada semana operativa por subsistema, e por patamar de carga,
@@ -60,7 +62,8 @@ models:
   - name: br_ons_estimativa_custos__balanco_energia_subsistemas
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data, hora, id_subsistema]
+          arguments:
+            combination_of_columns: [data, hora, id_subsistema]
     description: Informações da carga e oferta de energia verificados em periodicidade
       horária por subsistema. A oferta é representada pelos valores de geração das
       usinas hidráulicas, térmicas, eólicas e fotovoltaicas.
@@ -92,7 +95,8 @@ models:
   - name: br_ons_estimativa_custos__balanco_energia_subsistemas_dessem
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data, hora, id_subsistema]
+          arguments:
+            combination_of_columns: [data, hora, id_subsistema]
     description: Informação da programação eletro energética, resultante do modelo
       DESSEM, da demanda de energia e geração por fontes previstas para um dia de
       referência em periodicidade semi-horária no subsistema.
@@ -126,7 +130,8 @@ models:
   - name: br_ons_estimativa_custos__custo_variavel_unitario_usinas_termicas
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_inicio, data_fim, id_modelo_usina]
+          arguments:
+            combination_of_columns: [data_inicio, data_fim, id_modelo_usina]
     description: Custo Variável Unitário (CVU) de usinas térmicas considerado no Programa
       Mensal da Operação, conforme utilizado na execução do modelo DECOMP
     columns:

@@ -9,23 +9,26 @@ models:
       coluna unit.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - commodity
-            - commodity_class
-            - production_practice
-            - utilization_practice
-            - statistic_category
-            - unit
-            - domain
-            - domain_category
-            - reference_period
+          arguments:
+            combination_of_columns:
+              - year
+              - commodity
+              - commodity_class
+              - production_practice
+              - utilization_practice
+              - statistic_category
+              - unit
+              - domain
+              - domain_category
+              - reference_period
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [value_suppression_flag, coefficient_of_variation]
+          arguments:
+            at_least: 0.05
+            ignore_values: [value_suppression_flag, coefficient_of_variation]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_usda_nass__dicionario')
-          columns_covered_by_dictionary: [value_suppression_flag]
+          arguments:
+            dictionary_model: ref('us_usda_nass__dicionario')
+            columns_covered_by_dictionary: [value_suppression_flag]
     columns:
       - name: year
         description: Ano de referência da observação
@@ -77,24 +80,27 @@ models:
       domínio e unidade. A unidade de medida varia por linha e está na coluna unit.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_fips
-            - commodity
-            - commodity_class
-            - production_practice
-            - utilization_practice
-            - statistic_category
-            - unit
-            - domain
-            - domain_category
-            - reference_period
+          arguments:
+            combination_of_columns:
+              - year
+              - state_fips
+              - commodity
+              - commodity_class
+              - production_practice
+              - utilization_practice
+              - statistic_category
+              - unit
+              - domain
+              - domain_category
+              - reference_period
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [value_suppression_flag, coefficient_of_variation]
+          arguments:
+            at_least: 0.05
+            ignore_values: [value_suppression_flag, coefficient_of_variation]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_usda_nass__dicionario')
-          columns_covered_by_dictionary: [value_suppression_flag]
+          arguments:
+            dictionary_model: ref('us_usda_nass__dicionario')
+            columns_covered_by_dictionary: [value_suppression_flag]
     columns:
       - name: year
         description: Ano de referência da observação
@@ -154,25 +160,28 @@ models:
       por linha e está na coluna unit.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_fips
-            - agricultural_district_code
-            - commodity
-            - commodity_class
-            - production_practice
-            - utilization_practice
-            - statistic_category
-            - unit
-            - domain
-            - domain_category
-            - reference_period
+          arguments:
+            combination_of_columns:
+              - year
+              - state_fips
+              - agricultural_district_code
+              - commodity
+              - commodity_class
+              - production_practice
+              - utilization_practice
+              - statistic_category
+              - unit
+              - domain
+              - domain_category
+              - reference_period
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [value_suppression_flag, coefficient_of_variation]
+          arguments:
+            at_least: 0.05
+            ignore_values: [value_suppression_flag, coefficient_of_variation]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_usda_nass__dicionario')
-          columns_covered_by_dictionary: [value_suppression_flag]
+          arguments:
+            dictionary_model: ref('us_usda_nass__dicionario')
+            columns_covered_by_dictionary: [value_suppression_flag]
     columns:
       - name: year
         description: Ano de referência da observação
@@ -236,26 +245,29 @@ models:
       domínio e unidade. A unidade de medida varia por linha e está na coluna unit.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_fips
-            - agricultural_district_code
-            - county_fips
-            - commodity
-            - commodity_class
-            - production_practice
-            - utilization_practice
-            - statistic_category
-            - unit
-            - domain
-            - domain_category
-            - reference_period
+          arguments:
+            combination_of_columns:
+              - year
+              - state_fips
+              - agricultural_district_code
+              - county_fips
+              - commodity
+              - commodity_class
+              - production_practice
+              - utilization_practice
+              - statistic_category
+              - unit
+              - domain
+              - domain_category
+              - reference_period
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [value_suppression_flag, coefficient_of_variation]
+          arguments:
+            at_least: 0.05
+            ignore_values: [value_suppression_flag, coefficient_of_variation]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_usda_nass__dicionario')
-          columns_covered_by_dictionary: [value_suppression_flag]
+          arguments:
+            dictionary_model: ref('us_usda_nass__dicionario')
+            columns_covered_by_dictionary: [value_suppression_flag]
     columns:
       - name: year
         description: Ano de referência da observação
@@ -324,23 +336,26 @@ models:
       domínio e unidade. A unidade de medida varia por linha e está na coluna unit.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - commodity
-            - commodity_class
-            - production_practice
-            - utilization_practice
-            - statistic_category
-            - unit
-            - domain
-            - domain_category
-            - reference_period
+          arguments:
+            combination_of_columns:
+              - year
+              - commodity
+              - commodity_class
+              - production_practice
+              - utilization_practice
+              - statistic_category
+              - unit
+              - domain
+              - domain_category
+              - reference_period
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [value_suppression_flag, coefficient_of_variation]
+          arguments:
+            at_least: 0.05
+            ignore_values: [value_suppression_flag, coefficient_of_variation]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_usda_nass__dicionario')
-          columns_covered_by_dictionary: [value_suppression_flag]
+          arguments:
+            dictionary_model: ref('us_usda_nass__dicionario')
+            columns_covered_by_dictionary: [value_suppression_flag]
     columns:
       - name: year
         description: Ano de referência da observação
@@ -392,24 +407,27 @@ models:
       domínio e unidade. A unidade de medida varia por linha e está na coluna unit.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_fips
-            - commodity
-            - commodity_class
-            - production_practice
-            - utilization_practice
-            - statistic_category
-            - unit
-            - domain
-            - domain_category
-            - reference_period
+          arguments:
+            combination_of_columns:
+              - year
+              - state_fips
+              - commodity
+              - commodity_class
+              - production_practice
+              - utilization_practice
+              - statistic_category
+              - unit
+              - domain
+              - domain_category
+              - reference_period
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [value_suppression_flag, coefficient_of_variation]
+          arguments:
+            at_least: 0.05
+            ignore_values: [value_suppression_flag, coefficient_of_variation]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_usda_nass__dicionario')
-          columns_covered_by_dictionary: [value_suppression_flag]
+          arguments:
+            dictionary_model: ref('us_usda_nass__dicionario')
+            columns_covered_by_dictionary: [value_suppression_flag]
     columns:
       - name: year
         description: Ano de referência da observação
@@ -468,26 +486,29 @@ models:
       domínio e unidade. A unidade de medida varia por linha e está na coluna unit.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_fips
-            - agricultural_district_code
-            - county_fips
-            - commodity
-            - commodity_class
-            - production_practice
-            - utilization_practice
-            - statistic_category
-            - unit
-            - domain
-            - domain_category
-            - reference_period
+          arguments:
+            combination_of_columns:
+              - year
+              - state_fips
+              - agricultural_district_code
+              - county_fips
+              - commodity
+              - commodity_class
+              - production_practice
+              - utilization_practice
+              - statistic_category
+              - unit
+              - domain
+              - domain_category
+              - reference_period
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [value_suppression_flag, coefficient_of_variation]
+          arguments:
+            at_least: 0.05
+            ignore_values: [value_suppression_flag, coefficient_of_variation]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_usda_nass__dicionario')
-          columns_covered_by_dictionary: [value_suppression_flag]
+          arguments:
+            dictionary_model: ref('us_usda_nass__dicionario')
+            columns_covered_by_dictionary: [value_suppression_flag]
     columns:
       - name: year
         description: Ano de referência da observação

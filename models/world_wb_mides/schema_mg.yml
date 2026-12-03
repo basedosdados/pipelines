@@ -10,19 +10,22 @@ models:
       dos arquivos do SICOM/TCE-MG; a Coverage da tabela registra sigla_uf = MG.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_alteracao_orcamentaria_bd]
+          arguments:
+            combination_of_columns: [ano, id_alteracao_orcamentaria_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -30,15 +33,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_alteracao_orcamentaria_bd
         description: Código único de identificação da alteração orçamentária, construído
           por Data Basis
@@ -66,19 +71,22 @@ models:
       = MG.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_contrato_bd]
+          arguments:
+            combination_of_columns: [ano, id_contrato_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -86,15 +94,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_contrato_bd
         description: Código único de identificação do contrato, construído por Data
           Basis
@@ -178,20 +188,23 @@ models:
       primária construída por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_contrato_apostilamento_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_contrato_apostilamento_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -199,15 +212,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_contrato_apostilamento_bd
         description: Código único de identificação do apostilamento do contrato, construído
           por Data Basis
@@ -239,20 +254,23 @@ models:
       Coverage da tabela registra sigla_uf = MG.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_contrato_contabilizacao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_contrato_contabilizacao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -260,15 +278,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_contrato_contabilizacao_bd
         description: Código único de identificação da contabilização do contrato,
           construído por Data Basis
@@ -299,21 +319,24 @@ models:
       primária construída por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_contrato_credito_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_contrato_credito_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [subacao]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [subacao]
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -321,15 +344,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_contrato_credito_bd
         description: Código único de identificação do crédito orçamentário do contrato,
           construído por Data Basis
@@ -369,21 +394,24 @@ models:
       e a chave primária construída por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_contrato_item_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_contrato_item_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [codigo_item_sicro]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [codigo_item_sicro]
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -391,15 +419,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_contrato_item_bd
         description: Código único de identificação do item do contrato, construído
           por Data Basis
@@ -441,20 +471,23 @@ models:
       primária construída por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_contrato_rescisao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_contrato_rescisao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -462,15 +495,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_contrato_rescisao_bd
         description: Código único de identificação da rescisão do contrato, construído
           por Data Basis
@@ -500,20 +535,23 @@ models:
       primária construída por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_contrato_termo_aditivo_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_contrato_termo_aditivo_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -521,15 +559,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_contrato_termo_aditivo_bd
         description: Código único de identificação do termo aditivo do contrato, construído
           por Data Basis
@@ -575,21 +615,24 @@ models:
       primária construída por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_contrato_termo_aditivo_item_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_contrato_termo_aditivo_item_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [codigo_item_sicro]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [codigo_item_sicro]
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -597,15 +640,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_contrato_termo_aditivo_item_bd
         description: Código único de identificação do item do termo aditivo do contrato,
           construído por Data Basis
@@ -649,19 +694,22 @@ models:
       registra sigla_uf = MG.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_decreto_bd]
+          arguments:
+            combination_of_columns: [ano, id_decreto_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -669,15 +717,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_decreto_bd
         description: Código único de identificação do decreto, construído por Data
           Basis
@@ -704,21 +754,24 @@ models:
       nova extração.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_despesa_dotacao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_despesa_dotacao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [subacao]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [subacao]
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -726,15 +779,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_despesa_dotacao_bd
         description: Código único de identificação da dotação de despesa, construído
           por Data Basis
@@ -786,20 +841,23 @@ models:
       SICOM/TCE-MG; a Coverage da tabela registra sigla_uf = MG.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_dispensa_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_dispensa_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -807,15 +865,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_dispensa_bd
         description: Código único de identificação da dispensa, construído por Data
           Basis
@@ -869,20 +929,23 @@ models:
       por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_dispensa_cotacao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_dispensa_cotacao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -890,15 +953,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_dispensa_cotacao_bd
         description: Código único de identificação da cotação da dispensa, construído
           por Data Basis
@@ -926,20 +991,23 @@ models:
       são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_dispensa_credenciado_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_dispensa_credenciado_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -947,15 +1015,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_dispensa_credenciado_bd
         description: Código único de identificação do credenciado da dispensa, construído
           por Data Basis
@@ -1007,21 +1077,24 @@ models:
       o que impede a leitura da linha; a contagem cai a cada nova extração.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_dispensa_dotacao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_dispensa_dotacao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [subacao]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [subacao]
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1029,15 +1102,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_dispensa_dotacao_bd
         description: Código único de identificação da dotação orçamentária da dispensa,
           construído por Data Basis
@@ -1078,19 +1153,22 @@ models:
       da tabela registra sigla_uf = MG.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_dispensa_fornecedor_bd]
+          arguments:
+            combination_of_columns: [ano, id_dispensa_fornecedor_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1098,15 +1176,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_dispensa_fornecedor_bd
         description: Código único de identificação do fornecedor da dispensa, construído
           por Data Basis
@@ -1159,19 +1239,22 @@ models:
       sigla_uf = MG.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_dispensa_item_bd]
+          arguments:
+            combination_of_columns: [ano, id_dispensa_item_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1179,15 +1262,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_dispensa_item_bd
         description: Código único de identificação do item da dispensa, construído
           por Data Basis
@@ -1216,20 +1301,23 @@ models:
       da tabela registra sigla_uf = MG.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_dispensa_responsavel_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_dispensa_responsavel_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1237,15 +1325,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_dispensa_responsavel_bd
         description: Código único de identificação do responsável pela dispensa, construído
           por Data Basis
@@ -1272,19 +1362,22 @@ models:
       da tabela registra sigla_uf = MG.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_empenho_credor_bd]
+          arguments:
+            combination_of_columns: [ano, id_empenho_credor_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1292,15 +1385,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_empenho_credor_bd
         description: Código único de identificação do credor do empenho, construído
           por Data Basis
@@ -1331,20 +1426,23 @@ models:
       impede a leitura da linha; a contagem cai a cada nova extração.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_empenho_fonte_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_empenho_fonte_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1352,15 +1450,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_empenho_fonte_bd
         description: Código único de identificação da fonte do empenho, construído
           por Data Basis
@@ -1404,20 +1504,23 @@ models:
       da tabela registra sigla_uf = MG.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_lei_decreto_bd]
+          arguments:
+            combination_of_columns: [ano, id_lei_decreto_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [data_lei_alt, data_pub_lei_alt, numero_lei_alt]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [data_lei_alt, data_pub_lei_alt, numero_lei_alt]
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1425,15 +1528,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_lei_decreto_bd
         description: Código único de identificação da lei que autoriza o decreto,
           construído por Data Basis
@@ -1470,20 +1575,23 @@ models:
       por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_licitacao_comissao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_licitacao_comissao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1491,15 +1599,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_licitacao_comissao_bd
         description: Código único de identificação do membro da comissão de licitação,
           construído por Data Basis
@@ -1543,20 +1653,23 @@ models:
       são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_licitacao_cotacao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_licitacao_cotacao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1564,15 +1677,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_licitacao_cotacao_bd
         description: Código único de identificação da cotação do item da licitação,
           construído por Data Basis
@@ -1606,21 +1721,24 @@ models:
       por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_licitacao_dotacao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_licitacao_dotacao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [subacao]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [subacao]
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1628,15 +1746,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_licitacao_dotacao_bd
         description: Código único de identificação da dotação orçamentária da licitação,
           construído por Data Basis
@@ -1676,20 +1796,23 @@ models:
       primária construída por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_licitacao_homologacao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_licitacao_homologacao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1697,15 +1820,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_licitacao_homologacao_bd
         description: Código único de identificação da homologação do item da licitação,
           construído por Data Basis
@@ -1743,21 +1868,24 @@ models:
       primária construída por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_licitacao_julgamento_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_licitacao_julgamento_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [ind_desonera_folha]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [ind_desonera_folha]
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1765,15 +1893,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_licitacao_julgamento_bd
         description: Código único de identificação do julgamento do item da licitação,
           construído por Data Basis
@@ -1821,20 +1951,23 @@ models:
       por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_licitacao_parecer_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_licitacao_parecer_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1842,15 +1975,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_licitacao_parecer_bd
         description: Código único de identificação do parecer da licitação, construído
           por Data Basis
@@ -1880,20 +2015,23 @@ models:
       por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_licitacao_quadro_societario_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_licitacao_quadro_societario_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1901,15 +2039,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_licitacao_quadro_societario_bd
         description: Código único de identificação do sócio do participante da licitação,
           construído por Data Basis
@@ -1943,20 +2083,23 @@ models:
       da linha; a contagem cai a cada nova extração.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_licitacao_responsavel_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_licitacao_responsavel_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -1964,15 +2107,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_licitacao_responsavel_bd
         description: Código único de identificação do responsável pela licitação,
           construído por Data Basis
@@ -2000,20 +2145,23 @@ models:
       da linha; a contagem cai a cada nova extração.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_liquidacao_fonte_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_liquidacao_fonte_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2021,15 +2169,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_liquidacao_fonte_bd
         description: Código único de identificação da fonte de recursos da liquidação,
           construído por Data Basis
@@ -2060,20 +2210,23 @@ models:
       id_liquidacao preserva o identificador original.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_liquidacao_nota_fiscal_bd]
+          arguments:
+            combination_of_columns: [ano, id_liquidacao_nota_fiscal_bd]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [id_liquidacao_bd]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [id_liquidacao_bd]
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2081,15 +2234,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_liquidacao_nota_fiscal_bd
         description: Código único de identificação da nota fiscal da liquidação, construído
           por Data Basis
@@ -2120,20 +2275,23 @@ models:
       Coverage da tabela registra sigla_uf = MG.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_nota_fiscal_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_nota_fiscal_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2141,15 +2299,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_nota_fiscal_bd
         description: Código único de identificação da nota fiscal, construído por
           Data Basis
@@ -2201,20 +2361,23 @@ models:
       da tabela registra sigla_uf = MG.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_nota_fiscal_item_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_nota_fiscal_item_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2222,15 +2385,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_nota_fiscal_item_bd
         description: Código único de identificação do item da nota fiscal, construído
           por Data Basis
@@ -2263,21 +2428,24 @@ models:
       e a chave primária construída por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_pagamento_movimento_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_pagamento_movimento_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [numero_aplicacao]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [numero_aplicacao]
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2285,15 +2453,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_pagamento_movimento_bd
         description: Código único de identificação da movimentação do pagamento, construído
           por Data Basis
@@ -2335,21 +2505,24 @@ models:
       da tabela registra sigla_uf = MG.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_registro_preco_adesao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_registro_preco_adesao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [numero_modalidade]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
+            ignore_values: [numero_modalidade]
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2357,15 +2530,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_registro_preco_adesao_bd
         description: Código único de identificação da adesão a registro de preços,
           construído por Data Basis
@@ -2429,20 +2604,23 @@ models:
       por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_registro_preco_adesao_cotacao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_registro_preco_adesao_cotacao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2450,15 +2628,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_registro_preco_adesao_cotacao_bd
         description: Código único de identificação da cotação da adesão a registro
           de preços, construído por Data Basis
@@ -2488,20 +2668,23 @@ models:
       são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_registro_preco_adesao_item_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_registro_preco_adesao_item_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2509,15 +2692,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_registro_preco_adesao_item_bd
         description: Código único de identificação do item da adesão a registro de
           preços, construído por Data Basis
@@ -2551,20 +2736,23 @@ models:
       por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_registro_preco_adesao_vencedor_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_registro_preco_adesao_vencedor_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2572,15 +2760,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_registro_preco_adesao_vencedor_bd
         description: Código único de identificação do vencedor da adesão a registro
           de preços, construído por Data Basis
@@ -2615,34 +2805,39 @@ models:
       a Coverage da tabela registra sigla_uf = MG.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_restos_pagar_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_restos_pagar_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_restos_pagar_bd
         description: Código único de identificação de restos a pagar, construído por
           Data Basis
@@ -2682,20 +2877,23 @@ models:
       sigla_uf = MG.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_restos_pagar_credor_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_restos_pagar_credor_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2703,15 +2901,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_restos_pagar_credor_bd
         description: Código único de identificação do credor dos restos a pagar, construído
           por Data Basis
@@ -2738,20 +2938,23 @@ models:
       primária construída por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_restos_pagar_movimentacao_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_restos_pagar_movimentacao_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2759,15 +2962,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_restos_pagar_movimentacao_bd
         description: Código único de identificação da movimentação de restos a pagar,
           construído por Data Basis
@@ -2815,20 +3020,23 @@ models:
       por Data Basis são nulas.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_restos_pagar_movimentacao_credor_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_restos_pagar_movimentacao_credor_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2836,15 +3044,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_restos_pagar_movimentacao_credor_bd
         description: Código único de identificação do credor da movimentação de restos
           a pagar, construído por Data Basis
@@ -2873,20 +3083,23 @@ models:
       a leitura da linha; a contagem cai a cada nova extração.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [ano, id_restos_pagar_movimentacao_fonte_bd]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [ano, id_restos_pagar_movimentacao_fonte_bd]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Número do ano de referência da informação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Número do mês de referência da informação
       - name: sigla_uf
@@ -2894,15 +3107,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_restos_pagar_movimentacao_fonte_bd
         description: Código único de identificação da fonte da movimentação de restos
           a pagar, construído por Data Basis

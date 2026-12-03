@@ -10,9 +10,11 @@ models:
       Guarantee and salary sacrifice). Source: APRA Quarterly Superannuation Performance.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, fund_type]
+          arguments:
+            combination_of_columns: [year, quarter, fund_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -20,8 +22,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -157,9 +160,11 @@ models:
       of Australian dollars. Source: APRA Quarterly Superannuation Performance.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, fund_type]
+          arguments:
+            combination_of_columns: [year, quarter, fund_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -167,8 +172,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -254,9 +260,11 @@ models:
       dollar inputs. Source: APRA Quarterly Superannuation Performance.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, fund_type]
+          arguments:
+            combination_of_columns: [year, quarter, fund_type]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -264,8 +272,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -317,7 +326,8 @@ models:
       human-readable labels.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
     columns:
       - name: id_tabela
         description: >-

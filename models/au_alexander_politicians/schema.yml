@@ -7,15 +7,17 @@ models:
       entre 1901 e 2021, com um registro por político.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_politician]
+          arguments:
+            combination_of_columns: [id_politician]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - earlier_or_later_names
-            - title
-            - birth_year
-            - url_adb
-            - comments
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - earlier_or_later_names
+              - title
+              - birth_year
+              - url_adb
+              - comments
     columns:
       - name: id_politician
         description: >
@@ -93,14 +95,16 @@ models:
       com um registro por período de filiação.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - id_politician
-            - party_abbreviation
-            - date_start
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns:
+              - id_politician
+              - party_abbreviation
+              - date_start
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [comments]
+          arguments:
+            at_least: 0.05
+            ignore_values: [comments]
     columns:
       - name: id_politician
         description: >
@@ -108,8 +112,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('au_alexander_politicians__politician')
-              field: id_politician
+              arguments:
+                to: ref('au_alexander_politicians__politician')
+                field: id_politician
       - name: party_abbreviation
         description: >
           Sigla do partido conforme o Parliamentary Handbook
@@ -141,10 +146,12 @@ models:
       com um registro por período em uma divisão eleitoral.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_politician, division, date_start]
+          arguments:
+            combination_of_columns: [id_politician, division, date_start]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [comments]
+          arguments:
+            at_least: 0.05
+            ignore_values: [comments]
     columns:
       - name: id_politician
         description: >
@@ -152,16 +159,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('au_alexander_politicians__politician')
-              field: id_politician
+              arguments:
+                to: ref('au_alexander_politicians__politician')
+                field: id_politician
       - name: id_state
         description: >
           Código do estado ou território da divisão eleitoral
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: >
           Sigla do estado ou território da divisão eleitoral
@@ -193,10 +202,12 @@ models:
       por período representando um estado ou território.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_politician, id_state, date_start]
+          arguments:
+            combination_of_columns: [id_politician, id_state, date_start]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [comments]
+          arguments:
+            at_least: 0.05
+            ignore_values: [comments]
     columns:
       - name: id_politician
         description: >
@@ -204,16 +215,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('au_alexander_politicians__politician')
-              field: id_politician
+              arguments:
+                to: ref('au_alexander_politicians__politician')
+                field: id_politician
       - name: id_state
         description: >
           Código do estado ou território representado pelo senador
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: abbreviation_state
         description: >
           Sigla do estado ou território representado pelo senador
@@ -238,23 +251,26 @@ models:
       registro por pasta ocupada em um ministério.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - id_politician
-            - ministry_number
-            - ministry_title
-            - date_start
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns:
+              - id_politician
+              - ministry_number
+              - ministry_title
+              - date_start
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [comments]
+          arguments:
+            at_least: 0.05
+            ignore_values: [comments]
     columns:
       - name: id_politician
         description: >
           Identificador único do político
         tests:
           - relationships:
-              to: ref('au_alexander_politicians__politician')
-              field: id_politician
+              arguments:
+                to: ref('au_alexander_politicians__politician')
+                field: id_politician
       - name: ministry
         description: >
           Nome do ministério (governo), geralmente o sobrenome do Primeiro-Ministro

@@ -13,17 +13,20 @@ models:
       bis_series_key for traceability.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [bis_series_key, year, quarter]
+          arguments:
+            combination_of_columns: [bis_series_key, year, quarter]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: Reference quarter of the observation, from 1 to 4
         tests: [not_null]
@@ -32,8 +35,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area_code
         description: BIS reference area code as published
         tests: [not_null]

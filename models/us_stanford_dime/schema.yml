@@ -11,17 +11,19 @@ models:
       CRP/NIMSP are excluded from the public release and so are absent here.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [cycle, transaction_id]
           config:
             where: cycle = 2024
+          arguments:
+            combination_of_columns: [cycle, transaction_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - back_reference_transaction_id
-            - contributor_suffix
-            - is_corporation
           config:
             where: cycle = 2014
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - back_reference_transaction_id
+              - contributor_suffix
+              - is_corporation
     columns:
       - name: cycle
         description: >-
@@ -30,10 +32,11 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: cycle = 2014
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: transaction_id
         description: >-
           Unique identifier of the contribution record, assigned by DIME. Primary
@@ -214,27 +217,29 @@ models:
       the CFscore scaling, flagged by included_in_scaling.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [icpsr_id]
+          arguments:
+            combination_of_columns: [icpsr_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - district_cycle
-            - district_presidential_vote_share
-            - dw_nominate_1
-            - dw_nominate_1_period
-            - dw_nominate_2
-            - dw_nominate_2_period
-            - general_vote_share
-            - icpsr_id_after_switch
-            - icpsr_id_before_switch
-            - interest_group_category
-            - irt_cfscore
-            - primary_vote_share
-            - primary_winner
-            - runoff_election_status
-            - special_election_status
-            - suffix
-            - title
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - district_cycle
+              - district_presidential_vote_share
+              - dw_nominate_1
+              - dw_nominate_1_period
+              - dw_nominate_2
+              - dw_nominate_2_period
+              - general_vote_share
+              - icpsr_id_after_switch
+              - icpsr_id_before_switch
+              - interest_group_category
+              - irt_cfscore
+              - primary_vote_share
+              - primary_winner
+              - runoff_election_status
+              - special_election_status
+              - suffix
+              - title
     columns:
       - name: cycle
         description: >-
@@ -242,8 +247,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: recipient_id
         description: >-
           Unique identifier of the candidate or committee, assigned by DIME. Stable
@@ -293,8 +299,9 @@ models:
           years in office
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: name
         description: >-
           Name of the candidate or committee
@@ -501,11 +508,13 @@ models:
       cycles over which they were active.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [contributor_id]
-          proportion_allowed_failures: 0.00001000
+          arguments:
+            combination_of_columns: [contributor_id]
+            proportion_allowed_failures: 0.00001000
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [is_corporation]
+          arguments:
+            at_least: 0.05
+            ignore_values: [is_corporation]
     columns:
       - name: contributor_id
         description: >-
@@ -544,17 +553,19 @@ models:
           First election cycle in which the donor was recorded as active
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: first_cycle_active != 9999
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: last_cycle_active
         description: >-
           Last election cycle in which the donor was recorded as active
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: most_recent_name
         description: >-
           Name reported by the contributor on their most recent record
@@ -599,10 +610,12 @@ models:
       stored as a zero.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [cycle, contributor_id]
-          proportion_allowed_failures: 0.00001000
+          arguments:
+            combination_of_columns: [cycle, contributor_id]
+            proportion_allowed_failures: 0.00001000
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: cycle
         description: >-
@@ -610,8 +623,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: contributor_id
         description: >-
           Unique identifier of the contributor, assigned by DIME entity resolution.
@@ -628,9 +642,11 @@ models:
       us_stanford_dime tables to their labels.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >-

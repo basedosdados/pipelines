@@ -12,32 +12,37 @@ models:
       que a fonte lista ao lado deles mas não conta como governos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, government_id]
           config:
             where: government_id is not null
+          arguments:
+            combination_of_columns: [year, government_id]
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, government_id_govs]
           config:
             where: government_id_govs is not null
+          arguments:
+            combination_of_columns: [year, government_id_govs]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [parent_government_id, address_line_2]
+          arguments:
+            at_least: 0.05
+            ignore_values: [parent_government_id, address_line_2]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_census_cog__dicionario')
-          columns_covered_by_dictionary:
-            - government_type
-            - unit_category
-            - function_code
-            - school_level_code
-            - is_active
+          arguments:
+            dictionary_model: ref('us_census_cog__dicionario')
+            columns_covered_by_dictionary:
+              - government_type
+              - unit_category
+              - function_code
+              - school_level_code
+              - is_active
     columns:
       - name: year
         description: Ano de referência do levantamento de unidades de governo
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: government_id
         description: Identificador da unidade de governo no Census Bureau
       - name: government_id_govs
@@ -86,32 +91,35 @@ models:
         description: Código FIPS de duas posições do estado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
-              ignore_values: []
-              proportion_allowed_failures: 0.0
               config:
                 where: state_id is not null
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
+                ignore_values: []
+                proportion_allowed_failures: 0.0
       - name: county_id
         description: Código FIPS de cinco posições do condado, estado seguido de condado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
-              ignore_values: []
-              proportion_allowed_failures: 0.01
               config:
                 where: county_id is not null
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
+                ignore_values: []
+                proportion_allowed_failures: 0.01
       - name: place_id
         description: Código FIPS de sete posições do lugar, estado seguido de lugar
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__place')
-              field: id_place
-              ignore_values: []
-              proportion_allowed_failures: 0.01
               config:
                 where: place_id is not null
+              arguments:
+                to: ref('br_bd_diretorios_us__place')
+                field: id_place
+                ignore_values: []
+                proportion_allowed_failures: 0.01
       - name: county_subdivision_id
         description: >-
           Código FIPS de sete posições da subdivisão de condado, estado seguido de
@@ -134,29 +142,33 @@ models:
       2019.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [year, government_id_govs, function_code]
-          proportion_allowed_failures: 0.0001
           config:
             where: government_id_govs is not null
+          arguments:
+            combination_of_columns: [year, government_id_govs, function_code]
+            proportion_allowed_failures: 0.0001
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_census_cog__dicionario')
-          columns_covered_by_dictionary:
-            - government_type
-            - function_code
-            - full_time_employees_flag
-            - full_time_payroll_flag
-            - part_time_employees_flag
-            - part_time_payroll_flag
+          arguments:
+            dictionary_model: ref('us_census_cog__dicionario')
+            columns_covered_by_dictionary:
+              - government_type
+              - function_code
+              - full_time_employees_flag
+              - full_time_payroll_flag
+              - part_time_employees_flag
+              - part_time_payroll_flag
     columns:
       - name: year
         description: Ano de referência do levantamento de emprego público
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: government_id
         description: Identificador da unidade de governo no Census Bureau
       - name: government_id_govs
@@ -165,12 +177,13 @@ models:
         description: Código FIPS de duas posições do estado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
-              ignore_values: []
-              proportion_allowed_failures: 0.0
               config:
                 where: state_id is not null
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
+                ignore_values: []
+                proportion_allowed_failures: 0.0
       - name: government_type
         description: Tipo de unidade de governo
       - name: function_code
@@ -203,27 +216,31 @@ models:
       a tabela employment, que traz os valores por categoria funcional.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [year, government_id_govs]
-          proportion_allowed_failures: 0.0001
           config:
             where: government_id_govs is not null
+          arguments:
+            combination_of_columns: [year, government_id_govs]
+            proportion_allowed_failures: 0.0001
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_census_cog__dicionario')
-          columns_covered_by_dictionary:
-            - government_type
-            - census_region_code
-            - school_level_code
-            - worksheet_code
+          arguments:
+            dictionary_model: ref('us_census_cog__dicionario')
+            columns_covered_by_dictionary:
+              - government_type
+              - census_region_code
+              - school_level_code
+              - worksheet_code
     columns:
       - name: year
         description: Ano de referência do levantamento de emprego público
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: government_id
         description: Identificador da unidade de governo no Census Bureau
       - name: government_id_govs
@@ -236,22 +253,24 @@ models:
         description: Código FIPS de duas posições do estado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
-              ignore_values: []
-              proportion_allowed_failures: 0.001
               config:
                 where: state_id is not null
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
+                ignore_values: []
+                proportion_allowed_failures: 0.001
       - name: county_id
         description: Código FIPS de cinco posições do condado, estado seguido de condado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
-              ignore_values: []
-              proportion_allowed_failures: 0.02
               config:
                 where: county_id is not null
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
+                ignore_values: []
+                proportion_allowed_failures: 0.02
       - name: county_name
         description: >-
           Nome do condado onde a unidade está localizada ou ao qual foi atribuída
@@ -282,27 +301,32 @@ models:
       não publica microdados por unidade a partir de 2019.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, government_id_govs, item_code]
           config:
             where: government_id_govs is not null
+          arguments:
+            combination_of_columns: [year, government_id_govs, item_code]
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, government_id, item_code]
           config:
             where: government_id is not null
+          arguments:
+            combination_of_columns: [year, government_id, item_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [government_id, data_flag]
+          arguments:
+            at_least: 0.05
+            ignore_values: [government_id, data_flag]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_census_cog__dicionario')
-          columns_covered_by_dictionary: [item_code, data_flag]
+          arguments:
+            dictionary_model: ref('us_census_cog__dicionario')
+            columns_covered_by_dictionary: [item_code, data_flag]
     columns:
       - name: year
         description: Ano de referência fiscal das finanças do governo
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: government_id
         description: Identificador da unidade de governo no Census Bureau
       - name: government_id_govs
@@ -321,38 +345,43 @@ models:
       valores por item financeiro.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, government_id_govs]
           config:
             where: government_id_govs is not null
+          arguments:
+            combination_of_columns: [year, government_id_govs]
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, government_id]
           config:
             where: government_id is not null
+          arguments:
+            combination_of_columns: [year, government_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - government_id
-            - school_enrollment
-            - data_flag
-            - special_district_function_code
-            - place_id
-            - county_subdivision_id
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - government_id
+              - school_enrollment
+              - data_flag
+              - special_district_function_code
+              - place_id
+              - county_subdivision_id
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_census_cog__dicionario')
-          columns_covered_by_dictionary:
-            - government_type
-            - census_region_code
-            - school_level_code
-            - special_district_function_code
-            - is_imputed_record
+          arguments:
+            dictionary_model: ref('us_census_cog__dicionario')
+            columns_covered_by_dictionary:
+              - government_type
+              - census_region_code
+              - school_level_code
+              - special_district_function_code
+              - is_imputed_record
     columns:
       - name: year
         description: Ano de referência fiscal das finanças do governo
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: government_id
         description: Identificador da unidade de governo no Census Bureau
       - name: government_id_govs
@@ -365,34 +394,37 @@ models:
         description: Código FIPS de duas posições do estado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
-              ignore_values: []
-              proportion_allowed_failures: 0.0
               config:
                 where: state_id is not null
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
+                ignore_values: []
+                proportion_allowed_failures: 0.0
       - name: county_id
         description: Código FIPS de cinco posições do condado, estado seguido de condado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
-              ignore_values: []
-              proportion_allowed_failures: 0.02
               config:
                 where: county_id is not null
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
+                ignore_values: []
+                proportion_allowed_failures: 0.02
       - name: county_name
         description: Nome do condado onde a unidade está localizada
       - name: place_id
         description: Código FIPS de sete posições do lugar, estado seguido de lugar
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__place')
-              field: id_place
-              ignore_values: []
-              proportion_allowed_failures: 0.01
               config:
                 where: place_id is not null
+              arguments:
+                to: ref('br_bd_diretorios_us__place')
+                field: id_place
+                ignore_values: []
+                proportion_allowed_failures: 0.01
       - name: county_subdivision_id
         description: >-
           Código FIPS de sete posições da subdivisão de condado, estado seguido de

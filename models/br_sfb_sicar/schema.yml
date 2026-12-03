@@ -8,34 +8,40 @@ models:
       Rural (CAR/SICAR). Uma linha por imóvel por snapshot da base.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [data_extracao, id_imovel]
-          proportion_allowed_failures: 0.005
+          arguments:
+            combination_of_columns: [data_extracao, id_imovel]
+            proportion_allowed_failures: 0.005
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [status, tipo]
-          dictionary_model: ref('br_sfb_sicar__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [status, tipo]
+            dictionary_model: ref('br_sfb_sicar__dicionario')
     columns:
       - name: data_extracao
         description: Data de disponibilização (snapshot) da base do CAR para a Unidade
           da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: sigla_uf
         description: Sigla da Unidade da Federação onde se localiza o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador do município (IBGE, 7 dígitos) onde se localiza
           o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_imovel
         description: Código de inscrição do imóvel no Cadastro Ambiental Rural (CAR)
       - name: tipo
@@ -63,31 +69,36 @@ models:
     description: Áreas de Preservação Permanente (APP) declaradas nos imóveis do CAR/SICAR.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [status, tipo]
-          dictionary_model: ref('br_sfb_sicar__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [status, tipo]
+            dictionary_model: ref('br_sfb_sicar__dicionario')
     columns:
       - name: data_extracao
         description: Data de disponibilização (snapshot) da base do CAR para a Unidade
           da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: sigla_uf
         description: Sigla da Unidade da Federação onde se localiza o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador do município (IBGE, 7 dígitos) onde se localiza
           o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_imovel
         description: Código de inscrição do imóvel no Cadastro Ambiental Rural (CAR)
       - name: tipo
@@ -106,31 +117,36 @@ models:
     description: Áreas de Reserva Legal declaradas nos imóveis do CAR/SICAR.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [status, tipo]
-          dictionary_model: ref('br_sfb_sicar__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [status, tipo]
+            dictionary_model: ref('br_sfb_sicar__dicionario')
     columns:
       - name: data_extracao
         description: Data de disponibilização (snapshot) da base do CAR para a Unidade
           da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: sigla_uf
         description: Sigla da Unidade da Federação onde se localiza o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador do município (IBGE, 7 dígitos) onde se localiza
           o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_imovel
         description: Código de inscrição do imóvel no Cadastro Ambiental Rural (CAR)
       - name: tipo
@@ -150,31 +166,36 @@ models:
     description: Remanescentes de vegetação nativa declarados nos imóveis do CAR/SICAR.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [status, tipo]
-          dictionary_model: ref('br_sfb_sicar__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [status, tipo]
+            dictionary_model: ref('br_sfb_sicar__dicionario')
     columns:
       - name: data_extracao
         description: Data de disponibilização (snapshot) da base do CAR para a Unidade
           da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: sigla_uf
         description: Sigla da Unidade da Federação onde se localiza o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador do município (IBGE, 7 dígitos) onde se localiza
           o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_imovel
         description: Código de inscrição do imóvel no Cadastro Ambiental Rural (CAR)
       - name: tipo
@@ -193,31 +214,36 @@ models:
     description: Áreas rurais consolidadas declaradas nos imóveis do CAR/SICAR.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [status, tipo]
-          dictionary_model: ref('br_sfb_sicar__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [status, tipo]
+            dictionary_model: ref('br_sfb_sicar__dicionario')
     columns:
       - name: data_extracao
         description: Data de disponibilização (snapshot) da base do CAR para a Unidade
           da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: sigla_uf
         description: Sigla da Unidade da Federação onde se localiza o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador do município (IBGE, 7 dígitos) onde se localiza
           o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_imovel
         description: Código de inscrição do imóvel no Cadastro Ambiental Rural (CAR)
       - name: tipo
@@ -236,31 +262,36 @@ models:
     description: Áreas de pousio declaradas nos imóveis do CAR/SICAR.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [status, tipo]
-          dictionary_model: ref('br_sfb_sicar__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [status, tipo]
+            dictionary_model: ref('br_sfb_sicar__dicionario')
     columns:
       - name: data_extracao
         description: Data de disponibilização (snapshot) da base do CAR para a Unidade
           da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: sigla_uf
         description: Sigla da Unidade da Federação onde se localiza o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador do município (IBGE, 7 dígitos) onde se localiza
           o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_imovel
         description: Código de inscrição do imóvel no Cadastro Ambiental Rural (CAR)
       - name: tipo
@@ -279,31 +310,36 @@ models:
     description: Áreas de uso restrito declaradas nos imóveis do CAR/SICAR.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [status, tipo]
-          dictionary_model: ref('br_sfb_sicar__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [status, tipo]
+            dictionary_model: ref('br_sfb_sicar__dicionario')
     columns:
       - name: data_extracao
         description: Data de disponibilização (snapshot) da base do CAR para a Unidade
           da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: sigla_uf
         description: Sigla da Unidade da Federação onde se localiza o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador do município (IBGE, 7 dígitos) onde se localiza
           o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_imovel
         description: Código de inscrição do imóvel no Cadastro Ambiental Rural (CAR)
       - name: tipo
@@ -322,31 +358,36 @@ models:
     description: Áreas de servidão administrativa declaradas nos imóveis do CAR/SICAR.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [status, tipo]
-          dictionary_model: ref('br_sfb_sicar__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [status, tipo]
+            dictionary_model: ref('br_sfb_sicar__dicionario')
     columns:
       - name: data_extracao
         description: Data de disponibilização (snapshot) da base do CAR para a Unidade
           da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: sigla_uf
         description: Sigla da Unidade da Federação onde se localiza o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador do município (IBGE, 7 dígitos) onde se localiza
           o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_imovel
         description: Código de inscrição do imóvel no Cadastro Ambiental Rural (CAR)
       - name: tipo
@@ -365,31 +406,36 @@ models:
     description: Feições de hidrografia declaradas nos imóveis do CAR/SICAR.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [status, tipo]
-          dictionary_model: ref('br_sfb_sicar__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [status, tipo]
+            dictionary_model: ref('br_sfb_sicar__dicionario')
     columns:
       - name: data_extracao
         description: Data de disponibilização (snapshot) da base do CAR para a Unidade
           da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: sigla_uf
         description: Sigla da Unidade da Federação onde se localiza o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Identificador do município (IBGE, 7 dígitos) onde se localiza
           o imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_imovel
         description: Código de inscrição do imóvel no Cadastro Ambiental Rural (CAR)
       - name: tipo
@@ -406,11 +452,12 @@ models:
     description: Dicionário para tradução dos códigos das tabelas do conjunto br_sfb_sicar.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
     columns:
       - name: id_tabela
         description: Nome da tabela

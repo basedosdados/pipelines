@@ -11,18 +11,20 @@ models:
       desastre em cada retrato. Cobertura nacional.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            at_least: 0.05
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_extracao
-            - sigla_uf
-            - id_municipio
-            - id_cobrade
-            - data_ocorrencia
           config:
             where: __most_recent__(data_extracao)
+          arguments:
+            combination_of_columns:
+              - data_extracao
+              - sigla_uf
+              - id_municipio
+              - id_cobrade
+              - data_ocorrencia
     columns:
       - name: data_extracao
         description: >-
@@ -33,20 +35,22 @@ models:
           Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent__(data_extracao)
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >-
           Identificador do município no IBGE
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent__(data_extracao)
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_cobrade
         description: >-
           Código COBRADE da tipologia do desastre
@@ -72,9 +76,11 @@ models:
       idêntica, e a tabela as mantém como vêm, por isso não há chave única.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.9
+          arguments:
+            at_least: 0.9
       - dbt_utils.expression_is_true:
-          expression: ano = extract(year from data_dou)
+          arguments:
+            expression: ano = extract(year from data_dou)
     columns:
       - name: ano
         description: >-
@@ -85,16 +91,18 @@ models:
           Sigla da unidade da federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: >-
           Identificador do município no IBGE
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_cobrade
         description: >-
           Código COBRADE da tipologia do desastre

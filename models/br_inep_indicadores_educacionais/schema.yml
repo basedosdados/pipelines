@@ -5,16 +5,19 @@ models:
     description: Indicadores educacionais do Inep a nível Brasil
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, localizacao, rede]
+          arguments:
+            combination_of_columns: [ano, localizacao, rede]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: localizacao
         description: Localização
       - name: rede
@@ -474,16 +477,19 @@ models:
       operacionalizada em níveis de ensino.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, rede, localizacao]
+          arguments:
+            combination_of_columns: [ano, rede, localizacao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: localizacao
         description: Localização
       - name: rede
@@ -620,30 +626,34 @@ models:
     description: Indicadores educacionais do Inep a nível escola
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_escola, id_municipio]
+          arguments:
+            combination_of_columns: [ano, id_escola, id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - dsu_ee
-            - taxa_abandono_em_4_ano
-            - atu_em_nao_seriado
-            - had_em_nao_seriado
-            - atu_em_4_ano
-            - tnr_em_4_ano
-            - had_em_4_ano
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - dsu_ee
+              - taxa_abandono_em_4_ano
+              - atu_em_nao_seriado
+              - had_em_nao_seriado
+              - atu_em_4_ano
+              - tnr_em_4_ano
+              - had_em_4_ano
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_escola
         description: ID Escola - INEP
       - name: localizacao
@@ -1085,22 +1095,26 @@ models:
     description: Indicadores educacionais do Inep a nível escola
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, localizacao, rede, id_municipio]
+          arguments:
+            combination_of_columns: [ano, localizacao, rede, id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: localizacao
         description: Localização
       - name: rede
@@ -1560,22 +1574,26 @@ models:
       operacionalizada em níveis de ensino.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, localizacao, rede, id_municipio]
+          arguments:
+            combination_of_columns: [ano, localizacao, rede, id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_municipio
         description: ID Município - IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: localizacao
         description: Localização
       - name: rede
@@ -1712,16 +1730,19 @@ models:
     description: Indicadores educacionais do Inep a nível de região
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, rede, localizacao, regiao]
+          arguments:
+            combination_of_columns: [ano, rede, localizacao, regiao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: regiao
         description: Região
       - name: localizacao
@@ -2183,22 +2204,26 @@ models:
       operacionalizada em níveis de ensino.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, rede, localizacao, regiao]
+          arguments:
+            combination_of_columns: [ano, rede, localizacao, regiao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: regiao
         description: Região
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__regiao')
-              field: nome
+              arguments:
+                to: ref('br_bd_diretorios_brasil__regiao')
+                field: nome
       - name: localizacao
         description: Localização
       - name: rede
@@ -2335,22 +2360,26 @@ models:
     description: Indicadores educacionais do Inep a nível de UF
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_uf, localizacao, rede]
+          arguments:
+            combination_of_columns: [ano, sigla_uf, localizacao, rede]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: localizacao
         description: Localização
       - name: rede
@@ -2810,22 +2839,26 @@ models:
       operacionalizada em níveis de ensino.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_uf, localizacao, rede]
+          arguments:
+            combination_of_columns: [ano, sigla_uf, localizacao, rede]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: localizacao
         description: Localização
       - name: rede
@@ -2963,32 +2996,38 @@ models:
       escolaridade
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_uf, rede, escolaridade]
+          arguments:
+            combination_of_columns: [ano, sigla_uf, rede, escolaridade]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: rede
         description: Rede escolar
         tests:
           - accepted_values:
-              values: [federal, estadual, privada, publica, total]
+              arguments:
+                values: [federal, estadual, privada, publica, total]
       - name: escolaridade
         description: Escolaridade do docente
         tests:
           - accepted_values:
-              values: [sem superior, superior, total]
+              arguments:
+                values: [sem superior, superior, total]
       - name: numero_docentes
         description: Número de docentes - Censo Escolar
       - name: prop_docentes_rais
@@ -3012,26 +3051,31 @@ models:
       escolaridade
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, rede, escolaridade]
+          arguments:
+            combination_of_columns: [ano, rede, escolaridade]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: rede
         description: Rede escolar
         tests:
           - accepted_values:
-              values: [federal, estadual, municipal, privada, publica]
+              arguments:
+                values: [federal, estadual, municipal, privada, publica]
       - name: escolaridade
         description: Escolaridade do docente
         tests:
           - accepted_values:
-              values: [sem superior, superior, total]
+              arguments:
+                values: [sem superior, superior, total]
       - name: numero_docentes
         description: Número de docentes - Censo Escolar
       - name: prop_docentes_rais

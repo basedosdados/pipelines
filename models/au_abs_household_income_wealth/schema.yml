@@ -15,19 +15,22 @@ models:
       DataLab and TableBuilder and are not part of this dataset.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - geography
-            - source_table_id
-            - breakdown_type
-            - breakdown_value
-            - measure
+          arguments:
+            combination_of_columns:
+              - year
+              - geography
+              - source_table_id
+              - breakdown_type
+              - breakdown_value
+              - measure
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [estimate_flag]
+          arguments:
+            at_least: 0.05
+            ignore_values: [estimate_flag]
       - custom_dictionary_coverage_eng:
-          dictionary_model: ref('au_abs_household_income_wealth__dictionary')
-          columns_covered_by_dictionary: [breakdown_type, estimate_flag]
+          arguments:
+            dictionary_model: ref('au_abs_household_income_wealth__dictionary')
+            columns_covered_by_dictionary: [breakdown_type, estimate_flag]
     columns:
       - name: year
         description: >-
@@ -36,8 +39,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: survey_year
         description: >-
           Australian financial year the estimate refers to, in YYYY-YY format,
@@ -115,17 +119,20 @@ models:
       year; income is for the financial year ended 30 June of the year.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - source_table_id
-            - breakdown_type
-            - breakdown_value
-            - measure
+          arguments:
+            combination_of_columns:
+              - year
+              - source_table_id
+              - breakdown_type
+              - breakdown_value
+              - measure
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage_eng:
-          dictionary_model: ref('au_abs_household_income_wealth__dictionary')
-          columns_covered_by_dictionary: [breakdown_type]
+          arguments:
+            dictionary_model: ref('au_abs_household_income_wealth__dictionary')
+            columns_covered_by_dictionary: [breakdown_type]
     columns:
       - name: year
         description: >-
@@ -134,8 +141,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: source_table_id
         description: >-
           Number of the appendix table in ABS working paper 1351.0, such as
@@ -170,10 +178,12 @@ models:
       breakdown_type column of experimental_wealth_estimate.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [table_id, column_name, key]
+          arguments:
+            combination_of_columns: [table_id, column_name, key]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [temporal_coverage]
+          arguments:
+            at_least: 0.05
+            ignore_values: [temporal_coverage]
     columns:
       - name: table_id
         description: Slug of the table the covered column belongs to

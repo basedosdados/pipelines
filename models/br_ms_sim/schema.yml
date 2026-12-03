@@ -11,11 +11,12 @@ models:
       - dbt_utils.unique_combination_of_columns:
           # sequencial_obito é numerado por arquivo; os óbitos movidos de GO para TO
           # repetem sequenciais do TO, e o município de origem os distingue.
-          combination_of_columns:
-            - ano
-            - sigla_uf
-            - sequencial_obito
-            - id_municipio_residencia_datasus
+          arguments:
+            combination_of_columns:
+              - ano
+              - sigla_uf
+              - sequencial_obito
+              - id_municipio_residencia_datasus
     columns:
       - name: ano
         description: Ano
@@ -32,13 +33,15 @@ models:
         tests:
           # 1 registro legado todo null (PB 2005) - ver README secao 5.4
           - dbt_utils.not_null_proportion:
-              at_least: 0.99
+              arguments:
+                at_least: 0.99
       - name: data_obito
         description: Data do Óbito
         tests:
           # Fonte tem datas vazias/00000000 em 1996-2005 (~0,01%) - ver README secoes 5.1 e 5.3
           - dbt_utils.not_null_proportion:
-              at_least: 0.99
+              arguments:
+                at_least: 0.99
       - name: hora_obito
         description: Hora do Óbito
       - name: naturalidade
@@ -52,7 +55,8 @@ models:
         tests:
           # Codigos invalidos no DATASUS viram null no recode (~0,03%) - ver README secao 5.5
           - dbt_utils.not_null_proportion:
-              at_least: 0.99
+              arguments:
+                at_least: 0.99
       - name: raca_cor
         description: Raça ou Cor
       - name: estado_civil
@@ -69,8 +73,9 @@ models:
           equivalente no IBGE (município ignorado) ficam nulos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_municipio_residencia_datasus
         description: >-
           ID Município de Residência como veio da fonte (DATASUS). Até 1998 inclui
@@ -240,13 +245,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: ID Tabela
@@ -265,16 +272,18 @@ models:
       residência informado entram com id_municipio nulo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - sigla_uf
-            - id_municipio
-            - causa_basica
-            - idade
-            - sexo
-            - raca_cor
+          arguments:
+            combination_of_columns:
+              - ano
+              - sigla_uf
+              - id_municipio
+              - causa_basica
+              - idade
+              - sexo
+              - raca_cor
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -286,8 +295,9 @@ models:
         description: ID Município de residência - IBGE 7 Dígitos (nulo se ignorado)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: causa_basica
         description: Causa básica (CID-10)
       - name: idade
@@ -305,9 +315,11 @@ models:
       id_municipio nulo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_uf, id_municipio]
+          arguments:
+            combination_of_columns: [ano, sigla_uf, id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -319,8 +331,9 @@ models:
         description: ID Município de residência - IBGE 7 Dígitos (nulo se ignorado)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: numero_obitos
         description: Número de óbitos
   - name: br_ms_sim__municipio_causa
@@ -330,9 +343,11 @@ models:
       entram com id_municipio nulo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_uf, id_municipio, causa_basica]
+          arguments:
+            combination_of_columns: [ano, sigla_uf, id_municipio, causa_basica]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -344,8 +359,9 @@ models:
         description: ID Município de residência - IBGE 7 Dígitos (nulo se ignorado)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: causa_basica
         description: Causa básica (CID-10)
       - name: numero_obitos
@@ -357,14 +373,16 @@ models:
       informado entram com id_municipio nulo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - sigla_uf
-            - id_municipio
-            - causa_basica
-            - idade
+          arguments:
+            combination_of_columns:
+              - ano
+              - sigla_uf
+              - id_municipio
+              - causa_basica
+              - idade
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
@@ -376,8 +394,9 @@ models:
         description: ID Município de residência - IBGE 7 Dígitos (nulo se ignorado)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: causa_basica
         description: Causa básica (CID-10)
       - name: idade

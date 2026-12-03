@@ -7,28 +7,32 @@ models:
       whole state, by offence category and subcategory.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - offence_category
-            - offence_subcategory
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - offence_category
+              - offence_subcategory
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: offence_category
         description: BOCSAR offence category, the top level of the offence classification
       - name: offence_subcategory
@@ -42,29 +46,33 @@ models:
       Area Level 4 (ASGS), offence category and subcategory.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - sa4_name
-            - offence_category
-            - offence_subcategory
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - sa4_name
+              - offence_category
+              - offence_subcategory
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: sa4_name
         description: Name of the Statistical Area Level 4 (ASGS) in New South Wales
       - name: offence_category
@@ -80,29 +88,33 @@ models:
       Government Area, offence category and subcategory.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - lga_name
-            - offence_category
-            - offence_subcategory
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - lga_name
+              - offence_category
+              - offence_subcategory
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: lga_name
         description: Name of the Local Government Area in New South Wales
       - name: offence_category
@@ -118,29 +130,33 @@ models:
       offence category and subcategory.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - postcode
-            - offence_category
-            - offence_subcategory
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - postcode
+              - offence_category
+              - offence_subcategory
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: postcode
         description: Australian postcode of the recorded incidents
       - name: offence_category
@@ -156,29 +172,33 @@ models:
       offence category and subcategory.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - suburb
-            - offence_category
-            - offence_subcategory
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - suburb
+              - offence_category
+              - offence_subcategory
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: suburb
         description: Suburb name in New South Wales
       - name: offence_category
@@ -194,17 +214,20 @@ models:
       of New South Wales, by offence type.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [date, offence_subcategory]
+          arguments:
+            combination_of_columns: [date, offence_subcategory]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: date
         description: Calendar date of the recorded incidents
         tests: [not_null]
@@ -221,23 +244,26 @@ models:
       per financial year, by offence type, age group and method of legal proceeding.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - financial_year
-            - offence_category
-            - offence_subcategory
-            - age_group
-            - legal_proceeding
-            - detailed_legal_proceeding
+          arguments:
+            combination_of_columns:
+              - financial_year
+              - offence_category
+              - offence_subcategory
+              - age_group
+              - legal_proceeding
+              - detailed_legal_proceeding
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: financial_year
         description: Australian financial year of reference, 1 July to 30 June, e.g.
           2010-11
@@ -263,31 +289,35 @@ models:
       serious offence.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - custody_system
-            - legal_status
-            - aboriginality
-            - sex
-            - most_serious_offence
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - custody_system
+              - legal_status
+              - aboriginality
+              - sex
+              - most_serious_offence
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: custody_system
         description: Custody system the record refers to (adult or youth)
       - name: legal_status
@@ -307,30 +337,34 @@ models:
       and sex.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - custody_system
-            - reception_status
-            - aboriginality
-            - sex
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - custody_system
+              - reception_status
+              - aboriginality
+              - sex
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: custody_system
         description: Custody system the record refers to (adult or youth)
       - name: reception_status
@@ -349,31 +383,35 @@ models:
       Aboriginality and sex.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - custody_system
-            - discharge_type
-            - discharge_type_breakdown
-            - aboriginality
-            - sex
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - custody_system
+              - discharge_type
+              - discharge_type_breakdown
+              - aboriginality
+              - sex
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: custody_system
         description: Custody system the record refers to (adult or youth)
       - name: discharge_type
@@ -393,29 +431,33 @@ models:
       NSW adult and youth custody, by Aboriginality and sex.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - custody_system
-            - aboriginality
-            - sex
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - custody_system
+              - aboriginality
+              - sex
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: Reference year of the observation
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: custody_system
         description: Custody system the record refers to (adult or youth)
       - name: discharge_type

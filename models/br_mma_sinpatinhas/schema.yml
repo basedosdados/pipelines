@@ -16,9 +16,11 @@ models:
       o cadastro de animais que se destinam à companhia ou são criados como de estimação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [data_cadastro, id_animal]
+          arguments:
+            combination_of_columns: [data_cadastro, id_animal]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: data_cadastro
         description: Data de cadastro no sistema
@@ -28,8 +30,9 @@ models:
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: especie
         description: Espécie
       - name: idade

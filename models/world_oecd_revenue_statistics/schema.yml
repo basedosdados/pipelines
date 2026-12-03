@@ -13,29 +13,32 @@ models:
       para evitar dupla contagem ao somar categorias.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - reference_area
-            - government_level_id
-            - tax_category_id
+          arguments:
+            combination_of_columns:
+              - year
+              - reference_area
+              - government_level_id
+              - tax_category_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - country_iso3_code
-            - tax_category_parent_id
-            - tax_category_code
-            - pct_institutional_sector
-            - pct_revenue_category
-            - value_national_currency
-            - value_usd
-            - currency
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - country_iso3_code
+              - tax_category_parent_id
+              - tax_category_code
+              - pct_institutional_sector
+              - pct_revenue_category
+              - value_national_currency
+              - value_usd
+              - currency
       - custom_dictionary_coverage:
-          dictionary_model: ref('world_oecd_revenue_statistics__dicionario')
-          columns_covered_by_dictionary:
-            - government_level_id
-            - tax_category_id
-            - tax_category_parent_id
-            - observation_status
+          arguments:
+            dictionary_model: ref('world_oecd_revenue_statistics__dicionario')
+            columns_covered_by_dictionary:
+              - government_level_id
+              - tax_category_id
+              - tax_category_parent_id
+              - observation_status
     columns:
       - name: year
         description: >-
@@ -43,15 +46,17 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_iso3_code
         description: >-
           Código ISO 3166-1 alfa-3 do país da observação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: reference_area
         description: >-
           Área de referência da observação: um país ou um agregado, no código de

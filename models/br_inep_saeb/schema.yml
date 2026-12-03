@@ -1318,13 +1318,14 @@ models:
       dentro de cada nível de aprendizado segundo o Inep a nível municipal
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - rede
-            - localizacao
-            - id_municipio
-            - disciplina
-            - serie
+          arguments:
+            combination_of_columns:
+              - ano
+              - rede
+              - localizacao
+              - id_municipio
+              - disciplina
+              - serie
     columns:
       - name: ano
         description: Ano
@@ -1332,19 +1333,21 @@ models:
         description: Rede Escolar
         tests:
           - accepted_values:
-              values:
-                - municipal
-                - estadual
-                - federal
-                - privada
-                - total - estadual e municipal
-                - total - federal, estadual e municipal
-                - total - federal, estadual, municipal e privada
+              arguments:
+                values:
+                  - municipal
+                  - estadual
+                  - federal
+                  - privada
+                  - total - estadual e municipal
+                  - total - federal, estadual e municipal
+                  - total - federal, estadual, municipal e privada
       - name: localizacao
         description: Localização da escola
         tests:
           - accepted_values:
-              values: [urbana, rural, total]
+              arguments:
+                values: [urbana, rural, total]
       - name: sigla_uf
         description: Sigla da Unidade da Federação
       - name: id_municipio
@@ -1353,7 +1356,8 @@ models:
         description: Disciplina
         tests:
           - accepted_values:
-              values: [LP, MT]
+              arguments:
+                values: [LP, MT]
       - name: serie
         description: Série/Ano Escolar
       - name: media
@@ -1386,13 +1390,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: ID Tabela
@@ -1409,43 +1415,49 @@ models:
       dentro de cada nível de aprendizado segundo o Inep a nível Brasil
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - rede
-            - localizacao
-            - disciplina
-            - serie
+          arguments:
+            combination_of_columns:
+              - ano
+              - rede
+              - localizacao
+              - disciplina
+              - serie
       - not_null_proportion_multiple_columns:
-          at_least: 0.25
+          arguments:
+            at_least: 0.25
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: rede
         description: Rede Escolar
         tests:
           - accepted_values:
-              values:
-                - municipal
-                - estadual
-                - federal
-                - privada
-                - total - estadual e municipal
-                - total - federal, estadual e municipal
-                - total - federal, estadual, municipal e privada
+              arguments:
+                values:
+                  - municipal
+                  - estadual
+                  - federal
+                  - privada
+                  - total - estadual e municipal
+                  - total - federal, estadual e municipal
+                  - total - federal, estadual, municipal e privada
       - name: localizacao
         description: Localização da escola
         tests:
           - accepted_values:
-              values: [total, urbana, rural]
+              arguments:
+                values: [total, urbana, rural]
       - name: disciplina
         description: Disciplina
         tests:
           - accepted_values:
-              values: [LP, MT]
+              arguments:
+                values: [LP, MT]
       - name: serie
         description: Série/Ano Escolar
       - name: media
@@ -1477,45 +1489,51 @@ models:
       dentro de cada nível de aprendizado segundo o Inep a nível estadual
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - rede
-            - localizacao
-            - sigla_uf
-            - disciplina
-            - serie
+          arguments:
+            combination_of_columns:
+              - ano
+              - rede
+              - localizacao
+              - sigla_uf
+              - disciplina
+              - serie
       - not_null_proportion_multiple_columns:
-          at_least: 0.25
+          arguments:
+            at_least: 0.25
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: rede
         description: Rede Escolar
         tests:
           - accepted_values:
-              values:
-                - municipal
-                - estadual
-                - federal
-                - privada
-                - total - estadual e municipal
-                - total - federal, estadual e municipal
-                - total - federal, estadual, municipal e privada
+              arguments:
+                values:
+                  - municipal
+                  - estadual
+                  - federal
+                  - privada
+                  - total - estadual e municipal
+                  - total - federal, estadual e municipal
+                  - total - federal, estadual, municipal e privada
       - name: localizacao
         description: Localização da escola
         tests:
           - accepted_values:
-              values: [total, urbana, rural]
+              arguments:
+                values: [total, urbana, rural]
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: disciplina
         description: Disciplina
       - name: serie
@@ -1549,16 +1567,19 @@ models:
       pelo SAEB
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, rede, localizacao, area]
+          arguments:
+            combination_of_columns: [ano, rede, localizacao, area]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: rede
         description: Rede Escolar
       - name: localizacao
@@ -1571,22 +1592,26 @@ models:
     description: Taxa de alfabetização por UF referente ao 2º ano divulgado pelo SAEB
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, sigla_uf, rede, localizacao, area]
+          arguments:
+            combination_of_columns: [ano, sigla_uf, rede, localizacao, area]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: rede
         description: Rede Escolar
       - name: localizacao
@@ -1601,113 +1626,118 @@ models:
       divulgação do INEP.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_aluno, disciplina]
+          arguments:
+            combination_of_columns: [ano, id_aluno, disciplina]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - id_regiao
-            - area
-            - escola_publica
-            - localizacao
-            - serie
-            - situacao_censo
-            - preenchimento_caderno
-            - disciplina
-            - presenca
-            - indicador_proficiencia
-            - amostra
-            - preenchimento_questionario
-            - indicador_inse
-            - nivel_inse
-            - sexo
-            - idade
-            - idioma_domicilio
-            - raca_cor
-            - possui_deficiencia
-            - possui_tea
-            - possui_altas_habilidades_superdotacao
-            - quantidade_pessoas_domicilio
-            - mora_mae
-            - mora_pai
-            - mora_avos
-            - mora_avo
-            - mora_outros_parentes
-            - escolaridade_mae
-            - escolaridade_pai
-            - responsaveis_leem
-            - responsaveis_conversam_escola
-            - responsaveis_incentivam_estudo
-            - responsvaveis_incentivam_tarefa_casa
-            - responsaveis_incentivam_comparecer_aulas
-            - responsaveis_comparecem_reuniao_pais
-            - possui_moradia_rua_urbanizada
-            - possui_agua_encanada
-            - possui_eletricidade
-            - possui_geladeira
-            - possui_computador
-            - possui_casa_quartos
-            - possui_casa_televisao
-            - possui_casa_banheiro
-            - possui_casa_carro
-            - posui_smartphone_com_internet
-            - possui_tv_assinatura
-            - possui_wifi
-            - possui_casa_quarto_individual
-            - possui_escrivaninha
-            - possui_microondas
-            - possui_aspirador
-            - possui_maquina_lavar_roupa
-            - possui_freezer
-            - possui_casa_garagem
-            - tempo_chegada_escola
-            - transporte_escolar
-            - possui_passe_escolar
-            - forma_chegada_escola
-            - inicio_estudos
-            - rede_ef
-            - reprovacao
-            - evasao_escolar_ate_final_ano
-            - tempo_estudos
-            - tempo_cursos
-            - tempo_trabalho_domestico
-            - tempo_trabalho
-            - tempo_lazer
-            - professor_informa_conteudo_inicio_ano
-            - professor_investiga_conhecimento_previo
-            - professor_contextualiza_conteudo_cotidiano
-            - professor_aborda_desigualdade_racial
-            - professor_aborda_desigualdade_genero
-            - professor_aborda_bullying_violencia
-            - professor_desenvolve_trabalho_grupo
-            - professor_aborda_futuro_profissional
-            - aluno_interesse_conteudos
-            - aluno_motivacao_aplicar_aprendizado
-            - sala_espaco_diferentes_opinioes
-            - aluno_sente_seguranca_escola
-            - aluno_conforto_discordar_professor
-            - aluno_capacidade_argumentacao
-            - avaliacao_representa_aprendizado
-            - professor_acredita_capacidade_aluno
-            - professor_motiva_continuidade_estudos
-            - pretensao_futura
-            - concluiu_fundamental_eja
-          dictionary_model: ref('br_inep_saeb__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - id_regiao
+              - area
+              - escola_publica
+              - localizacao
+              - serie
+              - situacao_censo
+              - preenchimento_caderno
+              - disciplina
+              - presenca
+              - indicador_proficiencia
+              - amostra
+              - preenchimento_questionario
+              - indicador_inse
+              - nivel_inse
+              - sexo
+              - idade
+              - idioma_domicilio
+              - raca_cor
+              - possui_deficiencia
+              - possui_tea
+              - possui_altas_habilidades_superdotacao
+              - quantidade_pessoas_domicilio
+              - mora_mae
+              - mora_pai
+              - mora_avos
+              - mora_avo
+              - mora_outros_parentes
+              - escolaridade_mae
+              - escolaridade_pai
+              - responsaveis_leem
+              - responsaveis_conversam_escola
+              - responsaveis_incentivam_estudo
+              - responsvaveis_incentivam_tarefa_casa
+              - responsaveis_incentivam_comparecer_aulas
+              - responsaveis_comparecem_reuniao_pais
+              - possui_moradia_rua_urbanizada
+              - possui_agua_encanada
+              - possui_eletricidade
+              - possui_geladeira
+              - possui_computador
+              - possui_casa_quartos
+              - possui_casa_televisao
+              - possui_casa_banheiro
+              - possui_casa_carro
+              - posui_smartphone_com_internet
+              - possui_tv_assinatura
+              - possui_wifi
+              - possui_casa_quarto_individual
+              - possui_escrivaninha
+              - possui_microondas
+              - possui_aspirador
+              - possui_maquina_lavar_roupa
+              - possui_freezer
+              - possui_casa_garagem
+              - tempo_chegada_escola
+              - transporte_escolar
+              - possui_passe_escolar
+              - forma_chegada_escola
+              - inicio_estudos
+              - rede_ef
+              - reprovacao
+              - evasao_escolar_ate_final_ano
+              - tempo_estudos
+              - tempo_cursos
+              - tempo_trabalho_domestico
+              - tempo_trabalho
+              - tempo_lazer
+              - professor_informa_conteudo_inicio_ano
+              - professor_investiga_conhecimento_previo
+              - professor_contextualiza_conteudo_cotidiano
+              - professor_aborda_desigualdade_racial
+              - professor_aborda_desigualdade_genero
+              - professor_aborda_bullying_violencia
+              - professor_desenvolve_trabalho_grupo
+              - professor_aborda_futuro_profissional
+              - aluno_interesse_conteudos
+              - aluno_motivacao_aplicar_aprendizado
+              - sala_espaco_diferentes_opinioes
+              - aluno_sente_seguranca_escola
+              - aluno_conforto_discordar_professor
+              - aluno_capacidade_argumentacao
+              - avaliacao_representa_aprendizado
+              - professor_acredita_capacidade_aluno
+              - professor_motiva_continuidade_estudos
+              - pretensao_futura
+              - concluiu_fundamental_eja
+            dictionary_model: ref('br_inep_saeb__dicionario')
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_regiao
         description: ID da Região
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: Máscaras dos IDs de Municípios (são IDs fictícios)
       - name: area

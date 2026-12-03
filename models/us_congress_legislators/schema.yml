@@ -9,10 +9,12 @@ models:
       por legislador, identificada pelo código Bioguide.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_bioguide]
+          arguments:
+            combination_of_columns: [id_bioguide]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [id_lis, id_pictorial, suffix, nickname]
+          arguments:
+            at_least: 0.05
+            ignore_values: [id_lis, id_pictorial, suffix, nickname]
     columns:
       - name: id_bioguide
         description: >
@@ -21,8 +23,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_us__congress_member')
-              field: id_bioguide
+              arguments:
+                to: ref('br_bd_diretorios_us__congress_member')
+                field: id_bioguide
       - name: id_thomas
         description: Identificador numérico do legislador no sistema THOMAS (Biblioteca
           do Congresso).
@@ -88,25 +91,28 @@ models:
       digitação) faça o teste falhar.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_bioguide, term_start]
+          arguments:
+            combination_of_columns: [id_bioguide, term_start]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - state_rank
-            - caucus
-            - how
-            - end_type
-            - fax
-            - contact_form
-            - rss_url
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - state_rank
+              - caucus
+              - how
+              - end_type
+              - fax
+              - contact_form
+              - rss_url
     columns:
       - name: id_bioguide
         description: Identificador Bioguide do legislador que exerceu o mandato.
         tests:
           - not_null
           - relationships:
-              to: ref('us_congress_legislators__legislator')
-              field: id_bioguide
+              arguments:
+                to: ref('us_congress_legislators__legislator')
+                field: id_bioguide
       - name: term_type
         description: Tipo de mandato (rep para representante/delegado, sen para senador).
       - name: term_start
@@ -120,9 +126,10 @@ models:
           códigos históricos não presentes no diretório de estados atual.
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              ignore_values: [DK, OL, PI]
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                ignore_values: [DK, OL, PI]
       - name: district
         description: Número do distrito eleitoral da Câmara (0 para at-large, -1 para
           desconhecido).
@@ -159,18 +166,21 @@ models:
       Bioguide.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_bioguide]
+          arguments:
+            combination_of_columns: [id_bioguide]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [mastodon]
+          arguments:
+            at_least: 0.05
+            ignore_values: [mastodon]
     columns:
       - name: id_bioguide
         description: Identificador Bioguide do legislador.
         tests:
           - not_null
           - relationships:
-              to: ref('us_congress_legislators__legislator')
-              field: id_bioguide
+              arguments:
+                to: ref('us_congress_legislators__legislator')
+                field: id_bioguide
       - name: twitter
         description: Nome de usuário oficial no Twitter/X.
       - name: twitter_id
@@ -194,17 +204,20 @@ models:
       legislador-cargo-período.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_bioguide, title, role_start, role_end]
+          arguments:
+            combination_of_columns: [id_bioguide, title, role_start, role_end]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_bioguide
         description: Identificador Bioguide do legislador.
         tests:
           - not_null
           - relationships:
-              to: ref('us_congress_legislators__legislator')
-              field: id_bioguide
+              arguments:
+                to: ref('us_congress_legislators__legislator')
+                field: id_bioguide
       - name: title
         description: Nome do cargo de liderança.
       - name: chamber
@@ -220,18 +233,20 @@ models:
       completo (código da comissão-mãe concatenado ao da subcomissão).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_committee]
+          arguments:
+            combination_of_columns: [id_committee]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - id_committee_parent
-            - house_committee_id
-            - senate_committee_id
-            - jurisdiction
-            - url
-            - address
-            - phone
-            - wikipedia
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - id_committee_parent
+              - house_committee_id
+              - senate_committee_id
+              - jurisdiction
+              - url
+              - address
+              - phone
+              - wikipedia
     columns:
       - name: id_committee
         description: >
@@ -271,25 +286,29 @@ models:
       Unidos. Uma linha por par comissão-legislador.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_committee, id_bioguide]
+          arguments:
+            combination_of_columns: [id_committee, id_bioguide]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [title, chamber]
+          arguments:
+            at_least: 0.05
+            ignore_values: [title, chamber]
     columns:
       - name: id_committee
         description: Código THOMAS completo da comissão ou subcomissão.
         tests:
           - not_null
           - relationships:
-              to: ref('us_congress_legislators__committee')
-              field: id_committee
+              arguments:
+                to: ref('us_congress_legislators__committee')
+                field: id_committee
       - name: id_bioguide
         description: Identificador Bioguide do legislador membro.
         tests:
           - not_null
           - relationships:
-              to: ref('us_congress_legislators__legislator')
-              field: id_bioguide
+              arguments:
+                to: ref('us_congress_legislators__legislator')
+                field: id_bioguide
       - name: party
         description: Posição do membro na comissão (majority ou minority).
       - name: rank
@@ -307,10 +326,12 @@ models:
       geolocalização.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_office]
+          arguments:
+            combination_of_columns: [id_office]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [building, fax, hours]
+          arguments:
+            at_least: 0.05
+            ignore_values: [building, fax, hours]
     columns:
       - name: id_office
         description: Identificador do escritório distrital (formato bioguide-cidade).
@@ -321,8 +342,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_congress_legislators__legislator')
-              field: id_bioguide
+              arguments:
+                to: ref('us_congress_legislators__legislator')
+                field: id_bioguide
       - name: building
         description: Nome do edifício do escritório.
       - name: address
@@ -335,8 +357,9 @@ models:
         description: Código USPS de duas letras do estado ou território do escritório.
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
       - name: zip_code
         description: Código postal (ZIP) de cinco dígitos do escritório.
       - name: phone
@@ -355,16 +378,18 @@ models:
       biográficos. Uma linha por mandato (par pessoa-mandato).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_govtrack, term_start]
+          arguments:
+            combination_of_columns: [id_govtrack, term_start]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - id_bioguide
-            - id_icpsr_prez
-            - middle_name
-            - suffix
-            - nickname
-            - full_name
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - id_bioguide
+              - id_icpsr_prez
+              - middle_name
+              - suffix
+              - nickname
+              - full_name
     columns:
       - name: id_bioguide
         description: Identificador Bioguide, presente quando a pessoa também serviu

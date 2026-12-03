@@ -20,73 +20,81 @@ models:
       conserto exige `--full-refresh` de `operacao` em dev e prod
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_referencia_bacen, numero_ordem]
           config:
             where: __most_recent_year_month_sicor__
+          arguments:
+            combination_of_columns: [id_referencia_bacen, numero_ordem]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - id_categoria_emitente
-            - id_fase_ciclo_producao
-            - id_fonte_recurso
-            - id_instrumento_credito
-            - id_programa
-            - id_subprograma
-            - id_tipo_cultivo
-            - id_tipo_solo
-            - id_tipo_encargo_financeiro
-            - id_tipo_grao_semente
-            - id_tipo_integracao_consorcio
-            - id_tipo_ciclo_cultivar
-            - id_tipo_irrigacao
-            - id_tipo_seguro
-          dictionary_model: ref('br_bcb_sicor__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - id_categoria_emitente
+              - id_fase_ciclo_producao
+              - id_fonte_recurso
+              - id_instrumento_credito
+              - id_programa
+              - id_subprograma
+              - id_tipo_cultivo
+              - id_tipo_solo
+              - id_tipo_encargo_financeiro
+              - id_tipo_grao_semente
+              - id_tipo_integracao_consorcio
+              - id_tipo_ciclo_cultivar
+              - id_tipo_irrigacao
+              - id_tipo_seguro
+            dictionary_model: ref('br_bcb_sicor__dicionario')
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: data_emissao
         description: Data de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_vencimento
         description: Data de vencimento da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: ano_vencimento
         description: Ano de vencimento da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_vencimento
         description: Mês de vencimento da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: ano_safra_emissao
         description: Ano safra de emissao da operação
       - name: ano_safra_vencimento
@@ -95,10 +103,11 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -146,52 +155,58 @@ models:
         description: CNPJ básico do Concedente da operação de investimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__empresa')
-              field: cnpj_basico
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__empresa')
+                field: cnpj_basico
       - name: cnpj_basico_instituicao_financeira
         description: CNPJ básico da instituição financeira concedente do crédito
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__empresa')
-              field: cnpj_basico
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__empresa')
+                field: cnpj_basico
       - name: cnpj_basico_cadastrante
         description: O BACEN não fornece descrição dessa variável nos metadados
       - name: data_fim_colheita
         description: Data do fim de colheita
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_fim_plantio
         description: Data do fim de plantio
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_inicio_colheita
         description: Data do início de colheita
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_inicio_plantio
         description: Data do início de plantio
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: area_financiada
         description: Área financiada
       - name: area_informada
@@ -233,36 +248,41 @@ models:
       e liberações (liberacao) a depender das necessidades de análise.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_referencia_bacen
-            - numero_ordem
           config:
             where: __most_recent_year_month_sicor__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_referencia_bacen
+              - numero_ordem
       - not_null_proportion_multiple_columns:
-          at_least: 1
-          ignore_values: [indicador_renegociacao]
+          arguments:
+            at_least: 1
+            ignore_values: [indicador_renegociacao]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [id_situacao_operacao]
-          dictionary_model: ref('br_bcb_sicor__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [id_situacao_operacao]
+            dictionary_model: ref('br_bcb_sicor__dicionario')
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: ano
         description: Ano base de referência do saldo
         tests: [not_null]
@@ -301,43 +321,50 @@ models:
       a depender das necessidades de análise.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_liberacao
-            - id_referencia_bacen
-            - numero_ordem
+          arguments:
+            combination_of_columns:
+              - data_liberacao
+              - id_referencia_bacen
+              - numero_ordem
       - not_null_proportion_multiple_columns:
-          at_least: 0.98
+          arguments:
+            at_least: 0.98
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: ano
         description: Ano de referência do valor liberado total ou parcial
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência do valor liberado total ou parcial
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: data_liberacao
         description: Data de liberação da parcela de crédito total ou parcial
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
       - name: numero_ordem
@@ -352,10 +379,12 @@ models:
       e demais atributos da operação de crédito que foram alvo de financiamento.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_empreendimento]
+          arguments:
+            combination_of_columns: [id_empreendimento]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [id_tipo_cultura]
-          dictionary_model: ref('br_bcb_sicor__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [id_tipo_cultura]
+            dictionary_model: ref('br_bcb_sicor__dicionario')
     columns:
       - name: id_empreendimento
         description: Código do empreendimento
@@ -401,22 +430,26 @@ models:
       desenho da fonte
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_referencia_bacen, numero_ordem]
+          arguments:
+            combination_of_columns: [id_referencia_bacen, numero_ordem]
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
+          arguments:
+            at_least: 0.99
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
       - name: numero_ordem
@@ -426,16 +459,18 @@ models:
         description: ID município 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: id_referencia_bacen_efetivo
         description: Identificador único de cada operação de crédito explícito
       - name: cnpj_agencia
         description: CNPJ da agencia bancária responsável pela concessão do empréstimo
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__empresa')
-              field: cnpj
+              arguments:
+                to: ref('br_bd_diretorios_brasil__empresa')
+                field: cnpj
       - name: numero_cedula
         description: Número da Operação
   - name: br_bcb_sicor__operacoes_desclassificadas
@@ -443,33 +478,38 @@ models:
       desclassificas por não cumprimento de obrigações do mutuário.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - data_desclassificacao
-            - id_referencia_bacen
-            - numero_ordem
-            - id_motivo_desclassificacao
+          arguments:
+            combination_of_columns:
+              - data_desclassificacao
+              - id_referencia_bacen
+              - numero_ordem
+              - id_motivo_desclassificacao
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [id_motivo_desclassificacao]
-          dictionary_model: ref('br_bcb_sicor__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [id_motivo_desclassificacao]
+            dictionary_model: ref('br_bcb_sicor__dicionario')
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: data_desclassificacao
         description: Data da desclassificação da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
       - name: numero_ordem
@@ -494,27 +534,30 @@ models:
       faltante, é o desenho da fonte
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_referencia_bacen
-            - numero_ordem
-            - cpf
-            - cnpj_basico
-            - id_sncr
-            - id_cib
-            - id_car
+          arguments:
+            combination_of_columns:
+              - id_referencia_bacen
+              - numero_ordem
+              - cpf
+              - cnpj_basico
+              - id_sncr
+              - id_cib
+              - id_car
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -528,10 +571,11 @@ models:
         description: CNPJ Básico do proprietário
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__empresa')
-              field: cnpj_basico
-              ignore_values: ['']
-              proportion_allowed_failures: 0.01
+              arguments:
+                to: ref('br_bd_diretorios_brasil__empresa')
+                field: cnpj_basico
+                ignore_values: ['']
+                proportion_allowed_failures: 0.01
       - name: id_sncr
         description: Identificar do Imóvel no Sistema Nacional de Cadastro Rural (SNCR)
       - name: id_cib
@@ -563,27 +607,31 @@ models:
       faltante, é o desenho da fonte
     tests:
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [tipo_beneficiario]
-          dictionary_model: ref('br_bcb_sicor__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [tipo_beneficiario]
+            dictionary_model: ref('br_bcb_sicor__dicionario')
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_referencia_bacen
-            - cpf
-            - cnpj
-            - cnpj_basico
+          arguments:
+            combination_of_columns:
+              - id_referencia_bacen
+              - cpf
+              - cnpj
+              - cnpj_basico
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -595,16 +643,18 @@ models:
         description: CNPJ do mutuário
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__empresa')
-              field: cnpj
-              ignore_values: ['']
-              proportion_allowed_failures: 0.01
+              arguments:
+                to: ref('br_bd_diretorios_brasil__empresa')
+                field: cnpj
+                ignore_values: ['']
+                proportion_allowed_failures: 0.01
       - name: cnpj_basico
         description: CNPJ básico do mutuário
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__empresa')
-              field: cnpj_basico
+              arguments:
+                to: ref('br_bd_diretorios_brasil__empresa')
+                field: cnpj_basico
       - name: tipo_beneficiario
         description: Tipo do Beneficiário
       - name: primeiro_mutuario
@@ -627,29 +677,32 @@ models:
       aqui. Não é dado faltante, é o desenho da fonte
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_referencia_bacen
-            - numero_ordem
-            - indice_gleba
           config:
             where: __most_recent_year_month_sicor__
+          arguments:
+            combination_of_columns:
+              - id_referencia_bacen
+              - numero_ordem
+              - indice_gleba
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_month_sicor__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -682,27 +735,31 @@ models:
       aqui. Não é dado faltante, é o desenho da fonte
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_referencia_bacen
-            - numero_ordem
-            - cpf
-            - cnpj_basico
+          arguments:
+            combination_of_columns:
+              - id_referencia_bacen
+              - numero_ordem
+              - cpf
+              - cnpj_basico
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [id_programa]
-          dictionary_model: ref('br_bcb_sicor__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [id_programa]
+            dictionary_model: ref('br_bcb_sicor__dicionario')
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -720,8 +777,9 @@ models:
         description: CNPJ Básico do cooperado
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__empresa')
-              field: cnpj_basico
+              arguments:
+                to: ref('br_bd_diretorios_brasil__empresa')
+                field: cnpj_basico
       - name: valor_parcela
         description: Valor da parcela de crédito do cooperado
   - name: br_bcb_sicor__dicionario
@@ -730,11 +788,12 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
     columns:
       - name: id_tabela
         description: ID Tabela
@@ -758,17 +817,20 @@ models:
       agência e só existe para operações com fonte pública
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [cnpj_basico]
+          arguments:
+            combination_of_columns: [cnpj_basico]
       - not_null_proportion_multiple_columns:
-          at_least: 0.97
+          arguments:
+            at_least: 0.97
     columns:
       - name: cnpj_basico
         description: CNPJ básico (8 dígitos) da instituição financeira
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_brasil__empresa')
-              field: cnpj_basico
+              arguments:
+                to: ref('br_bd_diretorios_brasil__empresa')
+                field: cnpj_basico
       - name: nome
         description: >-
           Nome da instituição financeira, mantido em caixa alta como publicado
@@ -791,9 +853,11 @@ models:
       aqui como `indicador_recurso_publico`
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_fonte_recurso]
+          arguments:
+            combination_of_columns: [id_fonte_recurso]
       - not_null_proportion_multiple_columns:
-          at_least: 1
+          arguments:
+            at_least: 1
     columns:
       - name: id_fonte_recurso
         description: >-
@@ -830,30 +894,35 @@ models:
       por isso não se aplica deduplicação
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [id_referencia_bacen, numero_ordem, id_evento]
-          proportion_allowed_failures: 0.01
+          arguments:
+            combination_of_columns: [id_referencia_bacen, numero_ordem, id_evento]
+            proportion_allowed_failures: 0.01
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
+          arguments:
+            at_least: 0.99
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - id_evento
-            - id_status
-            - id_tipo_ciclo_cultivar
-            - id_tipo_solo
-          dictionary_model: ref('br_bcb_sicor__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - id_evento
+              - id_status
+              - id_tipo_ciclo_cultivar
+              - id_tipo_solo
+            dictionary_model: ref('br_bcb_sicor__dicionario')
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -879,8 +948,9 @@ models:
         description: Data em que a ocorrência de perdas foi comunicada
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_inicio_plantio
         description: >-
           Data de início do plantio. Valores com ano fora da janela 2000–2100
@@ -911,31 +981,36 @@ models:
       mutuamente exclusivas por construção
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [id_referencia_bacen, numero_ordem, id_evento]
-          proportion_allowed_failures: 0.01
+          arguments:
+            combination_of_columns: [id_referencia_bacen, numero_ordem, id_evento]
+            proportion_allowed_failures: 0.01
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
-          ignore_values:
-            - cpf_periciadora
-            - cnpj_periciadora
-            - cnpj_basico_periciadora
-            - cpf_perito
+          arguments:
+            at_least: 0.99
+            ignore_values:
+              - cpf_periciadora
+              - cnpj_periciadora
+              - cnpj_basico_periciadora
+              - cpf_perito
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [id_evento]
-          dictionary_model: ref('br_bcb_sicor__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [id_evento]
+            dictionary_model: ref('br_bcb_sicor__dicionario')
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -976,26 +1051,31 @@ models:
       `numero_ordem`) é única, ao contrário da de `proagro_cop`
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_referencia_bacen, numero_ordem]
+          arguments:
+            combination_of_columns: [id_referencia_bacen, numero_ordem]
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
-          ignore_values: [quantidade_dias_ciclo_cultivar]
+          arguments:
+            at_least: 0.99
+            ignore_values: [quantidade_dias_ciclo_cultivar]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [id_evento]
-          dictionary_model: ref('br_bcb_sicor__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [id_evento]
+            dictionary_model: ref('br_bcb_sicor__dicionario')
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -1018,14 +1098,16 @@ models:
         description: Data de entrega do requerimento de cobertura
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_visita
         description: Data da visita do perito ao imóvel
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_inicio_evento
         description: >-
           Data de início do evento climático. Valores com ano fora da janela
@@ -1076,23 +1158,27 @@ models:
       não contém
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_referencia_bacen, numero_ordem]
+          arguments:
+            combination_of_columns: [id_referencia_bacen, numero_ordem]
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
-          ignore_values: [cpf_periciadora, cnpj_periciadora, cpf_perito]
+          arguments:
+            at_least: 0.99
+            ignore_values: [cpf_periciadora, cnpj_periciadora, cpf_perito]
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -1118,25 +1204,29 @@ models:
       em 2015, e não em 2013 como nas demais tabelas do conjunto
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_referencia_bacen
-            - numero_ordem
-            - indice_gleba
+          arguments:
+            combination_of_columns:
+              - id_referencia_bacen
+              - numero_ordem
+              - indice_gleba
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
+          arguments:
+            at_least: 0.99
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -1168,36 +1258,41 @@ models:
       preenchido em apenas 7,3% das linhas
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_referencia_bacen
-            - numero_ordem
-            - id_natureza_parcela
-            - valor_base
-            - data_remessa
           config:
             where: __most_recent_year_month_sicor__
+          arguments:
+            combination_of_columns:
+              - id_referencia_bacen
+              - numero_ordem
+              - id_natureza_parcela
+              - valor_base
+              - data_remessa
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
-          ignore_values: [valor_imposto]
+          arguments:
+            at_least: 0.99
+            ignore_values: [valor_imposto]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - id_instancia
-            - id_natureza_parcela
-            - id_status
-          dictionary_model: ref('br_bcb_sicor__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - id_instancia
+              - id_natureza_parcela
+              - id_status
+            dictionary_model: ref('br_bcb_sicor__dicionario')
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -1221,26 +1316,30 @@ models:
         description: Data base da parcela
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_remessa
         description: Data de remessa da parcela
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_pagamento
         description: Data de pagamento da parcela
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_atualizacao
         description: Data de atualização da parcela
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: valor_base
         description: Valor base da parcela, em reais
       - name: valor_atual
@@ -1264,29 +1363,34 @@ models:
       ficam fora porque a fonte só as preenche em parte das linhas
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_referencia_bacen, numero_ordem]
+          arguments:
+            combination_of_columns: [id_referencia_bacen, numero_ordem]
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
-          ignore_values:
-            - percentual_redutor_cobertura
-            - quantidade_dias_uteis_atraso_perito
-            - indicador_segunda_vistoria
+          arguments:
+            at_least: 0.99
+            ignore_values:
+              - percentual_redutor_cobertura
+              - quantidade_dias_uteis_atraso_perito
+              - indicador_segunda_vistoria
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [id_instancia]
-          dictionary_model: ref('br_bcb_sicor__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [id_instancia]
+            dictionary_model: ref('br_bcb_sicor__dicionario')
     columns:
       - name: ano_emissao
         description: Ano da emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_emissao
         description: Mês de emissão da operação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_referencia_bacen
         description: Identificador único de cada operação de crédito
         tests: [not_null]
@@ -1317,20 +1421,23 @@ models:
         description: Data base da súmula de julgamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_inclusao
         description: Data de inclusão da súmula de julgamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_decisao
         description: Data da decisão registrada na súmula de julgamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: valor_orcamento_enquadrado
         description: Valor do orçamento enquadrado no Proagro, em reais
       - name: valor_credito_custeio_utilizado

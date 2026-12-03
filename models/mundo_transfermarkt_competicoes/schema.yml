@@ -18,7 +18,8 @@ models:
       \ https://www.transfermarkt.com/campeonato-brasileiro-serie-a/startseite/wettbewerb/BRA1"
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.20
+          arguments:
+            at_least: 0.20
     columns:
       - name: ano_campeonato
         description: Ano do campeonato
@@ -53,36 +54,42 @@ models:
         description: Valor da equipe titular do time mandante
         tests:
           - dbt_utils.expression_is_true:
-              expression: '>= 1'
+              arguments:
+                expression: '>= 1'
       - name: valor_equipe_titular_visitante
         description: Valor da equipe titular do time visitante
         tests:
           - dbt_utils.expression_is_true:
-              expression: '>= 1'
+              arguments:
+                expression: '>= 1'
       - name: idade_media_titular_mandante
         description: Idade média da equipe titular do time mandante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 80
+              arguments:
+                min_value: 0
+                max_value: 80
       - name: idade_media_titular_visitante
         description: Idade média da equipe titular do time visitante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 80
+              arguments:
+                min_value: 0
+                max_value: 80
       - name: gols_mandante
         description: Gols do time mandante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 20
+              arguments:
+                min_value: 0
+                max_value: 20
       - name: gols_visitante
         description: Gols do time visitante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 20
+              arguments:
+                min_value: 0
+                max_value: 20
       - name: gols_1_tempo_mandante
         description: Gols no primeiro tempo do time mandante
       - name: gols_1_tempo_visitante
@@ -124,7 +131,8 @@ models:
       variável da fonte de dados.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.10
+          arguments:
+            at_least: 0.10
     columns:
       - name: ano_campeonato
         description: Ano do campeonato
@@ -159,36 +167,42 @@ models:
         description: Valor da equipe titular do time mandante
         tests:
           - dbt_utils.expression_is_true:
-              expression: '>= 1'
+              arguments:
+                expression: '>= 1'
       - name: valor_equipe_titular_visitante
         description: Valor da equipe titular do time visitante
         tests:
           - dbt_utils.expression_is_true:
-              expression: '>= 1'
+              arguments:
+                expression: '>= 1'
       - name: idade_media_titular_mandante
         description: Idade média da equipe titular do time mandante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 80
+              arguments:
+                min_value: 0
+                max_value: 80
       - name: idade_media_titular_visitante
         description: Idade média da equipe titular do time visitante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 80
+              arguments:
+                min_value: 0
+                max_value: 80
       - name: gols_mandante
         description: Gols do time mandante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 20
+              arguments:
+                min_value: 0
+                max_value: 20
       - name: gols_visitante
         description: Gols do time visitante
         tests:
           - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 20
+              arguments:
+                min_value: 0
+                max_value: 20
       - name: gols_1_tempo_mandante
         description: Gols no primeiro tempo do time mandante
       - name: gols_1_tempo_visitante

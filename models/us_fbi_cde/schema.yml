@@ -11,42 +11,45 @@ models:
       diretamente.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, ori]
+          arguments:
+            combination_of_columns: [year, ori]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - county_id
-            - county_name
-            - agency_unit
-            - covered_by_ori
-            - nibrs_start_date
-            - nibrs_months_reported
-            - nibrs_participated
-            - legacy_ori
-            - core_city_flag
-            - employee_per_1000_inhabitants
-            - male_officer_count
-            - male_civilian_count
-            - female_officer_count
-            - female_civilian_count
-            - officer_count
-            - civilian_count
-            - employee_count
-            - population_group_code
-            - population_group_description
-            - division_name
-            - region_name
-            - agency_type
-            - summary_months_reported
-            - officer_killed_felonious_count
-            - officer_killed_accidental_count
-            - officer_assaulted_count
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - county_id
+              - county_name
+              - agency_unit
+              - covered_by_ori
+              - nibrs_start_date
+              - nibrs_months_reported
+              - nibrs_participated
+              - legacy_ori
+              - core_city_flag
+              - employee_per_1000_inhabitants
+              - male_officer_count
+              - male_civilian_count
+              - female_officer_count
+              - female_civilian_count
+              - officer_count
+              - civilian_count
+              - employee_count
+              - population_group_code
+              - population_group_description
+              - division_name
+              - region_name
+              - agency_type
+              - summary_months_reported
+              - officer_killed_felonious_count
+              - officer_killed_accidental_count
+              - officer_assaulted_count
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_fbi_cde__dicionario')
-          columns_covered_by_dictionary:
-            - population_group_code
-            - core_city_flag
-            - nibrs_participated
+          arguments:
+            dictionary_model: ref('us_fbi_cde__dicionario')
+            columns_covered_by_dictionary:
+              - population_group_code
+              - core_city_flag
+              - nibrs_participated
     columns:
       - name: year
         description: >
@@ -54,8 +57,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: ori
         description: >
           Originating Agency Identifier, o identificador da agência policial no
@@ -66,8 +70,9 @@ models:
           Código FIPS de duas posições do estado, distrito ou território
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: state_abbr
         description: >
           Sigla de duas letras do estado, distrito ou território da agência
@@ -76,17 +81,18 @@ models:
           Código FIPS de cinco posições do condado principal da agência
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
-              ignore_values:
-                - '09001'
-                - '09003'
-                - '09005'
-                - '09007'
-                - '09009'
-                - '09011'
-                - '09013'
-                - '09015'
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
+                ignore_values:
+                  - '09001'
+                  - '09003'
+                  - '09005'
+                  - '09007'
+                  - '09009'
+                  - '09011'
+                  - '09013'
+                  - '09015'
       - name: county_name
         description: >
           Nome do condado principal atendido pela agência, tal como publicado
@@ -177,27 +183,30 @@ models:
       para todos em 2020.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_abbr, incident_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, state_abbr, incident_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - cleared_except_date
-            - incident_hour
-            - submission_date
-            - cargo_theft_flag
-            - incident_status
-            - ori
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cleared_except_date
+              - incident_hour
+              - submission_date
+              - cargo_theft_flag
+              - incident_status
+              - ori
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_fbi_cde__dicionario')
-          columns_covered_by_dictionary:
-            - report_date_flag
-            - cargo_theft_flag
-            - cleared_except_code
-            - incident_status
+          arguments:
+            dictionary_model: ref('us_fbi_cde__dicionario')
+            columns_covered_by_dictionary:
+              - report_date_flag
+              - cargo_theft_flag
+              - cleared_except_code
+              - incident_status
     columns:
       - name: year
         description: >
@@ -205,8 +214,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbr
         description: >
           Sigla de duas letras do estado, distrito ou território da agência
@@ -254,29 +264,32 @@ models:
       principal e a motivação por preconceito principal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_abbr, offense_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, state_abbr, offense_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - premises_entered_count
-            - method_entry_code
-            - weapon_code
-            - weapon_count
-            - bias_motivation_code
-            - bias_motivation_count
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - premises_entered_count
+              - method_entry_code
+              - weapon_code
+              - weapon_count
+              - bias_motivation_code
+              - bias_motivation_count
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_fbi_cde__dicionario')
-          columns_covered_by_dictionary:
-            - offense_code
-            - attempt_complete_flag
-            - location_code
-            - method_entry_code
-            - weapon_code
-            - bias_motivation_code
+          arguments:
+            dictionary_model: ref('us_fbi_cde__dicionario')
+            columns_covered_by_dictionary:
+              - offense_code
+              - attempt_complete_flag
+              - location_code
+              - method_entry_code
+              - weapon_code
+              - bias_motivation_code
     columns:
       - name: year
         description: >
@@ -284,8 +297,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbr
         description: >
           Sigla de duas letras do estado, distrito ou território da agência
@@ -335,21 +349,24 @@ models:
       com número de ordem 0 e atributos nulos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_abbr, offender_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, state_abbr, offender_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [age, age_range_low, age_range_high, ethnicity_code]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [age, age_range_low, age_range_high, ethnicity_code]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_fbi_cde__dicionario')
-          columns_covered_by_dictionary:
-            - age_code
-            - sex_code
-            - race_code
-            - ethnicity_code
+          arguments:
+            dictionary_model: ref('us_fbi_cde__dicionario')
+            columns_covered_by_dictionary:
+              - age_code
+              - sex_code
+              - race_code
+              - ethnicity_code
     columns:
       - name: year
         description: >
@@ -357,8 +374,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbr
         description: >
           Sigla de duas letras do estado, distrito ou território da agência
@@ -406,35 +424,38 @@ models:
       também são registrados como vítimas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_abbr, victim_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, state_abbr, victim_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - age
-            - age_range_low
-            - age_range_high
-            - ethnicity_code
-            - assignment_type_code
-            - activity_type_code
-            - injury_code
-            - injury_count
-            - resident_status_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - age
+              - age_range_low
+              - age_range_high
+              - ethnicity_code
+              - assignment_type_code
+              - activity_type_code
+              - injury_code
+              - injury_count
+              - resident_status_code
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_fbi_cde__dicionario')
-          columns_covered_by_dictionary:
-            - victim_type_code
-            - age_code
-            - sex_code
-            - race_code
-            - ethnicity_code
-            - resident_status_code
-            - assignment_type_code
-            - activity_type_code
-            - injury_code
+          arguments:
+            dictionary_model: ref('us_fbi_cde__dicionario')
+            columns_covered_by_dictionary:
+              - victim_type_code
+              - age_code
+              - sex_code
+              - race_code
+              - ethnicity_code
+              - resident_status_code
+              - assignment_type_code
+              - activity_type_code
+              - injury_code
     columns:
       - name: year
         description: >
@@ -442,8 +463,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbr
         description: >
           Sigla de duas letras do estado, distrito ou território da agência
@@ -513,13 +535,15 @@ models:
       contagens.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_abbr, victim_id, offense_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, state_abbr, victim_id, offense_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >
@@ -527,8 +551,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbr
         description: >
           Sigla de duas letras do estado, distrito ou território da agência
@@ -548,22 +573,25 @@ models:
       crime contra a pessoa ou um roubo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_abbr
-            - victim_id
-            - offender_id
-            - relationship_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - state_abbr
+              - victim_id
+              - offender_id
+              - relationship_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [relationship_code]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [relationship_code]
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_fbi_cde__dicionario')
-          columns_covered_by_dictionary: [relationship_code]
+          arguments:
+            dictionary_model: ref('us_fbi_cde__dicionario')
+            columns_covered_by_dictionary: [relationship_code]
     columns:
       - name: year
         description: >
@@ -571,8 +599,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbr
         description: >
           Sigla de duas letras do estado, distrito ou território da agência
@@ -596,43 +625,46 @@ models:
       agência nos arquivos publicados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - state_abbr
-            - arrest_group
-            - arrestee_id
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - state_abbr
+              - arrest_group
+              - arrestee_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - age
-            - age_range_low
-            - age_range_high
-            - ethnicity_code
-            - incident_id
-            - ori
-            - under_18_disposition_code
-            - weapon_code
-            - multiple_arrestee_indicator
-            - resident_status_code
-            - arrestee_sequence_number
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - age
+              - age_range_low
+              - age_range_high
+              - ethnicity_code
+              - incident_id
+              - ori
+              - under_18_disposition_code
+              - weapon_code
+              - multiple_arrestee_indicator
+              - resident_status_code
+              - arrestee_sequence_number
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_fbi_cde__dicionario')
-          columns_covered_by_dictionary:
-            - arrest_group
-            - arrest_type_code
-            - multiple_arrestee_indicator
-            - offense_code
-            - age_code
-            - sex_code
-            - race_code
-            - ethnicity_code
-            - resident_status_code
-            - under_18_disposition_code
-            - weapon_code
+          arguments:
+            dictionary_model: ref('us_fbi_cde__dicionario')
+            columns_covered_by_dictionary:
+              - arrest_group
+              - arrest_type_code
+              - multiple_arrestee_indicator
+              - offense_code
+              - age_code
+              - sex_code
+              - race_code
+              - ethnicity_code
+              - resident_status_code
+              - under_18_disposition_code
+              - weapon_code
     columns:
       - name: year
         description: >
@@ -640,8 +672,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbr
         description: >
           Sigla de duas letras do estado, distrito ou território da agência
@@ -720,29 +753,32 @@ models:
       tipo e a quantidade da substância apreendida.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_abbr, property_description_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, state_abbr, property_description_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - date_recovered
-            - stolen_count
-            - recovered_count
-            - property_description_code
-            - property_value
-            - suspected_drug_code
-            - drug_quantity
-            - drug_measure_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - date_recovered
+              - stolen_count
+              - recovered_count
+              - property_description_code
+              - property_value
+              - suspected_drug_code
+              - drug_quantity
+              - drug_measure_code
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_fbi_cde__dicionario')
-          columns_covered_by_dictionary:
-            - property_loss_code
-            - property_description_code
-            - suspected_drug_code
-            - drug_measure_code
+          arguments:
+            dictionary_model: ref('us_fbi_cde__dicionario')
+            columns_covered_by_dictionary:
+              - property_loss_code
+              - property_description_code
+              - suspected_drug_code
+              - drug_measure_code
     columns:
       - name: year
         description: >
@@ -750,8 +786,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbr
         description: >
           Sigla de duas letras do estado, distrito ou território da agência
@@ -807,23 +844,26 @@ models:
       ao NIBRS.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, incident_id]
+          arguments:
+            combination_of_columns: [year, incident_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - agency_unit
-            - adult_victim_count
-            - juvenile_victim_count
-            - adult_offender_count
-            - juvenile_offender_count
-            - offender_ethnicity
-            - population_group_code
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - agency_unit
+              - adult_victim_count
+              - juvenile_victim_count
+              - adult_offender_count
+              - juvenile_offender_count
+              - offender_ethnicity
+              - population_group_code
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_fbi_cde__dicionario')
-          columns_covered_by_dictionary:
-            - population_group_code
-            - multiple_offense_flag
-            - multiple_bias_flag
+          arguments:
+            dictionary_model: ref('us_fbi_cde__dicionario')
+            columns_covered_by_dictionary:
+              - population_group_code
+              - multiple_offense_flag
+              - multiple_bias_flag
     columns:
       - name: year
         description: >
@@ -831,8 +871,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbr
         description: >
           Sigla de duas letras do estado, distrito ou território da agência
@@ -922,30 +963,33 @@ models:
       coletado das agências que não migraram.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - ori
-            - record_number
-            - month
-            - offense_code
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - ori
+              - record_number
+              - month
+              - offense_code
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - unfounded_count
-            - juvenile_cleared_count
-            - ori
-            - legacy_ori
-            - state_abbr
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - unfounded_count
+              - juvenile_cleared_count
+              - ori
+              - legacy_ori
+              - state_abbr
       - custom_dictionary_coverage:
-          dictionary_model: ref('us_fbi_cde__dicionario')
-          columns_covered_by_dictionary:
-            - offense_code
-            - record_type_code
-            - breakdown_reported_flag
+          arguments:
+            dictionary_model: ref('us_fbi_cde__dicionario')
+            columns_covered_by_dictionary:
+              - offense_code
+              - record_type_code
+              - breakdown_reported_flag
     columns:
       - name: year
         description: >
@@ -953,8 +997,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_abbr
         description: >
           Sigla de duas letras do estado, distrito ou território da agência
@@ -1007,10 +1052,12 @@ models:
       conjunto, com o rótulo em inglês, a língua da fonte.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >

@@ -9,15 +9,17 @@ models:
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência do cadastro do servidor (ao qual as informações
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_servidor
         description: Número de identificação interna do servidor no Portal da Transparência,
           que pode ser utilizado para ligar a outras tabelas do mesmo Dataset.
@@ -29,14 +31,16 @@ models:
         description: Data de início do afastamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_final
         description: Data final do afastamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: origem
         description: Origem do dado enviado à CGU (SIAPE ou BACEN)
   - name: br_cgu_servidores_executivo_federal__cadastro_aposentados
@@ -47,15 +51,17 @@ models:
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência do cadastro do servidor (ao qual as informações
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_servidor
         description: Número de identificação interna do servidor no Portal da Transparência,
           que pode ser utilizado para ligar a outras tabelas do mesmo Dataset.
@@ -73,8 +79,9 @@ models:
         description: Data da aposentadoria
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: descricao_cargo
         description: Descrição do cargo
       - name: id_uorg_lotacao
@@ -104,28 +111,32 @@ models:
         description: Data de ingresso do servidor no cargo ou função
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_nomeacao_cargo_funcao
         description: Data de nomeação do servidor no cargo ou função
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_ingresso_orgao
         description: Data de ingresso do servidor no órgão
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: documento_ingresso_servico_publico
         description: Documento de ingresso do servidor no serviço público
       - name: data_diploma_ingresso_servico_publico
         description: Data do diploma de ingresso do servidor no serviço público
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: diploma_ingresso_cargo_funcao
         description: Diploma de ingresso do servidor no cargo ou função.
       - name: diploma_ingresso_orgao
@@ -143,15 +154,17 @@ models:
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência do cadastro do servidor (ao qual as informações
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_servidor
         description: Número de identificação interna do servidor no Portal da Transparência,
           que pode ser utilizado para ligar a outras tabelas do mesmo Dataset.
@@ -172,15 +185,17 @@ models:
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência do cadastro do servidor (ao qual as informações
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_servidor
         description: Número de identificação interna do servidor no Portal da Transparência,
           que pode ser utilizado para ligar a outras tabelas do mesmo Dataset.
@@ -206,8 +221,9 @@ models:
         description: Data de início da pensão
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: descricao_cargo_instituidor_pensao
         description: Descrição do cargo instituidor da pensão
       - name: id_uorg_lotacao_instituidor_pensao
@@ -240,28 +256,32 @@ models:
           da pensão
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_nomeacao_cargo_funcao_instituidor_pensao
         description: Data de nomeação do servidor no cargo ou função do instituidor
           da pensão
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_ingresso_orgao_instituidor_pensao
         description: Data de ingresso do instituidor da pensão no órgão
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_diploma_ingresso_servico_publico_instituidor_pensao
         description: Data do diploma de ingresso do instituidor da pensão no serviço
           público
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: documento_ingresso_servico_publico_instituidor_pensao
         description: Documento de ingresso do instituidor da pensão no serviço público
       - name: diploma_ingresso_cargo_funcao_instituidor_pensao
@@ -280,14 +300,16 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_servidor
         description: ID do servidor no Portal da Transparência
       - name: cpf
@@ -379,15 +401,17 @@ models:
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência do cadastro do servidor (ao qual as informações
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: id_servidor
         description: Número de identificação interna do servidor no Portal da Transparência,
           que pode ser utilizado para ligar a outras tabelas do mesmo Dataset.
@@ -405,8 +429,9 @@ models:
         description: Data da aposentadoria
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: descricao_cargo
         description: Descrição do cargo
       - name: id_uorg_lotacao
@@ -436,26 +461,30 @@ models:
         description: Data de ingresso do servidor no cargo ou função
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_nomeacao_cargo_funcao
         description: Data de nomeação do servidor no cargo ou função
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_ingresso_orgao
         description: Data de ingresso do servidor no órgão
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_diploma_ingresso_servico_publico
         description: Data do diploma de ingresso do servidor no serviço público
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: documento_ingresso_servico_publico
         description: Documento de ingresso do servidor no serviço público
       - name: diploma_ingresso_cargo_funcao
@@ -472,21 +501,24 @@ models:
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes
         description: Mês de referência do cadastro do servidor (ao qual as informações
           se referem).
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: sigla_uf
         description: UF de exercício do servidor
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_servidor
         description: Número de identificação interna do servidor no Portal da Transparência,
           que pode ser utilizado para ligar a outras tabelas do mesmo Dataset.
@@ -556,14 +588,16 @@ models:
         description: Data de início do afastamento do servidor, em caso de afastamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_termino_afastamento
         description: Data de término do afastamento do servidor, em caso de afastamento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: regime_juridico
         description: Regime jurídico
       - name: jornada_trabalho
@@ -572,26 +606,30 @@ models:
         description: Data de ingresso do servidor no cargo ou função
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_nomeacao_cargo_funcao
         description: Data de nomeação do servidor no cargo ou função
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_ingresso_orgao
         description: Data de ingresso do servidor no órgão
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_diploma_ingresso_servico_publico
         description: Data do diploma de ingresso do servidor no serviço público
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: diploma_ingresso_cargo_funcao
         description: Diploma de ingresso do servidor no cargo ou função.
       - name: diploma_ingresso_orgao

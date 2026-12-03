@@ -10,32 +10,35 @@ models:
       1972 a 2026.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [inspection_id]
+          arguments:
+            combination_of_columns: [inspection_id]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - owner_type
-            - inspection_type
-            - inspection_scope
-            - no_inspection_reason
-            - safety_health
-            - advance_notice
-            - union_status
-            - safety_program_manufacturing
-            - safety_program_construction
-            - safety_program_maritime
-            - health_program_manufacturing
-            - health_program_construction
-            - health_program_maritime
-            - migrant_labor
-          dictionary_model: ref('us_osha_enforcement__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - owner_type
+              - inspection_type
+              - inspection_scope
+              - no_inspection_reason
+              - safety_health
+              - advance_notice
+              - union_status
+              - safety_program_manufacturing
+              - safety_program_construction
+              - safety_program_maritime
+              - health_program_manufacturing
+              - health_program_construction
+              - health_program_maritime
+              - migrant_labor
+            dictionary_model: ref('us_osha_enforcement__dicionario')
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - safety_program_maritime
-            - health_program_manufacturing
-            - health_program_construction
-            - health_program_maritime
-            - migrant_labor
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - safety_program_maritime
+              - health_program_manufacturing
+              - health_program_construction
+              - health_program_maritime
+              - migrant_labor
     columns:
       - name: year
         description: >-
@@ -161,25 +164,28 @@ models:
       histórico completo em violation_event.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [inspection_id, citation_id]
+          arguments:
+            combination_of_columns: [inspection_id, citation_id]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [deleted, emphasis_program]
-          dictionary_model: ref('us_osha_enforcement__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [deleted, emphasis_program]
+            dictionary_model: ref('us_osha_enforcement__dicionario')
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - deleted
-            - emphasis_program
-            - hazard_category
-            - hazardous_substance_1
-            - hazardous_substance_2
-            - hazardous_substance_3
-            - hazardous_substance_4
-            - hazardous_substance_5
-            - fta_inspection_id
-            - fta_issuance_date
-            - fta_contest_date
-            - fta_final_order_date
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - deleted
+              - emphasis_program
+              - hazard_category
+              - hazardous_substance_1
+              - hazardous_substance_2
+              - hazardous_substance_3
+              - hazardous_substance_4
+              - hazardous_substance_5
+              - fta_inspection_id
+              - fta_issuance_date
+              - fta_contest_date
+              - fta_final_order_date
     columns:
       - name: year
         description: >-
@@ -191,8 +197,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_osha_enforcement__inspection')
-              field: inspection_id
+              arguments:
+                to: ref('us_osha_enforcement__inspection')
+                field: inspection_id
       - name: citation_id
         description: >-
           Identificador da citação: número da citação, do item e do grupo do item
@@ -284,22 +291,25 @@ models:
       evoluiu até o encerramento do caso.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns:
-            - inspection_id
-            - citation_id
-            - event_date
-            - event_code
-            - penalty_or_fta
-            - penalty
-            - abatement_date
-            - violation_type
-          proportion_allowed_failures: 0.01
+          arguments:
+            combination_of_columns:
+              - inspection_id
+              - citation_id
+              - event_date
+              - event_code
+              - penalty_or_fta
+              - penalty
+              - abatement_date
+              - violation_type
+            proportion_allowed_failures: 0.01
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [penalty_or_fta]
-          dictionary_model: ref('us_osha_enforcement__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [penalty_or_fta]
+            dictionary_model: ref('us_osha_enforcement__dicionario')
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [fta_inspection_id]
+          arguments:
+            at_least: 0.05
+            ignore_values: [fta_inspection_id]
     columns:
       - name: year
         description: >-
@@ -311,8 +321,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_osha_enforcement__inspection')
-              field: inspection_id
+              arguments:
+                to: ref('us_osha_enforcement__inspection')
+                field: inspection_id
       - name: citation_id
         description: >-
           Identificador da citação: número da citação, do item e do grupo do item
@@ -358,9 +369,11 @@ models:
       inspection.establishment_name.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [inspection_id, citation_id]
+          arguments:
+            combination_of_columns: [inspection_id, citation_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -372,8 +385,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_osha_enforcement__inspection')
-              field: inspection_id
+              arguments:
+                to: ref('us_osha_enforcement__inspection')
+                field: inspection_id
       - name: citation_id
         description: >-
           Identificador da citação: número da citação, do item e do grupo do item
@@ -391,17 +405,20 @@ models:
       de atividades relacionadas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - inspection_id
-            - related_activity_id
-            - related_type
-            - related_safety
-            - related_health
+          arguments:
+            combination_of_columns:
+              - inspection_id
+              - related_activity_id
+              - related_type
+              - related_safety
+              - related_health
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [related_safety, related_health]
-          dictionary_model: ref('us_osha_enforcement__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [related_safety, related_health]
+            dictionary_model: ref('us_osha_enforcement__dicionario')
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -413,8 +430,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_osha_enforcement__inspection')
-              field: inspection_id
+              arguments:
+                to: ref('us_osha_enforcement__inspection')
+                field: inspection_id
       - name: related_activity_id
         description: >-
           Identificador da atividade relacionada
@@ -436,9 +454,11 @@ models:
       pode estar ligada a vários programas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [inspection_id, program_type, program_value]
+          arguments:
+            combination_of_columns: [inspection_id, program_type, program_value]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -450,8 +470,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_osha_enforcement__inspection')
-              field: inspection_id
+              arguments:
+                to: ref('us_osha_enforcement__inspection')
+                field: inspection_id
       - name: program_type
         description: >-
           Tipo do programa de ênfase
@@ -468,12 +489,14 @@ models:
       números de processo de planos estaduais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - inspection_id
-            - information_id
-            - information_value
+          arguments:
+            combination_of_columns:
+              - inspection_id
+              - information_id
+              - information_value
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -485,8 +508,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_osha_enforcement__inspection')
-              field: inspection_id
+              arguments:
+                to: ref('us_osha_enforcement__inspection')
+                field: inspection_id
       - name: information_type
         description: >-
           Tipo da informação opcional; apenas o tipo N é publicado
@@ -506,16 +530,19 @@ models:
       de óbito. Cobre 1972 a 2025.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [accident_id]
+          arguments:
+            combination_of_columns: [accident_id]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - fatality
-            - construction_end_use
-            - project_type
-            - project_cost
-          dictionary_model: ref('us_osha_enforcement__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - fatality
+              - construction_end_use
+              - project_type
+              - project_cost
+            dictionary_model: ref('us_osha_enforcement__dicionario')
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -577,16 +604,19 @@ models:
       tabela dicionario.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - accident_id
-            - inspection_id
-            - injury_line_number
+          arguments:
+            combination_of_columns:
+              - accident_id
+              - inspection_id
+              - injury_line_number
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [sex, occupation_code]
-          dictionary_model: ref('us_osha_enforcement__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [sex, occupation_code]
+            dictionary_model: ref('us_osha_enforcement__dicionario')
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [fall_distance, fall_height]
+          arguments:
+            at_least: 0.05
+            ignore_values: [fall_distance, fall_height]
     columns:
       - name: year
         description: >-
@@ -669,12 +699,15 @@ models:
       própria OSHA.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [accident_id]
+          arguments:
+            combination_of_columns: [accident_id]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [wrap_style]
-          dictionary_model: ref('us_osha_enforcement__dicionario')
+          arguments:
+            columns_covered_by_dictionary: [wrap_style]
+            dictionary_model: ref('us_osha_enforcement__dicionario')
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -686,8 +719,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('us_osha_enforcement__accident')
-              field: accident_id
+              arguments:
+                to: ref('us_osha_enforcement__accident')
+                field: accident_id
       - name: narrative
         description: >-
           Narrativa da investigação do acidente
@@ -709,10 +743,12 @@ models:
       tabela; a coluna correspondente registra a ausência em suas observações.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >-

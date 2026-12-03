@@ -6,9 +6,11 @@ models:
       Plenário da Câmara, por ano em que tenham ocorrido.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_votacao, id_orgao, id_evento]
+          arguments:
+            combination_of_columns: [id_votacao, id_orgao, id_evento]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_votacao
         description: ID da votação
@@ -17,14 +19,16 @@ models:
         description: Data
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_registro
         description: Data do registro da votação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: horario_registro
         description: Horário do registro da votação
       - name: id_orgao
@@ -61,9 +65,11 @@ models:
       cadastrada.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_votacao, id_proposicao]
+          arguments:
+            combination_of_columns: [id_votacao, id_proposicao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_votacao
         description: ID da votação
@@ -71,8 +77,9 @@ models:
         description: Data
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: descricao
         description: Descrição sobre a votação
       - name: id_proposicao
@@ -96,9 +103,11 @@ models:
       e o horário de registro do voto.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_votacao, id_deputado]
+          arguments:
+            combination_of_columns: [id_votacao, id_deputado]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_votacao
         description: ID da votação
@@ -106,8 +115,9 @@ models:
         description: Data
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: horario
         description: Horário
       - name: voto
@@ -115,8 +125,9 @@ models:
       - name: id_deputado
         tests:
           - relationships:
-              to: ref('br_camara_dados_abertos__deputado')
-              field: id_deputado
+              arguments:
+                to: ref('br_camara_dados_abertos__deputado')
+                field: id_deputado
         description: ID do deputado
       - name: nome
         description: Nome do deputado
@@ -126,8 +137,9 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_legislatura
         description: ID da legislatura
   - name: br_camara_dados_abertos__votacao_orientacao_bancada
@@ -136,9 +148,11 @@ models:
       Deputados que votem de um jeito ou de outro, ou podem "liberar a bancada".
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_votacao, sigla_bancada]
+          arguments:
+            combination_of_columns: [id_votacao, sigla_bancada]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_votacao
         description: ID da votação
@@ -156,9 +170,11 @@ models:
       O tal PL 1234 é, portanto, a proposição afetada por essas votações.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_votacao, id_proposicao]
+          arguments:
+            combination_of_columns: [id_votacao, id_proposicao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_votacao
         description: ID da votação
@@ -166,8 +182,9 @@ models:
         description: Data
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: descricao
         description: Descrição sobre a votação
       - name: id_proposicao
@@ -176,8 +193,9 @@ models:
         description: Ano da proposição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: titulo
         description: Título da proposição
       - name: ementa
@@ -193,9 +211,11 @@ models:
       que já estiveram em exercício em algum momento na história da Câmara.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_deputado]
+          arguments:
+            combination_of_columns: [id_deputado]
       - not_null_proportion_multiple_columns:
-          at_least: 0.001
+          arguments:
+            at_least: 0.001
     columns:
       - name: nome
         description: Nome
@@ -207,14 +227,16 @@ models:
         description: Data de Falecimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_municipio_nascimento
         description: ID Município - IBGE 7 Dígitos referente ao nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sigla_uf_nascimento
         description: Sigla da Unidade da Federação referente ao nascimento
       - name: id_deputado
@@ -235,28 +257,32 @@ models:
       Deputados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_deputado
-            - ano_inicio
-            - ano_fim
-            - entidade
-            - sigla_uf
-            - titulo
+          arguments:
+            combination_of_columns:
+              - id_deputado
+              - ano_inicio
+              - ano_fim
+              - entidade
+              - sigla_uf
+              - titulo
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano_inicio
         description: Ano início
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: ano_fim
         description: Ano fim
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_deputado
         description: ID deputado
       - name: sigla_uf
@@ -271,9 +297,11 @@ models:
       e/ou experiência.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_deputado, data, horario, id_profissao]
+          arguments:
+            combination_of_columns: [id_deputado, data, horario, id_profissao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_deputado
         description: ID do deputado
@@ -281,8 +309,9 @@ models:
         description: Data
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: horario
         description: Horario
       - name: id_profissao
@@ -294,9 +323,11 @@ models:
       básicos de autores.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_proposicao, tipo_autor, ordem_assinatura]
+          arguments:
+            combination_of_columns: [id_proposicao, tipo_autor, ordem_assinatura]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_proposicao
         description: ID proposição
@@ -304,8 +335,9 @@ models:
         description: ID do deputado autor
         tests:
           - relationships:
-              to: ref('br_camara_dados_abertos__deputado')
-              field: id_deputado
+              arguments:
+                to: ref('br_camara_dados_abertos__deputado')
+                field: id_deputado
       - name: tipo_autor
         description: Tipo de Autor (i.e Deputado, Órgão do Poder Legislativo)
       - name: nome_autor
@@ -325,22 +357,26 @@ models:
       mais recente, proposições a que se relacionam, etc.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_proposicao, ano]
+          arguments:
+            combination_of_columns: [id_proposicao, ano]
       - not_null_proportion_multiple_columns:
-          at_least: 0.001
+          arguments:
+            at_least: 0.001
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: data
         description: Data da apresentação da proposição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: horario
         description: Horário da apresentação da proposição
       - name: id_proposicao
@@ -392,16 +428,19 @@ models:
       foi classificada pelo Centro de Documentação e Informação da Câmara.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, id_proposicao, tema, relevancia]
+          arguments:
+            combination_of_columns: [ano, id_proposicao, tema, relevancia]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_proposicao
         description: ID proposição
       - name: tipo_proposicao
@@ -420,16 +459,19 @@ models:
       de 1988, mas teve variações ao longo do tempo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_legislatura]
+          arguments:
+            combination_of_columns: [id_legislatura]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano da eleição
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_legislatura
         description: ID da legislatura
       - name: url
@@ -438,14 +480,16 @@ models:
         description: Data inicio
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_final
         description: Data final
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
   - name: br_camara_dados_abertos__legislatura_mesa
     description: Lista dos integrantes da Mesa Diretora da Câmara desde a legislatura
       51 (1999), com os identificadores de deputados, cargos e datas de início e fim
@@ -454,9 +498,11 @@ models:
       mandato de dois anos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_legislatura, data_inicio, nome_deputado]
+          arguments:
+            combination_of_columns: [id_legislatura, data_inicio, nome_deputado]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_legislatura
         description: ID da legislatura
@@ -476,8 +522,9 @@ models:
         description: ID do deputado
         tests:
           - relationships:
-              to: ref('br_camara_dados_abertos__deputado')
-              field: id_deputado
+              arguments:
+                to: ref('br_camara_dados_abertos__deputado')
+                field: id_deputado
       - name: nome_deputado
         description: Nome do deputado
       - name: cargo
@@ -490,17 +537,20 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
   - name: br_camara_dados_abertos__orgao
     description: Lista com identificadores e dados sobre Plenário, Mesa Diretora,
       comissões permanentes e temporárias, CPIs, conselhos e demais órgãos da Câmara
       existentes ou já extintos na Câmara dos Deputados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_orgao]
+          arguments:
+            combination_of_columns: [id_orgao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_orgao
         description: ID do orgão
@@ -516,20 +566,23 @@ models:
         description: Data Inicio
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_instalacao
         description: Data de instalação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_final
         description: Data final
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: situacao
         description: Situação
       - name: casa
@@ -542,16 +595,18 @@ models:
       e as datas de início e fim do período de exercício de cada cargo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - nome
-            - nome_deputado
-            - cargo
-            - sigla_uf
-            - data_inicio
-            - data_final
-            - sigla_partido
+          arguments:
+            combination_of_columns:
+              - nome
+              - nome_deputado
+              - cargo
+              - sigla_uf
+              - data_inicio
+              - data_final
+              - sigla_partido
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_orgao
         description: ID do órgão
@@ -567,20 +622,23 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: data_inicio
         description: Data inicio
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_final
         description: Data final
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: sigla_partido
         description: Sigla do partido
   - name: br_camara_dados_abertos__evento
@@ -591,10 +649,12 @@ models:
       de início e fim, tipo de evento, local e descrições em texto livre.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [id_evento]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [id_evento]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_evento
         description: ID do evento
@@ -626,10 +686,12 @@ models:
       de um registro para um mesmo evento.
     tests:
       - custom_unique_combinations_of_columns:
-          combination_of_columns: [id_evento, id_orgao]
-          proportion_allowed_failures: 0.05
+          arguments:
+            combination_of_columns: [id_evento, id_orgao]
+            proportion_allowed_failures: 0.05
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_evento
         description: ID do evento
@@ -645,9 +707,11 @@ models:
       eventos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_evento, id_deputado]
+          arguments:
+            combination_of_columns: [id_evento, id_deputado]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_evento
         description: ID do evento
@@ -655,16 +719,18 @@ models:
         description: Data de início
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: horario_inicio
         description: Horário de início
       - name: id_deputado
         description: ID do deputado
         tests:
           - relationships:
-              to: ref('br_camara_dados_abertos__deputado')
-              field: id_deputado
+              arguments:
+                to: ref('br_camara_dados_abertos__deputado')
+                field: id_deputado
   - name: br_camara_dados_abertos__evento_requerimento
     description: Lista que liga os identificadores de eventos aos identificadores
       dos requerimentos. Eventos como as audiências públicas das comissões são realizados
@@ -673,9 +739,11 @@ models:
       de realização de cada evento de um determinado ano.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_evento, titulo_requerimento]
+          arguments:
+            combination_of_columns: [id_evento, titulo_requerimento]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_evento
         description: ID do evento
@@ -690,9 +758,11 @@ models:
       ter estrutura própria na Câmara.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_frente]
+          arguments:
+            combination_of_columns: [id_frente]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_frente
         description: ID da frente
@@ -703,8 +773,9 @@ models:
         description: Data
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: id_legislatura
         description: ID legislatura
       - name: telefone
@@ -726,9 +797,11 @@ models:
       das frentes criadas a partir do ano de 2010, na legislatura 54.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_frente, id_deputado, titulo_deputado]
+          arguments:
+            combination_of_columns: [id_frente, id_deputado, titulo_deputado]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_frente
         description: ID da frente
@@ -748,9 +821,11 @@ models:
       anterior — isto é, não informa variações dos dados ao longo do tempo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ponto]
+          arguments:
+            combination_of_columns: [ponto]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: nome
         description: Nome
@@ -762,20 +837,23 @@ models:
         description: Data de inicio
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_nomeacao
         description: Data de nomeação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_publicacao_nomeacao
         description: Data da publicação da nomeação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: grupo
         description: Grupo
       - name: ponto
@@ -792,24 +870,28 @@ models:
       e quantidade de itens licitados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_licitacao]
+          arguments:
+            combination_of_columns: [id_licitacao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano_licitacao
         description: Ano da licitação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_licitacao
         description: ID da licitação
       - name: ano_processo
         description: Ano do processo
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_processo
         description: Número do processo
       - name: objeto
@@ -825,20 +907,23 @@ models:
         description: Data de abertura
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_publicacao
         description: Data de publicação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_autorizacao
         description: Data de autorização
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: quantidade_item
         description: Quantidade de itens ou lotes
       - name: quantidade_unidade
@@ -863,28 +948,32 @@ models:
       ou a aditivos e rescisões, por exemplo).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_licitacao
-            - id_contrato
-            - situacao_contrato
-            - data_fim_ultima_vigencia
+          arguments:
+            combination_of_columns:
+              - id_licitacao
+              - id_contrato
+              - situacao_contrato
+              - data_fim_ultima_vigencia
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano_licitacao
         description: Ano da licitação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_licitacao
         description: ID da licitação
       - name: ano_contrato
         description: Ano do contrato
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_contrato
         description: ID do contrato
       - name: tipo_contrato
@@ -897,32 +986,37 @@ models:
         description: Data de assinatura do contrato
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_publicacao
         description: Data de publicação do contrato
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_inicio_contrato
         description: Data de início da vigência original do contrato
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_fim_contrato
         description: Data de término da vigência original do contrato
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_fim_ultima_vigencia
         description: Data de término da última vigência
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: nome_fornecedor
         description: Nome do fornecedor
       - name: endereco_fornecedor
@@ -933,8 +1027,9 @@ models:
         description: Sigla da Unidade da Federação do fornecedor
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: cpf_cnpj_fornecedor
         description: CPF ou CNPJ do fornecedor
       - name: valor_original
@@ -953,21 +1048,24 @@ models:
       um fornecedor.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_licitacao
-            - id_item
-            - id_sub_item
-            - id_contrato
-            - cpf_cnpj_fornecedor
+          arguments:
+            combination_of_columns:
+              - id_licitacao
+              - id_item
+              - id_sub_item
+              - id_contrato
+              - cpf_cnpj_fornecedor
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano_licitacao
         description: Ano da licitação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_licitacao
         description: ID da licitação
       - name: id_item
@@ -1000,8 +1098,9 @@ models:
         description: Ano do contrato
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: tipo_contrato
         description: Tipo do contrato
       - name: situacao_item
@@ -1022,20 +1121,23 @@ models:
       os processos licitatórios.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_licitacao
-            - id_pedido
-            - id_orgao
-            - observacao
+          arguments:
+            combination_of_columns:
+              - id_licitacao
+              - id_pedido
+              - id_orgao
+              - observacao
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano_licitacao
         description: Ano da licitação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_licitacao
         description: ID da licitação
       - name: tipo_registo
@@ -1044,16 +1146,18 @@ models:
         description: Ano do pedido
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_pedido
         description: Número do pedido
       - name: data_cadastro
         description: Data de cadastro
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: horario_cadastro
         description: Horário de cadastro
       - name: id_orgao
@@ -1075,24 +1179,27 @@ models:
       do processo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_licitacao
-            - descricao
-            - quantidade_unidade_licitacao
-            - valor_estimado
-            - id_proposta
-            - unidade_proposta
-            - valor_proposta
-            - marca_proposta
+          arguments:
+            combination_of_columns:
+              - id_licitacao
+              - descricao
+              - quantidade_unidade_licitacao
+              - valor_estimado
+              - id_proposta
+              - unidade_proposta
+              - valor_proposta
+              - marca_proposta
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: Ano da licitação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_licitacao
         description: ID da licitação
       - name: descricao
@@ -1117,8 +1224,9 @@ models:
         description: Data da proposta
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: validade_proposta
         description: Validade da proposta
   - name: br_camara_dados_abertos__despesa
@@ -1126,24 +1234,25 @@ models:
       Parlamentar de cada deputado desde 2008
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - nome_parlamentar
-            - id_legislatura
-            - categoria_despesa
-            - subcategoria_despesa
-            - fornecedor
-            - cnpj_cpf_fornecedor
-            - numero_documento_fiscal
-            - tipo_documento
-            - ano_competencia
-            - mes_competencia
-            - data_emissao
-            - valor_retido
-            - valor_liquido
-            - nome_passageiro
-            - descricao_passagem_aerea
-            - data_pagamento_restituicao
-            - url_documento
+          arguments:
+            combination_of_columns:
+              - nome_parlamentar
+              - id_legislatura
+              - categoria_despesa
+              - subcategoria_despesa
+              - fornecedor
+              - cnpj_cpf_fornecedor
+              - numero_documento_fiscal
+              - tipo_documento
+              - ano_competencia
+              - mes_competencia
+              - data_emissao
+              - valor_retido
+              - valor_liquido
+              - nome_passageiro
+              - descricao_passagem_aerea
+              - data_pagamento_restituicao
+              - url_documento
     columns:
       - name: nome_parlamentar
         description: Nome do parlamentar
@@ -1155,8 +1264,9 @@ models:
         description: Ano de início da legislatura
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_legislatura
         description: Número identificador da legislatura
       - name: sigla_uf
@@ -1181,21 +1291,24 @@ models:
         description: Ano da competência financeira do documento comprobatório da despesa
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: mes_competencia
         description: Mês de competência financeira do documento comprobatório da despesa
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: data_emissao
         description: Data de emissão do documento comprobatório da despesa a que se
           refere o registro.
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: valor_documento
         description: Valor de face do documento comprobatório da despesa
       - name: valor_retido

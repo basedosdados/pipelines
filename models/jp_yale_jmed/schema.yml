@@ -11,18 +11,21 @@ models:
       name, age, sex, party, incumbency status, vote total, and outcome.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [election_id, candidate_id]
+          arguments:
+            combination_of_columns: [election_id, candidate_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [turnout, incumbent_status, incumbent_status_en]
+          arguments:
+            at_least: 0.05
+            ignore_values: [turnout, incumbent_status, incumbent_status_en]
       - custom_dictionary_coverage:
-          dictionary_model: ref('jp_yale_jmed__dicionario')
-          columns_covered_by_dictionary:
-            - unified
-            - uncontested
-            - incumbent
-            - elected
-            - sex
+          arguments:
+            dictionary_model: ref('jp_yale_jmed__dicionario')
+            columns_covered_by_dictionary:
+              - unified
+              - uncontested
+              - incumbent
+              - elected
+              - sex
     columns:
       - name: year
         description: >-
@@ -147,13 +150,15 @@ models:
       JMED.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - predecessor_id
-            - successor_id
-            - change_date
-            - change_type
+          arguments:
+            combination_of_columns:
+              - predecessor_id
+              - successor_id
+              - change_date
+              - change_type
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: predecessor_id
         description: >-
@@ -191,10 +196,12 @@ models:
       Mapping between the coded keys of the dataset's columns and their meaning.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >-

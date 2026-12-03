@@ -17,76 +17,79 @@ models:
       residuais de até 0,01% em 1987 e 0,0006% em 2003.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - flight_date
-            - reporting_carrier
-            - flight_number
-            - origin
-            - destination
-            - scheduled_departure_time
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - flight_date
+              - reporting_carrier
+              - flight_number
+              - origin
+              - destination
+              - scheduled_departure_time
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - cancellation_code
-            - first_departure_time
-            - total_additional_gate_time
-            - longest_additional_gate_time
-            - diverted_reached_destination
-            - diverted_actual_elapsed_time
-            - diverted_arrival_delay
-            - diverted_distance
-            - diversion_1_airport
-            - diversion_1_airport_id
-            - diversion_1_airport_seq_id
-            - diversion_1_wheels_on_time
-            - diversion_1_total_gate_time
-            - diversion_1_longest_gate_time
-            - diversion_1_wheels_off_time
-            - diversion_1_tail_number
-            - diversion_2_airport
-            - diversion_2_airport_id
-            - diversion_2_airport_seq_id
-            - diversion_2_wheels_on_time
-            - diversion_2_total_gate_time
-            - diversion_2_longest_gate_time
-            - diversion_2_wheels_off_time
-            - diversion_2_tail_number
-            - diversion_3_airport
-            - diversion_3_airport_id
-            - diversion_3_airport_seq_id
-            - diversion_3_wheels_on_time
-            - diversion_3_total_gate_time
-            - diversion_3_longest_gate_time
-            - diversion_3_wheels_off_time
-            - diversion_3_tail_number
-            - diversion_4_airport
-            - diversion_4_airport_id
-            - diversion_4_airport_seq_id
-            - diversion_4_wheels_on_time
-            - diversion_4_total_gate_time
-            - diversion_4_longest_gate_time
-            - diversion_4_wheels_off_time
-            - diversion_4_tail_number
-            - diversion_5_airport
-            - diversion_5_airport_id
-            - diversion_5_airport_seq_id
-            - diversion_5_wheels_on_time
-            - diversion_5_total_gate_time
-            - diversion_5_longest_gate_time
-            - diversion_5_wheels_off_time
-            - diversion_5_tail_number
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - cancellation_code
+              - first_departure_time
+              - total_additional_gate_time
+              - longest_additional_gate_time
+              - diverted_reached_destination
+              - diverted_actual_elapsed_time
+              - diverted_arrival_delay
+              - diverted_distance
+              - diversion_1_airport
+              - diversion_1_airport_id
+              - diversion_1_airport_seq_id
+              - diversion_1_wheels_on_time
+              - diversion_1_total_gate_time
+              - diversion_1_longest_gate_time
+              - diversion_1_wheels_off_time
+              - diversion_1_tail_number
+              - diversion_2_airport
+              - diversion_2_airport_id
+              - diversion_2_airport_seq_id
+              - diversion_2_wheels_on_time
+              - diversion_2_total_gate_time
+              - diversion_2_longest_gate_time
+              - diversion_2_wheels_off_time
+              - diversion_2_tail_number
+              - diversion_3_airport
+              - diversion_3_airport_id
+              - diversion_3_airport_seq_id
+              - diversion_3_wheels_on_time
+              - diversion_3_total_gate_time
+              - diversion_3_longest_gate_time
+              - diversion_3_wheels_off_time
+              - diversion_3_tail_number
+              - diversion_4_airport
+              - diversion_4_airport_id
+              - diversion_4_airport_seq_id
+              - diversion_4_wheels_on_time
+              - diversion_4_total_gate_time
+              - diversion_4_longest_gate_time
+              - diversion_4_wheels_off_time
+              - diversion_4_tail_number
+              - diversion_5_airport
+              - diversion_5_airport_id
+              - diversion_5_airport_seq_id
+              - diversion_5_wheels_on_time
+              - diversion_5_total_gate_time
+              - diversion_5_longest_gate_time
+              - diversion_5_wheels_off_time
+              - diversion_5_tail_number
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - cancellation_code
-            - distance_group
-            - day_of_week
-          dictionary_model: ref('us_dot_bts_ontime__dicionario')
           config:
             where: __most_recent_year_en__
+          arguments:
+            columns_covered_by_dictionary:
+              - cancellation_code
+              - distance_group
+              - day_of_week
+            dictionary_model: ref('us_dot_bts_ontime__dicionario')
     columns:
       - name: year
         description: >
@@ -451,10 +454,12 @@ models:
       destination_airport_id da tabela flight.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [airport_id]
+          arguments:
+            combination_of_columns: [airport_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [state_abbreviation, country_name]
+          arguments:
+            at_least: 0.05
+            ignore_values: [state_abbreviation, country_name]
     columns:
       - name: airport_id
         description: >
@@ -481,10 +486,12 @@ models:
       montado a partir das tabelas de consulta publicadas pelo BTS.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >

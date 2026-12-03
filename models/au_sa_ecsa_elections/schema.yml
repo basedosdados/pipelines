@@ -9,17 +9,20 @@ models:
       through election_id.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [election_id]
+          arguments:
+            combination_of_columns: [election_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
           Year of the electoral event
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identifier of the electoral event
@@ -58,13 +61,15 @@ models:
       Legislative Council at ballot group grain and carries no candidate list.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - ballot_order_number
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - ballot_order_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -72,8 +77,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identifier of the electoral event
@@ -88,8 +94,9 @@ models:
           electoral division
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: chamber
         description: >-
           Chamber of the South Australian Parliament being contested
@@ -136,15 +143,17 @@ models:
       filter on count_type before summing.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - count_type
-            - contestant_id
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - count_type
+              - contestant_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [group_code, group_name]
+          arguments:
+            at_least: 0.05
+            ignore_values: [group_code, group_name]
     columns:
       - name: year
         description: >-
@@ -152,8 +161,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identifier of the electoral event
@@ -168,8 +178,9 @@ models:
           electoral division
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: chamber
         description: >-
           Chamber of the South Australian Parliament being contested
@@ -227,17 +238,19 @@ models:
       whose name is the declaration type label.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - voting_centre_district_name
-            - voting_centre_name
-            - count_type
-            - contestant_id
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - voting_centre_district_name
+              - voting_centre_name
+              - count_type
+              - contestant_id
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [group_code, group_name]
+          arguments:
+            at_least: 0.05
+            ignore_values: [group_code, group_name]
     columns:
       - name: year
         description: >-
@@ -245,8 +258,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identifier of the electoral event
@@ -261,8 +275,9 @@ models:
           electoral division
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: chamber
         description: >-
           Chamber of the South Australian Parliament being contested
@@ -334,14 +349,16 @@ models:
       carry no distribution.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - round_number
-            - ballot_order_number
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - round_number
+              - ballot_order_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -349,8 +366,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identifier of the electoral event
@@ -365,8 +383,9 @@ models:
           electoral division
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: chamber
         description: >-
           Chamber of the South Australian Parliament being contested
@@ -429,13 +448,15 @@ models:
       dataset.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - district_name
-            - voting_centre_name
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - district_name
+              - voting_centre_name
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -443,8 +464,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identifier of the electoral event
@@ -455,8 +477,9 @@ models:
           electoral division
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: district_name
         description: >-
           Name of the district served by the voting centre
@@ -475,10 +498,12 @@ models:
       are published by the ECSA for the Legislative Council only.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, election_id, contest_id]
+          arguments:
+            combination_of_columns: [year, election_id, contest_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [polling_places_counted, polling_places_total]
+          arguments:
+            at_least: 0.05
+            ignore_values: [polling_places_counted, polling_places_total]
     columns:
       - name: year
         description: >-
@@ -486,8 +511,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identifier of the electoral event
@@ -502,8 +528,9 @@ models:
           electoral division
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: chamber
         description: >-
           Chamber of the South Australian Parliament being contested
@@ -556,17 +583,20 @@ models:
       2025.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [portal, return_id]
+          arguments:
+            combination_of_columns: [portal, return_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
           Year the reporting period of the return starts
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: return_id
         description: >-
           Identifier of the return in the portal that publishes it
@@ -605,10 +635,12 @@ models:
       meaning.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >-

@@ -5,9 +5,11 @@ models:
     description: Lista de organizações no portal de Dados Abertos
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id]
+          arguments:
+            combination_of_columns: [id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id
         description: ID da organização
@@ -23,14 +25,16 @@ models:
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio
         description: ID Município IBGE 7 dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: quantidade_seguidores
         description: Quantidade de seguidores
       - name: quantidade_conjuntos
@@ -39,9 +43,11 @@ models:
     description: Lista de conjuntos de dados no portal de Dados Abertos
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id]
+          arguments:
+            combination_of_columns: [id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id
         description: ID do conjunto de dados
@@ -63,14 +69,16 @@ models:
         description: Data de criação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_atualizacao
         description: Data da última atualização
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: quantidade_reusos
         description: Quantidade de reusos
       - name: quantidade_recursos
@@ -81,9 +89,11 @@ models:
     description: Lista de recursos no portal de Dados Abertos
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id, id_conjunto]
+          arguments:
+            combination_of_columns: [id, id_conjunto]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id
         description: ID do recurso
@@ -105,13 +115,15 @@ models:
         description: Data de criação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: data_modificacao_metadados
         description: Data da última modificação de metadados
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: quantidade_downloads
         description: Quantidade de downloads

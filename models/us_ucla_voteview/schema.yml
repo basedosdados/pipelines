@@ -8,13 +8,16 @@ models:
       ideal-point estimates.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [congress, chamber, icpsr]
+          arguments:
+            combination_of_columns: [congress, chamber, icpsr]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [conditional]
+          arguments:
+            at_least: 0.05
+            ignore_values: [conditional]
       - custom_dictionary_coverage_eng:
-          dictionary_model: ref('us_ucla_voteview__dictionary')
-          columns_covered_by_dictionary: [last_means, conditional]
+          arguments:
+            dictionary_model: ref('us_ucla_voteview__dictionary')
+            columns_covered_by_dictionary: [last_means, conditional]
     columns:
       - name: congress
         description: >
@@ -41,15 +44,17 @@ models:
           FIPS code of the state the member represents
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: party_code
         description: >
           Voteview code of the member's party
         tests:
           - relationships:
-              to: ref('us_ucla_voteview__parties')
-              field: party_code
+              arguments:
+                to: ref('us_ucla_voteview__parties')
+                field: party_code
       - name: occupancy
         description: >
           ICPSR occupancy code: order of the member among the occupants of the
@@ -66,10 +71,11 @@ models:
           Congress
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__congress_member')
-              field: id_bioguide
               config:
                 severity: warn
+              arguments:
+                to: ref('br_bd_diretorios_us__congress_member')
+                field: id_bioguide
       - name: born
         description: >
           Year of the member's birth
@@ -111,9 +117,11 @@ models:
       number of members and the mean and median DW-NOMINATE scores.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [congress, chamber, party_code]
+          arguments:
+            combination_of_columns: [congress, chamber, party_code]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: congress
         description: >
@@ -149,9 +157,11 @@ models:
       the result, the vote counts and the DW-NOMINATE midpoint and spread.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [congress, chamber, rollnumber]
+          arguments:
+            combination_of_columns: [congress, chamber, rollnumber]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: congress
         description: >
@@ -222,18 +232,21 @@ models:
       member and roll call, with the NOMINATE probability of the recorded vote.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [congress, chamber, rollnumber, icpsr]
           config:
             where: date >= date_sub(current_date(), interval 2 year)
+          arguments:
+            combination_of_columns: [congress, chamber, rollnumber, icpsr]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: date >= date_sub(current_date(), interval 2 year)
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage_eng:
-          dictionary_model: ref('us_ucla_voteview__dictionary')
-          columns_covered_by_dictionary: [cast_code]
           config:
             where: date >= date_sub(current_date(), interval 2 year)
+          arguments:
+            dictionary_model: ref('us_ucla_voteview__dictionary')
+            columns_covered_by_dictionary: [cast_code]
     columns:
       - name: congress
         description: >
@@ -257,10 +270,11 @@ models:
           ICPSR identifier of the member
         tests:
           - relationships:
-              to: ref('us_ucla_voteview__members')
-              field: icpsr
               config:
                 where: date >= date_sub(current_date(), interval 2 year)
+              arguments:
+                to: ref('us_ucla_voteview__members')
+                field: icpsr
       - name: cast_code
         description: >
           How the member voted
@@ -273,7 +287,8 @@ models:
       Labels of the coded columns of the us_ucla_voteview tables.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [table_id, column_name, key]
+          arguments:
+            combination_of_columns: [table_id, column_name, key]
     columns:
       - name: table_id
         description: >

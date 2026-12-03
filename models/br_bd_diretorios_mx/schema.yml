@@ -6,9 +6,11 @@ models:
       Tabla estado del conjunto br_bd_diretorios_mx.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_estado]
+          arguments:
+            combination_of_columns: [id_estado]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_estado
         description: >
@@ -25,9 +27,11 @@ models:
       Tabla municipio del conjunto br_bd_diretorios_mx.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_municipio]
+          arguments:
+            combination_of_columns: [id_municipio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_municipio
         description: >
@@ -38,8 +42,9 @@ models:
           Clave de la entidad federativa a la que pertenece el municipio
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mx__estado')
-              field: id_estado
+              arguments:
+                to: ref('br_bd_diretorios_mx__estado')
+                field: id_estado
       - name: nombre
         description: >-
           Nombre del municipio

@@ -8,19 +8,21 @@ models:
       the labour force, participation and unemployment rates and related measures.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - geography
-            - sex
-            - age_group
-            - adjustment_type
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - geography
+              - sex
+              - age_group
+              - adjustment_type
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -28,20 +30,22 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: geography
         description: >-
           Geographic area: Australia (national) or one of the eight states and territories
@@ -109,13 +113,15 @@ models:
       person.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, month, geography, sex, hours_band]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, month, geography, sex, hours_band]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -123,20 +129,22 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: geography
         description: >-
           Geographic area: Australia (national) or one of the eight states and territories
@@ -164,18 +172,20 @@ models:
       or part-time, for Australia and the states and territories.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - geography
-            - sex
-            - status_in_employment
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - geography
+              - sex
+              - status_in_employment
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -183,20 +193,22 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: geography
         description: >-
           Geographic area: Australia (national) or one of the eight states and territories
@@ -226,19 +238,21 @@ models:
       underutilisation rate.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - geography
-            - sex
-            - age_group
-            - adjustment_type
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - geography
+              - sex
+              - age_group
+              - adjustment_type
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -246,20 +260,22 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: geography
         description: >-
           Geographic area: Australia (national) or one of the eight states and territories
@@ -295,14 +311,16 @@ models:
       from the ceased ABS Labour Force Detailed release.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - geography
-            - industry_group_code
-            - sex
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - geography
+              - industry_group_code
+              - sex
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -310,8 +328,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -322,8 +341,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: geography
         description: >-
           Geographic area: one of the eight Australian states and territories
@@ -365,14 +385,16 @@ models:
       rest of state area and sex.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - gccsa
-            - industry_division_code
-            - sex
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - gccsa
+              - industry_division_code
+              - sex
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -380,8 +402,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -392,8 +415,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: gccsa
         description: >-
           Greater capital city or rest of state area under the ASGS
@@ -428,13 +452,15 @@ models:
       age group.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - industry_division_code
-            - age_group
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - industry_division_code
+              - age_group
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -442,8 +468,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -454,8 +481,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: industry_division_code
         description: >-
           ANZSIC 2006 division letter, from A to S
@@ -487,14 +515,16 @@ models:
       in main job and hours usually worked in main job.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - industry_division_code
-            - hours_measure
-            - hours_band
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - industry_division_code
+              - hours_measure
+              - hours_band
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -502,8 +532,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -514,8 +545,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: industry_division_code
         description: >-
           ANZSIC 2006 division letter, from A to S
@@ -554,13 +586,15 @@ models:
       employment.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - industry_division_code
-            - status_in_employment
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - industry_division_code
+              - status_in_employment
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -568,8 +602,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -580,8 +615,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: industry_division_code
         description: >-
           ANZSIC 2006 division letter, from A to S
@@ -613,14 +649,16 @@ models:
       group of the main job and sex.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - industry_division_code
-            - occupation_major_code
-            - sex
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - industry_division_code
+              - occupation_major_code
+              - sex
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -628,8 +666,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -640,8 +679,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: industry_division_code
         description: >-
           ANZSIC 2006 division letter, from A to S
@@ -682,14 +722,16 @@ models:
       and age group.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - occupation_sub_major
-            - sex
-            - age_group
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - occupation_sub_major
+              - sex
+              - age_group
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -697,8 +739,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -709,8 +752,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: occupation_sub_major
         description: >-
           ANZSCO sub-major group of the main job
@@ -745,13 +789,15 @@ models:
       five-year age group.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - occupation_major_code
-            - age_group
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - occupation_major_code
+              - age_group
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -759,8 +805,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -771,8 +818,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: occupation_major_code
         description: >-
           ANZSCO major group code, from 1 to 8
@@ -806,13 +854,15 @@ models:
       status in employment.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - occupation_major_code
-            - status_in_employment
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - occupation_major_code
+              - status_in_employment
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -820,8 +870,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -832,8 +883,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: occupation_major_code
         description: >-
           ANZSCO major group code, from 1 to 8
@@ -868,14 +920,16 @@ models:
       worked in all jobs and sex.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - status_in_employment
-            - hours_band
-            - sex
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - status_in_employment
+              - hours_band
+              - sex
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -883,8 +937,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -895,8 +950,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: status_in_employment
         description: >-
           Status in employment of the main job, such as employee with paid
@@ -929,9 +985,11 @@ models:
       territory and sex.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, month, geography, tenure_band, sex]
+          arguments:
+            combination_of_columns: [year, month, geography, tenure_band, sex]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -939,8 +997,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Reference quarter of the observation, from 1 to 4
@@ -951,8 +1010,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: geography
         description: >-
           Geographic area: one of the eight Australian states and territories
@@ -984,14 +1044,16 @@ models:
       Australia, by age group.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - month
-            - geography
-            - duration_band
-            - age_group
+          arguments:
+            combination_of_columns:
+              - year
+              - month
+              - geography
+              - duration_band
+              - age_group
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -999,16 +1061,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: month
         description: >-
           Reference month of the observation, from 1 to 12
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__mes')
-              field: mes.mes
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__mes')
+                field: mes.mes
       - name: geography
         description: >-
           Geographic area: Australia (national) or one of the eight states and

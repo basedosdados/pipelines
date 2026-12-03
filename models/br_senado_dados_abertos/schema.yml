@@ -7,16 +7,18 @@ models:
       a partir das legislaturas registradas no serviço de dados abertos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_senador]
+          arguments:
+            combination_of_columns: [id_senador]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values:
-            - sigla_partido
-            - email
-            - url_foto
-            - url_pagina
-            - url_pagina_particular
-            - id_publico_legislatura_atual
+          arguments:
+            at_least: 0.95
+            ignore_values:
+              - sigla_partido
+              - email
+              - url_foto
+              - url_pagina
+              - url_pagina_particular
+              - id_publico_legislatura_atual
     columns:
       - name: id_senador
         description: Código identificador do parlamentar no Senado Federal
@@ -35,10 +37,11 @@ models:
         description: Sigla da unidade da federação de mandato
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: sigla_uf not in ('GB')
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: email
         description: Endereço de e-mail do gabinete
       - name: url_foto
@@ -55,23 +58,26 @@ models:
       do Congresso Nacional, com uma linha por votação e os totais de votos apurados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_votacao]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_votacao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano da sessão em que ocorreu a votação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_votacao
         description: Código identificador da votação (sessão de votação)
         tests: [not_null]
@@ -131,24 +137,27 @@ models:
       par votação-parlamentar.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_votacao, id_senador]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_votacao, id_senador]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [descricao_voto]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.95
+            ignore_values: [descricao_voto]
     columns:
       - name: ano
         description: Ano da sessão em que ocorreu a votação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_votacao
         description: Código identificador da votação
         tests: [not_null]
@@ -163,10 +172,11 @@ models:
         description: Sigla da unidade da federação do parlamentar
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: voto
         description: Sigla do voto do parlamentar
       - name: descricao_voto
@@ -177,23 +187,26 @@ models:
       plenárias, com uma linha por par votação-bancada.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_votacao_sve, bancada]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_votacao_sve, bancada]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano da votação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_votacao_sve
         description: Código identificador da votação no sistema SVE
         tests: [not_null]
@@ -235,33 +248,36 @@ models:
       medida que os processos do começo do ano saem da janela.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_processo]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_processo]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values:
-            - objetivo
-            - situacao_atual
-            - sigla_tipo_deliberacao
-            - norma_gerada
-            - apelido
-            - data_deliberacao
-            - data_situacao_atual
-            - data_ultima_atualizacao
-            - ultima_informacao_atualizada
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.95
+            ignore_values:
+              - objetivo
+              - situacao_atual
+              - sigla_tipo_deliberacao
+              - norma_gerada
+              - apelido
+              - data_deliberacao
+              - data_situacao_atual
+              - data_ultima_atualizacao
+              - ultima_informacao_atualizada
     columns:
       - name: ano
         description: Ano de identificação do processo legislativo
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_processo
         description: Código identificador do processo legislativo
         tests: [not_null]
@@ -322,10 +338,12 @@ models:
       datas de criação e extinção.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_partido]
+          arguments:
+            combination_of_columns: [id_partido]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [data_extincao]
+          arguments:
+            at_least: 0.95
+            ignore_values: [data_extincao]
     columns:
       - name: id_partido
         description: Código identificador do partido político
@@ -344,10 +362,12 @@ models:
       extinção.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_bloco]
+          arguments:
+            combination_of_columns: [id_bloco]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [data_extincao]
+          arguments:
+            at_least: 0.95
+            ignore_values: [data_extincao]
     columns:
       - name: id_bloco
         description: Código identificador do bloco parlamentar
@@ -366,14 +386,16 @@ models:
       Nacional e na Câmara, com uma linha por designação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_lideranca]
+          arguments:
+            combination_of_columns: [id_lideranca]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values:
-            - id_bloco
-            - sigla_bloco
-            - nome_bloco
-            - numero_ordem_vice_lider
+          arguments:
+            at_least: 0.95
+            ignore_values:
+              - id_bloco
+              - sigla_bloco
+              - nome_bloco
+              - numero_ordem_vice_lider
     columns:
       - name: id_lideranca
         description: Código identificador da liderança
@@ -414,9 +436,11 @@ models:
       comissões, conselhos e demais órgãos, com uma linha por colegiado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_comissao]
+          arguments:
+            combination_of_columns: [id_comissao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: id_comissao
         description: Código identificador do colegiado
@@ -443,9 +467,11 @@ models:
       ocupado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_colegiado, cargo]
+          arguments:
+            combination_of_columns: [id_colegiado, cargo]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          arguments:
+            at_least: 0.95
     columns:
       - name: id_colegiado
         description: Código identificador do colegiado da Mesa
@@ -474,10 +500,12 @@ models:
       uma linha por mandato.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_senador, id_mandato]
+          arguments:
+            combination_of_columns: [id_senador, id_mandato]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [id_mandato, participacao]
+          arguments:
+            at_least: 0.95
+            ignore_values: [id_mandato, participacao]
     columns:
       - name: id_senador
         description: Código identificador do parlamentar no Senado Federal
@@ -488,10 +516,11 @@ models:
         description: Sigla da unidade da federação de mandato
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
               config:
                 where: sigla_uf not in ('GB')
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: participacao
         description: Condição de participação no mandato (Titular ou Suplente)
       - name: numero_legislatura_1
@@ -512,10 +541,12 @@ models:
       de filiação e desfiliação, com uma linha por filiação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_senador, id_partido, data_filiacao]
+          arguments:
+            combination_of_columns: [id_senador, id_partido, data_filiacao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [id_partido, data_filiacao, data_desfiliacao]
+          arguments:
+            at_least: 0.95
+            ignore_values: [id_partido, data_filiacao, data_desfiliacao]
     columns:
       - name: id_senador
         description: Código identificador do parlamentar no Senado Federal
@@ -535,10 +566,12 @@ models:
       por participação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_senador, id_comissao, data_inicio]
+          arguments:
+            combination_of_columns: [id_senador, id_comissao, data_inicio]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [data_fim]
+          arguments:
+            at_least: 0.95
+            ignore_values: [data_fim]
     columns:
       - name: id_senador
         description: Código identificador do parlamentar no Senado Federal
@@ -562,14 +595,16 @@ models:
       por cargo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_senador
-            - id_comissao
-            - id_cargo
-            - data_inicio
+          arguments:
+            combination_of_columns:
+              - id_senador
+              - id_comissao
+              - id_cargo
+              - data_inicio
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [data_fim]
+          arguments:
+            at_least: 0.95
+            ignore_values: [data_fim]
     columns:
       - name: id_senador
         description: Código identificador do parlamentar no Senado Federal
@@ -593,24 +628,27 @@ models:
       por designação.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_relatoria]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_relatoria]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [tipo_encerramento, data_destituicao]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.95
+            ignore_values: [tipo_encerramento, data_destituicao]
     columns:
       - name: ano
         description: Ano de apresentação do processo relatado
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_relatoria
         description: Código identificador da relatoria
         tests: [not_null]
@@ -654,28 +692,31 @@ models:
       Congresso Nacional, com uma linha por votação e os totais de votos apurados.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_votacao]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_votacao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values:
-            - identificacao_materia
-            - sigla_materia
-            - numero_materia
-            - ano_materia
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.95
+            ignore_values:
+              - identificacao_materia
+              - sigla_materia
+              - numero_materia
+              - ano_materia
     columns:
       - name: ano
         description: Ano da reunião em que ocorreu a votação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_votacao
         description: Código identificador da votação em comissão
         tests: [not_null]
@@ -719,23 +760,26 @@ models:
       por par votação-parlamentar.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_votacao, id_senador]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_votacao, id_senador]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.95
     columns:
       - name: ano
         description: Ano da reunião em que ocorreu a votação
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_votacao
         description: Código identificador da votação em comissão
         tests: [not_null]
@@ -759,24 +803,27 @@ models:
       por pronunciamento.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_pronunciamento]
           config:
             where: __most_recent_year__
+          arguments:
+            combination_of_columns: [id_pronunciamento]
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
-          ignore_values: [id_senador, sigla_partido, sigla_uf]
           config:
             where: __most_recent_year__
+          arguments:
+            at_least: 0.95
+            ignore_values: [id_senador, sigla_partido, sigla_uf]
     columns:
       - name: ano
         description: Ano da sessão em que ocorreu o pronunciamento
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_pronunciamento
         description: Código identificador do pronunciamento
         tests: [not_null]

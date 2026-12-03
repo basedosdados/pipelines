@@ -9,9 +9,11 @@ models:
       de modo que os componentes nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, country_of_birth_id]
+          arguments:
+            combination_of_columns: [year, country_of_birth_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -20,8 +22,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: country_of_birth_id
         description: >-
           Código do país de nascimento na Standard Australian Classification of
@@ -32,8 +35,9 @@ models:
           Código ISO 3166-1 alfa-3 do país de nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: arrivals
         description: >-
           Número de chegadas de migrantes do exterior
@@ -51,9 +55,11 @@ models:
       nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_id, country_of_birth_id]
+          arguments:
+            combination_of_columns: [year, state_id, country_of_birth_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -62,16 +68,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: >-
           Código do estado ou território australiano de residência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: country_of_birth_id
         description: >-
           Código do país de nascimento na Standard Australian Classification of
@@ -82,8 +90,9 @@ models:
           Código ISO 3166-1 alfa-3 do país de nascimento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_mundo__pais')
-              field: sigla_iso3
+              arguments:
+                to: ref('br_bd_diretorios_mundo__pais')
+                field: sigla_iso3
       - name: arrivals
         description: >-
           Número de chegadas de migrantes do exterior
@@ -101,9 +110,11 @@ models:
       totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, age_group, sex]
+          arguments:
+            combination_of_columns: [year, age_group, sex]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -112,8 +123,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: age_group
         description: >-
           Código do grupo etário do migrante
@@ -139,9 +151,11 @@ models:
       componentes nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_id, age_group, sex]
+          arguments:
+            combination_of_columns: [year, state_id, age_group, sex]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -150,16 +164,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: >-
           Código do estado ou território australiano de residência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: age_group
         description: >-
           Código do grupo etário do migrante
@@ -185,9 +201,11 @@ models:
       de modo que os componentes nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, age_group, sex]
+          arguments:
+            combination_of_columns: [year, age_group, sex]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -195,8 +213,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: age_group
         description: >-
           Código do grupo etário do migrante
@@ -221,9 +240,11 @@ models:
       mais próxima, de modo que os componentes nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_id, age_group, sex]
+          arguments:
+            combination_of_columns: [year, state_id, age_group, sex]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -231,16 +252,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: >-
           Código do estado ou território australiano de residência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: age_group
         description: >-
           Código do grupo etário do migrante
@@ -267,9 +290,11 @@ models:
       próxima, de modo que os componentes nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, visa_group_id]
+          arguments:
+            combination_of_columns: [year, visa_group_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -278,8 +303,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: visa_group_id
         description: >-
           Código do grupo de visto ou de cidadania do migrante no momento da
@@ -299,9 +325,11 @@ models:
       dezena mais próxima, de modo que os componentes nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_id, visa_group_id]
+          arguments:
+            combination_of_columns: [year, state_id, visa_group_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -310,16 +338,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: >-
           Código do estado ou território australiano de residência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: visa_group_id
         description: >-
           Código do grupo de visto ou de cidadania do migrante no momento da
@@ -342,9 +372,11 @@ models:
       próxima, de modo que os componentes nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, visa_group_id]
+          arguments:
+            combination_of_columns: [year, quarter, visa_group_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -352,8 +384,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Trimestre civil de referência, de 1 a 4
@@ -378,9 +411,11 @@ models:
       mais próxima, de modo que os componentes nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, quarter, state_id, visa_group_id]
+          arguments:
+            combination_of_columns: [year, quarter, state_id, visa_group_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -388,8 +423,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: quarter
         description: >-
           Trimestre civil de referência, de 1 a 4
@@ -400,8 +436,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: visa_group_id
         description: >-
           Código do grupo de visto ou de cidadania do migrante no momento da
@@ -422,9 +459,11 @@ models:
       somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, age_group, sex]
+          arguments:
+            combination_of_columns: [year, age_group, sex]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -433,8 +472,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: age_group
         description: >-
           Código do grupo etário do migrante
@@ -460,9 +500,11 @@ models:
       nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_id, age_group, sex]
+          arguments:
+            combination_of_columns: [year, state_id, age_group, sex]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -471,16 +513,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: >-
           Código do estado ou território australiano de residência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: age_group
         description: >-
           Código do grupo etário do migrante
@@ -506,9 +550,11 @@ models:
       componentes nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, age_group, sex]
+          arguments:
+            combination_of_columns: [year, age_group, sex]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -516,8 +562,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: age_group
         description: >-
           Código do grupo etário do migrante
@@ -543,9 +590,11 @@ models:
       próxima, de modo que os componentes nem sempre somam os totais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, state_id, age_group, sex]
+          arguments:
+            combination_of_columns: [year, state_id, age_group, sex]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -553,16 +602,18 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: state_id
         description: >-
           Código do estado ou território australiano de residência
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: id_state
       - name: age_group
         description: >-
           Código do grupo etário do migrante
@@ -586,10 +637,12 @@ models:
       país de nascimento (SACC), grupo etário, sexo e grupo de visto.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >-

@@ -7,13 +7,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: ID Tabela
@@ -37,88 +39,94 @@ models:
         • As variáveis cnae_1 e cnae_2_subclasse apresentam códigos que não existem oficialmente na documentação dos cnae, por isso, não são compatíveis com o diretório.
     tests:
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - tipo_vinculo
-            - vinculo_ativo_3112
-            - tipo_admissao
-            - motivo_desligamento
-            - causa_desligamento_1
-            - causa_desligamento_2
-            - causa_desligamento_3
-            - faixa_tempo_emprego
-            - faixa_horas_contratadas
-            - indicador_cei_vinculado
-            - indicador_trabalho_parcial
-            - indicador_trabalho_intermitente
-            - indicador_vinculo_abandonado
-            - faixa_remuneracao_media_sm
-            - faixa_remuneracao_dezembro_sm
-            - tipo_salario
-            - faixa_etaria
-            - grau_instrucao_1985_2005
-            - grau_instrucao_apos_2005
-            - nacionalidade
-            - sexo
-            - raca_cor
-            - indicador_portador_deficiencia
-            - tipo_deficiencia
-            - subsetor_ibge
-            - tamanho_estabelecimento
-            - tipo_estabelecimento
-            - indicador_simples
-            - bairros_sp
-            - distritos_sp
-            - bairros_fortaleza
-            - bairros_rj
-            - regioes_administrativas_df
-          dictionary_model: ref('br_me_rais__dicionario')
           config:
             where: __most_recent_year__
+          arguments:
+            columns_covered_by_dictionary:
+              - tipo_vinculo
+              - vinculo_ativo_3112
+              - tipo_admissao
+              - motivo_desligamento
+              - causa_desligamento_1
+              - causa_desligamento_2
+              - causa_desligamento_3
+              - faixa_tempo_emprego
+              - faixa_horas_contratadas
+              - indicador_cei_vinculado
+              - indicador_trabalho_parcial
+              - indicador_trabalho_intermitente
+              - indicador_vinculo_abandonado
+              - faixa_remuneracao_media_sm
+              - faixa_remuneracao_dezembro_sm
+              - tipo_salario
+              - faixa_etaria
+              - grau_instrucao_1985_2005
+              - grau_instrucao_apos_2005
+              - nacionalidade
+              - sexo
+              - raca_cor
+              - indicador_portador_deficiencia
+              - tipo_deficiencia
+              - subsetor_ibge
+              - tamanho_estabelecimento
+              - tipo_estabelecimento
+              - indicador_simples
+              - bairros_sp
+              - distritos_sp
+              - bairros_fortaleza
+              - bairros_rj
+              - regioes_administrativas_df
+            dictionary_model: ref('br_me_rais__dicionario')
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
-          ignore_values:
-            - tipo_salario
-            - valor_salario_contratual
-            - subatividade_ibge
-            - cbo_1994
-            - grau_instrucao_1985_2005
-            - id_municipio_trabalho
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - tipo_salario
+              - valor_salario_contratual
+              - subatividade_ibge
+              - cbo_1994
+              - grau_instrucao_1985_2005
+              - id_municipio_trabalho
       - custom_row_count_variation:
-          history: basedosdados.br_me_rais.microdados_vinculos
-          granularity: year
-          min_annual_change: -0.10
-          max_annual_change: 0.15
           config:
             where: __most_recent_year__
+          arguments:
+            history: basedosdados.br_me_rais.microdados_vinculos
+            granularity: year
+            min_annual_change: -0.10
+            max_annual_change: 0.15
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - custom_relationships:
-              tags: [uf]
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [IGNORADO]
               config:
                 where: __most_recent_year__
+                tags: [uf]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [IGNORADO]
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: tipo_vinculo
         description: Tipo do Vínculo
       - name: vinculo_ativo_3112
@@ -153,10 +161,11 @@ models:
           menos de 0,4% das linhas de 2023 em diante
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: quantidade_dias_afastamento
         description: Quantidade de Dias sob Afastamento
       - name: indicador_cei_vinculado
@@ -210,24 +219,25 @@ models:
       - name: cbo_2002
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cbo_2002')
-              field: cbo_2002.cbo_2002
-              ignore_values:
-                - '261725'
-                - '782721'
-                - '223162'
-                - '314605'
-                - '516140'
-                - '999999'
-                - '322310'
-                - '991416'
-                - '842305'
-                - '223610'
-                - '342525'
-                - '{ñ cla'
-                - '722225'
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cbo_2002')
+                field: cbo_2002.cbo_2002
+                ignore_values:
+                  - '261725'
+                  - '782721'
+                  - '223162'
+                  - '314605'
+                  - '516140'
+                  - '999999'
+                  - '322310'
+                  - '991416'
+                  - '842305'
+                  - '223610'
+                  - '342525'
+                  - '{ñ cla'
+                  - '722225'
         description: Classificação Brasileira de Ocupações (CBO) 2002
       - name: faixa_etaria
         description: Faixa Etária
@@ -253,10 +263,11 @@ models:
         description: Subatividade - IBGE
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__subatividade_ibge')
-              field: id_subatividade
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__subatividade_ibge')
+                field: id_subatividade
       - name: subsetor_ibge
         description: Subsetor - IBGE
       - name: cnae_1
@@ -265,22 +276,24 @@ models:
         description: Classificação Nacional de Atividades Econômicas (CNAE) 2.0
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: classe
-              ignore_values: ['99999', '86305', '00000']
-              tags: [cnae_2]
               config:
                 where: __most_recent_year__
+                tags: [cnae_2]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: classe
+                ignore_values: ['99999', '86305', '00000']
       - name: cnae_2_subclasse
         description: Classificação Nacional de Atividades Econômicas (CNAE) 2.0 Subclasse
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: subclasse
-              ignore_values: ['9999997', 00000-1, '8630505', '3312101', '9999999']  # cnae excluídas: https://www.lefisc.com.br/dim/plantoes/22-07-2020/Decreto10410.htm
-              tags: [cnae_2_subclasse]
               config:
                 where: __most_recent_year__
+                tags: [cnae_2_subclasse]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: subclasse
+                ignore_values: ['9999997', 00000-1, '8630505', '3312101', '9999999'] # cnae excluídas: https://www.lefisc.com.br/dim/plantoes/22-07-2020/Decreto10410.htm
       - name: tamanho_estabelecimento
         description: Tamanho do Estabelecimento
       - name: tipo_estabelecimento
@@ -303,63 +316,70 @@ models:
     description: Microdados de estabelecimentos da RAIS.
     tests:  # A coluna natureza_estabelecimento é referente apenas ao ano de 1994, por isso, há poucas linhas preenchidas.
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - bairros_rj
-            - distritos_sp
-            - subsetor_ibge
-            - bairros_fortaleza
-            - indicador_simples
-            - regioes_administrativas_df
-            - tamanho_estabelecimento
-            - tipo_estabelecimento
-            - natureza_estabelecimento
-          dictionary_model: ref('br_me_rais__dicionario')
           config:
             where: __most_recent_year__
+          arguments:
+            columns_covered_by_dictionary:
+              - bairros_rj
+              - distritos_sp
+              - subsetor_ibge
+              - bairros_fortaleza
+              - indicador_simples
+              - regioes_administrativas_df
+              - tamanho_estabelecimento
+              - tipo_estabelecimento
+              - natureza_estabelecimento
+            dictionary_model: ref('br_me_rais__dicionario')
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year__
-          ignore_values: [natureza_estabelecimento, subatividade_ibge]
+          arguments:
+            at_least: 0.05
+            ignore_values: [natureza_estabelecimento, subatividade_ibge]
       - custom_row_count_variation:
-          history: basedosdados.br_me_rais.microdados_estabelecimentos
-          granularity: year
-          min_annual_change: -0.10
-          max_annual_change: 0.15
           config:
             where: __most_recent_year__
+          arguments:
+            history: basedosdados.br_me_rais.microdados_estabelecimentos
+            granularity: year
+            min_annual_change: -0.10
+            max_annual_change: 0.15
       - custom_cross_table_aggregate_match:
-          compare_model: ref('br_me_rais__microdados_vinculos')
-          expression: sum(quantidade_vinculos_ativos)
-          compare_expression: countif(vinculo_ativo_3112 = '1' and coalesce(indicador_vinculo_abandonado,
-            '0') != '1')
-          group_by: sigla_uf
+          arguments:
+            compare_model: ref('br_me_rais__microdados_vinculos')
+            expression: sum(quantidade_vinculos_ativos)
+            compare_expression: countif(vinculo_ativo_3112 = '1' and coalesce(indicador_vinculo_abandonado,
+              '0') != '1')
+            group_by: sigla_uf
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
-              ignore_values: [IGNORADO]
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
+                ignore_values: [IGNORADO]
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: quantidade_vinculos_ativos
         description: Estoque de vínculos ativos em 31/12.
       - name: quantidade_vinculos_clt
@@ -391,32 +411,35 @@ models:
         description: Código Nacional de Atividades Econômicas 2.
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: classe
-              ignore_values: ['99999', '86305', '00000']
-              tags: [cnae_2]
               config:
                 where: __most_recent_year__
+                tags: [cnae_2]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: classe
+                ignore_values: ['99999', '86305', '00000']
       - name: cnae_2_subclasse
         description: Subclasse do Código Nacional de Atividades Econômicas 2.0
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__cnae_2')
-              field: subclasse
-              ignore_values: ['9999997', 00000-1, '8630505', '3312101', '9999999']  # cnae excluídas: https://www.lefisc.com.br/dim/plantoes/22-07-2020/Decreto10410.htm
-              tags: [cnae_2_subclasse]
               config:
                 where: __most_recent_year__
+                tags: [cnae_2_subclasse]
+              arguments:
+                to: ref('br_bd_diretorios_brasil__cnae_2')
+                field: subclasse
+                ignore_values: ['9999997', 00000-1, '8630505', '3312101', '9999999'] # cnae excluídas: https://www.lefisc.com.br/dim/plantoes/22-07-2020/Decreto10410.htm
       - name: subsetor_ibge
         description: Subsetor IBGE
       - name: subatividade_ibge
         description: Subatividade IBGE
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__subatividade_ibge')
-              field: id_subatividade
               config:
                 where: __most_recent_year__
+              arguments:
+                to: ref('br_bd_diretorios_brasil__subatividade_ibge')
+                field: id_subatividade
       - name: cep
         description: Código de Endereçamento Postal
       - name: bairros_sp

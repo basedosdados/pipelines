@@ -5,33 +5,35 @@ models:
     description: Microdados de notas do ENEM
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_inscricao, ano]
+          arguments:
+            combination_of_columns: [id_inscricao, ano]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - faixa_etaria
-            - sexo
-            - estado_civil
-            - cor_raca
-            - nacionalidade
-            - situacao_conclusao
-            - tipo_escola
-            - ensino
-            - dependencia_administrativa_escola
-            - localizacao_escola
-            - situacao_funcionamento_escola
-            - presenca_objetiva
-            - tipo_prova_objetiva
-            - presenca_ciencias_natureza
-            - presenca_ciencias_humanas
-            - presenca_linguagens_codigos
-            - presenca_matematica
-            - tipo_prova_ciencias_natureza
-            - tipo_prova_ciencias_humanas
-            - tipo_prova_linguagens_codigos
-            - tipo_prova_matematica
-            - lingua_estrangeira
-            - presenca_redacao
-          dictionary_model: ref('br_inep_enem__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - faixa_etaria
+              - sexo
+              - estado_civil
+              - cor_raca
+              - nacionalidade
+              - situacao_conclusao
+              - tipo_escola
+              - ensino
+              - dependencia_administrativa_escola
+              - localizacao_escola
+              - situacao_funcionamento_escola
+              - presenca_objetiva
+              - tipo_prova_objetiva
+              - presenca_ciencias_natureza
+              - presenca_ciencias_humanas
+              - presenca_linguagens_codigos
+              - presenca_matematica
+              - tipo_prova_ciencias_natureza
+              - tipo_prova_ciencias_humanas
+              - tipo_prova_linguagens_codigos
+              - tipo_prova_matematica
+              - lingua_estrangeira
+              - presenca_redacao
+            dictionary_model: ref('br_inep_enem__dicionario')
     columns:
       - name: id_inscricao
         description: Número de inscrição no ENEM
@@ -39,8 +41,9 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: faixa_etaria
         description: Faixa etária
       - name: sexo
@@ -49,46 +52,48 @@ models:
         description: ID Município da residência - IBGE 7 Dígitos
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
-              ignore_values:
-                - '5200'
-                - '3208'
-                - '35507'
-                - '50308'
-                - '4557'
-                - '14902'
-                - '9502'
-                - '24808'
-                - '14407'
-                - '6200'
-                - '5108'
-                - '48708'
-                - '5109'
-                - '18105'
-                - '3403'
-                - '22505'
-                - '13705'
-                - '43402'
-                - '27408'
-                - '1108'
-                - '36504'
-                - '13700'
-                - '2105'
-                - '102'
-                - '2405'
-                - '0'
-                - '16602'
-                - '8201'
-                - '108'
-                - '12906'
-                - '11606'
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
+                ignore_values:
+                  - '5200'
+                  - '3208'
+                  - '35507'
+                  - '50308'
+                  - '4557'
+                  - '14902'
+                  - '9502'
+                  - '24808'
+                  - '14407'
+                  - '6200'
+                  - '5108'
+                  - '48708'
+                  - '5109'
+                  - '18105'
+                  - '3403'
+                  - '22505'
+                  - '13705'
+                  - '43402'
+                  - '27408'
+                  - '1108'
+                  - '36504'
+                  - '13700'
+                  - '2105'
+                  - '102'
+                  - '2405'
+                  - '0'
+                  - '16602'
+                  - '8201'
+                  - '108'
+                  - '12906'
+                  - '11606'
       - name: sigla_uf_residencia
         description: Sigla da unidade da federação da residência
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: estado_civil
         description: Estado civil
       - name: cor_raca
@@ -116,14 +121,16 @@ models:
         description: ID Município da escola em que estudou - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sigla_uf_escola
         description: Sigla da unidade da federação da escola em que estudou
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: dependencia_administrativa_escola
         description: Dependência administrativa da escola em que estudou
       - name: localizacao_escola
@@ -138,20 +145,23 @@ models:
         description: Sigla da unidade da federação da entidade certificadora
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: id_municipio_prova
         description: ID Município da cidade da prova - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sigla_uf_prova
         description: Sigla da unidade da federação da prova
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: presenca_objetiva
         description: Presença a prova objetiva
       - name: tipo_prova_objetiva
@@ -245,17 +255,19 @@ models:
     description: Microdados de informações específicas dos participantes do ENEM
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_inscricao, ano]
+          arguments:
+            combination_of_columns: [id_inscricao, ano]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - faixa_etaria
-            - sexo
-            - estado_civil
-            - cor_raca
-            - nacionalidade
-            - situacao_conclusao
-            - ensino
-          dictionary_model: ref('br_inep_enem__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - faixa_etaria
+              - sexo
+              - estado_civil
+              - cor_raca
+              - nacionalidade
+              - situacao_conclusao
+              - ensino
+            dictionary_model: ref('br_inep_enem__dicionario')
     columns:
       - name: id_inscricao
         description: Máscara do número de inscrição no ENEM
@@ -263,8 +275,9 @@ models:
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: faixa_etaria
         description: Faixa etária
       - name: sexo
@@ -292,40 +305,44 @@ models:
         description: ID Município da cidade da prova - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sigla_uf_prova
         description: Sigla da unidade da federação da prova
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
   - name: br_inep_enem__resultados
     description: Microdados de informações sobre a escola de conclusão do EM e notas
       das provas
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_sequencial, ano]
+          arguments:
+            combination_of_columns: [id_sequencial, ano]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - dependencia_administrativa_escola
-            - localizacao_escola
-            - situacao_funcionamento_escola
-            - presenca_ciencias_natureza
-            - presenca_ciencias_humanas
-            - presenca_linguagens_codigos
-            - presenca_matematica
-            - tipo_prova_ciencias_natureza
-            - tipo_prova_ciencias_humanas
-            - tipo_prova_linguagens_codigos
-            - tipo_prova_matematica
-            - lingua_estrangeira
-            - presenca_redacao
-            - presenca_redacao_avaliador_1
-            - presenca_redacao_avaliador_2
-            - presenca_redacao_avaliador_3
-            - presenca_redacao_avaliador_4
-          dictionary_model: ref('br_inep_enem__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - dependencia_administrativa_escola
+              - localizacao_escola
+              - situacao_funcionamento_escola
+              - presenca_ciencias_natureza
+              - presenca_ciencias_humanas
+              - presenca_linguagens_codigos
+              - presenca_matematica
+              - tipo_prova_ciencias_natureza
+              - tipo_prova_ciencias_humanas
+              - tipo_prova_linguagens_codigos
+              - tipo_prova_matematica
+              - lingua_estrangeira
+              - presenca_redacao
+              - presenca_redacao_avaliador_1
+              - presenca_redacao_avaliador_2
+              - presenca_redacao_avaliador_3
+              - presenca_redacao_avaliador_4
+            dictionary_model: ref('br_inep_enem__dicionario')
     columns:
       - name: id_sequencial
         description: Número sequencial da linha de resultados
@@ -333,29 +350,33 @@ models:
         description: ID Escola - Inep
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_brasil__escola')
-              field: id_escola
-              proportion_allowed_failures: 0.02
               config:
                 where: id_escola is not null
+              arguments:
+                to: ref('br_bd_diretorios_brasil__escola')
+                field: id_escola
+                proportion_allowed_failures: 0.02
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: id_municipio_escola
         description: ID Município da escola em que estudou - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sigla_uf_escola
         description: Sigla da unidade da federação da escola em que estudou
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: dependencia_administrativa_escola
         description: Dependência administrativa da escola em que estudou
       - name: localizacao_escola
@@ -366,14 +387,16 @@ models:
         description: ID Município da cidade da prova - IBGE 7 Dígitos
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__municipio')
-              field: id_municipio
+              arguments:
+                to: ref('br_bd_diretorios_brasil__municipio')
+                field: id_municipio
       - name: sigla_uf_prova
         description: Sigla da unidade da federação da prova
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_brasil__uf')
-              field: sigla
+              arguments:
+                to: ref('br_bd_diretorios_brasil__uf')
+                field: sigla
       - name: presenca_ciencias_natureza
         description: Presença à prova objetiva de Ciências da Natureza
       - name: presenca_ciencias_humanas
@@ -501,33 +524,35 @@ models:
     description: Respostas do questionário socioeconômico de 2025.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_inscricao]
+          arguments:
+            combination_of_columns: [id_inscricao]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - q001
-            - q002
-            - q003
-            - q004
-            - q005
-            - q006
-            - q007
-            - q008
-            - q009
-            - q010
-            - q011
-            - q012
-            - q013
-            - q014
-            - q015
-            - q016
-            - q017
-            - q018
-            - q019
-            - q020
-            - q021
-            - q022
-            - q023
-          dictionary_model: ref('br_inep_enem__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - q001
+              - q002
+              - q003
+              - q004
+              - q005
+              - q006
+              - q007
+              - q008
+              - q009
+              - q010
+              - q011
+              - q012
+              - q013
+              - q014
+              - q015
+              - q016
+              - q017
+              - q018
+              - q019
+              - q020
+              - q021
+              - q022
+              - q023
+            dictionary_model: ref('br_inep_enem__dicionario')
     columns:
       - name: id_inscricao
         description: Máscara do número de inscrição no ENEM
@@ -591,33 +616,35 @@ models:
     description: Respostas do questionário socioeconômico de 2024.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_inscricao]
+          arguments:
+            combination_of_columns: [id_inscricao]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - q001
-            - q002
-            - q003
-            - q004
-            - q005
-            - q006
-            - q007
-            - q008
-            - q009
-            - q010
-            - q011
-            - q012
-            - q013
-            - q014
-            - q015
-            - q016
-            - q017
-            - q018
-            - q019
-            - q020
-            - q021
-            - q022
-            - q023
-          dictionary_model: ref('br_inep_enem__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - q001
+              - q002
+              - q003
+              - q004
+              - q005
+              - q006
+              - q007
+              - q008
+              - q009
+              - q010
+              - q011
+              - q012
+              - q013
+              - q014
+              - q015
+              - q016
+              - q017
+              - q018
+              - q019
+              - q020
+              - q021
+              - q022
+              - q023
+            dictionary_model: ref('br_inep_enem__dicionario')
     columns:
       - name: id_inscricao
         description: Máscara do número de inscrição no ENEM
@@ -681,35 +708,37 @@ models:
     description: Respostas do questionário socioeconômico de 2023.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_inscricao]
+          arguments:
+            combination_of_columns: [id_inscricao]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - q001
-            - q002
-            - q003
-            - q004
-            - q005
-            - q006
-            - q007
-            - q008
-            - q009
-            - q010
-            - q011
-            - q012
-            - q013
-            - q014
-            - q015
-            - q016
-            - q017
-            - q018
-            - q019
-            - q020
-            - q021
-            - q022
-            - q023
-            - q024
-            - q025
-          dictionary_model: ref('br_inep_enem__dicionario')
+          arguments:
+            columns_covered_by_dictionary:
+              - q001
+              - q002
+              - q003
+              - q004
+              - q005
+              - q006
+              - q007
+              - q008
+              - q009
+              - q010
+              - q011
+              - q012
+              - q013
+              - q014
+              - q015
+              - q016
+              - q017
+              - q018
+              - q019
+              - q020
+              - q021
+              - q022
+              - q023
+              - q024
+              - q025
+            dictionary_model: ref('br_inep_enem__dicionario')
     columns:
       - name: id_inscricao
         description: Número de inscrição no ENEM
@@ -8420,13 +8449,15 @@ models:
       por diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - id_tabela
-            - nome_coluna
-            - chave
-            - cobertura_temporal
+          arguments:
+            combination_of_columns:
+              - id_tabela
+              - nome_coluna
+              - chave
+              - cobertura_temporal
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: ID Tabela

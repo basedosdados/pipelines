@@ -9,9 +9,11 @@ models:
       por election_id.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [election_id]
+          arguments:
+            combination_of_columns: [election_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -19,8 +21,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela ECQ
@@ -49,14 +52,16 @@ models:
       eleição. Reúne disputas estaduais e municipais, distinguidas por government_level.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - contest_type
-            - ballot_order_number
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - contest_type
+              - ballot_order_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -64,8 +69,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela ECQ
@@ -77,8 +83,9 @@ models:
           Código da área de governo local no padrão ABS 2021
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__lga_2021')
-              field: id_lga
+              arguments:
+                to: ref('br_bd_diretorios_au__lga_2021')
+                field: id_lga
       - name: lga_code
         description: >-
           Código da área de governo local atribuído pela própria ECQ
@@ -87,8 +94,9 @@ models:
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: government_level
         description: >-
           Esfera de governo da disputa: estadual ou local
@@ -135,14 +143,16 @@ models:
       count_status.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - contest_type
-            - count_status
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - contest_type
+              - count_status
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -150,8 +160,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela ECQ
@@ -163,8 +174,9 @@ models:
           Código da área de governo local no padrão ABS 2021
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__lga_2021')
-              field: id_lga
+              arguments:
+                to: ref('br_bd_diretorios_au__lga_2021')
+                field: id_lga
       - name: lga_code
         description: >-
           Código da área de governo local atribuído pela própria ECQ
@@ -173,8 +185,9 @@ models:
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: government_level
         description: >-
           Esfera de governo da disputa: estadual ou local
@@ -239,16 +252,18 @@ models:
       primeira preferência e preferência entre dois candidatos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - contest_type
-            - count_status
-            - count_type
-            - ballot_order_number
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - contest_type
+              - count_status
+              - count_type
+              - ballot_order_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -256,8 +271,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela ECQ
@@ -269,8 +285,9 @@ models:
           Código da área de governo local no padrão ABS 2021
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__lga_2021')
-              field: id_lga
+              arguments:
+                to: ref('br_bd_diretorios_au__lga_2021')
+                field: id_lga
       - name: lga_code
         description: >-
           Código da área de governo local atribuído pela própria ECQ
@@ -279,8 +296,9 @@ models:
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: government_level
         description: >-
           Esfera de governo da disputa: estadual ou local
@@ -327,18 +345,20 @@ models:
       apuração, com os totais do local repetidos em cada linha de candidatura.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - contest_type
-            - count_status
-            - count_type
-            - voting_centre_id
-            - voting_centre_district_name
-            - ballot_order_number
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - contest_type
+              - count_status
+              - count_type
+              - voting_centre_id
+              - voting_centre_district_name
+              - ballot_order_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -346,8 +366,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela ECQ
@@ -359,8 +380,9 @@ models:
           Código da área de governo local no padrão ABS 2021
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__lga_2021')
-              field: id_lga
+              arguments:
+                to: ref('br_bd_diretorios_au__lga_2021')
+                field: id_lga
       - name: lga_code
         description: >-
           Código da área de governo local atribuído pela própria ECQ
@@ -369,8 +391,9 @@ models:
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: government_level
         description: >-
           Esfera de governo da disputa: estadual ou local
@@ -440,17 +463,19 @@ models:
       publica a mesma distribuição por local de votação, grão não incluído aqui.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - contest_type
-            - count_status
-            - distribution_number
-            - excluded_ballot_order_number
-            - ballot_order_number
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - contest_type
+              - count_status
+              - distribution_number
+              - excluded_ballot_order_number
+              - ballot_order_number
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -458,8 +483,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela ECQ
@@ -471,8 +497,9 @@ models:
           Código da área de governo local no padrão ABS 2021
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__lga_2021')
-              field: id_lga
+              arguments:
+                to: ref('br_bd_diretorios_au__lga_2021')
+                field: id_lga
       - name: lga_code
         description: >-
           Código da área de governo local atribuído pela própria ECQ
@@ -481,8 +508,9 @@ models:
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: government_level
         description: >-
           Esfera de governo da disputa: estadual ou local
@@ -549,14 +577,16 @@ models:
       distritos aparece duas vezes.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - voting_centre_id
-            - district_name
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - voting_centre_id
+              - district_name
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [joint_type]
+          arguments:
+            at_least: 0.05
+            ignore_values: [joint_type]
     columns:
       - name: year
         description: >-
@@ -564,8 +594,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral atribuído pela ECQ
@@ -577,8 +608,9 @@ models:
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: district_name
         description: >-
           Nome do distrito atendido pelo local de votação
@@ -605,8 +637,9 @@ models:
           Sigla do estado ou território do local de votação
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state')
-              field: abbreviation
+              arguments:
+                to: ref('br_bd_diretorios_au__state')
+                field: abbreviation
       - name: latitude
         description: >-
           Latitude do local de votação
@@ -628,19 +661,21 @@ models:
       são necessariamente erros, de modo que a tabela não publica chave primária.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - election_name
-            - has_electoral_committee
-            - electoral_committee_name
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - election_name
+              - has_electoral_committee
+              - electoral_committee_name
     columns:
       - name: year
         description: >-
           Ano da doação declarada
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: government_level
         description: >-
           Esfera de governo à qual a doação se refere: estadual ou local
@@ -676,7 +711,8 @@ models:
       eleitorais e começa na prática em 2019.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -684,8 +720,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: date_incurred
         description: >-
           Data em que a despesa foi incorrida
@@ -718,12 +755,14 @@ models:
       de situação da declaração, que é uma lacuna conhecida.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - return_for_name
-            - period_start_date
-            - period_end_date
+          arguments:
+            combination_of_columns:
+              - return_for_name
+              - period_start_date
+              - period_end_date
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -731,8 +770,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: date_created
         description: >-
           Data de criação da declaração periódica
@@ -763,10 +803,12 @@ models:
       significado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >-

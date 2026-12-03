@@ -8,8 +8,10 @@ models:
       por região e divisão do Census Bureau.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_state]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_state]
     columns:
       - name: id_state
         description: Código FIPS do estado (2 dígitos)
@@ -43,8 +45,10 @@ models:
       CBSA e CSA, áreas de terra e água e centroide.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_county]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_county]
     columns:
       - name: id_county
         description: Código FIPS do condado (5 dígitos)
@@ -57,8 +61,9 @@ models:
         description: Código FIPS do estado (2 dígitos)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado (USPS)
       - name: name_state
@@ -69,8 +74,9 @@ models:
         description: Código da Core-Based Statistical Area (CBSA)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__cbsa_2023')
-              field: id_cbsa
+              arguments:
+                to: ref('br_bd_diretorios_us__cbsa_2023')
+                field: id_cbsa
       - name: name_cbsa
         description: Nome da Core-Based Statistical Area (CBSA)
       - name: id_csa
@@ -91,8 +97,10 @@ models:
       Estados Unidos, com códigos FIPS e GNIS, áreas de terra e água e centroide.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_place]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_place]
     columns:
       - name: id_place
         description: Código FIPS do place (7 dígitos, estado + place)
@@ -109,8 +117,9 @@ models:
         description: Código FIPS do estado (2 dígitos)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado (USPS)
       - name: area_land_km2
@@ -125,8 +134,10 @@ models:
       a condado e estado, áreas de terra e água e centroide.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_census_tract]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_census_tract]
     columns:
       - name: id_census_tract
         description: Código do census tract (11 dígitos, estado + condado + tract)
@@ -135,14 +146,16 @@ models:
         description: Código FIPS do condado (5 dígitos)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
       - name: id_state
         description: Código FIPS do estado (2 dígitos)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: area_land_km2
         description: Área de terra em km²
       - name: area_water_km2
@@ -155,8 +168,10 @@ models:
       Unidos, com áreas de terra e água e centroide.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_zcta]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_zcta]
     columns:
       - name: id_zcta
         description: Código da ZIP Code Tabulation Area (5 dígitos)
@@ -174,8 +189,10 @@ models:
       com Combined Statistical Areas (CSA).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_cbsa]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_cbsa]
     columns:
       - name: id_cbsa
         description: Código da Core-Based Statistical Area (CBSA)
@@ -195,8 +212,10 @@ models:
       (áreas não definidas).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_congressional_district]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_congressional_district]
     columns:
       - name: id_congressional_district
         description: Código do distrito congressional (4 dígitos, estado + distrito)
@@ -205,8 +224,9 @@ models:
         description: Código FIPS do estado (2 dígitos)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado (USPS)
       - name: district
@@ -219,8 +239,10 @@ models:
       Unidos, com vínculo ao estado, áreas de terra e água e centroide.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_puma]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_puma]
     columns:
       - name: id_puma
         description: Código da PUMA (7 dígitos, estado + PUMA)
@@ -231,8 +253,9 @@ models:
         description: Código FIPS do estado (2 dígitos)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado (USPS)
       - name: area_land_km2
@@ -249,8 +272,10 @@ models:
       informa o condado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_school_district]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_school_district]
     columns:
       - name: id_school_district
         description: Código NCES do distrito escolar (7 dígitos)
@@ -265,8 +290,9 @@ models:
         description: Código FIPS do estado (2 dígitos)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado (USPS)
       - name: id_county
@@ -283,8 +309,10 @@ models:
       nula, pois o diretório CCD de origem não informa o condado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_school]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_school]
     columns:
       - name: id_school
         description: Código NCES da escola (12 dígitos)
@@ -295,14 +323,16 @@ models:
         description: Código NCES do distrito escolar (7 dígitos)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__school_district')
-              field: id_school_district
+              arguments:
+                to: ref('br_bd_diretorios_us__school_district')
+                field: id_school_district
       - name: id_state
         description: Código FIPS do estado (2 dígitos)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado (USPS)
       - name: id_county
@@ -324,8 +354,10 @@ models:
       operacional.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_institution]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_institution]
     columns:
       - name: id_institution
         description: Código UNITID da instituição (IPEDS)
@@ -338,16 +370,18 @@ models:
         description: Código FIPS do estado (2 dígitos)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: id_state
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: id_state
       - name: abbreviation_state
         description: Sigla do estado (USPS)
       - name: id_county
         description: Código FIPS do condado (5 dígitos)
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_us__county')
-              field: id_county
+              arguments:
+                to: ref('br_bd_diretorios_us__county')
+                field: id_county
       - name: city
         description: Cidade da instituição
       - name: zip
@@ -367,8 +401,10 @@ models:
       identificadores externos (GovTrack, ICPSR, FEC, Wikidata, etc.).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_bioguide]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_bioguide]
     columns:
       - name: id_bioguide
         description: Código Bioguide do membro do Congresso
@@ -422,8 +458,10 @@ models:
       classificação de companhias abertas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_sic]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_sic]
     columns:
       - name: id_sic
         description: Código SIC de quatro dígitos, em qualquer nível da hierarquia
@@ -457,8 +495,10 @@ models:
       industrial e indústria NAICS.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_naics]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_naics]
     columns:
       - name: id_naics
         description: Código NAICS (2 a 6 dígitos)
@@ -493,8 +533,10 @@ models:
       não tabulados pelo CBP podem não ter nome.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_naics]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_naics]
     columns:
       - name: id_naics
         description: Código NAICS (2 a 6 dígitos)
@@ -527,8 +569,10 @@ models:
       Business Patterns para os anos 2003 a 2007.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_naics]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_naics]
     columns:
       - name: id_naics
         description: Código NAICS (2 a 6 dígitos)
@@ -561,8 +605,10 @@ models:
       Business Patterns para os anos 2008 a 2011.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_naics]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_naics]
     columns:
       - name: id_naics
         description: Código NAICS (2 a 6 dígitos)
@@ -595,8 +641,10 @@ models:
       Business Patterns para os anos 2012 a 2016.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_naics]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_naics]
     columns:
       - name: id_naics
         description: Código NAICS (2 a 6 dígitos)
@@ -629,8 +677,10 @@ models:
       para os anos 2017 a 2023 (o CBP mantém o NAICS 2017 nesses anos).
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_naics]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_naics]
     columns:
       - name: id_naics
         description: Código NAICS (2 a 6 dígitos)
@@ -662,8 +712,10 @@ models:
       ocupação ampla.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_soc]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_soc]
     columns:
       - name: id_soc
         description: Código SOC (formato XX-XXXX)
@@ -691,8 +743,10 @@ models:
       ocupação ampla.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_soc]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_soc]
     columns:
       - name: id_soc
         description: Código SOC (formato XX-XXXX)
@@ -720,8 +774,10 @@ models:
       ocupação ampla.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_soc]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_soc]
     columns:
       - name: id_soc
         description: Código SOC (formato XX-XXXX)
@@ -749,8 +805,10 @@ models:
       de indústria de 2002 de quatro dígitos e o código NAICS correspondente.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_census_industry]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_census_industry]
     columns:
       - name: id_census_industry
         description: Código de indústria do Census de 2002 (quatro dígitos, com zeros
@@ -769,8 +827,10 @@ models:
       de indústria de 2007 de quatro dígitos e o código NAICS correspondente.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_census_industry]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_census_industry]
     columns:
       - name: id_census_industry
         description: Código de indústria do Census de 2007 (quatro dígitos, com zeros
@@ -789,8 +849,10 @@ models:
       de indústria de 2012 de quatro dígitos e o código NAICS correspondente.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_census_industry]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_census_industry]
     columns:
       - name: id_census_industry
         description: Código de indústria do Census de 2012 (quatro dígitos, com zeros
@@ -809,8 +871,10 @@ models:
       de indústria de 2017 de quatro dígitos e o código NAICS correspondente.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_census_industry]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_census_industry]
     columns:
       - name: id_census_industry
         description: Código de indústria do Census de 2017 (quatro dígitos, com zeros
@@ -829,8 +893,10 @@ models:
       ocupação de 2002 de quatro dígitos e o código SOC correspondente.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_census_occupation]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_census_occupation]
     columns:
       - name: id_census_occupation
         description: Código de ocupação do Census de 2002 (quatro dígitos, com zeros
@@ -849,8 +915,10 @@ models:
       ocupação de 2010 de quatro dígitos e o código SOC correspondente.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_census_occupation]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_census_occupation]
     columns:
       - name: id_census_occupation
         description: Código de ocupação do Census de 2010 (quatro dígitos, com zeros
@@ -869,8 +937,10 @@ models:
       ocupação de 2018 de quatro dígitos e o código SOC correspondente.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          tags: [diretorio]
-          combination_of_columns: [id_census_occupation]
+          config:
+            tags: [diretorio]
+          arguments:
+            combination_of_columns: [id_census_occupation]
     columns:
       - name: id_census_occupation
         description: Código de ocupação do Census de 2018 (quatro dígitos, com zeros

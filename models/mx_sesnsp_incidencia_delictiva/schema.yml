@@ -6,16 +6,18 @@ models:
       Tabla estatal_delitos del conjunto mx_sesnsp_incidencia_delictiva.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_entidad
-            - bien_juridico_afectado
-            - tipo_delito
-            - subtipo_delito
-            - modalidad
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_entidad
+              - bien_juridico_afectado
+              - tipo_delito
+              - subtipo_delito
+              - modalidad
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -31,8 +33,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mx__estado')
-              field: id_estado
+              arguments:
+                to: ref('br_bd_diretorios_mx__estado')
+                field: id_estado
       - name: bien_juridico_afectado
         description: >
           Bien jurídico afectado por el delito según la clasificación del SESNSP
@@ -54,16 +57,18 @@ models:
       Tabla estatal_delitos_2015_2025 del conjunto mx_sesnsp_incidencia_delictiva.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_entidad
-            - bien_juridico_afectado
-            - tipo_delito
-            - subtipo_delito
-            - modalidad
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_entidad
+              - bien_juridico_afectado
+              - tipo_delito
+              - subtipo_delito
+              - modalidad
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -79,8 +84,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mx__estado')
-              field: id_estado
+              arguments:
+                to: ref('br_bd_diretorios_mx__estado')
+                field: id_estado
       - name: bien_juridico_afectado
         description: >
           Bien jurídico afectado por el delito según la clasificación del SESNSP
@@ -102,18 +108,20 @@ models:
       Tabla estatal_victimas del conjunto mx_sesnsp_incidencia_delictiva.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_entidad
-            - bien_juridico_afectado
-            - tipo_delito
-            - subtipo_delito
-            - modalidad
-            - sexo
-            - rango_edad
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_entidad
+              - bien_juridico_afectado
+              - tipo_delito
+              - subtipo_delito
+              - modalidad
+              - sexo
+              - rango_edad
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -129,8 +137,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mx__estado')
-              field: id_estado
+              arguments:
+                to: ref('br_bd_diretorios_mx__estado')
+                field: id_estado
       - name: bien_juridico_afectado
         description: >
           Bien jurídico afectado por el delito según la clasificación del SESNSP
@@ -158,18 +167,20 @@ models:
       Tabla estatal_victimas_2015_2025 del conjunto mx_sesnsp_incidencia_delictiva.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_entidad
-            - bien_juridico_afectado
-            - tipo_delito
-            - subtipo_delito
-            - modalidad
-            - sexo
-            - rango_edad
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_entidad
+              - bien_juridico_afectado
+              - tipo_delito
+              - subtipo_delito
+              - modalidad
+              - sexo
+              - rango_edad
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -185,8 +196,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mx__estado')
-              field: id_estado
+              arguments:
+                to: ref('br_bd_diretorios_mx__estado')
+                field: id_estado
       - name: bien_juridico_afectado
         description: >
           Bien jurídico afectado por el delito según la clasificación del SESNSP
@@ -217,19 +229,21 @@ models:
       llave foránea de id_municipio contra br_bd_diretorios_mx.municipio.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_entidad
-            - id_municipio
-            - bien_juridico_afectado
-            - tipo_delito
-            - subtipo_delito
-            - modalidad
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_entidad
+              - id_municipio
+              - bien_juridico_afectado
+              - tipo_delito
+              - subtipo_delito
+              - modalidad
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -245,21 +259,23 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mx__estado')
-              field: id_estado
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_mx__estado')
+                field: id_estado
       - name: id_municipio
         description: >
           Clave del municipio según INEGI, de cinco dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mx__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__ and right(id_municipio, 3) not in
                   ('998', '999')
+              arguments:
+                to: ref('br_bd_diretorios_mx__municipio')
+                field: id_municipio
       - name: bien_juridico_afectado
         description: >
           Bien jurídico afectado por el delito según la clasificación del SESNSP
@@ -284,19 +300,21 @@ models:
       prueba de llave foránea de id_municipio contra br_bd_diretorios_mx.municipio.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_entidad
-            - id_municipio
-            - bien_juridico_afectado
-            - tipo_delito
-            - subtipo_delito
-            - modalidad
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_entidad
+              - id_municipio
+              - bien_juridico_afectado
+              - tipo_delito
+              - subtipo_delito
+              - modalidad
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -312,21 +330,23 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mx__estado')
-              field: id_estado
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_mx__estado')
+                field: id_estado
       - name: id_municipio
         description: >
           Clave del municipio según INEGI, de cinco dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mx__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__ and right(id_municipio, 3) not in
                   ('998', '999')
+              arguments:
+                to: ref('br_bd_diretorios_mx__municipio')
+                field: id_municipio
       - name: bien_juridico_afectado
         description: >
           Bien jurídico afectado por el delito según la clasificación del SESNSP
@@ -351,21 +371,23 @@ models:
       llave foránea de id_municipio contra br_bd_diretorios_mx.municipio.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - id_entidad
-            - id_municipio
-            - bien_juridico_afectado
-            - tipo_delito
-            - subtipo_delito
-            - modalidad
-            - sexo
-            - rango_edad
           config:
             where: __most_recent_year_month__
+          arguments:
+            combination_of_columns:
+              - ano
+              - mes
+              - id_entidad
+              - id_municipio
+              - bien_juridico_afectado
+              - tipo_delito
+              - subtipo_delito
+              - modalidad
+              - sexo
+              - rango_edad
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: ano
         description: >
@@ -381,21 +403,23 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mx__estado')
-              field: id_estado
               config:
                 where: __most_recent_year_month__
+              arguments:
+                to: ref('br_bd_diretorios_mx__estado')
+                field: id_estado
       - name: id_municipio
         description: >
           Clave del municipio según INEGI, de cinco dígitos
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_mx__municipio')
-              field: id_municipio
               config:
                 where: __most_recent_year_month__ and right(id_municipio, 3) not in
                   ('998', '999')
+              arguments:
+                to: ref('br_bd_diretorios_mx__municipio')
+                field: id_municipio
       - name: bien_juridico_afectado
         description: >
           Bien jurídico afectado por el delito según la clasificación del SESNSP

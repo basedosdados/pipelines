@@ -9,22 +9,25 @@ models:
       situação de incumbência e o comitê de campanha principal.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, candidate_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, candidate_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [address_2, office_district]
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values: [address_2, office_district]
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - office
-            - incumbent_challenger_status
-            - candidate_status
-          dictionary_model: ref('us_fec_campaign_finance__dicionario')
           config:
             where: __most_recent_year_en__
+          arguments:
+            columns_covered_by_dictionary:
+              - office
+              - incumbent_challenger_status
+              - candidate_status
+            dictionary_model: ref('us_fec_campaign_finance__dicionario')
     columns:
       - name: year
         description: >
@@ -55,11 +58,12 @@ models:
           Estado do cargo disputado
         tests:
           - custom_relationships:
-              to: ref('br_bd_diretorios_us__state')
-              field: abbreviation
-              ignore_values: [US]
               config:
                 where: __most_recent_year_en__
+              arguments:
+                to: ref('br_bd_diretorios_us__state')
+                field: abbreviation
+                ignore_values: [US]
       - name: office_district
         description: >
           Distrito eleitoral do cargo disputado; 00 para Senado e Presidência
@@ -94,28 +98,31 @@ models:
       conectada.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, committee_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, committee_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - address_2
-            - candidate_id
-            - organization_type
-            - connected_organization_name
-            - treasurer_name
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - address_2
+              - candidate_id
+              - organization_type
+              - connected_organization_name
+              - treasurer_name
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - committee_designation
-            - committee_type
-            - filing_frequency
-            - organization_type
-          dictionary_model: ref('us_fec_campaign_finance__dicionario')
           config:
             where: __most_recent_year_en__
+          arguments:
+            columns_covered_by_dictionary:
+              - committee_designation
+              - committee_type
+              - filing_frequency
+              - organization_type
+            dictionary_model: ref('us_fec_campaign_finance__dicionario')
     columns:
       - name: year
         description: >
@@ -177,18 +184,21 @@ models:
       committee e, por meio de committee_id, às tabelas de transações.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, linkage_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, linkage_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary: [committee_type, committee_designation]
-          dictionary_model: ref('us_fec_campaign_finance__dicionario')
           config:
             where: __most_recent_year_en__
+          arguments:
+            columns_covered_by_dictionary: [committee_type, committee_designation]
+            dictionary_model: ref('us_fec_campaign_finance__dicionario')
     columns:
       - name: year
         description: >
@@ -226,30 +236,33 @@ models:
       de transação. É o arquivo de maior volume da FEC.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, sub_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, sub_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - other_id
-            - memo_code
-            - memo_text
-            - election_type_year
-            - contributor_employer
-            - contributor_occupation
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - other_id
+              - memo_code
+              - memo_text
+              - election_type_year
+              - contributor_employer
+              - contributor_occupation
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - amendment_indicator
-            - report_type
-            - transaction_type
-            - entity_type
-            - memo_code
-          dictionary_model: ref('us_fec_campaign_finance__dicionario')
           config:
             where: __most_recent_year_en__
+          arguments:
+            columns_covered_by_dictionary:
+              - amendment_indicator
+              - report_type
+              - transaction_type
+              - entity_type
+              - memo_code
+            dictionary_model: ref('us_fec_campaign_finance__dicionario')
     columns:
       - name: year
         description: >
@@ -332,30 +345,33 @@ models:
       contra candidatos e despesas coordenadas de partido.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, sub_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, sub_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - other_id
-            - memo_code
-            - memo_text
-            - contributor_employer
-            - contributor_occupation
-            - candidate_id
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - other_id
+              - memo_code
+              - memo_text
+              - contributor_employer
+              - contributor_occupation
+              - candidate_id
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - amendment_indicator
-            - report_type
-            - transaction_type
-            - entity_type
-            - memo_code
-          dictionary_model: ref('us_fec_campaign_finance__dicionario')
           config:
             where: __most_recent_year_en__
+          arguments:
+            columns_covered_by_dictionary:
+              - amendment_indicator
+              - report_type
+              - transaction_type
+              - entity_type
+              - memo_code
+            dictionary_model: ref('us_fec_campaign_finance__dicionario')
     columns:
       - name: year
         description: >
@@ -441,30 +457,33 @@ models:
       completando o fluxo de recursos entre PACs, partidos e campanhas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, sub_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, sub_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - other_id
-            - memo_code
-            - memo_text
-            - election_type_year
-            - counterparty_employer
-            - counterparty_occupation
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - other_id
+              - memo_code
+              - memo_text
+              - election_type_year
+              - counterparty_employer
+              - counterparty_occupation
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - amendment_indicator
-            - report_type
-            - transaction_type
-            - entity_type
-            - memo_code
-          dictionary_model: ref('us_fec_campaign_finance__dicionario')
           config:
             where: __most_recent_year_en__
+          arguments:
+            columns_covered_by_dictionary:
+              - amendment_indicator
+              - report_type
+              - transaction_type
+              - entity_type
+              - memo_code
+            dictionary_model: ref('us_fec_campaign_finance__dicionario')
     columns:
       - name: year
         description: >
@@ -547,30 +566,33 @@ models:
       categoria de despesa.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, sub_id]
           config:
             where: __most_recent_year_en__
+          arguments:
+            combination_of_columns: [year, sub_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - back_reference_transaction_id
-            - election_type_year
-            - category
-            - category_description
-            - memo_code
-            - memo_text
-            - purpose
           config:
             where: __most_recent_year_en__
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - back_reference_transaction_id
+              - election_type_year
+              - category
+              - category_description
+              - memo_code
+              - memo_text
+              - purpose
       - custom_dictionary_coverage:
-          columns_covered_by_dictionary:
-            - amendment_indicator
-            - report_type
-            - entity_type
-            - memo_code
-          dictionary_model: ref('us_fec_campaign_finance__dicionario')
           config:
             where: __most_recent_year_en__
+          arguments:
+            columns_covered_by_dictionary:
+              - amendment_indicator
+              - report_type
+              - entity_type
+              - memo_code
+            dictionary_model: ref('us_fec_campaign_finance__dicionario')
     columns:
       - name: year
         description: >
@@ -662,10 +684,12 @@ models:
       Federal Election Commission.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [cobertura_temporal]
+          arguments:
+            at_least: 0.05
+            ignore_values: [cobertura_temporal]
     columns:
       - name: id_tabela
         description: >

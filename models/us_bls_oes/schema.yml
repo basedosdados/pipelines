@@ -14,25 +14,27 @@ models:
       indicado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - area_id
-            - ownership_id
-            - occupation_id
-            - occupation_group
+          arguments:
+            combination_of_columns:
+              - year
+              - area_id
+              - ownership_id
+              - occupation_id
+              - occupation_group
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - state_abbreviation
-            - jobs_per_1000
-            - location_quotient
-            - hourly_wage_mean
-            - hourly_wage_percentile_10
-            - hourly_wage_percentile_25
-            - hourly_wage_median
-            - hourly_wage_percentile_75
-            - hourly_wage_percentile_90
-            - hourly_wage_only
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - state_abbreviation
+              - jobs_per_1000
+              - location_quotient
+              - hourly_wage_mean
+              - hourly_wage_percentile_10
+              - hourly_wage_percentile_25
+              - hourly_wage_median
+              - hourly_wage_percentile_75
+              - hourly_wage_percentile_90
+              - hourly_wage_only
     columns:
       - name: year
         description: >-
@@ -40,8 +42,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: area_id
         description: >-
           Area code: 99 for the United States, the state FIPS code for states and
@@ -159,26 +162,28 @@ models:
       referem-se a maio do ano indicado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - industry_id
-            - ownership_id
-            - occupation_id
-            - occupation_group
-            - industry_group
+          arguments:
+            combination_of_columns:
+              - year
+              - industry_id
+              - ownership_id
+              - occupation_id
+              - occupation_group
+              - industry_group
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - industry_group
-            - percent_establishments_reporting
-            - establishments_reporting_below_threshold
-            - hourly_wage_mean
-            - hourly_wage_percentile_10
-            - hourly_wage_percentile_25
-            - hourly_wage_median
-            - hourly_wage_percentile_75
-            - hourly_wage_percentile_90
-            - hourly_wage_only
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - industry_group
+              - percent_establishments_reporting
+              - establishments_reporting_below_threshold
+              - hourly_wage_mean
+              - hourly_wage_percentile_10
+              - hourly_wage_percentile_25
+              - hourly_wage_median
+              - hourly_wage_percentile_75
+              - hourly_wage_percentile_90
+              - hourly_wage_only
     columns:
       - name: year
         description: >-
@@ -186,8 +191,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: industry_id
         description: >-
           North American Industry Classification System (NAICS) code, or an OEWS-specific
@@ -302,7 +308,8 @@ models:
       armazenado nas colunas codificadas.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >-

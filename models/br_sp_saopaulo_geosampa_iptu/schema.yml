@@ -8,22 +8,26 @@ models:
       São Paulo.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.35
+          arguments:
+            at_least: 0.35
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, numero_contribuinte]
+          arguments:
+            combination_of_columns: [ano, numero_contribuinte]
     columns:
       - name: ano
         description: Ano
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: data_cadastramento
         description: Data do Cadastramento
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__data')
-              field: data.data
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__data')
+                field: data.data
       - name: numero_contribuinte
         description: Número do contribuinte do iptu
         tests: [not_null]

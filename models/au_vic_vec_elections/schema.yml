@@ -15,9 +15,11 @@ models:
       administradas pela VEC, não estão incluídas.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [election_id]
+          arguments:
+            combination_of_columns: [election_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: year
         description: >-
@@ -25,8 +27,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -55,14 +58,16 @@ models:
       Legislativo e nos distritos sem correspondente na vintage 2021 do ASGS.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, election_id, contest_id, ballot_name]
+          arguments:
+            combination_of_columns: [year, election_id, contest_id, ballot_name]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - group_letter
-            - elected_order
-            - ballot_position
-            - state_electoral_division_id
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - group_letter
+              - elected_order
+              - ballot_position
+              - state_electoral_division_id
     columns:
       - name: year
         description: >-
@@ -70,8 +75,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -100,8 +106,9 @@ models:
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: ballot_position
         description: >-
           Posição da pessoa candidata na cédula
@@ -140,10 +147,12 @@ models:
       distritos sem correspondente na vintage 2021 do ASGS.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [year, election_id, contest_id]
+          arguments:
+            combination_of_columns: [year, election_id, contest_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [quota, state_electoral_division_id]
+          arguments:
+            at_least: 0.05
+            ignore_values: [quota, state_electoral_division_id]
     columns:
       - name: year
         description: >-
@@ -151,8 +160,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -181,8 +191,9 @@ models:
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: enrolment
         description: >-
           Número de pessoas inscritas na disputa
@@ -221,21 +232,23 @@ models:
       disputas daquele pleito publicadas pela VEC.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - count_type
-            - ballot_name
-            - party_name
-            - group_letter
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - count_type
+              - ballot_name
+              - party_name
+              - group_letter
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - ballot_position
-            - state_electoral_division_id
-            - percentage
-            - group_letter
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - ballot_position
+              - state_electoral_division_id
+              - percentage
+              - group_letter
     columns:
       - name: year
         description: >-
@@ -243,8 +256,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -273,8 +287,9 @@ models:
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: count_type
         description: >-
           Tipo de apuração ao qual a linha se refere
@@ -308,22 +323,24 @@ models:
       Conselho Legislativo e nos distritos sem correspondente na vintage 2021 do ASGS.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - count_type
-            - vote_type
-            - voting_centre_name
-            - ballot_name
-            - party_name
-            - group_letter
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - count_type
+              - vote_type
+              - voting_centre_name
+              - ballot_name
+              - party_name
+              - group_letter
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - ballot_position
-            - state_electoral_division_id
-            - group_letter
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - ballot_position
+              - state_electoral_division_id
+              - group_letter
     columns:
       - name: year
         description: >-
@@ -331,8 +348,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -361,8 +379,9 @@ models:
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: voting_centre_name
         description: >-
           Nome do local de votação
@@ -400,15 +419,17 @@ models:
       do ASGS.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - year
-            - election_id
-            - contest_id
-            - count_number
-            - ballot_name
+          arguments:
+            combination_of_columns:
+              - year
+              - election_id
+              - contest_id
+              - count_number
+              - ballot_name
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values: [state_electoral_division_id, party_name]
+          arguments:
+            at_least: 0.05
+            ignore_values: [state_electoral_division_id, party_name]
     columns:
       - name: year
         description: >-
@@ -416,8 +437,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: election_id
         description: >-
           Identificador do evento eleitoral
@@ -446,8 +468,9 @@ models:
           Código do distrito eleitoral estadual no padrão ASGS 2021 do ABS
         tests:
           - relationships:
-              to: ref('br_bd_diretorios_au__state_electoral_division_2021')
-              field: id_state_electoral_division
+              arguments:
+                to: ref('br_bd_diretorios_au__state_electoral_division_2021')
+                field: id_state_electoral_division
       - name: count_number
         description: >-
           Número da contagem dentro da distribuição de preferências
@@ -486,18 +509,20 @@ models:
       preenchida em 703 dos 4.374 lançamentos.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [donation_id]
+          arguments:
+            combination_of_columns: [donation_id]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - electorate_name
-            - recipient_party_id
-            - recipient_party_name
-            - date_made
-            - donor_suburb
-            - donor_state
-            - donor_id
-            - donor_name
+          arguments:
+            at_least: 0.05
+            ignore_values:
+              - electorate_name
+              - recipient_party_id
+              - recipient_party_name
+              - date_made
+              - donor_suburb
+              - donor_state
+              - donor_id
+              - donor_name
     columns:
       - name: year
         description: >-
@@ -505,8 +530,9 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('br_bd_diretorios_data_tempo__ano')
-              field: ano.ano
+              arguments:
+                to: ref('br_bd_diretorios_data_tempo__ano')
+                field: ano.ano
       - name: donation_id
         description: >-
           Identificador da doação atribuído pelo registro de doações da VEC
@@ -558,9 +584,11 @@ models:
       significado.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_tabela, nome_coluna, chave]
+          arguments:
+            combination_of_columns: [id_tabela, nome_coluna, chave]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          arguments:
+            at_least: 0.05
     columns:
       - name: id_tabela
         description: >-
