@@ -3,11 +3,6 @@
         alias="operacoes_fgenergia",
         schema="br_bndes_fundos_garantidores",
         materialized="table",
-        partition_by={
-            "field": "ano",
-            "data_type": "int64",
-            "range": {"start": 2023, "end": 2028, "interval": 1},
-        },
         cluster_by=["sigla_uf"],
         labels={"project_id": "basedosdados"},
     )
