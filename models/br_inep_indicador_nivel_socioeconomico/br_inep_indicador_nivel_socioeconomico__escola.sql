@@ -1,4 +1,10 @@
-{{ config(alias="escola", schema="br_inep_indicador_nivel_socioeconomico") }}
+{{
+    config(
+        schema="br_inep_indicador_nivel_socioeconomico",
+        alias="escola",
+        materialized="table",
+    )
+}}
 
 select
     safe_cast(ano as int64) ano,
@@ -19,4 +25,6 @@ select
     safe_cast(percentual_nivel_7 as float64) percentual_nivel_7,
     safe_cast(percentual_nivel_8 as float64) percentual_nivel_8,
     safe_cast(classificacao as string) classificacao
-from {{ set_datalake_project("br_inep_indicador_nivel_socioeconomico_staging.escola") }}
+from
+    {{ set_datalake_project("br_inep_indicador_nivel_socioeconomico_staging.escola") }}
+    as t
