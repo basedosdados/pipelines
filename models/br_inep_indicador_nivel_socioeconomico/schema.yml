@@ -2,9 +2,11 @@
 version: 2
 models:
   - name: br_inep_indicador_nivel_socioeconomico__dicionario
-    description: Dicionário para tradução dos códigos do conjunto br_inep_indicador_nivel_socioeconomico.
-      Para taduzir códigos compartilhados entre instituições, como id_municipio, buscar
-      por diretórios
+    description: >-
+      Dicionário para tradução dos códigos das tabelas do conjunto
+      br_inep_indicador_nivel_socioeconomico. Para traduzir códigos
+      compartilhados entre instituições, como id_municipio, buscar por
+      diretórios
     tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
@@ -16,64 +18,358 @@ models:
           at_least: 0.05
     columns:
       - name: id_tabela
-        description: ID Tabela
+        description: >-
+          ID da tabela
+        tests: [not_null]
       - name: nome_coluna
-        description: Nome da coluna
+        description: >-
+          Nome da coluna
+        tests: [not_null]
       - name: chave
-        description: Chave
+        description: >-
+          Chave
+        tests: [not_null]
       - name: cobertura_temporal
-        description: Cobertura Temporal
+        description: >-
+          Cobertura temporal
+        tests: [not_null]
       - name: valor
-        description: Valor
-  - name: br_inep_indicador_nivel_socioeconomico__escola
-    description: 'O Indicador de Nível Socioeconômico (INSE) trata-se de uma medida
-      cujo objetivo é situar o conjunto dos alunos atendidos por cada escola em um
-      estrato, definido pela posse de bens domésticos, renda e contratação de serviços
-      pela família dos alunos e pelo nível de escolaridade de seus pais. Observação:
-      Não há dados para o ano de 2017.'
+        description: >-
+          Valor
+  - name: br_inep_indicador_nivel_socioeconomico__brasil
+    description: >-
+      Indicador de Nível Socioeconômico (Inse) do Brasil, calculado pelo Inep a
+      partir do questionário do estudante do Saeb (posse de bens domésticos,
+      contratação de serviços e escolaridade dos pais). Cada linha é um estrato
+      definido por área, rede e localização, em que o código 0 indica o total. O
+      Inep publica o recorte Brasil a partir de 2021. Estratos sem alunos têm inse
+      nulo (o Inep os preenche com média 0).
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [ano, area, rede, tipo_localizacao]
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+      - custom_dictionary_coverage:
+          dictionary_model: ref('br_inep_indicador_nivel_socioeconomico__dicionario')
+          columns_covered_by_dictionary: [area, rede, tipo_localizacao]
     columns:
       - name: ano
-        description: Ano
+        description: >-
+          Ano de aplicação do Saeb
+        tests: [not_null]
+      - name: area
+        description: >-
+          Área da escola em relação ao município (capital ou interior)
+        tests: [not_null]
+      - name: rede
+        description: >-
+          Rede escolar (dependência administrativa)
+        tests: [not_null]
+      - name: tipo_localizacao
+        description: >-
+          Tipo de localização (urbana ou rural)
+        tests: [not_null]
+      - name: quantidade_alunos_inse
+        description: >-
+          Quantidade de alunos com Inse calculado utilizada no cálculo das médias
+      - name: inse
+        description: >-
+          Média ponderada do Indicador de Nível Socioeconômico dos alunos do estrato
+      - name: percentual_nivel_1
+        description: >-
+          Percentual de alunos do estrato classificados no Nível I da escala do Inse
+      - name: percentual_nivel_2
+        description: >-
+          Percentual de alunos do estrato classificados no Nível II da escala do Inse
+      - name: percentual_nivel_3
+        description: >-
+          Percentual de alunos do estrato classificados no Nível III da escala do
+          Inse
+      - name: percentual_nivel_4
+        description: >-
+          Percentual de alunos do estrato classificados no Nível IV da escala do Inse
+      - name: percentual_nivel_5
+        description: >-
+          Percentual de alunos do estrato classificados no Nível V da escala do Inse
+      - name: percentual_nivel_6
+        description: >-
+          Percentual de alunos do estrato classificados no Nível VI da escala do Inse
+      - name: percentual_nivel_7
+        description: >-
+          Percentual de alunos do estrato classificados no Nível VII da escala do
+          Inse
+      - name: percentual_nivel_8
+        description: >-
+          Percentual de alunos do estrato classificados no Nível VIII da escala do
+          Inse
+  - name: br_inep_indicador_nivel_socioeconomico__escola
+    description: >-
+      Indicador de Nível Socioeconômico (Inse) por escola, calculado pelo Inep a
+      partir do questionário do estudante do Saeb (posse de bens domésticos,
+      renda, contratação de serviços e escolaridade dos pais). As edições de 2013
+      (planilha 2011-2013 do Inep) e 2015 têm escalas próprias, classificam a
+      escola em grupos e não trazem os percentuais por nível; a partir de 2019 a
+      escala é a do Saeb e a classificação é o nível da escala em que cai a média
+      da escola. As escalas não são comparáveis entre 2013, 2015 e 2019 em diante.
+      Não há dados para 2017. Em 2023 os percentuais deixados em branco pelo Inep
+      foram preenchidos com 0.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [ano, id_escola]
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+      - custom_dictionary_coverage:
+          dictionary_model: ref('br_inep_indicador_nivel_socioeconomico__dicionario')
+          columns_covered_by_dictionary:
+            - area
+            - rede
+            - tipo_localizacao
+            - classificacao
+    columns:
+      - name: ano
+        description: >-
+          Ano de aplicação do Saeb
+        tests: [not_null]
       - name: sigla_uf
-        description: Sigla da Unidade da Federação
+        description: >-
+          Sigla da Unidade da Federação
         tests:
+          - not_null
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio
-        description: ID do Município - IBGE 7 Dígitos
+        description: >-
+          ID do município - IBGE 7 dígitos
         tests:
+          - not_null
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: area
-        description: Área da escola (relacionada ao município)
+        description: >-
+          Área da escola em relação ao município (capital ou interior)
       - name: rede
-        description: Rede Escolar
+        description: >-
+          Rede escolar (dependência administrativa)
       - name: id_escola
-        description: ID Escola - INEP
+        description: >-
+          ID da escola - Inep
+        tests:
+          - not_null
+          # 11 escolas de 2013 (planilha 2011-2013) não estão no diretório.
+          - custom_relationships:
+              to: ref('br_bd_diretorios_brasil__escola')
+              field: id_escola
+              proportion_allowed_failures: 0.001
       - name: tipo_localizacao
-        description: Tipo de localização da escola
+        description: >-
+          Tipo de localização (urbana ou rural)
       - name: quantidade_alunos_inse
-        description: Quantidade de Alunos com INSE calculado utilizado para o cálculo
-          das médias por escola
+        description: >-
+          Quantidade de alunos com Inse calculado utilizada no cálculo das médias
+          da escola
       - name: inse
-        description: Média do Indicador de Nível Socioeconômico dos alunos da escola
+        description: >-
+          Média do Indicador de Nível Socioeconômico dos alunos da escola
       - name: percentual_nivel_1
-        description: Percentual de alunos no nível 1
+        description: >-
+          Percentual de alunos da escola classificados no Nível I da escala do Inse
       - name: percentual_nivel_2
-        description: Percentual de alunos no nível 2
+        description: >-
+          Percentual de alunos da escola classificados no Nível II da escala do Inse
       - name: percentual_nivel_3
-        description: Percentual de alunos no nível 3
+        description: >-
+          Percentual de alunos da escola classificados no Nível III da escala do Inse
       - name: percentual_nivel_4
-        description: Percentual de alunos no nível 4
+        description: >-
+          Percentual de alunos da escola classificados no Nível IV da escala do Inse
       - name: percentual_nivel_5
-        description: Percentual de alunos no nível 5
+        description: >-
+          Percentual de alunos da escola classificados no Nível V da escala do Inse
       - name: percentual_nivel_6
-        description: Percentual de alunos no nível 6
+        description: >-
+          Percentual de alunos da escola classificados no Nível VI da escala do Inse
       - name: percentual_nivel_7
-        description: Percentual de alunos no nível 7
+        description: >-
+          Percentual de alunos da escola classificados no Nível VII da escala do Inse
       - name: percentual_nivel_8
-        description: Percentual de alunos no nível 8
+        description: >-
+          Percentual de alunos da escola classificados no Nível VIII da escala do
+          Inse
       - name: classificacao
-        description: Classificação do Indicador de Nível Socioeconômico
+        description: >-
+          Classificação da escola no Indicador de Nível Socioeconômico: grupo de escolas
+          em 2013 e 2015, nível da escala a partir de 2019
+  - name: br_inep_indicador_nivel_socioeconomico__municipio
+    description: >-
+      Indicador de Nível Socioeconômico (Inse) por município, calculado pelo Inep
+      a partir do questionário do estudante do Saeb. Cada linha é um estrato do
+      município definido por rede e localização, em que o código 0 indica o total.
+      Estratos sem alunos têm inse nulo (o Inep os preenche com média 0). Em 2023,
+      o inse também é nulo em todos os estratos da rede privada (rede 4), porque a
+      planilha do Inep traz a quantidade de alunos e os percentuais, mas deixa a
+      média em branco. A planilha de 2023 do Inep repete linhas idênticas, que
+      foram descartadas.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [ano, id_municipio, rede, tipo_localizacao]
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+      - custom_dictionary_coverage:
+          dictionary_model: ref('br_inep_indicador_nivel_socioeconomico__dicionario')
+          columns_covered_by_dictionary: [rede, tipo_localizacao]
+    columns:
+      - name: ano
+        description: >-
+          Ano de aplicação do Saeb
+        tests: [not_null]
+      - name: sigla_uf
+        description: >-
+          Sigla da Unidade da Federação
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__uf')
+              field: sigla
+      - name: id_municipio
+        description: >-
+          ID do município - IBGE 7 dígitos
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__municipio')
+              field: id_municipio
+      - name: rede
+        description: >-
+          Rede escolar (dependência administrativa)
+        tests: [not_null]
+      - name: tipo_localizacao
+        description: >-
+          Tipo de localização (urbana ou rural)
+        tests: [not_null]
+      - name: quantidade_alunos_inse
+        description: >-
+          Quantidade de alunos com Inse calculado utilizada no cálculo das médias
+          do estrato do município
+      - name: inse
+        description: >-
+          Média ponderada do Indicador de Nível Socioeconômico dos alunos do estrato
+          do município
+      - name: percentual_nivel_1
+        description: >-
+          Percentual de alunos do estrato do município classificados no Nível I da
+          escala do Inse
+      - name: percentual_nivel_2
+        description: >-
+          Percentual de alunos do estrato do município classificados no Nível II da
+          escala do Inse
+      - name: percentual_nivel_3
+        description: >-
+          Percentual de alunos do estrato do município classificados no Nível III
+          da escala do Inse
+      - name: percentual_nivel_4
+        description: >-
+          Percentual de alunos do estrato do município classificados no Nível IV da
+          escala do Inse
+      - name: percentual_nivel_5
+        description: >-
+          Percentual de alunos do estrato do município classificados no Nível V da
+          escala do Inse
+      - name: percentual_nivel_6
+        description: >-
+          Percentual de alunos do estrato do município classificados no Nível VI da
+          escala do Inse
+      - name: percentual_nivel_7
+        description: >-
+          Percentual de alunos do estrato do município classificados no Nível VII
+          da escala do Inse
+      - name: percentual_nivel_8
+        description: >-
+          Percentual de alunos do estrato do município classificados no Nível VIII
+          da escala do Inse
+  - name: br_inep_indicador_nivel_socioeconomico__uf
+    description: >-
+      Indicador de Nível Socioeconômico (Inse) por Unidade da Federação, calculado
+      pelo Inep a partir do questionário do estudante do Saeb. Cada linha é um
+      estrato da UF definido por área, rede e localização, em que o código 0
+      indica o total. Estratos sem alunos têm inse nulo (o Inep os preenche com
+      média 0).
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - ano
+            - sigla_uf
+            - area
+            - rede
+            - tipo_localizacao
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+      - custom_dictionary_coverage:
+          dictionary_model: ref('br_inep_indicador_nivel_socioeconomico__dicionario')
+          columns_covered_by_dictionary: [area, rede, tipo_localizacao]
+    columns:
+      - name: ano
+        description: >-
+          Ano de aplicação do Saeb
+        tests: [not_null]
+      - name: sigla_uf
+        description: >-
+          Sigla da Unidade da Federação
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__uf')
+              field: sigla
+      - name: area
+        description: >-
+          Área da escola em relação ao município (capital ou interior)
+        tests: [not_null]
+      - name: rede
+        description: >-
+          Rede escolar (dependência administrativa)
+        tests: [not_null]
+      - name: tipo_localizacao
+        description: >-
+          Tipo de localização (urbana ou rural)
+        tests: [not_null]
+      - name: quantidade_alunos_inse
+        description: >-
+          Quantidade de alunos com Inse calculado utilizada no cálculo das médias
+          do estrato da UF
+      - name: inse
+        description: >-
+          Média ponderada do Indicador de Nível Socioeconômico dos alunos do estrato
+          da UF
+      - name: percentual_nivel_1
+        description: >-
+          Percentual de alunos do estrato da UF classificados no Nível I da escala
+          do Inse
+      - name: percentual_nivel_2
+        description: >-
+          Percentual de alunos do estrato da UF classificados no Nível II da escala
+          do Inse
+      - name: percentual_nivel_3
+        description: >-
+          Percentual de alunos do estrato da UF classificados no Nível III da escala
+          do Inse
+      - name: percentual_nivel_4
+        description: >-
+          Percentual de alunos do estrato da UF classificados no Nível IV da escala
+          do Inse
+      - name: percentual_nivel_5
+        description: >-
+          Percentual de alunos do estrato da UF classificados no Nível V da escala
+          do Inse
+      - name: percentual_nivel_6
+        description: >-
+          Percentual de alunos do estrato da UF classificados no Nível VI da escala
+          do Inse
+      - name: percentual_nivel_7
+        description: >-
+          Percentual de alunos do estrato da UF classificados no Nível VII da escala
+          do Inse
+      - name: percentual_nivel_8
+        description: >-
+          Percentual de alunos do estrato da UF classificados no Nível VIII da escala
+          do Inse
