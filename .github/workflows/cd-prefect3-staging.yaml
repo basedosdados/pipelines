@@ -10,17 +10,37 @@ jobs:
     name: deploy flows (basedosdados-dev)
     runs-on: ubuntu-latest
     if: contains(github.event.pull_request.labels.*.name, 'deploy-flow')
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Get changed flow files
+      # Mesmo padrão do cd-prefect3.yaml (prod): diff via PR Files API, não
+      # git local. tj-actions/changed-files rodava sobre um checkout raso
+      # (fetch-depth padrão = 1) e, em PRs há muito tempo sem sync com a
+      # base, não conseguia resolver o merge-base — caía pro repo inteiro
+      # como "tudo mudou" (visto nos runs reais das PRs #2220 e #2331: 14 e
+      # 19 arquivos de verdade, 673 e 675 reportados).
+      - name: Get changed files in PR
         id: changed-files
-        uses: tj-actions/changed-files@v47
+        uses: actions/github-script@v8
         with:
-          files: pipelines/**/*.py
-      - name: List changed files
+          script: |
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              per_page: 100
+            });
+            const fileNames = files
+              .filter(file => file.status !== 'removed')
+              .map(f => f.filename)
+              .filter(f => f.startsWith('pipelines/') && f.endsWith('.py'));
+            console.log("Flows alterados:", fileNames.join(' ') || "(nenhum)");
+            core.setOutput("files", fileNames.join(' '));
+            core.setOutput("any_changed", fileNames.length > 0 ? 'true' : 'false');
+      - name: Checkout
         if: steps.changed-files.outputs.any_changed == 'true'
-        run: echo "Flows alterados:${{ steps.changed-files.outputs.all_changed_files }}"
+        uses: actions/checkout@v4
       - name: Install uv
         if: steps.changed-files.outputs.any_changed == 'true'
         uses: astral-sh/setup-uv@v5
@@ -36,4 +56,4 @@ jobs:
           uv run .github/workflows/scripts/deploy_flows.py \
             --pool basedosdados-dev \
             --branch ${{ github.head_ref }} \
-            --changed ${{ steps.changed-files.outputs.all_changed_files }}
+            --changed ${{ steps.changed-files.outputs.files }}
