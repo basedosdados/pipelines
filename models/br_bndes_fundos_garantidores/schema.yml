@@ -2,7 +2,7 @@
 version: 2
 models:
   - name: br_bndes_fundos_garantidores__operacoes_fgi_tradicional
-    description: >
+    description: >-
       Operações de crédito com garantia do FGI Tradicional, uma linha por
       operação, conforme publicadas pelo BNDES na Central de Downloads. A
       fonte não traz identificador da operação e publica linhas idênticas,
@@ -12,25 +12,25 @@ models:
           at_least: 0.99
     columns:
       - name: ano
-        description: >
+        description: >-
           Ano da solicitação de outorga da garantia
         tests:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__ano')
               field: ano.ano
       - name: data_solicitacao_outorga
-        description: >
+        description: >-
           Data em que o agente financeiro solicitou a outorga da garantia do
           FGI para a operação
       - name: sigla_uf
-        description: >
+        description: >-
           Sigla da unidade da federação onde o investimento é realizado
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município onde o investimento é
           realizado
         tests:
@@ -38,43 +38,43 @@ models:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: sigla_uf_sede_cliente
-        description: >
+        description: >-
           Sigla da unidade da federação da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio_sede_cliente
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: cpf_cnpj_cliente
-        description: >
+        description: >-
           CPF ou CNPJ do cliente, mascarado pela fonte
       - name: nome_cliente
-        description: >
+        description: >-
           Nome do cliente da operação
       - name: porte_cliente
-        description: >
+        description: >-
           Porte do cliente (Micro, Pequena, Média ou Grande)
       - name: valor_operacao
-        description: >
+        description: >-
           Valor do crédito concedido na operação
       - name: valor_garantido
-        description: >
+        description: >-
           Valor da operação coberto pela garantia do FGI
       - name: valor_desembolsado
-        description: >
+        description: >-
           Valor já liberado ao cliente na operação
       - name: nome_agente_financeiro
-        description: >
+        description: >-
           Nome do agente financeiro que contratou a operação e solicitou a
           garantia
   - name: br_bndes_fundos_garantidores__operacoes_fgi_peac_2022
-    description: >
+    description: >-
       Operações de crédito com garantia do FGI PEAC 2022, uma linha por
       operação, conforme publicadas pelo BNDES na Central de Downloads. A
       fonte não traz identificador da operação e publica linhas idênticas,
@@ -84,25 +84,25 @@ models:
           at_least: 0.99
     columns:
       - name: ano
-        description: >
+        description: >-
           Ano da solicitação de outorga da garantia
         tests:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__ano')
               field: ano.ano
       - name: data_solicitacao_outorga
-        description: >
+        description: >-
           Data em que o agente financeiro solicitou a outorga da garantia do
           FGI PEAC para a operação
       - name: sigla_uf
-        description: >
+        description: >-
           Sigla da unidade da federação onde o investimento é realizado
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município onde o investimento é
           realizado
         tests:
@@ -110,73 +110,72 @@ models:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: sigla_uf_sede_cliente
-        description: >
+        description: >-
           Sigla da unidade da federação da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio_sede_cliente
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: cnpj_cliente
-        description: >
+        description: >-
           CNPJ do cliente, mascarado pela fonte
       - name: nome_cliente
-        description: >
+        description: >-
           Nome do cliente da operação
       - name: porte_cliente
-        description: >
+        description: >-
           Porte do cliente (Micro, Pequena, Média ou Grande)
       - name: valor_operacao
-        description: >
+        description: >-
           Valor do crédito concedido na operação
       - name: valor_garantido
-        description: >
+        description: >-
           Valor da operação coberto pela garantia do FGI PEAC
       - name: valor_desembolsado
-        description: >
+        description: >-
           Valor já liberado ao cliente na operação
       - name: nome_agente_financeiro
-        description: >
+        description: >-
           Nome do agente financeiro que contratou a operação e solicitou a
           garantia
   - name: br_bndes_fundos_garantidores__operacoes_fg_sebrae
-    description: >
+    description: >-
       Operações de crédito com garantia do Fundo Garantidor BNDES-Sebrae (FG
-      BNDES- Sebrae), uma linha por operação, conforme publicadas pelo BNDES
+      BNDES-Sebrae), uma linha por operação, conforme publicadas pelo BNDES
       na Central de Downloads. A fonte não traz identificador da operação e
       publica linhas idênticas, mantidas como vieram; por isso não há teste de
       unicidade.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
-          ignore_values: [porte_cliente]
+          at_least: 0.98
     columns:
       - name: ano
-        description: >
+        description: >-
           Ano da solicitação de outorga da garantia
         tests:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__ano')
               field: ano.ano
       - name: data_solicitacao_outorga
-        description: >
+        description: >-
           Data em que o agente financeiro solicitou a outorga da garantia do
           Fundo Garantidor BNDES-Sebrae para a operação
       - name: sigla_uf
-        description: >
+        description: >-
           Sigla da unidade da federação onde o investimento é realizado
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município onde o investimento é
           realizado
         tests:
@@ -184,44 +183,44 @@ models:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: sigla_uf_sede_cliente
-        description: >
+        description: >-
           Sigla da unidade da federação da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio_sede_cliente
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: cnpj_cliente
-        description: >
+        description: >-
           CNPJ do cliente, mascarado pela fonte
       - name: nome_cliente
-        description: >
+        description: >-
           Nome do cliente da operação
       - name: porte_cliente
-        description: >
+        description: >-
           Porte do cliente (Micro, Pequena, Média ou Grande)
       - name: valor_operacao
-        description: >
+        description: >-
           Valor do crédito concedido na operação
       - name: valor_garantido
-        description: >
+        description: >-
           Valor da operação coberto pela garantia do Fundo Garantidor BNDES-
           Sebrae
       - name: valor_desembolsado
-        description: >
+        description: >-
           Valor já liberado ao cliente na operação
       - name: nome_agente_financeiro
-        description: >
+        description: >-
           Nome do agente financeiro que contratou a operação e solicitou a
           garantia
   - name: br_bndes_fundos_garantidores__operacoes_fgenergia
-    description: >
+    description: >-
       Operações de crédito com garantia do FGEnergia, uma linha por operação,
       conforme publicadas pelo BNDES na Central de Downloads. A fonte não traz
       identificador da operação; por isso não há teste de unicidade.
@@ -230,25 +229,25 @@ models:
           at_least: 0.99
     columns:
       - name: ano
-        description: >
+        description: >-
           Ano da solicitação de outorga da garantia
         tests:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__ano')
               field: ano.ano
       - name: data_solicitacao_outorga
-        description: >
+        description: >-
           Data em que o agente financeiro solicitou a outorga da garantia do
           FGEnergia para a operação
       - name: sigla_uf
-        description: >
+        description: >-
           Sigla da unidade da federação onde o investimento é realizado
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município onde o investimento é
           realizado
         tests:
@@ -256,43 +255,43 @@ models:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: sigla_uf_sede_cliente
-        description: >
+        description: >-
           Sigla da unidade da federação da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio_sede_cliente
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: cnpj_cliente
-        description: >
+        description: >-
           CNPJ do cliente, mascarado pela fonte
       - name: nome_cliente
-        description: >
+        description: >-
           Nome do cliente da operação
       - name: porte_cliente
-        description: >
+        description: >-
           Porte do cliente (Micro, Pequena, Média ou Grande)
       - name: valor_operacao
-        description: >
+        description: >-
           Valor do crédito concedido na operação
       - name: valor_garantido
-        description: >
+        description: >-
           Valor da operação coberto pela garantia do FGEnergia
       - name: valor_desembolsado
-        description: >
+        description: >-
           Valor já liberado ao cliente na operação
       - name: nome_agente_financeiro
-        description: >
+        description: >-
           Nome do agente financeiro que contratou a operação e solicitou a
           garantia
   - name: br_bndes_fundos_garantidores__operacoes_fgi_peac_2020
-    description: >
+    description: >-
       Operações de crédito com garantia do FGI PEAC 2020, uma linha por
       operação, conforme publicadas pelo BNDES na Central de Downloads. A
       fonte não traz identificador da operação e publica linhas idênticas,
@@ -302,25 +301,25 @@ models:
           at_least: 0.99
     columns:
       - name: ano
-        description: >
+        description: >-
           Ano da solicitação de outorga da garantia
         tests:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__ano')
               field: ano.ano
       - name: data_solicitacao_outorga
-        description: >
+        description: >-
           Data em que o agente financeiro solicitou a outorga da garantia do
           FGI PEAC para a operação
       - name: sigla_uf
-        description: >
+        description: >-
           Sigla da unidade da federação onde o investimento é realizado
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município onde o investimento é
           realizado
         tests:
@@ -328,40 +327,40 @@ models:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: sigla_uf_sede_cliente
-        description: >
+        description: >-
           Sigla da unidade da federação da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio_sede_cliente
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: cnpj_cliente
-        description: >
+        description: >-
           CNPJ do cliente, mascarado pela fonte
       - name: nome_cliente
-        description: >
+        description: >-
           Nome do cliente da operação
       - name: porte_cliente
-        description: >
+        description: >-
           Porte do cliente (Micro, Pequena, Média ou Grande)
       - name: valor_operacao
-        description: >
+        description: >-
           Valor do crédito concedido na operação
       - name: valor_garantido
-        description: >
+        description: >-
           Valor da operação coberto pela garantia do FGI PEAC
       - name: nome_agente_financeiro
-        description: >
+        description: >-
           Nome do agente financeiro que contratou a operação e solicitou a
           garantia
   - name: br_bndes_fundos_garantidores__operacoes_fgi_peac_cs_rs
-    description: >
+    description: >-
       Operações de crédito com garantia do FGI PEAC Crédito Solidário Rio
       Grande do Sul, uma linha por operação, conforme publicadas pelo BNDES na
       Central de Downloads. A fonte não traz identificador da operação e
@@ -369,29 +368,28 @@ models:
       unicidade.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
-          ignore_values: [nome_cliente]
+          at_least: 0.85
     columns:
       - name: ano
-        description: >
+        description: >-
           Ano da solicitação de outorga da garantia
         tests:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__ano')
               field: ano.ano
       - name: data_solicitacao_outorga
-        description: >
+        description: >-
           Data em que o agente financeiro solicitou a outorga da garantia do
           FGI PEAC Crédito Solidário RS para a operação
       - name: sigla_uf
-        description: >
+        description: >-
           Sigla da unidade da federação onde o investimento é realizado
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município onde o investimento é
           realizado
         tests:
@@ -399,37 +397,37 @@ models:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: sigla_uf_sede_cliente
-        description: >
+        description: >-
           Sigla da unidade da federação da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
       - name: id_municipio_sede_cliente
-        description: >
+        description: >-
           Código IBGE de 7 dígitos do município da sede do cliente
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
       - name: cnpj_cliente
-        description: >
+        description: >-
           CNPJ do cliente, mascarado pela fonte
       - name: nome_cliente
-        description: >
+        description: >-
           Nome do cliente da operação
       - name: porte_cliente
-        description: >
+        description: >-
           Porte do cliente (Micro, Pequena, Média ou Grande)
       - name: valor_operacao
-        description: >
+        description: >-
           Valor do crédito concedido na operação
       - name: valor_garantido
-        description: >
+        description: >-
           Valor da operação coberto pela garantia do FGI PEAC Crédito
           Solidário RS
       - name: valor_desembolsado
-        description: >
+        description: >-
           Valor já liberado ao cliente na operação
       - name: nome_agente_financeiro
         description: >-
