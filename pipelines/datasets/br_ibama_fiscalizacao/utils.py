@@ -1,36 +1,38 @@
-"""Clean IBAMA enforcement records (autos de infração and termos de embargo).
+"""
+Utils for br_ibama_fiscalizacao.
 
-Reads the raw CSVs published at dadosabertos.ibama.gov.br and writes hive-partitioned,
-all-STRING parquet ready for the Data Basis staging bucket.
-
-Staging is all-STRING by house convention: the dbt model safe_casts each column to its
-architecture type. Values are normalised to the *textual* form safe_cast parses
-(dot decimals, ISO dates), never to typed arrow columns.
+Funções puras (sem prefect) de download e tratamento. Gera parquet particionado por ``ano``,
+com todas as colunas STRING; o dbt faz o ``safe_cast``.
 """
 
 from __future__ import annotations
 
 import csv
-import glob
-import os
+import logging
 import re
-import sys
+import shutil
+import zipfile
 from collections import Counter, defaultdict
 from datetime import date
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+import requests
+
+from pipelines.datasets.br_ibama_fiscalizacao.constants import (
+    BLOB_BASE,
+    SOURCE_FILES,
+)
+
+log = logging.getLogger("br_ibama_fiscalizacao")
 
 csv.field_size_limit(10**9)
 
-DATA_DIR = os.environ.get(
-    "IBAMA_DATA_DIR",
-    os.path.expanduser("~/Downloads/br_ibama_fiscalizacao_data"),
-)
-IN = os.path.join(DATA_DIR, "input")
-OUT = os.path.join(DATA_DIR, "output")
-
 ANO_MIN, ANO_MAX = 1970, date.today().year + 1
+TODAY = date.today().isoformat()
 PARTITION_COL = "ano"
 
 AUTO_COLS = [
@@ -76,14 +78,61 @@ EMBARGO_COLS = [
     "nome_embargado",
     "latitude",
     "longitude",
+    "geometria",
     "indicador_desembargado",
     "data_desembargo",
     "data_ultima_alteracao",
     "data_extracao",
 ]
 
+# posição de data_extracao nas linhas, que são listas simples
+_AUTO_EXTRACTED = AUTO_COLS.index("data_extracao")
+_EMB_EXTRACTED = EMBARGO_COLS.index("data_extracao")
 
-# --------------------------------------------------------------------------- helpers
+
+# ----------------------------------------------------------------------- download
+def source_last_modified(names: list[str]) -> date:
+    """maior Last-Modified dos arquivos, em data de brasília; só faz HEAD."""
+    dates = []
+    for name in names:
+        remote, _ = SOURCE_FILES[name]
+        r = requests.head(f"{BLOB_BASE}/{remote}", timeout=60)
+        r.raise_for_status()
+        stamp = parsedate_to_datetime(r.headers["Last-Modified"])
+        dates.append(stamp.astimezone(ZoneInfo("America/Sao_Paulo")).date())
+    return max(dates)
+
+
+def download_files(input_dir: Path, names: list[str]) -> Path:
+    """baixa os arquivos da fonte em `input_dir` e extrai os zips."""
+    input_dir.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        remote, local = SOURCE_FILES[name]
+        target = input_dir / local
+        log.info("downloading %s", remote)
+        with requests.get(
+            f"{BLOB_BASE}/{remote}", stream=True, timeout=600
+        ) as r:
+            r.raise_for_status()
+            with open(target, "wb") as f:
+                shutil.copyfileobj(r.raw, f, length=1 << 20)
+            expected = r.headers.get("Content-Length")
+        # download truncado sobrescreveria a tabela com dados parciais
+        if expected and target.stat().st_size != int(expected):
+            raise OSError(
+                f"{remote}: {target.stat().st_size} de {expected} bytes"
+            )
+        # ai.zip -> ai/, mt.zip -> mt/
+        if target.suffix == ".zip":
+            out = input_dir / target.stem
+            out.mkdir(exist_ok=True)
+            with zipfile.ZipFile(target) as z:
+                z.extractall(out)
+            target.unlink()
+    return input_dir
+
+
+# ------------------------------------------------------------------------ helpers
 def s(v: str | None) -> str | None:
     """Trim; empty becomes NULL. Never returns the string 'nan'."""
     if v is None:
@@ -123,7 +172,9 @@ def to_date(v: str | None) -> str | None:
         if not m:
             return None
         d, mo, y = m.groups()
-    if not (1 <= int(mo) <= 12 and 1 <= int(d) <= 31):
+    try:
+        date(int(y), int(mo), int(d))
+    except ValueError:
         return None
     return f"{y}-{mo}-{d}"
 
@@ -179,7 +230,11 @@ def pessoa_from_doc(doc: str | None) -> str | None:
     return {11: "PF", 14: "PJ"}.get(len(doc))
 
 
-def write_partitions(rows_by_year, cols, table_slug, stats):
+def write_partitions(
+    rows_by_year: dict[str, list[list[str | None]]],
+    cols: list[str],
+    out_dir: Path,
+) -> dict[str, int]:
     """One parquet per ano=<year>; every column STRING, stable order.
 
     ``ano`` is written as the hive directory key only, never as a column inside
@@ -187,32 +242,39 @@ def write_partitions(rows_by_year, cols, table_slug, stats):
     ``HivePartitioningOptions(mode="STRINGS")``, so BigQuery derives ``ano`` from
     the path; carrying it in the file as well makes it a duplicate column. The
     dbt model ``safe_cast``s the path-derived string to INT64.
+
+    Returns:
+        Row count per partition year.
     """
     file_cols = [c for c in cols if c != PARTITION_COL]
     keep = [i for i, c in enumerate(cols) if c != PARTITION_COL]
     schema = pa.schema([(c, pa.string()) for c in file_cols])
+    counts: dict[str, int] = {}
     for year, rows in sorted(rows_by_year.items()):
-        d = os.path.join(OUT, table_slug, f"{PARTITION_COL}={year}")
-        os.makedirs(d, exist_ok=True)
+        d = out_dir / f"{PARTITION_COL}={year}"
+        d.mkdir(parents=True, exist_ok=True)
         arrays = [
             pa.array([r[i] for r in rows], type=pa.string()) for i in keep
         ]
         pq.write_table(
             pa.Table.from_arrays(arrays, schema=schema),
-            os.path.join(d, "data.parquet"),
+            d / "data.parquet",
             compression="snappy",
         )
-        stats[table_slug][year] = len(rows)
+        counts[year] = len(rows)
+    return counts
 
 
-# ------------------------------------------------------------------- multas (SICAFI)
-def load_multas() -> dict[tuple[str, str], tuple[str | None, str | None]]:
+# ----------------------------------------------------------------- multas (SICAFI)
+def load_multas(
+    input_dir: Path,
+) -> dict[tuple[str, str], tuple[str | None, str | None]]:
     """situacao_debito and moeda, keyed by (numero, serie) of the auto de infração.
 
     The SICAFI series prints the key as '<numero> - <serie>'.
     """
     out: dict[tuple[str, str], tuple[str | None, str | None]] = {}
-    for p in sorted(glob.glob(os.path.join(IN, "mt", "*.csv"))):
+    for p in sorted((input_dir / "mt").glob("*.csv")):
         with open(p, newline="", encoding="utf-8-sig") as f:
             for row in csv.DictReader(f, delimiter=";"):
                 raw = (row.get("Nº AI") or "").strip()
@@ -224,20 +286,24 @@ def load_multas() -> dict[tuple[str, str], tuple[str | None, str | None]]:
     return out
 
 
-# ------------------------------------------------------------------ auto de infração
-def clean_auto(multas, stats, diag):
-    rows_by_year = defaultdict(list)
-    latest: dict[str, tuple[str, list]] = {}
-    superseded = 0
+# ---------------------------------------------------------------- auto de infração
+def clean_auto(
+    input_dir: Path,
+    out_dir: Path,
+    multas: dict[tuple[str, str], tuple[str | None, str | None]],
+    diag: Counter,
+    extracao: dict[str, str],
+) -> dict[str, int]:
+    rows_by_year: dict[str, list[list[str | None]]] = defaultdict(list)
 
-    for path in sorted(
-        glob.glob(os.path.join(IN, "ai", "auto_infracao_*.csv"))
-    ):
+    for path in sorted((input_dir / "ai").glob("auto_infracao_*.csv")):
         # Ibama names each yearly file auto_infracao_<YYYY>.csv. That year is
         # the fallback partition key when DAT_HORA_AUTO_INFRACAO is missing.
-        match = re.search(r"(\d{4})\.csv$", path)
+        match = re.search(r"(\d{4})\.csv$", path.name)
         if match is None:
-            sys.exit(f"cannot read the year from source file name: {path}")
+            raise ValueError(
+                f"cannot read the year from source file name: {path}"
+            )
         file_year = match.group(1)
         with open(path, newline="", encoding="utf-8-sig") as f:
             for r in csv.DictReader(f, delimiter=";"):
@@ -282,48 +348,37 @@ def clean_auto(multas, stats, diag):
                 ]
                 if sit_deb:
                     diag["auto_multas_hit"] += 1
+                stamp = out[_AUTO_EXTRACTED]
+                if stamp and stamp > extracao["max"]:
+                    extracao["max"] = stamp
+                if (
+                    data_auto
+                    and extracao["auto_infracao"] < data_auto <= TODAY
+                ):
+                    extracao["auto_infracao"] = data_auto
+                rows_by_year[ano].append(out)
 
-                # Deduplicate on id_auto, keeping the most recently amended version.
-                # Within one extraction this is a no-op; across vintages the source
-                # republishes amended records under the same id.
-                key = out[3]
-                if key is None:
-                    rows_by_year[ano].append(out)  # AIe Mob rows carry no SEQ
-                    diag["auto_no_id"] += 1
-                    continue
-                prev = latest.get(key)
-                if prev is None or (out[20] or "") >= (prev[1][20] or ""):
-                    if prev is not None:
-                        superseded += 1
-                    latest[key] = (ano, out)
-                else:
-                    superseded += 1
-
-    for ano, out in latest.values():
-        rows_by_year[ano].append(out)
-    diag["auto_superseded"] = superseded
-    write_partitions(rows_by_year, AUTO_COLS, "auto_infracao", stats)
+    return write_partitions(rows_by_year, AUTO_COLS, out_dir)
 
 
-# ------------------------------------------------------------------ termo de embargo
-def clean_embargo(stats, diag):
-    rows_by_year = defaultdict(list)
-    latest: dict[str, tuple[str, list]] = {}
-    superseded = 0
+# ---------------------------------------------------------------- termo de embargo
+def clean_embargo(
+    input_dir: Path, out_dir: Path, diag: Counter, extracao: dict[str, str]
+) -> dict[str, int]:
+    rows_by_year: dict[str, list[list[str | None]]] = defaultdict(list)
 
     with open(
-        os.path.join(IN, "termo_de_embargo.csv"),
-        newline="",
-        encoding="utf-8-sig",
+        input_dir / "termo_de_embargo.csv", newline="", encoding="utf-8-sig"
     ) as f:
         for r in csv.DictReader(f, delimiter=";"):
             diag["emb_read"] += 1
             data_embargo = to_date(r.get("DAT_EMBARGO"))
             ano = year_of(data_embargo)
             if ano is None:
-                # 5 records carry impossible years (1667, 2063, 2080, 2090, 2925).
-                # Keep the raw date; park the row in the extraction year's partition
-                # so nothing is dropped and no junk partition is created.
+                # A handful of records carry impossible years (1667, 2063, 2080,
+                # 2090, 2925). Keep the raw date; park the row in the extraction
+                # year's partition so nothing is dropped and no junk partition is
+                # created. The dbt model nulls the future ones.
                 ano = year_of(to_date(r.get("ULTIMA_ATUALIZACAO_RELATORIO")))
                 diag["emb_bad_year"] += 1
                 if ano is None:
@@ -331,6 +386,9 @@ def clean_embargo(stats, diag):
                     continue
 
             doc = only_digits(r.get("CPF_CNPJ_EMBARGADO"))
+            geometria = s(r.get("GEOM_AREA_EMBARGADA"))
+            if geometria:
+                diag["emb_geometria"] += 1
             out = [
                 ano,
                 s(r.get("UF")),
@@ -349,52 +407,54 @@ def clean_embargo(stats, diag):
                 s(r.get("NOME_EMBARGADO")),
                 num(r.get("NUM_LATITUDE_TAD")),
                 num(r.get("NUM_LONGITUDE_TAD")),
+                geometria,
                 s(r.get("SIT_DESEMBARGO")),
                 to_date(r.get("DAT_DESEMBARGO")),
                 to_date(r.get("DAT_ULT_ALTERACAO")),
                 to_date(r.get("ULTIMA_ATUALIZACAO_RELATORIO")),
             ]
+            stamp = out[_EMB_EXTRACTED]
+            if stamp and stamp > extracao["max"]:
+                extracao["max"] = stamp
+            if (
+                data_embargo
+                and extracao["area_embargada"] < data_embargo <= TODAY
+            ):
+                extracao["area_embargada"] = data_embargo
+            rows_by_year[ano].append(out)
 
-            key = out[3]
-            if key is None:
-                rows_by_year[ano].append(out)
-                diag["emb_no_id"] += 1
-                continue
-            prev = latest.get(key)
-            if prev is None or (out[19] or "") >= (prev[1][19] or ""):
-                if prev is not None:
-                    superseded += 1
-                latest[key] = (ano, out)
-            else:
-                superseded += 1
-
-    for ano, out in latest.values():
-        rows_by_year[ano].append(out)
-    diag["emb_superseded"] = superseded
-    write_partitions(rows_by_year, EMBARGO_COLS, "area_embargada", stats)
+    return write_partitions(rows_by_year, EMBARGO_COLS, out_dir)
 
 
-def main():
-    stats = defaultdict(dict)
-    diag = Counter()
-    print("loading SICAFI multas series ...", flush=True)
-    multas = load_multas()
-    print(f"  {len(multas):,} keys", flush=True)
+def clean_table(table: str, input_dir: Path, output_dir: Path) -> dict:
+    """trata uma tabela e grava `output_dir/<table>/ano=<ano>/data.parquet`.
 
-    print("cleaning auto_infracao ...", flush=True)
-    clean_auto(multas, stats, diag)
-    print("cleaning area_embargada ...", flush=True)
-    clean_embargo(stats, diag)
+    devolve `path`, `data_extracao`, `max_date` (maior data do ato até hoje),
+    `rows` e `diagnostics`.
+    """
+    diag: Counter = Counter()
+    extracao = {"max": "", "auto_infracao": "", "area_embargada": ""}
+    path = output_dir / table
+    # partição que sumiu da fonte não fica de uma execução anterior
+    shutil.rmtree(path, ignore_errors=True)
 
-    for t, years in stats.items():
-        print(
-            f"\n{t}: {sum(years.values()):,} rows in {len(years)} partitions "
-            f"({min(years)}-{max(years)})"
-        )
-    print("\ndiagnostics:")
-    for k, v in sorted(diag.items()):
-        print(f"  {k:<22} {v:,}")
+    if table == "auto_infracao":
+        multas = load_multas(input_dir)
+        log.info("loaded %s SICAFI keys", f"{len(multas):,}")
+        counts = clean_auto(input_dir, path, multas, diag, extracao)
+    elif table == "area_embargada":
+        counts = clean_embargo(input_dir, path, diag, extracao)
+    else:
+        raise ValueError(f"Tabela desconhecida: {table}.")
 
-
-if __name__ == "__main__":
-    sys.exit(main())
+    if not extracao["max"]:
+        raise ValueError(f"Sem data de extração na fonte de {table}.")
+    rows = sum(counts.values())
+    log.info("%s: %s rows in %d partitions", table, f"{rows:,}", len(counts))
+    return {
+        "path": path,
+        "data_extracao": extracao["max"],
+        "max_date": extracao[table],
+        "rows": rows,
+        "diagnostics": dict(diag),
+    }
