@@ -123,13 +123,4 @@ dev.
 
 ## Tabelas sem flow
 
-FGEnergia, PEAC 2020 e PEAC CS-RS foram carregados uma vez. Se o BNDES substituir um
-desses arquivos, recarregue com os scripts de `models/br_bndes_fundos_garantidores/code/`:
-
-```bash
-uv run python models/br_bndes_fundos_garantidores/code/limpar.py operacoes_fgi_peac_2020
-uv run python models/br_bndes_fundos_garantidores/code/upload.py operacoes_fgi_peac_2020
-```
-
-Os dados ficam em `~/Downloads/br_bndes_fundos_garantidores_data/` (variável
-`BNDES_FGI_DATA`).
+FGEnergia, PEAC 2020 e PEAC CS-RS foram carregados uma vez.
