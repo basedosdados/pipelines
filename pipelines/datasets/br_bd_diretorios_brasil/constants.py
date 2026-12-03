@@ -4,6 +4,11 @@ Constantes de br_bd_diretorios_brasil.
 
 from enum import Enum
 
+DATASET_ID = "br_bd_diretorios_brasil"
+
+SUBSETOR_BNDES_TABLE_ID = "subsetor_bndes"
+SUBSETOR_CNAE_AGRUPADO_TABLE_ID = "subsetor_cnae_agrupado"
+
 
 class constants(Enum):
     """Constantes de br_bd_diretorios_brasil."""
@@ -199,4 +204,14 @@ class constants(Enum):
             "regulacao_conselho_educacao",
             {"0": "Não", "1": "Sim", "2": "Em Tramitação"},
         ),
+    }
+
+    SUBSETOR_PATH = "/tmp/br_bd_diretorios_brasil/"
+
+    SUBSETOR_COLUMNS = {
+        SUBSETOR_BNDES_TABLE_ID: ["subsetor_bndes", "setor_bndes"],
+        SUBSETOR_CNAE_AGRUPADO_TABLE_ID: [
+            "subsetor_cnae_agrupado",
+            "setor_cnae",
+        ],
     }

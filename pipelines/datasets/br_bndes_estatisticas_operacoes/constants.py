@@ -104,186 +104,91 @@ SETOR_CNAE_LABELS = {
 
 
 SUBSETOR_CNAE_LABELS = {
-    "agropecuaria": {
-        "setor_cnae": "Agropecuária e pesca",
-        "subsetor_cnae_agrupado": "Agropecuária",
-    },
-    "industria_extrativa": {
-        "setor_cnae": "Indústria extrativa",
-        "subsetor_cnae_agrupado": "Indústria extrativa",
-    },
-    "bebidas": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Bebidas",
-    },
-    "borracha_e_plastico": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Borracha e plástico",
-    },
-    "celulose_e_papel": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Celulose e papel",
-    },
+    "agropecuaria": {"subsetor_cnae_agrupado": "Agropecuária"},
+    "industria_extrativa": {"subsetor_cnae_agrupado": "Indústria extrativa"},
+    "bebidas": {"subsetor_cnae_agrupado": "Bebidas"},
+    "borracha_e_plastico": {"subsetor_cnae_agrupado": "Borracha e plástico"},
+    "celulose_e_papel": {"subsetor_cnae_agrupado": "Celulose e papel"},
     "confec_vestuario_e_acessorios": {
-        "setor_cnae": "Indústria de transformação",
         "subsetor_cnae_agrupado": "Confec, vestuário e acessórios",
     },
     "coque_petroleo_e_combustivel": {
-        "setor_cnae": "Indústria de transformação",
         "subsetor_cnae_agrupado": "Coque, petróleo e combustível",
     },
     "couro_artefato_e_calcado": {
-        "setor_cnae": "Indústria de transformação",
         "subsetor_cnae_agrupado": "Couro, artefato e calçado",
     },
     "equip_info_eletronico_otico": {
-        "setor_cnae": "Indústria de transformação",
         "subsetor_cnae_agrupado": "Equip info, eletrônico, ótico",
     },
     "farmoquimico_farmaceutico": {
-        "setor_cnae": "Indústria de transformação",
         "subsetor_cnae_agrupado": "Farmoquímico, farmacêutico",
     },
-    "fumo": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Fumo",
-    },
-    "grafica": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Gráfica",
-    },
-    "madeira": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Madeira",
-    },
+    "fumo": {"subsetor_cnae_agrupado": "Fumo"},
+    "grafica": {"subsetor_cnae_agrupado": "Gráfica"},
+    "madeira": {"subsetor_cnae_agrupado": "Madeira"},
     "manutencao_reparacao_instal": {
-        "setor_cnae": "Indústria de transformação",
         "subsetor_cnae_agrupado": "Manutenção, reparação, instal.",
     },
     "maq_aparelho_eletrico": {
-        "setor_cnae": "Indústria de transformação",
         "subsetor_cnae_agrupado": "Máq, aparelho elétrico",
     },
     "maquinas_e_equipamentos": {
-        "setor_cnae": "Indústria de transformação",
         "subsetor_cnae_agrupado": "Máquinas e equipamentos",
     },
-    "metalurgia": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Metalurgia",
-    },
-    "mineral_nao_metalico": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Mineral não metálico",
-    },
-    "moveis": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Móveis",
-    },
+    "metalurgia": {"subsetor_cnae_agrupado": "Metalurgia"},
+    "mineral_nao_metalico": {"subsetor_cnae_agrupado": "Mineral não metálico"},
+    "moveis": {"subsetor_cnae_agrupado": "Móveis"},
     "outros_equip_transporte": {
-        "setor_cnae": "Indústria de transformação",
         "subsetor_cnae_agrupado": "Outros equip transporte",
     },
-    "produto_de_metal": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Produto de metal",
-    },
+    "produto_de_metal": {"subsetor_cnae_agrupado": "Produto de metal"},
     "produtos_alimenticios": {
-        "setor_cnae": "Indústria de transformação",
         "subsetor_cnae_agrupado": "Produtos alimentícios",
     },
-    "produtos_diversos": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Produtos diversos",
-    },
-    "quimica": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Química",
-    },
-    "textil": {
-        "setor_cnae": "Indústria de transformação",
-        "subsetor_cnae_agrupado": "Têxtil",
-    },
+    "produtos_diversos": {"subsetor_cnae_agrupado": "Produtos diversos"},
+    "quimica": {"subsetor_cnae_agrupado": "Química"},
+    "textil": {"subsetor_cnae_agrupado": "Têxtil"},
     "veiculo_reboque_e_carroceria": {
-        "setor_cnae": "Indústria de transformação",
         "subsetor_cnae_agrupado": "Veículo, reboque e carroceria",
     },
     "administracao_publica": {
-        "setor_cnae": "Comércio e serviços",
         "subsetor_cnae_agrupado": "Administração pública",
     },
-    "agua_esgoto_e_lixo": {
-        "setor_cnae": "Comércio e serviços",
-        "subsetor_cnae_agrupado": "Água, esgoto e lixo",
-    },
+    "agua_esgoto_e_lixo": {"subsetor_cnae_agrupado": "Água, esgoto e lixo"},
     "alojamento_e_alimentacao": {
-        "setor_cnae": "Comércio e serviços",
         "subsetor_cnae_agrupado": "Alojamento e alimentação",
     },
     "artes_cultura_e_esporte": {
-        "setor_cnae": "Comércio e serviços",
         "subsetor_cnae_agrupado": "Artes, cultura e esporte",
     },
     "ativ_aux_transporte_e_entrega": {
-        "setor_cnae": "Comércio e serviços",
         "subsetor_cnae_agrupado": "Ativ aux transporte e entrega",
     },
     "ativ_financeira_e_seguro": {
-        "setor_cnae": "Comércio e serviços",
         "subsetor_cnae_agrupado": "Ativ financeira e seguro",
     },
     "ativ_imobil_profissional_e_adm": {
-        "setor_cnae": "Comércio e serviços",
         "subsetor_cnae_agrupado": "Ativ imobil, profissional e adm",
     },
-    "comercio": {
-        "setor_cnae": "Comércio e serviços",
-        "subsetor_cnae_agrupado": "Comércio",
-    },
-    "construcao": {
-        "setor_cnae": "Comércio e serviços",
-        "subsetor_cnae_agrupado": "Construção",
-    },
-    "educacao": {
-        "setor_cnae": "Comércio e serviços",
-        "subsetor_cnae_agrupado": "Educação",
-    },
-    "eletricidade_e_gas": {
-        "setor_cnae": "Comércio e serviços",
-        "subsetor_cnae_agrupado": "Eletricidade e gás",
-    },
+    "comercio": {"subsetor_cnae_agrupado": "Comércio"},
+    "construcao": {"subsetor_cnae_agrupado": "Construção"},
+    "educacao": {"subsetor_cnae_agrupado": "Educação"},
+    "eletricidade_e_gas": {"subsetor_cnae_agrupado": "Eletricidade e gás"},
     "informacao_e_comunicacao": {
-        "setor_cnae": "Comércio e serviços",
         "subsetor_cnae_agrupado": "Informação e comunicação",
     },
     "organismos_internacionais": {
-        "setor_cnae": "Comércio e serviços",
         "subsetor_cnae_agrupado": "Organismos internacionais",
     },
-    "outras_ativ_servicos": {
-        "setor_cnae": "Comércio e serviços",
-        "subsetor_cnae_agrupado": "Outras ativ serviços",
-    },
-    "saude_e_serv_social": {
-        "setor_cnae": "Comércio e serviços",
-        "subsetor_cnae_agrupado": "Saúde e serv social",
-    },
-    "telecomunicacoes": {
-        "setor_cnae": "Comércio e serviços",
-        "subsetor_cnae_agrupado": "Telecomunicações",
-    },
-    "transporte_aereo": {
-        "setor_cnae": "Comércio e serviços",
-        "subsetor_cnae_agrupado": "Transporte aéreo",
-    },
+    "outras_ativ_servicos": {"subsetor_cnae_agrupado": "Outras ativ serviços"},
+    "saude_e_serv_social": {"subsetor_cnae_agrupado": "Saúde e serv social"},
+    "telecomunicacoes": {"subsetor_cnae_agrupado": "Telecomunicações"},
+    "transporte_aereo": {"subsetor_cnae_agrupado": "Transporte aéreo"},
     "transporte_aquaviario": {
-        "setor_cnae": "Comércio e serviços",
         "subsetor_cnae_agrupado": "Transporte aquaviário",
     },
-    "transporte_terrestre": {
-        "setor_cnae": "Comércio e serviços",
-        "subsetor_cnae_agrupado": "Transporte terrestre",
-    },
+    "transporte_terrestre": {"subsetor_cnae_agrupado": "Transporte terrestre"},
 }
 
 
@@ -296,84 +201,40 @@ SETOR_BNDES_LABELS = {
 
 
 SUBSETOR_BNDES_LABELS = {
-    "agropecuaria_industria": {
-        "setor_bndes": "Agropecuária",
-        "subsetor_bndes": "Agropecuária",
-    },
-    "comercio_e_servicos_industria": {
-        "setor_bndes": "Comércio e serviços",
-        "subsetor_bndes": "Comércio e serviços",
-    },
-    "alimento_e_bebida_industria": {
-        "setor_bndes": "Indústria",
-        "subsetor_bndes": "Alimento e bebida",
-    },
-    "celulose_e_papel_industria": {
-        "setor_bndes": "Indústria",
-        "subsetor_bndes": "Celulose e papel",
-    },
-    "extrativa_industria": {
-        "setor_bndes": "Indústria",
-        "subsetor_bndes": "Extrativa",
-    },
+    "agropecuaria_industria": {"subsetor_bndes": "Agropecuária"},
+    "comercio_e_servicos_industria": {"subsetor_bndes": "Comércio e serviços"},
+    "alimento_e_bebida_industria": {"subsetor_bndes": "Alimento e bebida"},
+    "celulose_e_papel_industria": {"subsetor_bndes": "Celulose e papel"},
+    "extrativa_industria": {"subsetor_bndes": "Extrativa"},
     "material_de_transporte_industria": {
-        "setor_bndes": "Indústria",
         "subsetor_bndes": "Material de transporte",
     },
-    "mecanica_industria": {
-        "setor_bndes": "Indústria",
-        "subsetor_bndes": "Mecânica",
-    },
+    "mecanica_industria": {"subsetor_bndes": "Mecânica"},
     "metalurgia_e_produtos_industria": {
-        "setor_bndes": "Indústria",
         "subsetor_bndes": "Metalurgia e produtos",
     },
-    "outras_industria": {
-        "setor_bndes": "Indústria",
-        "subsetor_bndes": "Outras",
-    },
+    "outras_industria": {"subsetor_bndes": "Outras"},
     "quimica_e_petroquimica_industria": {
-        "setor_bndes": "Indústria",
         "subsetor_bndes": "Química e petroquímica",
     },
-    "textil_e_vestuario_industria": {
-        "setor_bndes": "Indústria",
-        "subsetor_bndes": "Têxtil e vestuário",
-    },
+    "textil_e_vestuario_industria": {"subsetor_bndes": "Têxtil e vestuário"},
     "atv_aux_transportes_infraestrutura": {
-        "setor_bndes": "Infraestrutura",
         "subsetor_bndes": "Atividades auxiliares de transportes",
     },
-    "construcao_infraestrutura": {
-        "setor_bndes": "Infraestrutura",
-        "subsetor_bndes": "Construção",
-    },
-    "energia_eletrica_infraestrutura": {
-        "setor_bndes": "Infraestrutura",
-        "subsetor_bndes": "Energia elétrica",
-    },
-    "outros_infraestrutura": {
-        "setor_bndes": "Infraestrutura",
-        "subsetor_bndes": "Outros",
-    },
+    "construcao_infraestrutura": {"subsetor_bndes": "Construção"},
+    "energia_eletrica_infraestrutura": {"subsetor_bndes": "Energia elétrica"},
+    "outros_infraestrutura": {"subsetor_bndes": "Outros"},
     "outros_transportes_infraestrutura": {
-        "setor_bndes": "Infraestrutura",
         "subsetor_bndes": "Outros transportes",
     },
     "serv_utilidade_publica_infraestrutura": {
-        "setor_bndes": "Infraestrutura",
         "subsetor_bndes": "Serviços de utilidade pública",
     },
-    "telecomunicacoes_infraestrutura": {
-        "setor_bndes": "Infraestrutura",
-        "subsetor_bndes": "Telecomunicações",
-    },
+    "telecomunicacoes_infraestrutura": {"subsetor_bndes": "Telecomunicações"},
     "transporte_ferroviario_infraestrutura": {
-        "setor_bndes": "Infraestrutura",
         "subsetor_bndes": "Transporte ferroviário",
     },
     "transporte_rodoviario_infraestrutura": {
-        "setor_bndes": "Infraestrutura",
         "subsetor_bndes": "Transporte rodoviário",
     },
 }
@@ -454,7 +315,7 @@ class constants(Enum):
         ),
         SUBSETOR_CNAE_APROVACAO_TABLE_ID: TableSpec(
             resource_id="b8f3d5c9-c3cc-4414-b070-445687cbc9a4",
-            category_columns=["setor_cnae", "subsetor_cnae_agrupado"],
+            category_columns=["subsetor_cnae_agrupado"],
             labels=SUBSETOR_CNAE_LABELS,
             value_column="valor_aprovado",
             factor=1_000_000,
@@ -468,7 +329,7 @@ class constants(Enum):
         ),
         SUBSETOR_BNDES_APROVACAO_TABLE_ID: TableSpec(
             resource_id="07921a0c-a262-4f17-a0ad-c277cbddc51b",
-            category_columns=["setor_bndes", "subsetor_bndes"],
+            category_columns=["subsetor_bndes"],
             labels=SUBSETOR_BNDES_LABELS,
             value_column="valor_aprovado",
             factor=1_000_000,
@@ -510,7 +371,7 @@ class constants(Enum):
         ),
         EXIM_SUBSETOR_CNAE_APROVACAO_DOLAR_TABLE_ID: TableSpec(
             resource_id="f80be8b7-14b0-4659-a9b5-28d2885cd551",
-            category_columns=["setor_cnae", "subsetor_cnae_agrupado"],
+            category_columns=["subsetor_cnae_agrupado"],
             labels=SUBSETOR_CNAE_LABELS,
             value_column="valor_aprovado",
             factor=1_000,
@@ -552,7 +413,7 @@ class constants(Enum):
         ),
         SUBSETOR_CNAE_CONSULTA_TABLE_ID: TableSpec(
             resource_id="dde28946-e1ab-40ef-9729-be1506ac0c23",
-            category_columns=["setor_cnae", "subsetor_cnae_agrupado"],
+            category_columns=["subsetor_cnae_agrupado"],
             labels=SUBSETOR_CNAE_LABELS,
             value_column="valor_consulta",
             factor=1_000_000,
@@ -566,7 +427,7 @@ class constants(Enum):
         ),
         SUBSETOR_BNDES_CONSULTA_TABLE_ID: TableSpec(
             resource_id="a52b87b6-573f-4206-ba35-d25e3b57c5f7",
-            category_columns=["setor_bndes", "subsetor_bndes"],
+            category_columns=["subsetor_bndes"],
             labels=SUBSETOR_BNDES_LABELS,
             value_column="valor_consulta",
             factor=1_000_000,
@@ -608,7 +469,7 @@ class constants(Enum):
         ),
         EXIM_SUBSETOR_CNAE_CONSULTA_DOLAR_TABLE_ID: TableSpec(
             resource_id="b95435ca-94e5-42f0-bd3e-11d4611a07c2",
-            category_columns=["setor_cnae", "subsetor_cnae_agrupado"],
+            category_columns=["subsetor_cnae_agrupado"],
             labels=SUBSETOR_CNAE_LABELS,
             value_column="valor_consulta",
             factor=1_000,

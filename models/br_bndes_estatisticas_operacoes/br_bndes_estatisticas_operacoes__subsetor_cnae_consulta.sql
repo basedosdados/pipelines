@@ -10,7 +10,6 @@
 select
     safe_cast(ano as int64) ano,
     safe_cast(mes as int64) mes,
-    safe_cast(setor_cnae as string) setor_cnae,
     safe_cast(subsetor_cnae_agrupado as string) subsetor_cnae_agrupado,
     safe_cast(valor_consulta as float64) valor_consulta
 from

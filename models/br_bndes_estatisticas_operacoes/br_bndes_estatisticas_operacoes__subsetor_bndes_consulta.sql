@@ -10,7 +10,6 @@
 select
     safe_cast(ano as int64) ano,
     safe_cast(mes as int64) mes,
-    safe_cast(setor_bndes as string) setor_bndes,
     safe_cast(subsetor_bndes as string) subsetor_bndes,
     safe_cast(valor_consulta as float64) valor_consulta
 from

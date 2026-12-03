@@ -173,15 +173,11 @@ models:
           Valor aprovado, em reais
   - name: br_bndes_estatisticas_operacoes__subsetor_cnae_aprovacao
     description: >-
-      Valor aprovado pelo Sistema BNDES em cada mês, por setor e subsetor CNAE
+      Valor aprovado pelo Sistema BNDES em cada mês, por subsetor CNAE
       agrupado, em reais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - setor_cnae
-            - subsetor_cnae_agrupado
+          combination_of_columns: [ano, mes, subsetor_cnae_agrupado]
       - not_null_proportion_multiple_columns:
           at_least: 0.99
     columns:
@@ -201,14 +197,14 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__mes')
               field: mes.mes
-      - name: setor_cnae
-        description: >-
-          Setor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests: [not_null]
       - name: subsetor_cnae_agrupado
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests: [not_null]
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__subsetor_cnae_agrupado')
+              field: subsetor_cnae_agrupado.subsetor_cnae_agrupado
       - name: valor_aprovado
         description: >-
           Valor aprovado, em reais
@@ -247,11 +243,11 @@ models:
           Valor aprovado, em reais
   - name: br_bndes_estatisticas_operacoes__subsetor_bndes_aprovacao
     description: >-
-      Valor aprovado pelo Sistema BNDES em cada mês, por setor e subsetor
-      BNDES, em reais.
+      Valor aprovado pelo Sistema BNDES em cada mês, por subsetor BNDES, em
+      reais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, setor_bndes, subsetor_bndes]
+          combination_of_columns: [ano, mes, subsetor_bndes]
       - not_null_proportion_multiple_columns:
           at_least: 0.99
     columns:
@@ -271,16 +267,15 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__mes')
               field: mes.mes
-      - name: setor_bndes
-        description: >-
-          Setor no agrupamento estatístico do BNDES baseado nos códigos CNAE e
-          nos produtos do BNDES
-        tests: [not_null]
       - name: subsetor_bndes
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
           e nos produtos do BNDES
-        tests: [not_null]
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__subsetor_bndes')
+              field: subsetor_bndes.subsetor_bndes
       - name: valor_aprovado
         description: >-
           Valor aprovado, em reais
@@ -453,15 +448,11 @@ models:
           Valor aprovado, em dólares
   - name: br_bndes_estatisticas_operacoes__exim_subsetor_cnae_aprovacao_dolar
     description: >-
-      Valor aprovado pelo Sistema BNDES em cada mês, no BNDES Exim, por setor e
+      Valor aprovado pelo Sistema BNDES em cada mês, no BNDES Exim, por
       subsetor CNAE agrupado, em dólares.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - setor_cnae
-            - subsetor_cnae_agrupado
+          combination_of_columns: [ano, mes, subsetor_cnae_agrupado]
       - not_null_proportion_multiple_columns:
           at_least: 0.99
     columns:
@@ -481,14 +472,14 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__mes')
               field: mes.mes
-      - name: setor_cnae
-        description: >-
-          Setor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests: [not_null]
       - name: subsetor_cnae_agrupado
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests: [not_null]
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__subsetor_cnae_agrupado')
+              field: subsetor_cnae_agrupado.subsetor_cnae_agrupado
       - name: valor_aprovado
         description: >-
           Valor aprovado, em dólares
@@ -665,15 +656,11 @@ models:
           Valor da consulta, em reais
   - name: br_bndes_estatisticas_operacoes__subsetor_cnae_consulta
     description: >-
-      Valor das consultas ao Sistema BNDES em cada mês, por setor e subsetor
-      CNAE agrupado, em reais.
+      Valor das consultas ao Sistema BNDES em cada mês, por subsetor CNAE
+      agrupado, em reais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - setor_cnae
-            - subsetor_cnae_agrupado
+          combination_of_columns: [ano, mes, subsetor_cnae_agrupado]
       - not_null_proportion_multiple_columns:
           at_least: 0.99
     columns:
@@ -693,14 +680,14 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__mes')
               field: mes.mes
-      - name: setor_cnae
-        description: >-
-          Setor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests: [not_null]
       - name: subsetor_cnae_agrupado
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests: [not_null]
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__subsetor_cnae_agrupado')
+              field: subsetor_cnae_agrupado.subsetor_cnae_agrupado
       - name: valor_consulta
         description: >-
           Valor da consulta, em reais
@@ -740,11 +727,11 @@ models:
           Valor da consulta, em reais
   - name: br_bndes_estatisticas_operacoes__subsetor_bndes_consulta
     description: >-
-      Valor das consultas ao Sistema BNDES em cada mês, por setor e subsetor
-      BNDES, em reais.
+      Valor das consultas ao Sistema BNDES em cada mês, por subsetor BNDES, em
+      reais.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [ano, mes, setor_bndes, subsetor_bndes]
+          combination_of_columns: [ano, mes, subsetor_bndes]
       - not_null_proportion_multiple_columns:
           at_least: 0.99
     columns:
@@ -764,16 +751,15 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__mes')
               field: mes.mes
-      - name: setor_bndes
-        description: >-
-          Setor no agrupamento estatístico do BNDES baseado nos códigos CNAE e
-          nos produtos do BNDES
-        tests: [not_null]
       - name: subsetor_bndes
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
           e nos produtos do BNDES
-        tests: [not_null]
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__subsetor_bndes')
+              field: subsetor_bndes.subsetor_bndes
       - name: valor_consulta
         description: >-
           Valor da consulta, em reais
@@ -947,14 +933,10 @@ models:
   - name: br_bndes_estatisticas_operacoes__exim_subsetor_cnae_consulta_dolar
     description: >-
       Valor das consultas ao Sistema BNDES em cada mês, no BNDES Exim, por
-      setor e subsetor CNAE agrupado, em dólares.
+      subsetor CNAE agrupado, em dólares.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - ano
-            - mes
-            - setor_cnae
-            - subsetor_cnae_agrupado
+          combination_of_columns: [ano, mes, subsetor_cnae_agrupado]
       - not_null_proportion_multiple_columns:
           at_least: 0.99
     columns:
@@ -974,14 +956,14 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__mes')
               field: mes.mes
-      - name: setor_cnae
-        description: >-
-          Setor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests: [not_null]
       - name: subsetor_cnae_agrupado
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests: [not_null]
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__subsetor_cnae_agrupado')
+              field: subsetor_cnae_agrupado.subsetor_cnae_agrupado
       - name: valor_consulta
         description: >-
           Valor da consulta, em dólares
