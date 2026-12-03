@@ -25,7 +25,9 @@ Dataset slug, architecture table URLs (from architecture agent), raw data path (
 ## Folder structure
 
 ```text
-<dataset_root>/          ← external (never committed)
+<dataset_root>/          ← inside the repo, gitignored (never committed);
+                           default models/<gcp_dataset_id>/code/ —
+                           see "Scratch data location" in onboarding-workflow
 ├── input/               ← raw files — never modify
 └── output/
     └── <table_slug>/

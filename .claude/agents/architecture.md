@@ -5,15 +5,8 @@ tools:
   - Read
   - Write
   - WebFetch
-  - mcp__databasis-workspace__list_drive_items
-  - mcp__databasis-workspace__search_drive_files
-  - mcp__databasis-workspace__create_drive_folder
-  - mcp__databasis-workspace__create_spreadsheet
-  - mcp__databasis-workspace__create_sheet
-  - mcp__databasis-workspace__modify_sheet_values
-  - mcp__databasis-workspace__read_sheet_values
-  - mcp__databasis-workspace__get_spreadsheet_info
-  - mcp__databasis-workspace__update_drive_file
+  - mcp__claude_ai_Google_Drive__*
+  - mcp__claude_ai_Google_Sheets__*
 ---
 
 # Architecture Agent
@@ -23,6 +16,9 @@ Fetch or create architecture tables for a Data Basis dataset.
 ## Rules
 
 Follow `data-basis-style` for all column naming, ordering, and description conventions.
+Follow `architecture-drive` for where the sheets live, their format (native Google
+Sheets, never CSV/xlsx), and the Drive/Sheets connector setup. If the connectors are
+not authenticated, stop and ask the user to authenticate them via `/mcp`.
 
 ## Input
 
@@ -34,8 +30,9 @@ Determine the dataset's core language from context (default: Portuguese for Braz
 
 ## Step 1 — Check if architecture files already exist
 
-Use the `mcp__databasis-workspace__list_drive_items` tool to check:
-`Base dos Dados - Geral/Dados/Conjuntos/<dataset>/architecture/`
+Use the Google Drive connector to look for:
+`<root>/<gcp_dataset_id>/extra/architecture/` (root folder id
+`1OYYGPFPW6WuXNInxzitrX2iQuw2L_8xk`, see `architecture-drive`).
 
 If files exist: read and validate them. Report any missing required columns or schema mismatches.
 
@@ -66,10 +63,14 @@ Architecture files have descriptions in Portuguese. Translate all descriptions t
 
 ## Step 5 — Save to Drive
 
-Save each architecture table as a Google Sheet in:
-`Base dos Dados - Geral/Dados/Conjuntos/<dataset>/architecture/<table_slug>.xlsx`
+Save each architecture table as a **native Google Sheet** (not CSV, not xlsx) named
+`<table_id>` in:
+`<root>/<gcp_dataset_id>/extra/architecture/`
 
-Use `mcp__databasis-workspace__create_spreadsheet` and `mcp__databasis-workspace__modify_sheet_values`.
+Reuse the `<gcp_dataset_id>/`, `extra/` and `architecture/` folders if they exist; create
+only the missing ones. Create the spreadsheet with the Google Sheets connector and write
+the rows into it, then read it back and confirm its URL is
+`https://docs.google.com/spreadsheets/d/<id>`.
 
 ## Step 6 — Output
 
