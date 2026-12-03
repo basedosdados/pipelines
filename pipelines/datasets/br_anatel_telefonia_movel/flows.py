@@ -27,6 +27,11 @@ br_anatel_telefonia_movel_microdados_check_update.deploy_tags = deploy_tags(
 br_anatel_telefonia_movel_microdados_check_update.deploy_schedules = [
     Cron("32 16 * * *", timezone="America/Sao_Paulo")
 ]
+# O CSV do semestre cresce a cada mês e não cabe no 1Gi padrão do check_update.
+br_anatel_telefonia_movel_microdados_check_update.job_variables = {
+    "memory_limit": "4Gi",
+    "memory_request": "1Gi",
+}
 
 
 @flow(name=_microdados_pipeline.extract_and_load_flow_name, log_prints=True)
