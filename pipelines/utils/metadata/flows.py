@@ -66,7 +66,7 @@ def build_and_promote(
     partition_folders: list[str] | None = None,
     download_billing_project: str = "basedosdados",
     update_metadata: bool = False,
-    dump_mode: str = "append",
+    flags: str | None = None,
 ) -> None:
     """Materializa, testa e promove uma tabela pra prod, registrando a
     materialização ao final.
@@ -104,11 +104,24 @@ def build_and_promote(
             automático nunca passa `update_metadata=True`, só invocação
             manual chega nessa combinação), o registro tenta ler de prod,
             onde a materialização em dev não existe.
-        dump_mode: modo de escrita no BigQuery usado no upload pra prod
-            dentro de `transfer_files_to_prod_flow` — vem de
-            `ExtractAndLoad.dump_mode`, o mesmo usado no upload pro
-            staging de dev em `extract_and_load`. Default `"append"`
-            cobre invocação manual sem esse valor.
+        flags: argumentos extras pro `dbt run` de dev (ex.
+            `"--full-refresh"`, pra reconstruir um modelo incremental do
+            zero — necessário depois de uma mudança de schema/lógica que
+            o `merge` incremental não reflete sozinho, ex. troca de chave
+            única, coluna nova que precisa de backfill). Aberto (não só
+            `full_refresh: bool`) pra cobrir qualquer flag de `dbt run`
+            numa invocação manual, não só esse caso — ver
+            `pipelines.utils.tasks.run_dbt` pro porquê de só valer pro
+            `run`, nunca pro `test` (`dbt test` não aceita a maioria das
+            flags de `run`, incluindo `--full-refresh`). Repassado também
+            pra `transfer_files_to_prod_flow`, pra prod rodar com a mesma
+            estratégia que acabou de rodar em dev — promover sem isso
+            deixaria prod com o modelo incremental antigo, mesmo com dev
+            já reconstruído do zero. `table-approve`
+            (`.github/workflows/scripts/prefect_run_dbt.py`) sempre passa
+            `"--full-refresh"` aqui — o dev→prod dele já copia a tabela
+            inteira (`partition_folders=None`), então faz sentido o dbt
+            também reconstruir do zero, não só a cópia de arquivo.
     """
     rename_flow_run_dataset_table(
         prefix="Build and Promote: ",
@@ -118,7 +131,7 @@ def build_and_promote(
 
     log(
         f"[build_and_promote] materializando {dataset_id}.{table_id} "
-        f"(promote_to_prod={promote_to_prod})"
+        f"(promote_to_prod={promote_to_prod}, flags={flags!r})"
     )
 
     run_dbt(
@@ -126,6 +139,7 @@ def build_and_promote(
         table_id=table_id,
         dbt_command="run/test",
         target="dev",
+        flags=flags,
     )
 
     if promote_to_prod:
@@ -143,7 +157,7 @@ def build_and_promote(
             env=env,
             bq_project=bq_project,
             prefect_mode=prefect_mode,
-            dump_mode=dump_mode,
+            flags=flags,
         )
     elif update_metadata:
         register_table_materialization_task(
