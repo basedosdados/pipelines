@@ -20,15 +20,16 @@ from pipelines.utils.stage_dispatch import (
 
 
 def make_get_latest_update(table_id: str) -> Callable[[], SourceInspection]:
-    """check_update de `table_id`: mês da posição na central vs cobertura."""
+    """check_update de `table_id`: posição na central vs última carga."""
     nome = constants.NOME_CENTRAL.value[table_id]
 
     def get_latest_update() -> SourceInspection:
         item = buscar_item_central(nome)
-        # só o mês conta: a cobertura termina dentro do mês da posição
+        # posição e cobertura são datas de natureza diferente
         return SourceInspection(
-            reference_date=item["posicao"].replace(day=1),
+            reference_date=item["posicao"],
             extra_download_params={"posicao": item["posicao"].isoformat()},
+            compare_against="table_update",
         )
 
     return get_latest_update
