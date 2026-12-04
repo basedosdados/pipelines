@@ -52,16 +52,3 @@ def clean_mensal(csv_path: Path) -> Path:
         O diretório particionado, no formato esperado por `upload_to_gcs`.
     """
     return utils.clean_mensal(csv_path=csv_path)
-
-
-@task
-def clean_mapeamento_bndes_cnae(csv_path: Path) -> Path:
-    """Limpa o mapeamento BNDES → CNAE.
-
-    Args:
-        csv_path: CSV baixado por `download_table`.
-
-    Returns:
-        O diretório com o parquet, no formato esperado por `upload_to_gcs`.
-    """
-    return utils.clean_mapeamento_bndes_cnae(csv_path=csv_path)

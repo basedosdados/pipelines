@@ -9,7 +9,6 @@ from prefect.schedules import Cron
 
 from pipelines.datasets.br_bndes_desembolsos.constants import constants
 from pipelines.datasets.br_bndes_desembolsos.tasks import (
-    clean_mapeamento_bndes_cnae,
     clean_mensal,
     download_table,
     get_source_last_modified,
@@ -155,34 +154,4 @@ def br_bndes_desembolsos__mensal(
 
 br_bndes_desembolsos__mensal.deploy_schedules = [
     Cron("35 2 * * 1", timezone="America/Sao_Paulo")
-]
-
-
-@flow(
-    name="br_bndes_desembolsos__mapeamento_bndes_cnae",
-    log_prints=True,
-)
-def br_bndes_desembolsos__mapeamento_bndes_cnae(
-    dataset_id: str = "br_bndes_desembolsos",
-    table_id: str = "mapeamento_bndes_cnae",
-    materialize_after_dump: bool = True,
-    update_metadata: bool = True,
-    force_run: bool = False,
-) -> None:
-    """Atualiza o mapeamento_bndes_cnae quando o BNDES republica o recurso."""
-    _run_br_bndes_desembolsos(
-        dataset_id=dataset_id,
-        table_id=table_id,
-        resource_id=constants.MAPEAMENTO_BNDES_CNAE_CKAN_RESOURCE_ID.value,
-        path=constants.MAPEAMENTO_BNDES_CNAE_PATH.value,
-        csv_filename=constants.MAPEAMENTO_BNDES_CNAE_CSV_FILENAME.value,
-        clean=clean_mapeamento_bndes_cnae,
-        materialize_after_dump=materialize_after_dump,
-        update_metadata=update_metadata,
-        force_run=force_run,
-    )
-
-
-br_bndes_desembolsos__mapeamento_bndes_cnae.deploy_schedules = [
-    Cron("40 2 * * 1", timezone="America/Sao_Paulo")
 ]

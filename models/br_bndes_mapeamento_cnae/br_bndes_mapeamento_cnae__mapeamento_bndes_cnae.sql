@@ -1,7 +1,7 @@
 {{
     config(
         alias="mapeamento_bndes_cnae",
-        schema="br_bndes_desembolsos",
+        schema="br_bndes_mapeamento_cnae",
         materialized="table",
         labels={"project_id": "basedosdados"},
     )
@@ -24,7 +24,7 @@ select
     safe_cast(t.setor_bndes as string) setor_bndes,
     safe_cast(t.subsetor_bndes as string) subsetor_bndes
 from
-    {{ set_datalake_project("br_bndes_desembolsos_staging.mapeamento_bndes_cnae") }}
+    {{ set_datalake_project("br_bndes_mapeamento_cnae_staging.mapeamento_bndes_cnae") }}
     as t
 left join
     diretorio_classe as d
