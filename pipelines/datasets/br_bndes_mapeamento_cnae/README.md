@@ -41,7 +41,7 @@ Contagens e ocorrências citadas abaixo se referem ao arquivo com `last_modified
 
 ## Pipeline
 
-A tabela tem um `check_update` e um `extract_and_load`; o `build_and_promote` é o genérico, compartilhado por todos os conjuntos. O `check_update` roda toda segunda às 02:40 (America/Sao_Paulo).
+A tabela tem um `check_update` e um `extract_and_load`; o `build_and_promote` é o genérico, compartilhado por todos os conjuntos. O `check_update` roda todo dia às 02:40 (America/Sao_Paulo).
 
 ### Detecção de novidade
 

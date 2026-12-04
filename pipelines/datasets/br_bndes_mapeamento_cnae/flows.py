@@ -37,7 +37,7 @@ br_bndes_mapeamento_cnae_mapeamento_bndes_cnae_check_update.deploy_tags = (
     deploy_tags(DATASET_ID, Etapa.CHECK_UPDATE, MAPEAMENTO_BNDES_CNAE_TABLE_ID)
 )
 br_bndes_mapeamento_cnae_mapeamento_bndes_cnae_check_update.deploy_schedules = [
-    Cron("40 2 * * 1", timezone="America/Sao_Paulo")
+    Cron("40 2 * * *", timezone="America/Sao_Paulo")
 ]
 
 
