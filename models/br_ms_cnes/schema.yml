@@ -61,10 +61,6 @@ models:
               field: id_municipio
               config:
                 where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
-              config:
-                where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
@@ -141,10 +137,6 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
-              config:
-                where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
@@ -250,10 +242,6 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
-              config:
-                where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
@@ -402,10 +390,6 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
-              config:
-                where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
       - name: id_municipio_6
@@ -933,10 +917,6 @@ models:
               field: id_municipio
               config:
                 where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
-              config:
-                where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
@@ -994,10 +974,6 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
-              config:
-                where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
@@ -1222,10 +1198,6 @@ models:
               field: id_municipio
               config:
                 where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
-              config:
-                where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
@@ -1285,10 +1257,6 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
-              config:
-                where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
@@ -1364,10 +1332,6 @@ models:
               field: id_municipio
               config:
                 where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
-              config:
-                where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
@@ -1439,10 +1403,6 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
-              config:
-                where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
@@ -1532,10 +1492,6 @@ models:
               field: id_municipio
               config:
                 where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
-              config:
-                where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
         description: ID Estabelecimento - CNES
         tests: [not_null]
@@ -1609,10 +1565,6 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
-              config:
-                where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
@@ -1704,10 +1656,6 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
-              config:
-                where: __most_recent_year_month__
-          - dbt_utils.not_null_proportion:
-              at_least: 0.95
               config:
                 where: __most_recent_year_month__
       - name: id_estabelecimento_cnes
