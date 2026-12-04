@@ -28,18 +28,11 @@ those schools from the directory, breaking joins from datasets that still
 reference their ``id_escola``. So ``clean_catalogo`` unions the catalog with
 the published directory and with the schools that only appear in the censo
 escolar, and records the outcome per school in ``situacao_catalogo``.
-
-Diretórios de subsetor do BNDES
--------------------------------
-``subsetor_bndes`` e ``subsetor_cnae_agrupado`` são os pares distintos de
-subsetor e setor do mapeamento BNDES → CNAE, que ``pipelines.shared.bndes`` baixa
-e lê.
 """
 
 from __future__ import annotations
 
 import logging
-import shutil
 import subprocess
 import tempfile
 import time
@@ -52,10 +45,6 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from pipelines.datasets.br_bd_diretorios_brasil.constants import constants
-from pipelines.shared.bndes.utils import (
-    download_mapeamento_bndes_cnae,
-    read_mapeamento_bndes_cnae,
-)
 from pipelines.utils.data_tests.rows import check_rows_written
 
 log = logging.getLogger("br_bd_diretorios_brasil")
@@ -724,93 +713,3 @@ def clean_catalogo(
         out_path.stat().st_size / 1_048_576,
     )
     return out_path
-
-
-def build_subsetor_paths(table_id: str) -> tuple[Path, Path]:
-    """Cria os diretórios de trabalho de um diretório de subsetor.
-
-    O `output/` é apagado a cada chamada: o pipeline promove para prod tudo o
-    que achar nele.
-
-    Args:
-        table_id: Slug da tabela (`subsetor_bndes` ou
-            `subsetor_cnae_agrupado`).
-
-    Returns:
-        Os caminhos de `input/` e de `output/`, nessa ordem.
-    """
-    base = Path(constants.SUBSETOR_PATH.value) / table_id
-    input_dir, output_dir = base / "input", base / "output"
-    shutil.rmtree(output_dir, ignore_errors=True)
-    input_dir.mkdir(parents=True, exist_ok=True)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    return input_dir, output_dir
-
-
-def download_subsetor(table_id: str) -> Path:
-    """Baixa o CSV do mapeamento BNDES → CNAE para um diretório de subsetor.
-
-    Args:
-        table_id: Slug da tabela.
-
-    Returns:
-        O caminho do CSV baixado.
-    """
-    input_dir, _ = build_subsetor_paths(table_id)
-    return download_mapeamento_bndes_cnae(
-        csv_path=input_dir / "mapeamento_bndes_cnae.csv"
-    )
-
-
-def clean_subsetor(table_id: str, csv_path: Path) -> Path:
-    """Grava os pares distintos de subsetor e setor do mapeamento.
-
-    O subsetor é a chave do diretório: a limpeza para se algum subsetor vier
-    vazio ou cair em mais de um setor.
-
-    Args:
-        table_id: Slug da tabela.
-        csv_path: CSV baixado por `download_subsetor`.
-
-    Returns:
-        O diretório com o parquet, todo em texto.
-
-    Raises:
-        ValueError: Quando há subsetor ou setor vazio, ou subsetor em mais de
-            um setor.
-    """
-    _, output_dir = build_subsetor_paths(table_id)
-    columns = constants.SUBSETOR_COLUMNS.value[table_id]
-    key = columns[0]
-
-    mapeamento = read_mapeamento_bndes_cnae(csv_path)
-    directory = mapeamento[columns].drop_duplicates()
-
-    empty = directory[directory[columns].isin([""]).any(axis=1)]
-    if not empty.empty:
-        raise ValueError(
-            f"{table_id}: pares com subsetor ou setor vazio no mapeamento: "
-            f"{empty.to_dict('records')}"
-        )
-    repeated = directory[directory[key].duplicated(keep=False)]
-    if not repeated.empty:
-        raise ValueError(
-            f"{table_id}: subsetor em mais de um setor no mapeamento: "
-            f"{repeated.to_dict('records')}"
-        )
-
-    directory = directory.sort_values(key)
-    schema = pa.schema([(column, pa.string()) for column in columns])
-    pq.write_table(
-        pa.Table.from_pandas(directory, schema=schema, preserve_index=False),
-        output_dir / "data.parquet",
-        compression="snappy",
-    )
-    log.info(
-        "%s: %d linhas do mapeamento, %d subsetores em %s",
-        table_id,
-        len(mapeamento),
-        len(directory),
-        output_dir,
-    )
-    return output_dir

@@ -200,11 +200,7 @@ models:
       - name: subsetor_cnae_agrupado
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests:
-          - not_null
-          - relationships:
-              to: ref('br_bd_diretorios_brasil__subsetor_cnae_agrupado')
-              field: subsetor_cnae_agrupado.subsetor_cnae_agrupado
+        tests: [not_null]
       - name: valor_aprovado
         description: >-
           Valor aprovado, em reais
@@ -271,11 +267,7 @@ models:
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
           e nos produtos do BNDES
-        tests:
-          - not_null
-          - relationships:
-              to: ref('br_bd_diretorios_brasil__subsetor_bndes')
-              field: subsetor_bndes.subsetor_bndes
+        tests: [not_null]
       - name: valor_aprovado
         description: >-
           Valor aprovado, em reais
@@ -475,11 +467,7 @@ models:
       - name: subsetor_cnae_agrupado
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests:
-          - not_null
-          - relationships:
-              to: ref('br_bd_diretorios_brasil__subsetor_cnae_agrupado')
-              field: subsetor_cnae_agrupado.subsetor_cnae_agrupado
+        tests: [not_null]
       - name: valor_aprovado
         description: >-
           Valor aprovado, em dólares
@@ -683,11 +671,7 @@ models:
       - name: subsetor_cnae_agrupado
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests:
-          - not_null
-          - relationships:
-              to: ref('br_bd_diretorios_brasil__subsetor_cnae_agrupado')
-              field: subsetor_cnae_agrupado.subsetor_cnae_agrupado
+        tests: [not_null]
       - name: valor_consulta
         description: >-
           Valor da consulta, em reais
@@ -755,11 +739,7 @@ models:
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
           e nos produtos do BNDES
-        tests:
-          - not_null
-          - relationships:
-              to: ref('br_bd_diretorios_brasil__subsetor_bndes')
-              field: subsetor_bndes.subsetor_bndes
+        tests: [not_null]
       - name: valor_consulta
         description: >-
           Valor da consulta, em reais
@@ -959,11 +939,7 @@ models:
       - name: subsetor_cnae_agrupado
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
-        tests:
-          - not_null
-          - relationships:
-              to: ref('br_bd_diretorios_brasil__subsetor_cnae_agrupado')
-              field: subsetor_cnae_agrupado.subsetor_cnae_agrupado
+        tests: [not_null]
       - name: valor_consulta
         description: >-
           Valor da consulta, em dólares

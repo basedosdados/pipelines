@@ -60,27 +60,7 @@ ficam. Um mês de 45 subsetores vira 45 linhas.
   `modalidade_exim` ("Pré-embarque", "Pós-embarque"). O de-para de cada recorte está em
   `constants.py`; coluna da fonte sem rótulo lá interrompe a limpeza.
 - **Setor nas tabelas por subsetor.** As tabelas por subsetor CNAE e por subsetor BNDES não trazem o
-  setor. O subsetor aponta para os diretórios `br_bd_diretorios_brasil.subsetor_cnae_agrupado` e
-  `br_bd_diretorios_brasil.subsetor_bndes`, que dão o setor de cada um.
-
-### Setor do subsetor BNDES
-
-O CSV por subsetor BNDES põe o setor no nome da coluna (`mecanica_industria`,
-`construcao_infraestrutura`). O diretório `br_bd_diretorios_brasil.subsetor_bndes` tira o setor do
-mapeamento BNDES → CNAE, e os dois discordam em duas colunas: `agropecuaria_industria` e
-`comercio_e_servicos_industria` dão o setor como Indústria, e o mapeamento dá Agropecuária e Comércio
-e serviços como setores próprios. O mapeamento é o que concorda com o resto da fonte:
-
-- no CSV por setor BNDES, nos 381 meses de aprovações e de consultas, a coluna `industria` é igual à
-  soma das colunas `_industria` do CSV por subsetor sem `agropecuaria_industria` e
-  `comercio_e_servicos_industria`, e as colunas `agropecuaria` e `comercio_e_servicos` são iguais a
-  essas duas;
-- no mapeamento BNDES → CNAE, Agropecuária e Comércio e serviços são setores, e não subsetores de
-  Indústria;
-- no `desembolsos.mensal`, as linhas do subsetor Agropecuária estão no setor Agropecuária, e as de
-  Comércio e serviços no setor Comércio e serviços.
-
-Por que o nome da coluna diz Indústria, a fonte não explica.
+  setor: ele só entraria vindo de um diretório, e não há diretório de subsetor do BNDES.
 
 ## Inconsistências identificadas
 
@@ -89,10 +69,10 @@ Contagens do arquivo de 01/12/2026, de 1995-01 a 2026-09.
 - As tabelas de EXIM não têm linha em 2015-02, 2016-02, 2021-01 e 2021-04 (aprovações) nem em 2014-12,
   2015-01, 2021-01, 2021-03 e 2021-04 (consultas). A fonte não diz por quê.
 - Os CSVs de EXIM por subsetor CNAE não têm as colunas de 10 dos 45 subsetores, todos de Comércio e
-  serviços (Educação, Transporte terrestre e outros). Por isso, somadas por setor com o diretório
-  `subsetor_cnae_agrupado`, as tabelas `exim_subsetor_cnae_*` ficam abaixo da `exim_setor_cnae_*`
-  correspondente em Comércio e serviços em 42 meses de aprovações e 17 de consultas. Nas tabelas
-  comuns por subsetor CNAE, a soma por setor fecha com a tabela por setor em todos os meses.
+  serviços (Educação, Transporte terrestre e outros). Por isso, somadas por setor com o mapeamento
+  BNDES → CNAE, as tabelas `exim_subsetor_cnae_*` ficam abaixo da `exim_setor_cnae_*` correspondente
+  em Comércio e serviços em 42 meses de aprovações e 17 de consultas. Nas tabelas comuns por subsetor
+  CNAE, a soma por setor fecha com a tabela por setor em todos os meses.
 - Os recortes em dólar têm produtos que os em real não têm: Bndes máquinas e serviços nas aprovações
   diretas, Bndes médias empresas nas consultas diretas e Bndes finame nas indiretas.
 
