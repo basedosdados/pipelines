@@ -1,0 +1,20 @@
+{{
+    config(
+        alias="subsetor_cnae_aprovacao",
+        schema="br_bndes_estatisticas_operacoes",
+        materialized="table",
+        labels={"project_id": "basedosdados"},
+    )
+}}
+
+select
+    safe_cast(ano as int64) ano,
+    safe_cast(mes as int64) mes,
+    safe_cast(subsetor_cnae_agrupado as string) subsetor_cnae_agrupado,
+    safe_cast(valor_aprovado as float64) valor_aprovado
+from
+    {{
+        set_datalake_project(
+            "br_bndes_estatisticas_operacoes_staging.subsetor_cnae_aprovacao"
+        )
+    }} as t
