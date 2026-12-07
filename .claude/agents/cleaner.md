@@ -20,19 +20,31 @@ Follow `data-basis-style` for column naming and ordering. Follow `bigquery-conve
 
 ## Input
 
-Dataset slug, architecture table URLs (from architecture agent), raw data path (`<dataset_root>/input/`).
+Dataset slug, architecture table URLs (from architecture agent), raw data path (`<input_dir>`, see below).
 
 ## Folder structure
 
-```text
-<dataset_root>/          ← external (never committed)
-├── input/               ← raw files — never modify
-└── output/
-    └── <table_slug>/
-        └── ano=<year>/sigla_uf=<uf>/   (municipal/state tables)
-        └── ano=<year>/                  (national tables)
+Scratch data goes in an `<input_dir>` (raw files) and an `<output_dir>` (parquet).
+Use the same pair the downloader used — "Scratch data location" in
+`onboarding-workflow`, in order of preference:
 
-pipelines/models/<gcp_dataset_id>/code/
+| Option | `<input_dir>` | `<output_dir>` |
+|--------|---------------|----------------|
+| 1 (default) | `models/<gcp_dataset_id>/code/input/` | `models/<gcp_dataset_id>/code/output/` |
+| 2 | `input/<gcp_dataset_id>/` (repo root) | `output/<gcp_dataset_id>/` (repo root) |
+| 3 (no disk space in the repo) | `/tmp/<gcp_dataset_id>/input/` | `/tmp/<gcp_dataset_id>/output/` |
+
+Only these scratch directories are uncommitted: options 1 and 2 are gitignored,
+option 3 is outside the repo. The code next to them is committed (Step 7).
+
+```text
+<input_dir>/             ← raw files — never modify; never committed
+<output_dir>/            ← never committed
+└── <table_slug>/
+    └── ano=<year>/sigla_uf=<uf>/   (municipal/state tables)
+    └── ano=<year>/                  (national tables)
+
+models/<gcp_dataset_id>/code/       ← committed
 ├── __init__.py          (empty — makes sibling imports resolvable)
 └── clean.py             (or clean_<table>.py per table)
 ```
