@@ -8,7 +8,8 @@ Work through steps in order. Do not skip steps.
 
 ```
 1.  context              gather raw source URLs, docs, org, coverage
-2.  architecture         fetch or create architecture tables on Drive
+2.  architecture         fetch or create architecture tables on Drive, as native
+                         Google Sheets (see `architecture-drive`)
 3.  download             download raw data files to input/
 4.  clean                write and run data cleaning code → partitioned parquet
 5.  upload               upload parquet to BigQuery dev
@@ -31,19 +32,39 @@ Work through steps in order. Do not skip steps.
 
 ## Scratch data location and cleanup (steps 3–4, and step 14)
 
-Raw downloads and cleaned parquet **never** go in the repo or anywhere under
-Dropbox — that would trigger a multi-GB sync and risk committing data. Put all
-intermediate data under **`~/Downloads/<gcp_dataset_id>_data/`** (`input/` for the
-downloaded archives, `output/` for the partitioned parquet), and have the
-cleaning/upload scripts default to that location (overridable via an env var).
-For very large sources, download and clean **one partition at a time and delete
-each archive after cleaning** so peak disk stays near a single file.
+Raw downloads and cleaned parquet live **inside this repo**, in directories that
+`.gitignore` already excludes — never in `~/Downloads`, Dropbox or other places
+outside the repo (the `/tmp` fallback below is the one exception). In order of
+preference:
+
+1. **`models/<gcp_dataset_id>/code/input/`** (raw) and
+   **`models/<gcp_dataset_id>/code/output/`** (partitioned parquet) — next to the
+   cleaning code that reads them (ignored by `models/**/input/` and
+   `models/**/output/`);
+2. **`input/<gcp_dataset_id>/`** and **`output/<gcp_dataset_id>/`** at the repo
+   root (ignored by `input/` and `output/`);
+3. **`/tmp/<gcp_dataset_id>/input/`** and **`/tmp/<gcp_dataset_id>/output/`** —
+   only when the data cannot sit in the repo (e.g. not enough disk space on its
+   partition).
+
+The downloader, cleaner and uploader must use the **same** input/output pair.
+
+Have the cleaning/upload scripts default to that location, resolved relative to
+the script (`Path(__file__).parent / "input"`), not to the current working
+directory, and overridable via an env var. Before writing anything, check the
+path: for the two repo locations, confirm it is ignored
+(`git check-ignore -v <path>`); for the `/tmp` fallback, `git check-ignore` does
+not apply (it rejects paths outside the worktree), so confirm instead that the
+resolved path is outside the repository. Never `git add` scratch data. For very
+large sources, download and clean **one partition at a time and delete each
+archive after cleaning** so peak disk stays near a single file.
 
 **Step 14 — delete it all as the final step**, once everything else is done (data
-uploaded and verified in prod, PR merged, dataset published). Remove
-`~/Downloads/<gcp_dataset_id>_data/` entirely — it is fully reproducible from the
-source. When the run stops early (e.g. before the PR, by request), still delete
-the scratch data as the last action of that run unless told to keep it.
+uploaded and verified in prod, PR merged, dataset published). Remove the
+dataset's `input/` and `output/` directories entirely — they are fully
+reproducible from the source. When the run stops early (e.g. before the PR, by
+request), still delete the scratch data as the last action of that run unless
+told to keep it.
 
 ## Step 12 — recurring pipeline (only for sources that update on a cadence)
 
