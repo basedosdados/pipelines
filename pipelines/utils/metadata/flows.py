@@ -66,7 +66,7 @@ def build_and_promote(
     partition_folders: list[str] | None = None,
     download_billing_project: str = "basedosdados",
     update_metadata: bool = False,
-    dump_mode: str = "append",
+    flags: str | None = None,
 ) -> None:
     """Materializa, testa e promove uma tabela pra prod, registrando a
     materialização ao final.
@@ -104,11 +104,10 @@ def build_and_promote(
             automático nunca passa `update_metadata=True`, só invocação
             manual chega nessa combinação), o registro tenta ler de prod,
             onde a materialização em dev não existe.
-        dump_mode: modo de escrita no BigQuery usado no upload pra prod
-            dentro de `transfer_files_to_prod_flow` — vem de
-            `ExtractAndLoad.dump_mode`, o mesmo usado no upload pro
-            staging de dev em `extract_and_load`. Default `"append"`
-            cobre invocação manual sem esse valor.
+        flags: argumentos extras pro `dbt run` (ex. `"--full-refresh"`) —
+            só vale pro `run`, nunca pro `test` (ver `run_dbt`). Repassado
+            também pra `transfer_files_to_prod_flow`, pra prod seguir a
+            mesma estratégia de dev.
     """
     rename_flow_run_dataset_table(
         prefix="Build and Promote: ",
@@ -118,7 +117,7 @@ def build_and_promote(
 
     log(
         f"[build_and_promote] materializando {dataset_id}.{table_id} "
-        f"(promote_to_prod={promote_to_prod})"
+        f"(promote_to_prod={promote_to_prod}, flags={flags!r})"
     )
 
     run_dbt(
@@ -126,6 +125,7 @@ def build_and_promote(
         table_id=table_id,
         dbt_command="run/test",
         target="dev",
+        flags=flags,
     )
 
     if promote_to_prod:
@@ -143,7 +143,7 @@ def build_and_promote(
             env=env,
             bq_project=bq_project,
             prefect_mode=prefect_mode,
-            dump_mode=dump_mode,
+            flags=flags,
         )
     elif update_metadata:
         register_table_materialization_task(
