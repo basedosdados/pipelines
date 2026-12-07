@@ -1,0 +1,652 @@
+---
+version: 2
+models:
+  - name: br_inep_indicadores_vaar__condicionalidade_iii
+    description: >
+      Resultados da condicionalidade III da complementação-VAAR do Fundeb (redução
+      das
+      desigualdades de aprendizagem raciais e socioeconômicas medidas no Saeb) por
+      ente
+      federado (rede estadual ou municipal) e exercício financeiro, calculados pelo
+      Inep. No exercício de 2025 as proporções e os índices foram convertidos para
+      o
+      sentido usado a partir de 2026
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [ano, sigla_uf, id_municipio, rede]
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+    columns:
+      - name: ano
+        description: >
+          Ano do exercício financeiro do Fundeb a que se refere a avaliação
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_data_tempo__ano')
+              field: ano.ano
+      - name: sigla_uf
+        description: >
+          Sigla da unidade da federação do ente federado
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__uf')
+              field: sigla
+      - name: id_municipio
+        description: >
+          ID do município (IBGE 7 dígitos) da rede municipal avaliada
+        tests:
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__municipio')
+              field: id_municipio
+      - name: rede
+        description: >
+          Rede de ensino do ente federado avaliado (estadual ou municipal)
+        tests:
+          - not_null
+          - accepted_values:
+              values: [estadual, municipal]
+      - name: ano_saeb_inicial
+        description: >
+          Ano da edição inicial do Saeb comparada
+      - name: ano_saeb_final
+        description: >
+          Ano da edição final do Saeb comparada
+      - name: quantidade_estudantes_inicial
+        description: >
+          Total de estudantes da rede com resultados válidos em matemática e língua
+          portuguesa no Saeb inicial (A)
+      - name: quantidade_estudantes_final
+        description: >
+          Total de estudantes da rede com resultados válidos em matemática e língua
+          portuguesa no Saeb final (B)
+      - name: quantidade_media_estudantes
+        description: >
+          Número médio de estudantes entre as duas edições do Saeb, C = (A + B) /
+          2
+      - name: quantidade_estudantes_ppi_inicial
+        description: >
+          Total de estudantes pretos, pardos e indígenas (PPI) no Saeb inicial
+      - name: quantidade_estudantes_ppi_final
+        description: >
+          Total de estudantes pretos, pardos e indígenas (PPI) no Saeb final
+      - name: proporcao_ppi_adequado_inicial
+        description: >
+          Proporção de estudantes pretos, pardos e indígenas com desempenho adequado
+          no
+          Saeb inicial (D)
+      - name: proporcao_ppi_adequado_final
+        description: >
+          Proporção de estudantes pretos, pardos e indígenas com desempenho adequado
+          no
+          Saeb final (E)
+      - name: indice_desigualdade_racial
+        description: >
+          Índice de desigualdade racial (IDPPI), F = E - D; valores positivos indicam
+          aumento da proporção de estudantes PPI com desempenho adequado
+      - name: indice_desigualdade_racial_ajustado
+        description: >
+          Índice de desigualdade racial ajustado pela margem de erro ou faixa de
+          flutuação (IDPPI_aj); igual a zero quando o IDPPI está dentro da faixa
+      - name: faixa_flutuacao_desigualdade_racial
+        description: >
+          Indica se o IDPPI está dentro da margem de erro ou faixa de flutuação
+      - name: quantidade_estudantes_nse_baixo_inicial
+        description: >
+          Total de estudantes com baixo nível socioeconômico no Saeb inicial
+      - name: quantidade_estudantes_nse_baixo_final
+        description: >
+          Total de estudantes com baixo nível socioeconômico no Saeb final
+      - name: proporcao_nse_baixo_adequado_inicial
+        description: >
+          Proporção de estudantes com baixo nível socioeconômico com desempenho adequado
+          no Saeb inicial (G)
+      - name: proporcao_nse_baixo_adequado_final
+        description: >
+          Proporção de estudantes com baixo nível socioeconômico com desempenho adequado
+          no Saeb final (H)
+      - name: indice_desigualdade_socioeconomica
+        description: >
+          Índice de desigualdade socioeconômica (IDNSE), I = H - G; valores positivos
+          indicam aumento da proporção de estudantes de baixo nível socioeconômico
+          com
+          desempenho adequado
+      - name: indice_desigualdade_socioeconomica_ajustado
+        description: >
+          Índice de desigualdade socioeconômica ajustado pela margem de erro ou faixa
+          de
+          flutuação (IDNSE_aj); igual a zero quando o IDNSE está dentro da faixa
+      - name: faixa_flutuacao_desigualdade_socioeconomica
+        description: >
+          Indica se o IDNSE está dentro da margem de erro ou faixa de flutuação
+      - name: habilitado_condicionalidade_iii
+        description: >
+          Indica se o ente foi habilitado na condicionalidade III do VAAR
+      - name: motivo
+        description: >
+          Motivo da habilitação ou inabilitação na condicionalidade III
+  - name: br_inep_indicadores_vaar__atendimento
+    description: >
+      Componentes de cálculo do indicador VAAR-Atendimento da complementação-VAAR
+      do
+      Fundeb (abandono e falta de informação de rendimento no Censo Escolar) por ente
+      federado (rede estadual ou municipal) e exercício financeiro, calculados pelo
+      Inep. A metodologia mudou em 2026; as colunas de cada metodologia são separadas
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [ano, sigla_uf, id_municipio, rede]
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+    columns:
+      - name: ano
+        description: >
+          Ano do exercício financeiro do Fundeb a que se refere a avaliação
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_data_tempo__ano')
+              field: ano.ano
+      - name: sigla_uf
+        description: >
+          Sigla da unidade da federação do ente federado
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__uf')
+              field: sigla
+      - name: id_municipio
+        description: >
+          ID do município (IBGE 7 dígitos) da rede municipal avaliada
+        tests:
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__municipio')
+              field: id_municipio
+      - name: rede
+        description: >
+          Rede de ensino do ente federado avaliado (estadual ou municipal)
+        tests:
+          - not_null
+          - accepted_values:
+              values: [estadual, municipal]
+      - name: ano_censo_inicial
+        description: >
+          Ano do Censo Escolar inicial comparado
+      - name: ano_censo_final
+        description: >
+          Ano do Censo Escolar final comparado
+      - name: quantidade_estudantes_inicial
+        description: >
+          Total de estudantes nas áreas prioritárias da rede no Censo Escolar inicial
+      - name: quantidade_estudantes_final
+        description: >
+          Total de estudantes nas áreas prioritárias da rede no Censo Escolar final
+      - name: quantidade_media_estudantes
+        description: >
+          Número médio de estudantes nas áreas prioritárias entre os dois anos do
+          Censo
+          Escolar
+      - name: quantidade_estudantes_abandono_inicial
+        description: >
+          Total de estudantes nas áreas prioritárias que abandonaram a escola no Censo
+          Escolar inicial
+      - name: quantidade_estudantes_abandono_final
+        description: >
+          Total de estudantes nas áreas prioritárias que abandonaram a escola no Censo
+          Escolar final
+      - name: quantidade_estudantes_sem_informacao_inicial
+        description: >
+          Total de estudantes nas áreas prioritárias sem informação de rendimento
+          ou
+          movimento no Censo Escolar inicial
+      - name: quantidade_estudantes_sem_informacao_final
+        description: >
+          Total de estudantes nas áreas prioritárias sem informação de rendimento
+          ou
+          movimento no Censo Escolar final
+      - name: proporcao_abandono_inicial
+        description: >
+          Proporção de estudantes nas áreas prioritárias que abandonaram a escola
+          no
+          Censo Escolar inicial
+      - name: proporcao_abandono_final
+        description: >
+          Proporção de estudantes nas áreas prioritárias que abandonaram a escola
+          no
+          Censo Escolar final
+      - name: proporcao_sem_informacao_inicial
+        description: >
+          Proporção de estudantes nas áreas prioritárias sem informação de rendimento
+          ou
+          movimento no Censo Escolar inicial
+      - name: proporcao_sem_informacao_final
+        description: >
+          Proporção de estudantes nas áreas prioritárias sem informação de rendimento
+          ou
+          movimento no Censo Escolar final
+      - name: fator_penalizacao_abandono_inicial
+        description: >
+          Fator que aumenta a taxa de abandono conforme a falta de informação, 1 +
+          proporção sem informação, no Censo Escolar inicial
+      - name: fator_penalizacao_abandono_final
+        description: >
+          Fator que aumenta a taxa de abandono conforme a falta de informação, 1 +
+          proporção sem informação, no Censo Escolar final
+      - name: taxa_abandono_penalizada_inicial
+        description: >
+          Indicador VAAR-Atendimento na metodologia de 2025: proporção de abandono
+          multiplicada pelo fator de penalização, no Censo Escolar inicial; quanto
+          menor, melhor
+      - name: taxa_abandono_penalizada_final
+        description: >
+          Indicador VAAR-Atendimento na metodologia de 2025: proporção de abandono
+          multiplicada pelo fator de penalização, no Censo Escolar final; quanto menor,
+          melhor
+      - name: delta_taxa_abandono_penalizada
+        description: >
+          Variação da taxa de abandono penalizada entre os dois anos do Censo Escolar;
+          valores menores ou iguais a zero indicam melhoria
+      - name: penalizador_inicial
+        description: >
+          Fator que reduz o indicador conforme a falta de informação, 1 - 0,5 x
+          proporção sem informação, no Censo Escolar inicial
+      - name: penalizador_final
+        description: >
+          Fator que reduz o indicador conforme a falta de informação, 1 - 0,5 x
+          proporção sem informação, no Censo Escolar final
+      - name: indicador_vaar_atendimento_inicial
+        description: >
+          Indicador VAAR-Atendimento no Censo Escolar inicial: (1 - proporção de
+          abandono) x penalizador; quanto maior, melhor
+      - name: indicador_vaar_atendimento_final
+        description: >
+          Indicador VAAR-Atendimento no Censo Escolar final: (1 - proporção de abandono)
+          x penalizador; quanto maior, melhor
+      - name: delta_indicador_vaar_atendimento
+        description: >
+          Variação do indicador VAAR-Atendimento entre os dois anos do Censo Escolar
+      - name: faixa_flutuacao_delta
+        description: >
+          Indica se a variação do indicador VAAR-Atendimento está dentro da faixa
+          de
+          flutuação
+      - name: delta_indicador_vaar_atendimento_ajustado
+        description: >
+          Variação do indicador VAAR-Atendimento ajustada pela faixa de flutuação;
+          igual
+          a zero quando dentro da faixa; valores maiores ou iguais a zero indicam
+          melhoria
+      - name: melhorou_atendimento
+        description: >
+          Indica se o ente melhorou no indicador VAAR-Atendimento
+      - name: habilitado_cinco_condicionalidades
+        description: >
+          Indica se o ente foi habilitado nas cinco condicionalidades de gestão do
+          VAAR
+      - name: recebe_vaar_atendimento
+        description: >
+          Indica se o ente recebe a parcela VAAR-Atendimento da complementação
+      - name: motivo
+        description: >
+          Motivo do recebimento ou não da parcela VAAR-Atendimento
+  - name: br_inep_indicadores_vaar__aprendizagem
+    description: >
+      Componentes de cálculo do indicador VAAR-Aprendizagem da complementação-VAAR
+      do
+      Fundeb (nível, avanço, participação e equidade no Saeb e aprovação no Censo
+      Escolar) por ente federado (rede estadual ou municipal) e exercício financeiro,
+      calculados pelo Inep
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [ano, sigla_uf, id_municipio, rede]
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+          ignore_values: [indicador_avanco_desempenho_ajustado]
+      - custom_dictionary_coverage:
+          columns_covered_by_dictionary: [resultado_melhoria_aprendizagem]
+          dictionary_model: ref('br_inep_indicadores_vaar__dicionario')
+    columns:
+      - name: ano
+        description: >
+          Ano do exercício financeiro do Fundeb a que se refere a avaliação
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_data_tempo__ano')
+              field: ano.ano
+      - name: sigla_uf
+        description: >
+          Sigla da unidade da federação do ente federado
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__uf')
+              field: sigla
+      - name: id_municipio
+        description: >
+          ID do município (IBGE 7 dígitos) da rede municipal avaliada
+        tests:
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__municipio')
+              field: id_municipio
+      - name: rede
+        description: >
+          Rede de ensino do ente federado avaliado (estadual ou municipal)
+        tests:
+          - not_null
+          - accepted_values:
+              values: [estadual, municipal]
+      - name: ano_saeb_inicial
+        description: >
+          Ano da edição inicial do Saeb e do Censo Escolar comparados
+      - name: ano_saeb_final
+        description: >
+          Ano da edição final do Saeb e do Censo Escolar comparados
+      - name: proporcao_adequado_inicial
+        description: >
+          Proporção de estudantes no nível adequado de aprendizado no Saeb inicial
+          (A)
+      - name: proporcao_adequado_final
+        description: >
+          Proporção de estudantes no nível adequado de aprendizado no Saeb final (B)
+      - name: taxa_aprovacao_inicial
+        description: >
+          Proporção de estudantes nas áreas prioritárias que aprovaram, penalizada
+          pela
+          não resposta, no Censo Escolar inicial (C)
+      - name: taxa_aprovacao_final
+        description: >
+          Proporção de estudantes nas áreas prioritárias que aprovaram, penalizada
+          pela
+          não resposta, no Censo Escolar final (D)
+      - name: indicador_nivel_desempenho_inicial
+        description: >
+          Indicador de Nível de Desempenho (IND) inicial, E = A x C x 10
+      - name: indicador_nivel_desempenho_final
+        description: >
+          Indicador de Nível de Desempenho (IND) final, F = B x D x 10
+      - name: indicador_avanco_desempenho
+        description: >
+          Indicador de Avanço de Desempenho (IAD), G = F - E
+      - name: indicador_avanco_desempenho_ajustado
+        description: >
+          IAD ajustado pela faixa de flutuação (IAD_aj); igual a zero para entes dentro
+          da faixa
+      - name: faixa_flutuacao_avanco_desempenho
+        description: >
+          Indica se o IAD está dentro da faixa de flutuação
+      - name: indice_nivel_avanco_desempenho
+        description: >
+          Índice de Nível e Avanço de Desempenho (Inad) reescalonado, H = [(F x 0,3)
+          +
+          (IAD ajustado x 0,7) + 7] x 10/17
+      - name: indicador_participacao_saeb_inicial
+        description: >
+          Indicador de Participação no Saeb (IPSaeb) inicial: proporção de estudantes
+          presentes em relação ao público-alvo (I)
+      - name: indicador_participacao_saeb_final
+        description: >
+          Indicador de Participação no Saeb (IPSaeb) final: proporção de estudantes
+          presentes em relação ao público-alvo (J)
+      - name: indicador_equidade_socioeconomica_inicial
+        description: >
+          Indicador de Equidade Socioeconômica (INE-S) no Saeb inicial
+      - name: indicador_equidade_racial_inicial
+        description: >
+          Indicador de Equidade Racial (INE-R) no Saeb inicial
+      - name: indice_equidade_inicial
+        description: >
+          Índice de Equidade (IndEqui) no Saeb inicial: média do INE-S e do INE-R
+          (M)
+      - name: indicador_equidade_socioeconomica_final
+        description: >
+          Indicador de Equidade Socioeconômica (INE-S) no Saeb final
+      - name: indicador_equidade_racial_final
+        description: >
+          Indicador de Equidade Racial (INE-R) no Saeb final
+      - name: indice_equidade_final
+        description: >
+          Índice de Equidade (IndEqui) no Saeb final: média do INE-S e do INE-R (P)
+      - name: indicador_vaar_aprendizagem
+        description: >
+          Indicador VAAR-Aprendizagem, Q = H x J x P
+      - name: delta_indicador_vaar_aprendizagem
+        description: >
+          Variação do indicador VAAR-Aprendizagem, R = (F x J x P) - (E x I x M)
+      - name: faixa_flutuacao_delta
+        description: >
+          Indica se a variação do indicador VAAR-Aprendizagem está dentro da faixa
+          de
+          flutuação
+      - name: delta_indicador_vaar_aprendizagem_ajustado
+        description: >
+          Variação do indicador VAAR-Aprendizagem ajustada pela faixa de flutuação;
+          igual a zero quando dentro da faixa
+      - name: resultado_melhoria_aprendizagem
+        description: >
+          Resultado da avaliação da melhoria no indicador VAAR-Aprendizagem
+      - name: habilitado_cinco_condicionalidades
+        description: >
+          Indica se o ente foi habilitado nas cinco condicionalidades de gestão do
+          VAAR
+      - name: recebe_vaar_aprendizagem
+        description: >
+          Indica se o ente recebe a parcela VAAR-Aprendizagem da complementação
+      - name: motivo
+        description: >
+          Motivo do recebimento ou não da parcela VAAR-Aprendizagem
+  - name: br_inep_indicadores_vaar__coeficiente_distribuicao
+    description: >
+      Coeficientes de distribuição da complementação-VAAR do Fundeb nos exercícios
+      de
+      2023 e 2024, com os indicadores de melhoria do atendimento e da aprendizagem
+      com
+      equidade da metodologia então vigente, para os entes federados habilitados
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [ano, sigla_uf, id_municipio, rede]
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+    columns:
+      - name: ano
+        description: >
+          Ano do exercício financeiro do Fundeb a que se refere o coeficiente
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_data_tempo__ano')
+              field: ano.ano
+      - name: sigla_uf
+        description: >
+          Sigla da unidade da federação do ente federado
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__uf')
+              field: sigla
+      - name: id_municipio
+        description: >
+          ID do município (IBGE 7 dígitos) da rede municipal avaliada
+        tests:
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__municipio')
+              field: id_municipio
+      - name: rede
+        description: >
+          Rede de ensino do ente federado avaliado (estadual ou municipal)
+        tests:
+          - not_null
+          - accepted_values:
+              values: [estadual, municipal]
+      - name: indice_melhoria_atendimento_2017_2018
+        description: >
+          Índice de melhoria no atendimento entre 2017 e 2018 (a)
+      - name: indice_melhoria_atendimento_2018_2019
+        description: >
+          Índice de melhoria no atendimento entre 2018 e 2019 (b)
+      - name: indice_melhoria_atendimento_2019_2020
+        description: >
+          Índice de melhoria no atendimento entre 2019 e 2020 (c)
+      - name: evolucao_melhoria_atendimento
+        description: >
+          Evolução na melhoria do atendimento, (a) x (b) x (c)
+      - name: apresentou_evolucao_atendimento
+        description: >
+          Indica se o ente apresentou evolução na melhoria do atendimento
+      - name: indicador_vaar_atendimento
+        description: >
+          Indicador da complementação-VAAR de melhoria do atendimento
+      - name: peso_matricula_atendimento
+        description: >
+          Peso aplicado às matrículas do ente na distribuição da parcela VAAR-
+          Atendimento
+      - name: coeficiente_distribuicao_atendimento
+        description: >
+          Coeficiente de distribuição da parcela VAAR-Atendimento: fração do total
+          da
+          complementação-VAAR destinada ao ente por esse indicador
+      - name: indicador_aprendizagem_saeb_2017
+        description: >
+          Indicador de aprendizagem do ente no Saeb 2017 (e)
+      - name: indicador_aprendizagem_saeb_2019
+        description: >
+          Indicador de aprendizagem do ente no Saeb 2019 (f)
+      - name: evolucao_melhoria_aprendizagem
+        description: >
+          Evolução na melhoria de aprendizagem, (f) / (e)
+      - name: apresentou_evolucao_aprendizagem
+        description: >
+          Indica se o ente apresentou evolução na melhoria da aprendizagem
+      - name: indicador_vaar_aprendizagem
+        description: >
+          Indicador da complementação-VAAR de melhoria de aprendizagem com equidade
+      - name: peso_matricula_aprendizagem
+        description: >
+          Peso aplicado às matrículas do ente na distribuição da parcela VAAR-
+          Aprendizagem
+      - name: coeficiente_distribuicao_aprendizagem
+        description: >
+          Coeficiente de distribuição da parcela VAAR-Aprendizagem: fração do total
+          da
+          complementação-VAAR destinada ao ente por esse indicador
+      - name: apresentou_evolucao_ambos
+        description: >
+          Indica se o ente apresentou evolução nos dois indicadores
+      - name: coeficiente_distribuicao_total
+        description: >
+          Coeficiente total de distribuição da complementação-VAAR: soma dos
+          coeficientes de atendimento e de aprendizagem
+      - name: data_registro
+        description: >
+          Data de registro do coeficiente
+  - name: br_inep_indicadores_vaar__aluno_saeb
+    description: >
+      Microdados dos estudantes do Saeb 2019 e 2023 das redes estaduais e municipais
+      nas
+      etapas prioritárias, publicados pelo Inep para replicar os componentes de
+      aprendizagem e a condicionalidade III da complementação-VAAR do Fundeb
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [ano, id_aluno]
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+      - custom_dictionary_coverage:
+          columns_covered_by_dictionary:
+            - serie
+            - ppi
+            - ppi_imputado
+            - grupo_nivel_socioeconomico
+          dictionary_model: ref('br_inep_indicadores_vaar__dicionario')
+    columns:
+      - name: ano
+        description: >
+          Ano de aplicação do Saeb
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_data_tempo__ano')
+              field: ano.ano
+      - name: sigla_uf
+        description: >
+          Sigla da unidade da federação da escola
+        tests:
+          - not_null
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__uf')
+              field: sigla
+      - name: id_municipio
+        description: >
+          ID do município (IBGE 7 dígitos) da escola
+        tests:
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__municipio')
+              field: id_municipio
+      - name: rede
+        description: >
+          Rede de ensino da escola (estadual ou municipal)
+        tests:
+          - not_null
+          - accepted_values:
+              values: [estadual, municipal]
+      - name: id_aluno
+        description: >
+          Código do aluno no Saeb, mascarado pelo Inep
+        tests: [not_null]
+      - name: serie
+        description: >
+          Ano ou série escolar do estudante
+      - name: proficiencia_matematica
+        description: >
+          Proficiência em matemática na escala única do Saeb (média 250 e desvio padrão
+          50 no Saeb 1997)
+      - name: proficiencia_lingua_portuguesa
+        description: >
+          Proficiência em língua portuguesa na escala única do Saeb (média 250 e desvio
+          padrão 50 no Saeb 1997)
+      - name: peso_aluno
+        description: >
+          Peso amostral do estudante
+      - name: ppi
+        description: >
+          Indica se o estudante é preto, pardo ou indígena
+      - name: ppi_imputado
+        description: >
+          Indica se a raça/cor do estudante foi imputada pelo Inep
+      - name: grupo_nivel_socioeconomico
+        description: >
+          Grupo de nível socioeconômico do estudante dentro do ente
+  - name: br_inep_indicadores_vaar__dicionario
+    description: >
+      Dicionário para tradução dos códigos do conjunto br_inep_indicadores_vaar. Para
+      traduzir códigos compartilhados entre instituições, como id_municipio, buscar
+      por
+      diretórios
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - id_tabela
+            - nome_coluna
+            - chave
+            - cobertura_temporal
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+    columns:
+      - name: id_tabela
+        description: >
+          ID da tabela
+        tests: [not_null]
+      - name: nome_coluna
+        description: >
+          Nome da coluna
+        tests: [not_null]
+      - name: chave
+        description: >
+          Chave
+        tests: [not_null]
+      - name: cobertura_temporal
+        description: >
+          Cobertura temporal
+      - name: valor
+        description: >
+          Valor
+        tests: [not_null]
