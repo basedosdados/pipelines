@@ -15,7 +15,27 @@ arquivos, não.
 
 A mesma página publica arquivos semestrais (`dsas/ca/ca-AAAA-SS` e
 `dsas/glp/glp-AAAA-SS`), que a pipeline não lê. Eles servem para recuperar semanas
-perdidas (ver [Operação](#operação)).
+perdidas e para aplicar correções da ANP (ver [Operação](#operação)).
+
+### Por que a pipeline lê o arquivo de 4 semanas
+
+| | arquivo de 4 semanas | semestral |
+|---|---|---|
+| publicação | toda semana; o arquivo de 07/12/2026 já trazia coletas até 04/12 | uma vez, de 2 dias a 5 semanas depois do fim do semestre (data de geração dentro do zip) |
+| atraso da coleta mais antiga | dias | até 7 meses (a coleta de janeiro sai em julho) |
+| correções da ANP | não chegam (o arquivo só cobre 4 semanas) | o arquivo é regravado |
+
+Datas de geração dos semestrais recentes, lidas dentro dos zips: `ca-2023-01` em
+04/08/2023, `ca-2023-02` em 02/01/2024, `ca-2024-02` em 08/01/2025, `ca-2025-01` em
+11/07/2025 e `ca-2025-02` em 07/01/2026. `ca-2024-01` e `ca-2026-01` foram regravados
+em 02/12/2026.
+
+O conteúdo é o mesmo: no 2º semestre de 2025, a tabela, montada pelos arquivos de 4
+semanas, e o `ca-2025-02` têm as mesmas 138 datas e as mesmas 384.208 linhas, data a
+data. Só o semestral traz o histórico corrigido, e a correção não passa para os
+outros arquivos: os mensais (`dsan/2024/precos-*-06.csv`) continuaram com as linhas
+repetidas que a ANP tirou dos semestrais. A pipeline usa o arquivo de 4 semanas para
+manter a tabela e a janela do BD Pro em dia; correções nos semestrais entram à mão.
 
 Particularidades:
 
@@ -83,12 +103,11 @@ para pegar a semana que saiu do arquivo sem ser carregada.
 
 ## Problemas conhecidos
 
-### A ANP repete chaves no próprio arquivo
+### Chaves repetidas nos arquivos da ANP (corrigidas em dez/2026)
 
-Algumas combinações de `(cnpj_revenda, data_coleta, produto)` aparecem mais de uma vez
-nos arquivos da ANP, com o mesmo preço ou com preços diferentes. As linhas ficam como
-publicadas: o arquivo não traz identificador da coleta, então uma repetição pode ser um
-registro dobrado ou duas coletas no mesmo dia. Nenhum outro ano tem repetição.
+Até dezembro de 2026, 56 combinações de `(cnpj_revenda, data_coleta, produto)`
+apareciam mais de uma vez nos arquivos da ANP, com o mesmo preço ou com preços
+diferentes:
 
 | ano | datas | postos | chaves repetidas | linhas a mais | % das linhas do ano |
 |---|---|---|---|---|---|
@@ -96,8 +115,27 @@ registro dobrado ou duas coletas no mesmo dia. Nenhum outro ano tem repetição.
 | 2024 | 10/06 e 12/06 | Posto Metano (RJ) e Souza Filho (SC), com o mesmo preço; Auto Posto Mangueira II (Taubaté/SP), com preços diferentes | 14 | 14 | 0,0013% |
 | 2026 | 16/02 e 18/02 | H. D. Portella (RS), com o mesmo preço | 6 | 6 | 0,0007% |
 
-A causa foi perguntada à ANP via LAI (protocolo 48003.023478/2026-51, prazo
-21/12/2026), acompanhada na #2371.
+A causa foi perguntada à ANP via LAI (protocolos 48003.023478/2026-51 e
+48003.023700/2026-16, #2371). A ANP respondeu em 04/12/2026 que:
+
+- as linhas eram coletas registradas em duplicidade;
+- os arquivos foram corrigidos (os semestrais `ca-2005-01`, `ca-2024-01` e
+  `ca-2026-01` foram regravados em 02/12/2026);
+- não existe identificador da coleta na extração.
+
+A tabela foi corrigida a partir dos semestrais regravados, nas 11 datas afetadas: 167
+linhas a menos, as 164 repetidas e as 3 de 02/05/2005 do Auto Posto Guaçu Mirim, data
+que a ANP removeu. Onde os preços diferiam, ficou o que a ANP manteve: em Taubaté,
+R$ 5,48 e R$ 5,59 em 10/06/2024 e R$ 5,65 e R$ 5,77 em 12/06/2024; no posto Raimundo
+Fahning Castro Junior, R$ 2,349 na gasolina em 03/05 e 06/05/2005.
+
+### Endereços alterados pelo Excel nos semestrais regravados
+
+Os semestrais regravados em 02/12/2026 trazem textos convertidos pelo Excel: ruas que
+começam com `-` viraram `#NOME?`, e números de Bauru no formato quadra-lote viraram
+datas (`18-10` → `18/out`, `19-12` → `19/dez`). Nas 11 datas corrigidas, esses 20
+endereços ficaram com o valor anterior, o mesmo do `ca-2005-02` (não regravado) e do
+mensal de junho de 2024. O resto das linhas segue o semestral regravado.
 
 ## Testes
 
@@ -107,7 +145,7 @@ Ficam em `models/br_anp_precos_combustiveis/schema.yml`, rodam só no ano mais r
 
 | teste | o que verifica |
 |---|---|
-| `custom_unique_combinations_of_columns` | `(cnpj_revenda, data_coleta, produto)` repetida em no máximo 0,002% das linhas (`proportion_allowed_failures: 0.00002`), acima do medido em 2024 (0,0013%) e 2026 (0,0007%). Enquanto a #2324 não for corrigida, o teste compara cada chave repetida, e não o total, com esse limite |
+| `dbt_utils.unique_combination_of_columns` | uma linha por `(cnpj_revenda, data_coleta, produto)`, sem tolerância: a ANP confirmou que as repetições eram duplicidade (ver [Problemas conhecidos](#problemas-conhecidos)) |
 | `not_null_proportion_multiple_columns` | pelo menos 99% de preenchimento em cada coluna, exceto `preco_compra` (vazio desde 2021) |
 | `dbt_utils.expression_is_true` (unidade) | `R$/13kg` para GLP, `R$/m3` para GNV e `R$/litro` para os demais |
 | `dbt_utils.expression_is_true` (preço) | `preco_venda` entre R$ 50 e R$ 250 para GLP e entre R$ 1 e R$ 20 para os demais. De 2021 a 2026, nenhuma linha ficou fora: o GLP variou de R$ 55,99 a R$ 170 e os demais, de R$ 2,05 a R$ 9,99 |
@@ -133,16 +171,18 @@ Ficam em `models/br_anp_precos_combustiveis/schema.yml`, rodam só no ano mais r
      que já existem, copie antes a staging para um prefixo de backup e passe
      `--substituir <prefixo>`;
   2. rodar `dbt run --full-refresh` e `dbt test` em dev;
-  3. levar só as pastas novas para produção com `transfer_files_to_prod_flow`
-     (`folders`). Se as datas são a partir de 1º de janeiro do ano de
-     `max(data_coleta) - 35 dias`, o próximo run já as inclui; se são anteriores, rodar o
-     deployment "BD template: Executa DBT model" com `target="prod"` e
-     `flags="--full-refresh"` e, logo depois, o passo abaixo.
-- **`--full-refresh` em produção** remove as regras de acesso do BD Pro, e esse
-  deployment não registra a materialização (#2368). Para recriá-las, rodar em seguida o
-  `transfer_files_to_prod_flow` com `folders` só da data mais recente e
-  `dbt_command="test"`: ele copia um arquivo, roda os testes e registra a
-  materialização. O `--full-refresh` lê cerca de 4,8 GiB; o run de cada semana, cerca
-  de 0,7 GiB.
+  3. levar as pastas para produção com `transfer_files_to_prod_flow`, com `folders`
+     e `dbt_command="run/test"`. Se as datas são a partir de 1º de janeiro do ano de
+     `max(data_coleta) - 35 dias`, o run incremental já as inclui; se são anteriores,
+     passar também `flags="--full-refresh"`.
+- **`--full-refresh` em produção** remove as regras de acesso do BD Pro. O
+  `transfer_files_to_prod_flow` as recria ao registrar a materialização, depois dos
+  testes: se o teste falhar, elas ficam ausentes até a próxima execução completa
+  (#2393). O "BD template: Executa DBT model" não as recria (#2368). O
+  `--full-refresh` lê cerca de 4,8 GiB; o run de cada semana, cerca de 0,7 GiB.
+- **Aplicar uma correção da ANP** feita nos semestrais: comparar o semestral regravado
+  com a staging, data a data, antes de gravar. Em dez/2026, além das correções, o
+  arquivo trazia endereços alterados pelo Excel (ver
+  [Problemas conhecidos](#problemas-conhecidos)).
 - **Semestrais × arquivos de 4 semanas:** postos, produtos e preços são os mesmos, mas o
   cadastro do posto (nome, endereço, CEP) pode vir atualizado no semestral.
