@@ -26,7 +26,7 @@ semestral.
 | `desembolso` | `renda-variavel-desembolsos-via-renda-variavel.csv` | operação |
 
 O nome começa pela entidade da tabela (empresa ou fundo). Na `empresa_participacao_acionaria` e na
-`fundo_participacao`, a chave é `ano` + `sigla`. Nos arquivos de 13/08/2026, nenhuma sigla aparece com
+`fundo_participacao`, a chave é `ano` + `sigla`. Nos arquivos de 01/12/2026, nenhuma sigla aparece com
 mais de um CNPJ. Já um mesmo CNPJ pode aparecer com mais de uma sigla quando a empresa troca de nome
 (ELETROBRÁS em 2006, AXIA EX ELETROB em 2026), e a AES TH vem sem CNPJ em 2007. A partição é por `ano`. Todas são abertas
 (`all_free`): o CKAN declara publicação semestral, abaixo do limite mensal a partir do qual a BD
@@ -49,7 +49,7 @@ Nenhuma linha é criada, apagada ou somada.
 
 ## O que a fonte publica e a tabela mantém
 
-Contagens dos arquivos de 13/08/2026 (debêntures de 28/05/2026).
+Contagens dos arquivos de 01/12/2026.
 
 - `empresa_debenture` repete `ano` e `cnpj` em 52 linhas, 26 pares: 19 pares idênticos (ATMA PART,
   ENERGISA, HYPERA, KLABIN) e 7 com duas quantidades no mesmo ano (AGC ENERGIA de 2011 a 2013, KLABIN
