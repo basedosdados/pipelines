@@ -215,12 +215,22 @@ def test_extrator_de_tipo_falha_sem_nenhum_link_de_frota(
         utils.extract_links_post_2012(10, ano_anterior, tmp_path)
 
 
-def test_extrator_de_tipo_pula_pagina_antiga_sem_links(monkeypatch, tmp_path):
+@pytest.mark.parametrize(
+    "pagina",
+    [
+        PAGINA_SEM_ARQUIVOS,
+        # título sem data: antes estourava IndexError ao procurar o mês
+        "<html><body><p><strong>Frota Nacional</strong></p></body></html>",
+    ],
+)
+def test_extrator_de_tipo_pula_pagina_antiga_sem_links(
+    monkeypatch, tmp_path, pagina
+):
     # uma carga histórica não pode parar numa página antiga vazia
     monkeypatch.setattr(
         utils.requests,
         "get",
-        lambda url, headers=None: _Resposta(PAGINA_SEM_ARQUIVOS),
+        lambda url, headers=None: _Resposta(pagina),
     )
     ano_antigo = datetime.date.today().year - 3
     assert utils.extract_links_post_2012(10, ano_antigo, tmp_path) == []

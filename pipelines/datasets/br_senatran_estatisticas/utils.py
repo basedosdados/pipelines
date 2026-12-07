@@ -551,20 +551,20 @@ def extract_links_post_2012(
     # para não travar uma carga histórica. A exceção é o começo do ano, quando
     # a página do ano corrente pode estar vazia ou ainda não existir.
     today = datetime.date.today()
-    recent_page = year >= today.year - 1
-    if (
-        recent_page
-        and not (year == today.year and today.month <= 2)
-        and not any(
-            file_link(str(anchor.get("href") or ""))
-            for tag in tags_of_interest
-            for anchor in tag.select("a")
-        )
-    ):
-        raise ValueError(
-            f"Nenhum link de arquivo de frota em {url} "
-            f"(HTTP {response.status_code}). O formato da página pode ter mudado."
-        )
+    has_files = any(
+        file_link(str(anchor.get("href") or ""))
+        for tag in tags_of_interest
+        for anchor in tag.select("a")
+    )
+    if not has_files:
+        recent_page = year >= today.year - 1
+        if recent_page and not (year == today.year and today.month <= 2):
+            raise ValueError(
+                f"Nenhum link de arquivo de frota em {url} "
+                f"(HTTP {response.status_code}). O formato da página pode ter mudado."
+            )
+        # sem arquivos não há o que procurar nos títulos, que podem nem ter data
+        return []
 
     tags_of_interest.reverse()
     valid_links = []
