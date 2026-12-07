@@ -19,6 +19,9 @@ from dateutil import relativedelta
 from rarfile import RarFile
 from string_utils import asciify
 
+from pipelines.datasets.br_senatran_estatisticas.breakdowns import (
+    file_link,
+)
 from pipelines.datasets.br_senatran_estatisticas.constants import (
     constants as senatran_constants,
 )
@@ -541,6 +544,22 @@ def extract_links_post_2012(
             )
         )
     ]
+    # Uma página sem nenhum link de arquivo de frota quer dizer que o formato
+    # mudou (como em nov/2026, com os links /@@download/file), não que o mês
+    # ainda não saiu: falhar em vez de devolver "0 links" para sempre. A
+    # exceção é o começo do ano, quando a página do ano corrente pode estar
+    # vazia ou ainda não existir.
+    today = datetime.date.today()
+    if not (year == today.year and today.month <= 2) and not any(
+        file_link(str(anchor.get("href") or ""))
+        for tag in tags_of_interest
+        for anchor in tag.select("a")
+    ):
+        raise ValueError(
+            f"Nenhum link de arquivo de frota em {url} "
+            f"(HTTP {response.status_code}). O formato da página pode ter mudado."
+        )
+
     tags_of_interest.reverse()
     valid_links = []
     matched_year = None
@@ -589,11 +608,11 @@ def extract_links_post_2012(
             for child_node in current_tag.select("a"):
                 txt = child_node.text
                 if "quantidade" not in txt.lower():
-                    file_url = child_node.get("href")
-                    match = re.search(
-                        r"(?i)([\w\-\d\/]+)\.(xls|xlsx|rar|zip)$",
-                        file_url,
-                    )
+                    # Desde nov/2026 os links são relativos e terminam em
+                    # /@@download/file (ver breakdowns.file_link).
+                    link = file_link(str(child_node.get("href") or ""))
+                    file_url, file_name = link or ("", "")
+                    match = re.search(r"(?i)\.(xls|xlsx|rar|zip)$", file_name)
                     # 'Municipio' type of file contains 'município' in its html element's text
                     search_municipio = re.search(
                         "município", txt, flags=re.IGNORECASE
@@ -615,7 +634,7 @@ def extract_links_post_2012(
                             "file_url": file_url,
                             "mes": month,
                             "ano": year,
-                            "file_extension": match.group(2).lower(),
+                            "file_extension": match.group(1).lower(),
                             "type_of_file": DenatranType.Municipio
                             if search_municipio
                             else DenatranType.UF,

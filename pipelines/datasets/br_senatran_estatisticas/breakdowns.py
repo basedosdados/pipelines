@@ -141,6 +141,30 @@ def normalize(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
 
 
+FILE_EXTENSIONS = ("xlsx", "xls", "csv", "zip", "rar")
+
+
+def filename_from_url(url: str) -> str:
+    """Nome do arquivo de um link do gov.br.
+
+    Desde nov/2026 as páginas apontam para ``<arquivo>.xlsx/@@download/file``:
+    o nome é o trecho antes do sufixo, não o ``file`` do final. A URL com o
+    sufixo é a que baixa a planilha; sem ele, o gov.br devolve uma página HTML.
+    """
+    path = urllib.parse.urlsplit(url).path
+    path = re.sub(r"/@@download/file/?$", "", path)
+    return urllib.parse.unquote(path.rstrip("/").rsplit("/", 1)[-1])
+
+
+def file_link(href: str) -> tuple[str, str] | None:
+    """``(url absoluta, nome do arquivo)`` de um link para planilha ou arquivo
+    compactado, ou ``None`` se o link não aponta para um."""
+    filename = filename_from_url(href)
+    if not re.search(rf"\.({'|'.join(FILE_EXTENSIONS)})$", filename, re.I):
+        return None
+    return urllib.parse.urljoin("https://www.gov.br", href), filename
+
+
 def month_from_filename(filename: str) -> int | None:
     """Extrai o mês de um nome de arquivo, tolerando as grafias do gov.br."""
     normalized = normalize(filename)
@@ -172,10 +196,10 @@ def extract_breakdown_links(
 
     candidates: dict[int, list[str]] = {}
     for anchor in soup.find_all("a", href=True):
-        href = anchor["href"]
-        if not re.search(r"\.(xlsx|xls|csv|zip|rar)$", href, re.I):
+        link = file_link(str(anchor["href"]))
+        if link is None:
             continue
-        filename = href.rsplit("/", 1)[-1]
+        absolute, filename = link
         normalized = normalize(filename)
         # Casamento por token delimitado, não por substring: "cor" e "cep" são
         # curtos e casariam dentro de "recorte", "concept" etc.
@@ -189,11 +213,6 @@ def extract_breakdown_links(
         month = month_from_filename(filename)
         if month is None:
             continue
-        absolute = (
-            href
-            if href.startswith("http")
-            else urllib.parse.urljoin("https://www.gov.br", href)
-        )
         candidates.setdefault(month, []).append(absolute)
 
     # O gov.br deixa duplicatas na página ("copy_of_", "copy2_of_"). Preferimos
@@ -203,8 +222,8 @@ def extract_breakdown_links(
         resolved[month] = sorted(
             urls,
             key=lambda u: (
-                "copy" in normalize(u.rsplit("/", 1)[-1]),
-                len(u.rsplit("/", 1)[-1]),
+                "copy" in normalize(filename_from_url(u)),
+                len(filename_from_url(u)),
             ),
         )[0]
     return resolved
@@ -462,6 +481,18 @@ def clean_breakdown(
     return final, len(descartadas)
 
 
+class NoFilesOnPageError(RuntimeError):
+    """As páginas anuais recentes não trouxeram nenhum arquivo do recorte."""
+
+
+def _page_not_found(erro: Exception) -> bool:
+    return (
+        isinstance(erro, requests.HTTPError)
+        and erro.response is not None
+        and erro.response.status_code == 404
+    )
+
+
 def reference_date(year: int, month: int) -> datetime.date:
     return datetime.date(year, month, 1)
 
@@ -482,17 +513,60 @@ def available_months(
     session = session or requests.Session()
     today = today or datetime.date.today()
     encontrados: list[tuple[int, int, str]] = []
+    links_por_ano: dict[int, dict[int, str]] = {}
     for year in range(max(start_after.year, 2013), today.year + 1):
         try:
             links = extract_breakdown_links(year, layout, session=session)
-        except Exception:
-            # uma página anual indisponível não deve abortar o backfill inteiro
+        except Exception as erro:
+            # A página do ano corrente pode ainda não existir no começo do ano.
+            if (
+                year == today.year
+                and today.month <= 2
+                and _page_not_found(erro)
+            ):
+                continue
+            # As páginas dos dois últimos anos sempre existem: se uma delas não
+            # pode ser lida, o flow tem que falhar, e não dizer "0 meses".
+            if year >= today.year - 1:
+                raise
+            # uma página antiga indisponível não deve abortar o backfill inteiro
             continue
+        links_por_ano[year] = links
         for month, url in sorted(links.items()):
             reference = datetime.date(year, month, 1)
             if start_after < reference <= today:
                 encontrados.append((year, month, url))
+    _check_recent_files(layout, links_por_ano, today, session)
     return sorted(encontrados)
+
+
+def _check_recent_files(
+    layout: Layout,
+    links_por_ano: dict[int, dict[int, str]],
+    today: datetime.date,
+    session: requests.Session,
+) -> None:
+    """Falha se nem a página do ano corrente nem a do ano anterior trazem
+    algum arquivo do recorte.
+
+    "0 meses novos" é normal entre uma publicação e outra; "0 arquivos na
+    página" não é. É o que aconteceu quando o gov.br passou a usar links
+    ``/@@download/file`` e o extrator deixou de reconhecê-los: os flows
+    terminavam em ``Completed`` sem carregar nada. A página do ano anterior
+    cobre o começo do ano, quando a do ano corrente ainda está vazia.
+    """
+    if links_por_ano.get(today.year):
+        return
+    anterior = today.year - 1
+    if anterior not in links_por_ano:
+        links_por_ano[anterior] = extract_breakdown_links(
+            anterior, layout, session=session
+        )
+    if not links_por_ano[anterior]:
+        raise NoFilesOnPageError(
+            f"Nenhum arquivo de {layout.table_id} nas páginas de {anterior} "
+            f"e {today.year}. O formato dos links do gov.br pode ter mudado."
+        )
 
 
 def download(url: str, dest_dir: str | Path, session=None) -> Path:
@@ -504,9 +578,7 @@ def download(url: str, dest_dir: str | Path, session=None) -> Path:
     session = session or requests.Session()
     dest_dir = Path(dest_dir)
     dest_dir.mkdir(parents=True, exist_ok=True)
-    destino = dest_dir / urllib.parse.unquote(
-        url.rsplit("/", 1)[-1].split("?")[0]
-    )
+    destino = dest_dir / filename_from_url(url)
     ultimo_erro: Exception | None = None
     for _ in range(4):
         try:
