@@ -31,7 +31,13 @@ Dataset slug, output path (`<output_dir>`: default `models/<gcp_dataset_id>/code
 
 ## Step 2 — Write upload script
 
-Write a Python script at `models/<gcp_dataset_id>/code/upload.py` (or reuse if it exists):
+Write a Python script at `models/<gcp_dataset_id>/code/upload.py`. Resolve its default
+`OUTPUT_DIR` from the script's own location (`Path(__file__).resolve().parent / "output"`),
+overridable with the `OUTPUT_DIR` environment variable, as `download.py` does for input.
+
+If `upload.py` already exists, **check which path it reads from before reusing it**. If
+that is not the `<output_dir>` the cleaner just wrote to, update the script (or set
+`OUTPUT_DIR`) first — otherwise it uploads stale files or finds none.
 
 ```python
 import basedosdados as bd

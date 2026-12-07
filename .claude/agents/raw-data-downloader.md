@@ -38,7 +38,7 @@ Estimate the total download size. If above 1 GB:
 
 ## Step 3 — Write download script
 
-Write a download script at `pipelines/models/<gcp_dataset_id>/code/download.py`.
+Write a download script at `models/<gcp_dataset_id>/code/download.py` (repo root).
 
 Requirements:
 - Save all files to `<input_dir>` — never modify input files after saving
@@ -48,13 +48,21 @@ Requirements:
 - Handle HTTP errors gracefully: retry up to 3 times with exponential backoff
 - For ZIP files: extract contents to `<input_dir>` and keep the ZIP
 
+Resolve `INPUT_DIR` from the script's own location, not from the current working
+directory, so the script finds the same folder wherever it is run from. The fallback
+locations (repo-root `input/<gcp_dataset_id>/`, `/tmp/<gcp_dataset_id>/input/`) are
+selected explicitly through the `INPUT_DIR` environment variable.
+
 ```python
 # Standard structure
-import requests
+import os
 import time
 from pathlib import Path
 
-INPUT_DIR = Path("<input_dir>")
+import requests
+
+SCRIPT_DIR = Path(__file__).resolve().parent  # models/<gcp_dataset_id>/code/
+INPUT_DIR = Path(os.environ.get("INPUT_DIR", SCRIPT_DIR / "input"))
 INPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

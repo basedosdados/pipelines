@@ -67,8 +67,11 @@ Architecture files have descriptions in Portuguese. Translate all descriptions t
 
 ## Step 5 — Save to Drive
 
-Save each architecture table as a **native Google Sheet** (not CSV, not xlsx) named
-`<table_id>` in:
+**Tables Step 1 found a sheet for** (in the new folder, or moved there from the old
+one): update that sheet in place. Do not create another one.
+
+**Only for tables with no sheet yet**, create a **native Google Sheet** (not CSV, not
+xlsx) named `<table_id>` in:
 `<root>/<gcp_dataset_id>/extra/architecture/`
 
 Reuse the `<gcp_dataset_id>/`, `extra/` and `architecture/` folders if they exist; create
@@ -82,11 +85,13 @@ placement, and a misplaced sheet is invisible to Step 1's search on the next run
 
 ## Step 6 — Output
 
-Return a summary listing all tables found/created and the Drive URLs for each architecture file. These URLs are required by the `metadata` agent.
+Return a summary listing all tables and, for each, the URL of the sheet it uses: the
+sheet created in Step 5, or the existing sheet reused (or moved) from Step 1. These URLs
+are required by the `metadata` agent.
 
 ```text
 === ARCHITECTURE COMPLETE: <slug> ===
 Tables: <list>
 Drive URLs:
-  <table_slug>: <url>
+  <table_slug>: <url>  (created | reused | moved from Conjuntos/<slug>/architecture/)
 ```
