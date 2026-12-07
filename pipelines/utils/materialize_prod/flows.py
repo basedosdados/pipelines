@@ -31,7 +31,7 @@ def transfer_files_to_prod_flow(
     env: str = "prod",
     bq_project: str = "basedosdados",
     prefect_mode: str = "prod",
-    dump_mode: str = "append",
+    flags: str | None = None,
 ) -> None:
     """Copia o staging de dev pro staging de prod (cópia server-side, sem
     baixar/subir pelo worker), materializa, testa e registra a
@@ -64,11 +64,10 @@ def transfer_files_to_prod_flow(
         env: backend de destino.
         bq_project: projeto BigQuery onde a tabela vive.
         prefect_mode: resolve o projeto de billing.
-        dump_mode: vestigial — a cópia server-side não depende mais do
-            modo de escrita declarado (`copy_staging_to_prod`/
-            `sync_prod_staging_table` decidem o comportamento a partir de
-            `folders`). Mantido só pra não quebrar o caller atual
-            (`build_and_promote`).
+        flags: argumentos extras pro `dbt run` (ex. `"--full-refresh"`) —
+            só vale quando `dbt_command` inclui `"run"`, nunca `"test"`
+            (ver `run_dbt`). Não é sobre `folders`/`is_full_promotion`
+            abaixo (cópia de staging, não estratégia de dbt).
     """
     rename_flow_run_dataset_table(
         prefix="Materialização Prod: ",
@@ -109,6 +108,7 @@ def transfer_files_to_prod_flow(
         table_id=table_id,
         dbt_command=dbt_command,
         target="prod",
+        flags=flags,
     )
 
     register_table_materialization_task(
