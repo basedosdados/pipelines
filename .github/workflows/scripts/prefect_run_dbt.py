@@ -261,6 +261,13 @@ def run_table_approve() -> None:
     # função interna. Roda dbt run/test em dev e, promovendo pra prod
     # (promote_to_prod=True, o default), copy+sync schema+dbt run/test em
     # prod+export+register, tudo num único flow run remoto.
+    #
+    # flags="--full-refresh" sempre: table-approve nunca passa
+    # partition_folders (promoção sempre completa, folders=None em
+    # transfer_files_to_prod_flow — backup + recriação da tabela inteira),
+    # então faz sentido o dbt também reconstruir o modelo do zero, não só
+    # a cópia de arquivo. Modelos não-incrementais (table/view) ignoram a
+    # flag sem efeito nenhum — só modelos incrementais reagem a ela.
     for dataset_id, table_id in existing_datasets_tables:
         print(
             f"\n\n\n\n************   START PROMOTING TABLE {dataset_id}.{table_id}...   ************"
@@ -271,6 +278,7 @@ def run_table_approve() -> None:
                 "dataset_id": dataset_id,
                 "table_id": table_id,
                 "env": "prod",
+                "flags": "--full-refresh",
             },
             label=f"{dataset_id}.{table_id}",
         )
