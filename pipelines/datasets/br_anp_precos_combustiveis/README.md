@@ -13,30 +13,20 @@ publica três arquivos em endereços fixos (`ultimas-4-semanas-glp.csv`,
 vírgula. Cada um traz **só as últimas 4 semanas**: a tabela acumula o histórico; os
 arquivos, não.
 
-A mesma página publica arquivos semestrais (`dsas/ca/ca-AAAA-SS` e
-`dsas/glp/glp-AAAA-SS`), que a pipeline não lê. Eles servem para recuperar semanas
-perdidas e para aplicar correções da ANP (ver [Operação](#operação)).
+A mesma página publica a série em arquivos semestrais (`dsas/ca/ca-AAAA-SS` e
+`dsas/glp/glp-AAAA-SS`), com as mesmas coletas: no 2º semestre de 2025, a tabela e o
+`ca-2025-02` têm as mesmas 138 datas e as mesmas 384.208 linhas.
 
-### Por que a pipeline lê o arquivo de 4 semanas
+A pipeline lê o arquivo de 4 semanas por causa da frequência de atualização. Ele é
+publicado toda semana, poucos dias depois da coleta: o arquivo de 07/12/2026 já trazia
+as coletas até 04/12. O semestral sai uma vez a cada seis meses, algumas semanas depois
+do fim do semestre (o `ca-2025-01`, por exemplo, foi gerado em 11/07/2025), então uma
+coleta de janeiro só aparece nele em julho. Lendo o semestral, a tabela e a janela do
+BD Pro ficariam meses atrasadas.
 
-| | arquivo de 4 semanas | semestral |
-|---|---|---|
-| publicação | toda semana; o arquivo de 07/12/2026 já trazia coletas até 04/12 | uma vez, de 2 dias a 5 semanas depois do fim do semestre (data de geração dentro do zip) |
-| atraso da coleta mais antiga | dias | até 7 meses (a coleta de janeiro sai em julho) |
-| correções da ANP | não chegam (o arquivo só cobre 4 semanas) | o arquivo é regravado |
-
-Datas de geração dos semestrais recentes, lidas dentro dos zips: `ca-2023-01` em
-04/08/2023, `ca-2023-02` em 02/01/2024, `ca-2024-02` em 08/01/2025, `ca-2025-01` em
-11/07/2025 e `ca-2025-02` em 07/01/2026. `ca-2024-01` e `ca-2026-01` foram regravados
-em 02/12/2026.
-
-O conteúdo é o mesmo: no 2º semestre de 2025, a tabela, montada pelos arquivos de 4
-semanas, e o `ca-2025-02` têm as mesmas 138 datas e as mesmas 384.208 linhas, data a
-data. A diferença é a frequência: o arquivo de 4 semanas sai toda semana, e o
-semestral, uma vez a cada seis meses. Por isso a pipeline lê o arquivo de 4 semanas,
-que mantém a tabela e a janela do BD Pro em dia. O semestral é usado para recuperar
-semanas perdidas e para aplicar as correções da ANP, que aparecem só nele (ver
-[Operação](#operação)).
+O semestral continua sendo a referência para o histórico. Uma semana que sai do arquivo
+de 4 semanas sem ter sido carregada só pode ser recuperada por ele, e é nele que a ANP
+publica as correções, como as de dezembro de 2026.
 
 Particularidades:
 
