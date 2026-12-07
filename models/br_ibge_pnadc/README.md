@@ -52,6 +52,23 @@ alcança `V4010` e come um zero, então o dado tem `210`/`110`/`000` onde o dici
 `V4010` do strip mudaria dado de produção já publicado — decisão do time é **não** normalizar
 por ora. Ver issue **#1699**.
 
+## microdados — layout do arquivo de largura fixa
+
+O `PNADC_{QQ}{AAAA}.txt` não tem cabeçalho. O `build_partitions` lê o arquivo com
+`pd.read_fwf`, usando `COLUMNS_WIDTHS` (larguras) e `COLUMNS_NAMES` (nomes) do
+`pipelines/datasets/br_ibge_pnadc/constants.py`, uma entrada por variável, na ordem do arquivo.
+As duas listas reproduzem o `input_PNADC_trimestral.txt` que vem dentro de
+`Documentacao/Dicionario_e_input_20221031.zip`: 420 variáveis, linha de 3.478 caracteres,
+terminando em `V1028200`.
+
+- As duas listas precisam ter o mesmo tamanho: se não tiverem, o `read_fwf` recusa o arquivo
+  (`Length of colspecs must match length of names`). O teste
+  `pipelines/datasets/br_ibge_pnadc/tests/test_constants.py` confere isso e roda com
+  `uv run pytest pipelines/datasets/br_ibge_pnadc/tests`.
+- Variável nova do IBGE não entra sozinha. O `read_fwf` lê só as posições listadas e ignora o
+  resto da linha, e o CSV sai com as colunas de `COLUMNS_ORDER`. Quando o IBGE publicar outro
+  `Dicionario_e_input_*.zip`, comparar o input com as duas listas.
+
 ## microdados — strip de zero à esquerda
 
 O `br_ibge_pnadc__microdados.sql` fecha com um bloco que remove o zero à esquerda das colunas
@@ -74,6 +91,13 @@ quebra o `custom_dictionary_coverage`.
 Mexer nesse `select` **só produz efeito depois**: o modelo é `incremental`, então a alteração
 não toca nenhuma linha já materializada e só aparece quando entra um trimestre novo. Um `dbt
 run`/`dbt test` verde logo depois da mudança não prova que ela está correta.
+
+## microdados — agendamento
+
+O `check_update` roda todo dia às 05:05 (horário de Brasília). Ele só lê a listagem da pasta
+do ano no FTP do IBGE e, quando não há trimestre novo, termina sem disparar o
+`extract_and_load`. Rodar todo dia, e não só nos meses de divulgação, evita que uma falha ou
+uma publicação fora da janela deixe a tabela parada até o trimestre seguinte.
 
 ## microdados — um trimestre por execução, e o que isso implica
 

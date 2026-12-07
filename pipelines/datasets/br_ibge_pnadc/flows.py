@@ -17,7 +17,7 @@ desta migração.
 A tabela `microdados` referencia `dicionario` via `dictionary_model:
 ref('br_ibge_pnadc__dicionario')` no teste `custom_dictionary_coverage`
 (`models/br_ibge_pnadc/schema.yml`) — mas as duas NÃO compartilham download
-(fontes e formatos totalmente diferentes) nem cron (trimestral vs.
+(fontes e formatos totalmente diferentes) nem cron (diário vs.
 biquinzenal), e já rodavam como dois flows independentes antes desta
 migração. Diferente de `br_bcb_ifdata`/`au_rba_statistical_tables` (onde um
 único download não decomponível gera várias tabelas que por isso precisam
@@ -79,10 +79,8 @@ def check_update() -> None:
 check_update.deploy_tags = deploy_tags(
     DATASET_ID, Etapa.CHECK_UPDATE, MICRODADOS_TABLE_ID
 )
-# Mesmo cron do flow monolítico antigo (main) — janela de publicação
-# trimestral do IBGE (fevereiro/maio/agosto/novembro, dia 15 em diante).
 check_update.deploy_schedules = [
-    Cron("0 5 15-31 2,5,8,11 *", timezone="America/Sao_Paulo")
+    Cron("5 5 * * *", timezone="America/Sao_Paulo")
 ]
 
 
