@@ -1,5 +1,5 @@
 name,bigquery_type,description,temporal_coverage,covered_by_dictionary,directory_column,measurement_unit,has_sensitive_data,observations,original_name
-ano,INT64,Ano do exercício financeiro do Fundeb a que se refere o coeficiente,,no,br_bd_diretorios_data_tempo.ano:ano,year,no,Partição,Competência (ano)
+ano,INT64,Ano do exercício financeiro do Fundeb a que se refere o coeficiente,,no,br_bd_diretorios_data_tempo.ano:ano,year,no,,Competência (ano)
 sigla_uf,STRING,Sigla da unidade da federação do ente federado,,no,br_bd_diretorios_brasil.uf:sigla,,no,Derivada dos dois primeiros dígitos do código do ente,
 id_municipio,STRING,ID do município (IBGE 7 dígitos) da rede municipal avaliada,,no,br_bd_diretorios_brasil.municipio:id_municipio,,no,"Nulo para redes estaduais, cujo código de ente é o código IBGE da UF (2 dígitos)",Código do Ente
 rede,STRING,Rede de ensino do ente federado avaliado (estadual ou municipal),,no,,,no,"Derivada do tamanho do código do ente: 2 dígitos = estadual; 7 dígitos = municipal. Valores legíveis, sem dicionário",
