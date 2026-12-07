@@ -73,8 +73,8 @@ One `schema.yml` per dataset directory:
 version: 2
 models:
   - name: <dataset_slug>__<table_slug>
-    description: >
-      <description in Portuguese — use > block scalar for any multi-line
+    description: >-
+      <description in Portuguese — use the >- block scalar for any multi-line
       description or any description that may contain a colon>
     tests:
       - dbt_utils.unique_combination_of_columns:
@@ -93,7 +93,7 @@ models:
               field: <field>
 ```
 
-**YAML rule:** Always use `>` block scalar for descriptions — bare scalars with `:` in continuation lines break YAML parsing.
+**YAML rule:** Always use the `>-` block scalar for descriptions (folded, *strip* chomping) — never plain `>`. Bare scalars with `:` in continuation lines break YAML parsing, and plain `>` keeps a trailing newline: dbt writes that `\n` into the BigQuery column/table description, while the backend stores the text without it. The texts then look identical but differ, and the "Metadata validation (BigQuery vs API)" check fails on every description. After switching an existing `schema.yml` from `>` to `>-`, re-run `dbt run` so BigQuery picks up the corrected descriptions.
 
 ## Standard tests
 

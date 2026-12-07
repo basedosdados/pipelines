@@ -303,7 +303,7 @@ To onboard a new dataset (raw data → BigQuery → metadata), spawn the `orches
 ```text
 Onboard dataset <slug>.
 Sources: <URL or local path to raw files>
-Drive folder: BD/Dados/Conjuntos/<slug>/
+Drive folder: https://drive.google.com/drive/folders/1OYYGPFPW6WuXNInxzitrX2iQuw2L_8xk → <gcp_dataset_id>/extra/architecture/
 Architecture suggestion: <brief description>
 Organization: <source org name>
 Notes: <anything unusual>
@@ -359,6 +359,7 @@ Agents use shared rule files in `.claude/rules/`:
 | Rule file | Contents |
 |-----------|----------|
 | `data-basis-style.md` | Column naming, ordering, prefixes, directory mappings |
+| `architecture-drive.md` | Where architecture sheets live on Drive, native Google Sheets format, connector setup |
 | `dbt-conventions.md` | SQL patterns, schema.yml structure, test types |
 | `bigquery-conventions.md` | Project references, partitioning, type casting |
 | `metadata-schema.md` | Backend API field mapping, MCP tool sequence, tag selection |
@@ -376,7 +377,7 @@ Individual steps can also be invoked directly as skills (`.claude/skills/`):
 Before running AI-assisted onboarding, ensure the following are configured:
 
 1. **`mcp__databasis` MCP server** — Data Basis backend API. Required by `discover` and `metadata` agents.
-2. **`mcp__databasis-workspace` MCP server** — Google Drive/Sheets access via `rdahis@basedosdados.org`. Required by `context`, `architecture`, and `metadata` agents to read and write architecture tables on Drive.
+2. **claude.ai Google Drive and Google Sheets connectors** — authenticated in Claude Code via `/mcp` with your own `@basedosdados.org` account, which needs edit access to the [architecture folder](https://drive.google.com/drive/folders/1OYYGPFPW6WuXNInxzitrX2iQuw2L_8xk). Required by `context`, `architecture`, and `metadata` agents to read and write architecture tables (native Google Sheets at `<gcp_dataset_id>/extra/architecture/<table_id>`). See `.claude/rules/architecture-drive.md`.
 3. **`mcp__github` MCP server** — GitHub API. Required by the `pr` agent.
 4. **`~/.basedosdados/config.toml`** — basedosdados SDK config. Required by the `uploader` agent (`basedosdados config init`).
 5. **`GOOGLE_APPLICATION_CREDENTIALS`** — Service account key with BigQuery write access to `basedosdados-dev`.
