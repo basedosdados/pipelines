@@ -5,8 +5,7 @@ tools:
   - Read
   - WebFetch
   - WebSearch
-  - mcp__databasis-workspace__list_drive_items
-  - mcp__databasis-workspace__search_drive_files
+  - mcp__claude_ai_Google_Drive__*
 ---
 
 # Context Agent
@@ -52,7 +51,7 @@ Present your findings and ask the user to confirm or fill in:
 7. Update frequency and lag (e.g. annual, 1-year lag)
 8. Geographic coverage (e.g. Brazil — municipalities, states, federal)
 9. Temporal coverage (start year, end year or "ongoing")
-10. Drive folder path: `Base dos Dados - Geral/Dados/Conjuntos/<dataset>/`
+10. Drive folder path: `<root>/<gcp_dataset_id>/extra/architecture/` (root folder id `1OYYGPFPW6WuXNInxzitrX2iQuw2L_8xk`; see `architecture-drive`)
 
 ## Step 3 — Output a structured context block
 
