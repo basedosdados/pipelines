@@ -106,8 +106,10 @@ diferentes:
 | 2024 | 10/06 e 12/06 | Posto Metano (RJ) e Souza Filho (SC), com o mesmo preço; Auto Posto Mangueira II (Taubaté/SP), com preços diferentes | 14 | 14 | 0,0013% |
 | 2026 | 16/02 e 18/02 | H. D. Portella (RS), com o mesmo preço | 6 | 6 | 0,0007% |
 
-A causa foi perguntada à ANP via LAI (protocolos 48003.023478/2026-51 e
-48003.023700/2026-16, #2371). A ANP respondeu em 04/12/2026 que:
+A causa foi perguntada à ANP via LAI, em dois pedidos
+([pedido 1](https://buscalai.cgu.gov.br/busca/12115502) e
+[pedido 2](https://buscalai.cgu.gov.br/busca/12138112), acompanhados na #2371). A ANP
+respondeu em 04/12/2026 que:
 
 - as linhas eram coletas registradas em duplicidade;
 - os arquivos foram corrigidos (os semestrais `ca-2005-01`, `ca-2024-01` e
