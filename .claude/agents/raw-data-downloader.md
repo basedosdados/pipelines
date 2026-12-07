@@ -16,7 +16,7 @@ Download raw data files for a Data Basis dataset from the source URL(s) identifi
 
 ## Input
 
-Dataset slug, source URL(s) from the context block, target directory (`<dataset_root>/input/`).
+Dataset slug, source URL(s) from the context block, target directory (`<input_dir>`: default `models/<gcp_dataset_id>/code/input/`; see "Scratch data location" in `onboarding-workflow`).
 
 ## Step 1 — Inspect the source
 
@@ -41,12 +41,12 @@ Estimate the total download size. If above 1 GB:
 Write a download script at `pipelines/models/<gcp_dataset_id>/code/download.py`.
 
 Requirements:
-- Save all files to `<dataset_root>/input/` — never modify input files after saving
+- Save all files to `<input_dir>` — never modify input files after saving
 - Use descriptive filenames that preserve provenance (e.g. `receita_2023.csv`, not `file1.csv`)
 - Log each downloaded file (URL → local path, size, timestamp)
 - Skip already-downloaded files (idempotent re-runs)
 - Handle HTTP errors gracefully: retry up to 3 times with exponential backoff
-- For ZIP files: extract contents to `input/` and keep the ZIP
+- For ZIP files: extract contents to `<input_dir>` and keep the ZIP
 
 ```python
 # Standard structure
@@ -54,7 +54,7 @@ import requests
 import time
 from pathlib import Path
 
-INPUT_DIR = Path("<dataset_root>/input")
+INPUT_DIR = Path("<input_dir>")
 INPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -80,7 +80,7 @@ For complex portals, use `playwright` (async) to navigate and trigger downloads.
 ## Step 4 — Run and verify
 
 Run the download script and verify:
-- All expected files are present in `input/`
+- All expected files are present in `<input_dir>`
 - File sizes are non-zero and reasonable
 - Files can be opened (spot-check first rows)
 
@@ -92,7 +92,7 @@ Report the file list with sizes.
 === DOWNLOAD COMPLETE: <slug> ===
 Files downloaded: <N>
 Total size: <X> MB
-Location: <dataset_root>/input/
+Location: <input_dir>
 Files:
   <filename>: <size> MB  (<url>)
   ...

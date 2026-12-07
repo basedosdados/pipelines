@@ -34,7 +34,8 @@ Work through steps in order. Do not skip steps.
 
 Raw downloads and cleaned parquet live **inside this repo**, in directories that
 `.gitignore` already excludes — never in `~/Downloads`, Dropbox or other places
-outside the repo. In order of preference:
+outside the repo (the `/tmp` fallback below is the one exception). In order of
+preference:
 
 1. **`models/<gcp_dataset_id>/code/input/`** (raw) and
    **`models/<gcp_dataset_id>/code/output/`** (partitioned parquet) — next to the
@@ -42,13 +43,19 @@ outside the repo. In order of preference:
    `models/**/output/`);
 2. **`input/<gcp_dataset_id>/`** and **`output/<gcp_dataset_id>/`** at the repo
    root (ignored by `input/` and `output/`);
-3. **`/tmp/<gcp_dataset_id>/`** — only when the data cannot sit in the repo (e.g.
-   not enough disk space on its partition).
+3. **`/tmp/<gcp_dataset_id>/input/`** and **`/tmp/<gcp_dataset_id>/output/`** —
+   only when the data cannot sit in the repo (e.g. not enough disk space on its
+   partition).
+
+The downloader, cleaner and uploader must use the **same** input/output pair.
 
 Have the cleaning/upload scripts default to that location, resolved relative to
 the script (`Path(__file__).parent / "input"`), not to the current working
-directory, and overridable via an env var. Before writing anything, confirm the
-path is ignored (`git check-ignore -v <path>`), and never `git add` it. For very
+directory, and overridable via an env var. Before writing anything, check the
+path: for the two repo locations, confirm it is ignored
+(`git check-ignore -v <path>`); for the `/tmp` fallback, `git check-ignore` does
+not apply (it rejects paths outside the worktree), so confirm instead that the
+resolved path is outside the repository. Never `git add` scratch data. For very
 large sources, download and clean **one partition at a time and delete each
 archive after cleaning** so peak disk stays near a single file.
 

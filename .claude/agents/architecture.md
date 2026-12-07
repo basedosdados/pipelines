@@ -34,6 +34,10 @@ Use the Google Drive connector to look for:
 `<root>/<gcp_dataset_id>/extra/architecture/` (root folder id
 `1OYYGPFPW6WuXNInxzitrX2iQuw2L_8xk`, see `architecture-drive`).
 
+Also look in the old location, `Base dos Dados - Geral/Dados/Conjuntos/<slug>/architecture/`,
+and apply the migration rule in `architecture-drive` ("Sheets in the old folder") to anything
+found there before creating a new sheet.
+
 If files exist: read and validate them. Report any missing required columns or schema mismatches.
 
 ## Step 2 — Ask design questions (if creating new tables)
@@ -68,9 +72,13 @@ Save each architecture table as a **native Google Sheet** (not CSV, not xlsx) na
 `<root>/<gcp_dataset_id>/extra/architecture/`
 
 Reuse the `<gcp_dataset_id>/`, `extra/` and `architecture/` folders if they exist; create
-only the missing ones. Create the spreadsheet with the Google Sheets connector and write
-the rows into it, then read it back and confirm its URL is
-`https://docs.google.com/spreadsheets/d/<id>`.
+only the missing ones. Create the spreadsheet with the Google Sheets connector, then,
+**before writing any rows**, read its parent folder and confirm it is the
+`architecture/` folder's id — a new sheet lands in the root of My Drive unless it is
+created in or moved to a folder. If it is elsewhere, move it into `architecture/`. Then
+write the rows, read the sheet back, and confirm both its parent folder and that its URL
+is `https://docs.google.com/spreadsheets/d/<id>`. A URL check alone does not prove
+placement, and a misplaced sheet is invisible to Step 1's search on the next run.
 
 ## Step 6 — Output
 

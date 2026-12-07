@@ -29,6 +29,27 @@ e.g. `<root>/br_inep_saeb/extra/architecture/aluno_ef_9ano`.
   split the architecture across folders.
 - If a sheet for the table already exists, **read and update it** — do not create
   a second one. Its URL may already be registered in the backend.
+- **Check placement after creating.** A new sheet lands in the root of My Drive
+  unless it is created in, or moved to, a folder. Read its parent folder and
+  confirm it is the `architecture/` folder's id (move it there if not) before
+  writing rows.
+
+### Sheets in the old folder
+
+Before this rule, architecture tables were saved under
+`Base dos Dados - Geral/Dados/Conjuntos/<slug>/architecture/`. Before creating a
+sheet, search there too (by table id) and migrate what you find:
+
+- **Native Google Sheet** → **move** it into
+  `<gcp_dataset_id>/extra/architecture/` and rename it to `<table_id>`. A move
+  keeps the file id, so its URL — possibly already registered in the backend —
+  stays valid. If the move is not permitted, reuse the sheet where it is and tell
+  the user; do not create a copy.
+- **`.xlsx` or `.csv` file** → create a native Google Sheet at the new path from
+  its contents, leave the old file untouched, and report both locations to the
+  user.
+
+Never end up with two live sheets for the same table.
 
 ## Format: native Google Sheets, never CSV or xlsx
 
@@ -85,6 +106,8 @@ The `architecture` agent returns, per table, the sheet's
 
 - [ ] Connectors authenticated (`mcp__claude_ai_Google_Drive__*` and `mcp__claude_ai_Google_Sheets__*` available)
 - [ ] Folders `<gcp_dataset_id>/extra/architecture/` reused if present, created once if not
+- [ ] Old `Conjuntos/<slug>/architecture/` folder checked; sheets there moved, not duplicated
+- [ ] Each new sheet's parent folder confirmed as `architecture/`
 - [ ] One sheet per table, named `<table_id>`
 - [ ] Every sheet is a native Google Sheet, not CSV or xlsx
 - [ ] Each sheet URL read back and reported
