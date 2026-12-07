@@ -148,9 +148,7 @@ A fonte não tem frequência de publicação. O reconhecimento federal sai por p
 no DOU em qualquer dia útil, depois de o município decretar, registrar no S2ID e a SEDEC
 analisar. Em 2026-08-05, Minas Gerais passou de 136 para 147 linhas em duas horas. A vigência é
 de 180 dias a partir da publicação do decreto, prorrogável. Nas linhas medidas, o intervalo
-entre ocorrência e vigência vai de 180 a 326 dias, então cada reconhecimento aparece em pelo
-menos 180 retratos seguidos, e a entrada e a saída dele ficam registradas com precisão de um
-dia.
+entre ocorrência e vigência vai de 180 a 326 dias.
 
 ### O staging de prod guarda a série
 
@@ -158,10 +156,12 @@ Os retratos ficam no prefixo `staging/br_sedec_desastres/reconhecimentos_vigente
 `basedosdados`, o único com a série inteira. O prefixo de mesmo nome em `basedosdados-dev` não
 é cópia dele: tem retratos de teste e não tem todos os de prod.
 
-Por isso a tabela não usa o `table-approve`. No merge de uma PR com esse rótulo, o
-`push_table_to_bq` de `.github/workflows/scripts/prefect_run_dbt.py` espelha, para cada tabela
-cujo `.sql` mudou, o prefixo de staging de `basedosdados-dev` no `basedosdados`: apaga o que
-havia em prod, com backup em `basedosdados-backup`, e copia o que está em dev. Nesta tabela, o
+Por isso a tabela não usa o `table-approve`. No merge de uma PR com esse rótulo,
+`.github/workflows/scripts/prefect_run_dbt.py` dispara o `build_and_promote` de cada tabela
+cujo `.sql` mudou, sem partições. Nesse caso, o `copy_staging_to_prod` do
+`transfer_files_to_prod_flow` espelha o prefixo de staging de `basedosdados-dev` no
+`basedosdados`: apaga o que havia em prod, com backup em `basedosdados-backup`, e copia o que
+está em dev. Nesta tabela, o
 espelhamento apaga os retratos que só existem em prod e publica os de teste. O backup guarda
 uma versão só, porque cada espelhamento apaga o backup anterior.
 
