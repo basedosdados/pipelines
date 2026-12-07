@@ -32,10 +32,11 @@ em 02/12/2026.
 
 O conteúdo é o mesmo: no 2º semestre de 2025, a tabela, montada pelos arquivos de 4
 semanas, e o `ca-2025-02` têm as mesmas 138 datas e as mesmas 384.208 linhas, data a
-data. Só o semestral traz o histórico corrigido, e a correção não passa para os
-outros arquivos: os mensais (`dsan/2024/precos-*-06.csv`) continuaram com as linhas
-repetidas que a ANP tirou dos semestrais. A pipeline usa o arquivo de 4 semanas para
-manter a tabela e a janela do BD Pro em dia; correções nos semestrais entram à mão.
+data. A diferença é a frequência: o arquivo de 4 semanas sai toda semana, e o
+semestral, uma vez a cada seis meses. Por isso a pipeline lê o arquivo de 4 semanas,
+que mantém a tabela e a janela do BD Pro em dia. O semestral é usado para recuperar
+semanas perdidas e para aplicar as correções da ANP, que aparecem só nele (ver
+[Operação](#operação)).
 
 Particularidades:
 
