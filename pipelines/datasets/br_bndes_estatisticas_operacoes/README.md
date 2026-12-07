@@ -76,6 +76,9 @@ Contagens do arquivo de 01/12/2026, de 1995-01 a 2026-09.
 - Os recortes em dólar têm produtos que os em real não têm: Bndes máquinas e serviços nas aprovações
   diretas, Bndes médias empresas nas consultas diretas e Bndes finame nas indiretas.
 
+As três foram perguntadas ao BNDES por pedido de acesso à informação, acompanhado na
+[#2400](https://github.com/basedosdados/pipelines/issues/2400).
+
 ## Pipeline
 
 Cada tabela tem um `check_update` e um `extract_and_load`; o `build_and_promote` é o genérico,
