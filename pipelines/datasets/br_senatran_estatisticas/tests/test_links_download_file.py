@@ -16,6 +16,7 @@ from pipelines.datasets.br_senatran_estatisticas.breakdowns import (
     available_months,
     download,
     extract_breakdown_links,
+    file_link,
     filename_from_url,
 )
 
@@ -90,6 +91,18 @@ def test_nome_do_arquivo_vem_antes_do_sufixo():
     assert filename_from_url(
         "https://www.gov.br/x/frota_cor_jan_2019.xlsx"
     ) == ("frota_cor_jan_2019.xlsx")
+
+
+@pytest.mark.parametrize(
+    "nome",
+    [
+        "%2Ftmp%2Ffrota_cor_outubro_2026.xlsx",
+        "..%2Ffrota_cor_outubro_2026.xlsx",
+    ],
+)
+def test_nome_com_separador_de_pasta_nao_vira_arquivo(nome):
+    # decodificado, o nome levaria o download para fora da pasta de destino
+    assert file_link(f"{PASTA}/{nome}{SUFIXO}") is None
 
 
 @pytest.mark.parametrize("table_id", sorted(RECORTES))
@@ -197,5 +210,17 @@ def test_extrator_de_tipo_falha_sem_nenhum_link_de_frota(
         "get",
         lambda url, headers=None: _Resposta(PAGINA_SEM_ARQUIVOS),
     )
+    ano_anterior = datetime.date.today().year - 1
     with pytest.raises(ValueError, match="Nenhum link de arquivo de frota"):
-        utils.extract_links_post_2012(10, 2025, tmp_path)
+        utils.extract_links_post_2012(10, ano_anterior, tmp_path)
+
+
+def test_extrator_de_tipo_pula_pagina_antiga_sem_links(monkeypatch, tmp_path):
+    # uma carga histórica não pode parar numa página antiga vazia
+    monkeypatch.setattr(
+        utils.requests,
+        "get",
+        lambda url, headers=None: _Resposta(PAGINA_SEM_ARQUIVOS),
+    )
+    ano_antigo = datetime.date.today().year - 3
+    assert utils.extract_links_post_2012(10, ano_antigo, tmp_path) == []

@@ -160,6 +160,10 @@ def file_link(href: str) -> tuple[str, str] | None:
     """``(url absoluta, nome do arquivo)`` de um link para planilha ou arquivo
     compactado, ou ``None`` se o link não aponta para um."""
     filename = filename_from_url(href)
+    # o nome vem decodificado da URL: um "%2F" viraria "/" e o download
+    # gravaria fora da pasta de destino
+    if "/" in filename or "\\" in filename:
+        return None
     if not re.search(rf"\.({'|'.join(FILE_EXTENSIONS)})$", filename, re.I):
         return None
     return urllib.parse.urljoin("https://www.gov.br", href), filename

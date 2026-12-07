@@ -546,14 +546,20 @@ def extract_links_post_2012(
     ]
     # Uma página sem nenhum link de arquivo de frota quer dizer que o formato
     # mudou (como em nov/2026, com os links /@@download/file), não que o mês
-    # ainda não saiu: falhar em vez de devolver "0 links" para sempre. A
-    # exceção é o começo do ano, quando a página do ano corrente pode estar
-    # vazia ou ainda não existir.
+    # ainda não saiu: falhar em vez de devolver "0 links" para sempre. Só vale
+    # para o ano corrente e o anterior; páginas mais antigas seguem puladas,
+    # para não travar uma carga histórica. A exceção é o começo do ano, quando
+    # a página do ano corrente pode estar vazia ou ainda não existir.
     today = datetime.date.today()
-    if not (year == today.year and today.month <= 2) and not any(
-        file_link(str(anchor.get("href") or ""))
-        for tag in tags_of_interest
-        for anchor in tag.select("a")
+    recent_page = year >= today.year - 1
+    if (
+        recent_page
+        and not (year == today.year and today.month <= 2)
+        and not any(
+            file_link(str(anchor.get("href") or ""))
+            for tag in tags_of_interest
+            for anchor in tag.select("a")
+        )
     ):
         raise ValueError(
             f"Nenhum link de arquivo de frota em {url} "
