@@ -41,8 +41,8 @@ br_ms_sinasc_microdados_check_update.deploy_tags = deploy_tags(
     DATASET_ID, Etapa.CHECK_UPDATE, MICRODADOS_TABLE_ID
 )
 # Sem schedule, igual o flow monolítico antigo: o DATASUS republica o SINASC
-# uma vez por ano, sem data fixa, e revisa anos já fechados (ver README.md —
-# "Sem schedule, por quê"). `deploy_schedules` fica `None`.
+# uma vez por ano, sem data fixa, e revisa anos já fechados (ver
+# models/br_ms_sinasc/README.md, "Agendamento"). `deploy_schedules` fica `None`.
 
 
 @flow(name=_microdados_pipeline.extract_and_load_flow_name, log_prints=True)
