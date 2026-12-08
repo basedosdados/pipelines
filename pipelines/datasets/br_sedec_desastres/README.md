@@ -47,6 +47,9 @@ O `extract_and_load` de cada tabela tem o mesmo nome, com `_extract_and_load` no
 Para pausar um `check_update`, desmarcar `is_schedule_active` na linha dele em
 `https://backend.basedosdados.org/admin/admin_data_tools/disabledflowschedule/`.
 
+Os quatro deployments têm `memory_limit` de 4Gi e `memory_request` de 1Gi, definidos nos
+`job_variables` do `flows.py`. O valorde  4Gi foi requisitado por conta do uso do chrome no processo de ingestão dos dados
+
 ## Raspagem
 
 O `/paginas/relatorios/` é uma aplicação **JSF/PrimeFaces**. O export não tem URL de
