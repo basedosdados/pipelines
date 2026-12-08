@@ -100,7 +100,7 @@ models:
 
 | Test | When to add |
 |------|-------------|
-| `not_null` | Unique-key columns, **partition columns** and **central columns** — the measures a user needs to get information out of the table (`ideb` in `br_inep_ideb`, `sigla_partido` in `br_tse_filiacao_partidaria`, `valor_item` in `br_tse_eleicoes.bens_candidato`) |
+| `not_null` | Unique-key columns, **partition columns** and **central columns** — the measures a user needs to get information out of the table (`sigla_partido` in `br_tse_filiacao_partidaria`, `valor_item` in `br_tse_eleicoes.bens_candidato`) |
 | `relationships` | Any column with a `directory_column` in the architecture |
 | `dbt_utils.unique_combination_of_columns` | Every model (use partition + primary key) |
 | `not_null_proportion_multiple_columns` | Every model, covering **every column that has no `not_null`** |
@@ -120,7 +120,7 @@ Source of truth: the team manual, [testes dbt obrigatórios](https://basedosdado
 ```yaml
 - not_null_proportion_multiple_columns:
     at_least: 0.05
-    ignore_values: [ano, sigla_uf, id_municipio, ideb]   # not_null columns
+    ignore_values: [ano, sigla_uf, id_municipio, sigla_partido]   # not_null columns
 ```
 
 ## Custom test for relaxed uniqueness
