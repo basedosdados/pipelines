@@ -75,23 +75,21 @@
                     ) * 100 %}
 
                     {#- O teste só procura coluna inteira vazia (manual da equipe,
-                        ADR-0004; reformulação na #2412). Para uma coluna que tem algum
-                        valor, o `at_least` que a faz passar é a proporção preenchida,
-                        arredondada para baixo. -#}
+                        ADR-0004; reformulação na #2412). Uma coluna com algum valor
+                        passa com qualquer `at_least` maior que 0 e menor que a proporção
+                        preenchida. Sem arredondar: arredondar pode sugerir 0, e com
+                        `at_least: 0` nenhuma coluna falha, nem a vazia. -#}
                     {% set filled = 1 - (errors["quantity"][loop.index0] | float) / (
                         errors["total_records"][loop.index0] | float
                     ) %}
 
-                    {% set max_at_least = (filled * 1000000) | round(
-                        0, "floor"
-                    ) / 1000000 %}
-
                     {%- set recommended_message = (
                         " - "
                         ~ colors.amarelo
-                        ~ "Coluna não está vazia: para ela passar, use 'at_least' de no máximo "
-                        ~ "%0.6f"
-                        | format(max_at_least | float) ~ colors.reset
+                        ~ "Coluna não está vazia (proporção preenchida: "
+                        ~ filled
+                        ~ "). Para ela passar, use 'at_least' maior que 0 e menor que esse valor"
+                        ~ colors.reset
                     ) %}
 
                     {% if filled <= 0.0 %}
