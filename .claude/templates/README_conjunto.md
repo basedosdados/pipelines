@@ -74,6 +74,20 @@ Regras:
        - modelo incremental: qual janela regrava e quando precisa de --full-refresh;
        - check_update que precisa baixar o arquivo para descobrir a data.
 
+     - Também entram aqui, quando existem:
+       - Recursos do pod: memória ou CPU acima do padrão (job_variables), quanto e por quê
+         (por exemplo, o pico ao ler o arquivo).
+       - Rodar de novo o mesmo período: substitui ou duplica? Depende de os nomes de arquivo na
+         staging serem estáveis entre execuções.
+       - Dependências de outros conjuntos: joins com diretórios ou tabelas de prod e efeitos em
+         outras tabelas (por exemplo, um flow que também atualiza um diretório).
+       - Tabelas fora do flow: dicionário com staging própria ou tabela carregada à mão, e o script
+         que a alimenta.
+       - Checagens que fazem o flow falhar: linhas lidas diferentes das gravadas, schema da fonte
+         diferente do esperado etc.
+       - Acesso à fonte que exige algo do pod: proxy, segredo, credencial, User-Agent, e onde está
+         configurado no Prefect.
+
      Se o conjunto não tem pipeline, escreva só "Sem pipeline: a carga é manual, ver Operação." -->
 
 - `check_update`: <lê o maior ano no FTP e compara com o fim da cobertura no backend>.

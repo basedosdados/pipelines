@@ -41,6 +41,12 @@ cp .claude/templates/README_conjunto.md models/<dataset_id>/README.md
   falls under (or why it is an exception), discarded alternatives and since when.
 - Record in **Testes** only the deviations from the mandatory dbt tests, each with
   the measurement that justifies it.
+- Record in **Como o pipeline funciona** what `check_update` reads at the source and
+  what it compares against in the backend, plus only what deviates from the standard
+  flow, with the reason: non-default `dump_mode`, derived tables, incremental model,
+  pod resources above default, whether rerunning a period replaces or duplicates,
+  dependencies on other datasets, tables loaded outside the flow, Python checks that
+  fail the flow, and source access that needs a proxy, secret or credential.
 - Record in **Problemas conhecidos da fonte** each source problem with its
   measurement and, when there is one, the LAI request and its `pedido-lai` issue.
 
