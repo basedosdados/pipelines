@@ -123,14 +123,6 @@ que a ANP removeu. Onde os preços diferiam, ficou o que a ANP manteve: em Tauba
 R$ 5,48 e R$ 5,59 em 10/06/2024 e R$ 5,65 e R$ 5,77 em 12/06/2024; no posto Raimundo
 Fahning Castro Junior, R$ 2,349 na gasolina em 03/05 e 06/05/2005.
 
-### Endereços alterados pelo Excel nos semestrais regravados
-
-Os semestrais regravados em 02/12/2026 trazem textos convertidos pelo Excel: ruas que
-começam com `-` viraram `#NOME?`, e números de Bauru no formato quadra-lote viraram
-datas (`18-10` → `18/out`, `19-12` → `19/dez`). Nas 11 datas corrigidas, esses 20
-endereços ficaram com o valor anterior, o mesmo do `ca-2005-02` (não regravado) e do
-mensal de junho de 2024. O resto das linhas segue o semestral regravado.
-
 ## Testes
 
 Ficam em `models/br_anp_precos_combustiveis/schema.yml`, rodam só no ano mais recente
