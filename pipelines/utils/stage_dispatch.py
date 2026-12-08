@@ -405,7 +405,6 @@ def dispatch_build_and_promote(
         "prefect_mode": result.prefect_mode,
         "promote_to_prod": not _dev_prefix(),
         "partition_folders": result.partition_folders,
-        "dump_mode": result.dump_mode,
     }
     name = deployment_name(dataset_id, Etapa.BUILD_AND_PROMOTE)
     if _dispatch_inline():
