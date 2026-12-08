@@ -60,7 +60,12 @@ jobs:
           BRANCH_NAME: ${{ github.head_ref }}
           CHANGED_FILES_JSON: ${{ steps.changed-files.outputs.files_json }}
         run: |-
-          mapfile -t files < <(python3 -c "import json, sys; print('\n'.join(json.loads(sys.argv[1])))" "$CHANGED_FILES_JSON")
+          # NUL (não newline): um nome de arquivo pode conter \n literal,
+          # o que dividiria um único arquivo em várias "linhas" — a última
+          # virando um argumento extra (ex. --all) repriorizado por
+          # deploy_flows.py sobre --changed. NUL nunca aparece em nome de
+          # arquivo (proibido pelo próprio kernel).
+          mapfile -d '' -t files < <(python3 -c "import json, sys; sys.stdout.write('\0'.join(json.loads(sys.argv[1])))" "$CHANGED_FILES_JSON")
           uv run .github/workflows/scripts/deploy_flows.py \
             --pool basedosdados-dev \
             --branch "$BRANCH_NAME" \
