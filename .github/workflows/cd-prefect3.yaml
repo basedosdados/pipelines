@@ -108,7 +108,13 @@ jobs:
               --all \
               --output deployed_names.json
           else
-            mapfile -t files < <(python3 -c "import json, sys; print('\n'.join(json.loads(sys.argv[1])))" "$CHANGED_FILES_JSON")
+            # NUL (não newline) como separador: um nome de arquivo pode
+            # conter \n literal (bash: "$(printf 'a\nb')" é um nome válido),
+            # o que faria o mapfile dividir um único arquivo em várias
+            # "linhas" — a última virando um argumento extra tipo --all,
+            # repriorizado por deploy_flows.py sobre --changed. NUL nunca
+            # aparece em nome de arquivo (proibido pelo próprio kernel).
+            mapfile -d '' -t files < <(python3 -c "import json, sys; sys.stdout.write('\0'.join(json.loads(sys.argv[1])))" "$CHANGED_FILES_JSON")
             uv run .github/workflows/scripts/deploy_flows.py \
               --pool basedosdados \
               --branch "$BRANCH_NAME" \
