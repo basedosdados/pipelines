@@ -93,3 +93,17 @@ jobs:
           BASEDOSDADOS_CONFIG: ${{ secrets.BASEDOSDADOS_CONFIG }}
           BASEDOSDADOS_CREDENTIALS_PROD: ${{ secrets.BASEDOSDADOS_CREDENTIALS_PROD }}
           BASEDOSDADOS_CREDENTIALS_STAGING: ${{ secrets.BASEDOSDADOS_CREDENTIALS_STAGING }}
+  table-approve-checks:
+    name: table-approve checks
+    # Gate pra marcar como required status check no branch protection: sempre
+    # roda (mesmo quando test-dev-model/check-metadata são pulados por falta
+    # do label table-approve), então nunca fica "ausente" travando o PR.
+    needs: [test-dev-model, check-metadata]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confere resultado dos checks
+        run: |-
+          if [ "${{ needs.test-dev-model.result }}" = "failure" ] || [ "${{ needs.check-metadata.result }}" = "failure" ]; then
+            exit 1
+          fi
