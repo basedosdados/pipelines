@@ -155,7 +155,9 @@ Ficam em `models/br_anp_precos_combustiveis/schema.yml`, rodam só no ano mais r
 
      O script usa o mesmo tratamento do flow e só cria pastas novas. Para refazer datas
      que já existem, copie antes a staging para um prefixo de backup e passe
-     `--substituir <prefixo>`;
+     `--substituir <prefixo>`. Apague antes a pasta `input/` de `ANP_DATA_DIR`: o
+     script reaproveita os arquivos já baixados, e a ANP regrava os semestrais com o
+     mesmo nome;
   2. rodar `dbt run --full-refresh` e `dbt test` em dev;
   3. levar só as pastas novas para produção com `transfer_files_to_prod_flow`
      (`folders`). Se as datas são a partir de 1º de janeiro do ano de
