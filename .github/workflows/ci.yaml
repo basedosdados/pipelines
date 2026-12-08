@@ -104,6 +104,8 @@ jobs:
     steps:
       - name: Confere resultado dos checks
         run: |-
-          if [ "${{ needs.test-dev-model.result }}" = "failure" ] || [ "${{ needs.check-metadata.result }}" = "failure" ]; then
-            exit 1
-          fi
+          for result in "${{ needs.test-dev-model.result }}" "${{ needs.check-metadata.result }}"; do
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              exit 1
+            fi
+          done

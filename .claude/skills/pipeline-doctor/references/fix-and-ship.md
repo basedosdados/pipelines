@@ -19,7 +19,10 @@ There is **no `trigger-run` label.** A dev run is started through
 triggers both checks on the PR (issue #2306).
 
 Pick by what the PR changes: `flows.py` → `deploy-flow`; `models/**/*.sql` →
-`table-approve`; both → both.
+`table-approve`; both → both. Check the dataset's README first — some tables
+document that `table-approve` must not be applied to them (e.g.
+`br_sedec_desastres__reconhecimentos_vigentes`: it mirrors dev staging into
+prod staging and would delete prod-only data).
 
 ### `deploy-flow` only deploys a PR that changes `flows.py`
 
