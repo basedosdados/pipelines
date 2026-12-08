@@ -74,7 +74,7 @@ jobs:
               .map(f => f.filename)
               .filter(f => f.startsWith('pipelines/') && f.endsWith('.py'));
             console.log("Flows alterados:", fileNames.join(' ') || "(nenhum)");
-            core.setOutput("files", fileNames.join(' '));
+            core.setOutput("files_json", JSON.stringify(fileNames));
             core.setOutput("any_changed", fileNames.length > 0 ? 'true' : 'false');
       # Runs on workflow_dispatch (always --all), or only if the PR had real changes.
       - name: Checkout
@@ -96,20 +96,23 @@ jobs:
         env:
           PREFECT_API_URL: https://prefect3.basedosdados.org/api
           PREFECT_API_KEY: ${{ secrets.PREFECT3_AUTH_TOKEN }}
+          BRANCH_NAME: ${{ github.ref_name }}
+          CHANGED_FILES_JSON: ${{ steps.changed-files.outputs.files_json }}
         run: |-
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             # Manual only (bootstrap/disaster recovery) — reactivates every
             # flow in the repo, including ones paused on purpose.
             uv run .github/workflows/scripts/deploy_flows.py \
               --pool basedosdados \
-              --branch ${{ github.ref_name }} \
+              --branch "$BRANCH_NAME" \
               --all \
               --output deployed_names.json
           else
+            mapfile -t files < <(python3 -c "import json, sys; print('\n'.join(json.loads(sys.argv[1])))" "$CHANGED_FILES_JSON")
             uv run .github/workflows/scripts/deploy_flows.py \
               --pool basedosdados \
-              --branch ${{ github.ref_name }} \
-              --changed ${{ steps.changed-files.outputs.files }} \
+              --branch "$BRANCH_NAME" \
+              --changed "${files[@]}" \
               --output deployed_names.json
           fi
       - name: Sync deployments with backend
