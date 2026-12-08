@@ -38,6 +38,7 @@ from pathlib import Path
 from prefect.runner.storage import GitRepository
 
 from pipelines.utils.flow import Flow
+from pipelines.utils.metadata.constants import BUILD_AND_PROMOTE_JOB_VARIABLES
 
 # Nome do work pool local criado por `scripts/dev_local.sh up`. Contém
 # "dev" de propósito — `deploy_flow()` decide comportamento de dev
@@ -55,6 +56,107 @@ REPO_URL = "https://github.com/basedosdados/pipelines.git"
 # `<flow>.job_variables = {...}` explicitamente, o que sempre tem
 # prioridade sobre este default.
 CHECK_UPDATE_JOB_VARIABLES = {"memory_limit": "1Gi", "memory_request": "1Gi"}
+
+
+def _memory_to_mi(value: str) -> int:
+    """Converte um valor K8s de memória (`"512Mi"`/`"2Gi"`) pra MiB, pra comparar.
+
+    Args:
+        value: valor de `memory_limit`/`memory_request`, com sufixo `Mi` ou `Gi`.
+
+    Returns:
+        O valor equivalente em MiB.
+
+    Raises:
+        ValueError: se `value` não terminar em `Mi` nem `Gi`.
+    """
+    if value.endswith("Gi"):
+        return int(float(value[:-2]) * 1024)
+    if value.endswith("Mi"):
+        return int(value[:-2])
+    raise ValueError(f"Unidade de memória não suportada: {value!r}")
+
+
+def _sibling_extract_and_load(
+    check_update_flow: Flow, flows_in_file: list[Flow]
+) -> Flow | None:
+    """Acha o flow de extract_and_load da mesma pipeline que `check_update_flow`.
+
+    Casa pelo nome do flow Prefect (`"check_update: <id>"` /
+    `"extract_and_load: <id>"`, convenção de `_flow_name()` em
+    `stage_dispatch.py`) — mais confiável que casar por tags genéricas
+    quando um dataset multi-tabela tem várias pipelines no mesmo arquivo.
+
+    Args:
+        check_update_flow: o flow de check_update.
+        flows_in_file: todos os flows carregados do mesmo arquivo.
+
+    Returns:
+        O flow de extract_and_load irmão, ou `None` se não achar (ex.
+        `check_update_flow` não segue a convenção de nome, ou o irmão não
+        está no mesmo arquivo).
+    """
+    prefix = "check_update: "
+    if not check_update_flow.name.startswith(prefix):
+        return None
+    sibling_name = f"extract_and_load: {check_update_flow.name[len(prefix) :]}"
+    return next((f for f in flows_in_file if f.name == sibling_name), None)
+
+
+def apply_dev_inline_dispatch_memory_floor(
+    flow: Flow, flows_in_file: list[Flow]
+) -> None:
+    """Só pro pool de dev — chamar ANTES de `deploy_flow()`, nunca em prod.
+
+    Em dev o dispatch entre etapas roda inline no mesmo pod
+    (`_dispatch_inline`, `stage_dispatch.py`): o pod provisionado pro
+    check_update segue vivo até o fim da cadeia (extract_and_load,
+    build_and_promote) — `_run_flow_locally()` nunca cria um pod novo pra
+    próxima etapa. Sem isso, um check_update com `job_variables` leve o
+    bastante causa OOMKill quando a cadeia chega nas etapas seguintes.
+
+    Eleva `flow.job_variables["memory_limit"]` pro maior entre o do
+    próprio check_update, o do extract_and_load irmão (`flows_in_file`) e
+    o do build_and_promote genérico (fixo, compartilhado por todo
+    dataset) — nunca derruba, só sobe. Não faz nada se `flow` não for um
+    check_update (`deploy_tags` sem a tag `"check_update"`).
+
+    Quando `flow.job_variables` ainda é `None`, usa `CHECK_UPDATE_JOB_VARIABLES`
+    como base — o mesmo default que `deploy_flow()` aplicaria depois. Sem
+    isso, setar `job_variables` aqui faria `deploy_flow()` pular esse
+    default (só aplicado quando `job_variables is None`), perdendo campos
+    como `memory_request`.
+
+    Args:
+        flow: flow candidato a deploy — só age se tiver a tag
+            `"check_update"`.
+        flows_in_file: todos os flows carregados do mesmo arquivo que
+            `flow`, usado pra achar o extract_and_load irmão.
+    """
+    if "check_update" not in (flow.deploy_tags or []):
+        return
+
+    base = flow.job_variables or CHECK_UPDATE_JOB_VARIABLES
+    sibling = _sibling_extract_and_load(flow, flows_in_file)
+    candidates = [
+        base,
+        sibling.job_variables if sibling else None,
+        BUILD_AND_PROMOTE_JOB_VARIABLES,
+    ]
+    limits = [
+        jv["memory_limit"]
+        for jv in candidates
+        if jv and jv.get("memory_limit")
+    ]
+    if not limits:
+        return
+
+    floor = max(limits, key=_memory_to_mi)
+    current = base.get("memory_limit")
+    if current and _memory_to_mi(current) >= _memory_to_mi(floor):
+        return
+
+    flow.job_variables = {**base, "memory_limit": floor}
 
 
 def all_python_files() -> list[str]:
@@ -230,10 +332,11 @@ def deploy_flow(
     # (issue #1867/#1932) — sem isso, o dispatch check_update→extract_and_load
     # e extract_and_load→build_and_promote só acha o nome certo em prod.
     # `env:local`: sinal extra, só quando `local=True` — `local-dev` já
-    # cai em `env:dev` (contém "dev"), mas `stage_dispatch.py` precisa
-    # distinguir "dev de verdade" de "pool local" pra decidir se despacha
-    # o próximo estágio via `run_deployment()` ou chama a função direto
-    # (ver `_is_local()`/`_run_flow_locally()` em `stage_dispatch.py`).
+    # cai em `env:dev` (contém "dev"), então `_dispatch_inline()`
+    # (`stage_dispatch.py`) já trata os dois pools igual (despacha o
+    # próximo estágio chamando a função direto, não via
+    # `run_deployment()`). `env:local` fica só pra distinguir os dois no
+    # Prefect UI — nenhuma lógica de dispatch lê essa tag.
     tags = [
         "automated-deploy",
         f"env:{'dev' if is_dev else 'prod'}",
@@ -405,6 +508,8 @@ def main() -> None:
     print(f"Arquivos  : {len(files_to_process)}")
     print(f"Workers   : {args.workers}\n")
 
+    is_dev = args.local or "dev" in (args.pool or "")
+
     skipped = 0
     to_deploy: list[tuple[Flow, str, str]] = []
 
@@ -418,6 +523,11 @@ def main() -> None:
         if not flows:
             skipped += 1
             continue
+
+        flow_objs = list(flows.values())
+        if is_dev:
+            for flow_obj in flow_objs:
+                apply_dev_inline_dispatch_memory_floor(flow_obj, flow_objs)
 
         for name, flow_obj in flows.items():
             to_deploy.append((flow_obj, name, file_path))
