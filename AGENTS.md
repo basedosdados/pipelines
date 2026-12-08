@@ -38,7 +38,7 @@ pipelines/
 │   └── <dataset_id>/
 │       ├── <dataset_id>__<table_id>.sql
 │       ├── schema.yml
-│       └── README.md     # dataset README (template: docs/templates/README_conjunto.md)
+│       └── README.md     # dataset README (template: .claude/templates/README_conjunto.md)
 ├── macros/                   # dbt macros
 ├── tests-dbt/generic/        # Custom generic dbt tests
 ├── dbt_project.yml

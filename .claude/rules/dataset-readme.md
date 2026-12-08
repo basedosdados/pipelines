@@ -25,7 +25,7 @@ standard when their dataset is touched.
 Start from the template:
 
 ```bash
-cp docs/templates/README_conjunto.md models/<dataset_id>/README.md
+cp .claude/templates/README_conjunto.md models/<dataset_id>/README.md
 ```
 
 - Keep the section titles exactly as in the template, in the same order — reviewers
@@ -47,7 +47,7 @@ cp docs/templates/README_conjunto.md models/<dataset_id>/README.md
 ## Checklist
 
 - [ ] README at `models/<dataset_id>/README.md`, none under `pipelines/datasets/<dataset_id>/`
-- [ ] Section titles and order match `docs/templates/README_conjunto.md`
+- [ ] Section titles and order match `.claude/templates/README_conjunto.md`
 - [ ] Every treatment change in this PR is in **Tratamento**
 - [ ] Every test deviation in this PR is in **Testes**, with its measurement
 - [ ] Numbers carry the date of the measurement
