@@ -62,9 +62,10 @@ As duas listas reproduzem o `input_PNADC_trimestral.txt` que vem dentro de
 terminando em `V1028200`.
 
 - As duas listas precisam ter o mesmo tamanho: se não tiverem, o `read_fwf` recusa o arquivo
-  (`Length of colspecs must match length of names`). O teste
-  `pipelines/datasets/br_ibge_pnadc/tests/test_constants.py` confere isso e roda com
-  `uv run pytest pipelines/datasets/br_ibge_pnadc/tests`.
+  (`Length of colspecs must match length of names`). O `check_update` confere isso todo dia,
+  antes de olhar o FTP (`check_columns_layout`, em `utils.py`), e falha se as listas
+  divergirem. O teste `pipelines/datasets/br_ibge_pnadc/tests/test_constants.py` faz a mesma
+  conferência na máquina local, com `uv run pytest pipelines/datasets/br_ibge_pnadc/tests`.
 - Variável nova do IBGE não entra sozinha. O `read_fwf` lê só as posições listadas e ignora o
   resto da linha, e o CSV sai com as colunas de `COLUMNS_ORDER`. Quando o IBGE publicar outro
   `Dicionario_e_input_*.zip`, comparar o input com as duas listas.
