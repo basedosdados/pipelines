@@ -118,19 +118,15 @@ def _effective_memory_limit(
 ) -> str:
     """Memory limit que um pod realmente recebe com esse `job_variables`.
 
-    Três casos, na ordem: (1) `job_variables` declara `memory_limit` — usa
-    esse valor; (2) `job_variables` é `None` e é um check_update —
-    `deploy_flow()` aplica `CHECK_UPDATE_JOB_VARIABLES` nesse caso, então o
-    efetivo já é esse default, não o do pool; (3) qualquer outro caso
-    (`job_variables` ausente num extract_and_load, ou presente mas sem a
-    chave `memory_limit` — ex. datasets antigos com a chave errada
-    `"memory"`, ignorada pelo template) — o pod cai no default do próprio
-    work pool.
+    Considera o fallback de `CHECK_UPDATE_JOB_VARIABLES` (quando
+    `job_variables` é `None` num check_update) e o default do próprio
+    work pool (`POOL_DEV_DEFAULT_MEMORY_LIMIT`, quando nenhum dos dois
+    se aplica) — não só o valor declarado.
 
     Args:
         job_variables: `job_variables` declarado no flow, ou `None`.
         is_check_update: se `True`, aplica o fallback de
-            `CHECK_UPDATE_JOB_VARIABLES` do caso (2).
+            `CHECK_UPDATE_JOB_VARIABLES` quando `job_variables` é `None`.
 
     Returns:
         O `memory_limit` efetivo, com sufixo `Mi`/`Gi`.
@@ -145,34 +141,15 @@ def _effective_memory_limit(
 def apply_dev_inline_dispatch_memory_floor(
     flow: Flow, flows_in_file: list[Flow]
 ) -> None:
-    """Só pro pool de dev — chamar ANTES de `deploy_flow()`, nunca em prod.
+    """Eleva memory_limit do check_update pro máximo da cadeia, só em dev.
 
     Em dev o dispatch entre etapas roda inline no mesmo pod
-    (`_dispatch_inline`, `stage_dispatch.py`): o pod provisionado pro
-    check_update segue vivo até o fim da cadeia (extract_and_load,
-    build_and_promote) — `_run_flow_locally()` nunca cria um pod novo pra
-    próxima etapa. Sem isso, um check_update com `job_variables` leve o
-    bastante causa OOMKill quando a cadeia chega nas etapas seguintes.
+    (`_dispatch_inline`, `stage_dispatch.py`), então o pod do check_update
+    precisa comportar também o extract_and_load irmão e o build_and_promote
+    genérico.
 
-    Eleva `flow.job_variables["memory_limit"]` pro maior entre o efetivo
-    (`_effective_memory_limit()`) do próprio check_update, do
-    extract_and_load irmão (`flows_in_file`) e do build_and_promote
-    genérico (fixo, compartilhado por todo dataset) — nunca derruba, só
-    sobe. Não faz nada se `flow` não for um check_update (`deploy_tags`
-    sem a tag `"check_update"`).
-
-    Usa o efetivo, não só o declarado: um extract_and_load sem
-    `job_variables` (ou com a chave errada `"memory"`) não "não tem
-    limite" — na prática recebe o default do pool
-    (`POOL_DEV_DEFAULT_MEMORY_LIMIT`), que pode ser maior que o floor fixo
-    do build_and_promote. Ignorar isso faria este floor *reduzir* a
-    memória de alguns stages, não só elevar.
-
-    Quando `flow.job_variables` ainda é `None`, usa `CHECK_UPDATE_JOB_VARIABLES`
-    como base — o mesmo default que `deploy_flow()` aplicaria depois. Sem
-    isso, setar `job_variables` aqui faria `deploy_flow()` pular esse
-    default (só aplicado quando `job_variables is None`), perdendo campos
-    como `memory_request`.
+    Chamar ANTES de `deploy_flow()`, nunca em prod. Não faz nada se `flow`
+    não for um check_update (`deploy_tags` sem a tag `"check_update"`).
 
     Args:
         flow: flow candidato a deploy — só age se tiver a tag
