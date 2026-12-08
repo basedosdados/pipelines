@@ -41,10 +41,7 @@ action `table-approve` (que espelha staging de dev por cima do de prod e
 apagaria os retratos que só existem em prod — por isso esta tabela nunca usou
 aquela action, ver README).
 
-As decisões de desenho e o que ainda está aberto estão no README do diretório
-(parte dele — deployment names e parâmetros de disparo manual — ficou
-desatualizada por esta migração; a atualização do README é trabalho
-pendente).
+As decisões de desenho e o que ainda está aberto estão no README do diretório.
 """
 
 from prefect.schedules import Cron
@@ -79,35 +76,41 @@ _pipeline = CheckThenExtractLoadPipeline(
 
 
 @flow(name=_pipeline.check_update_flow_name, log_prints=True)
-def br_sedec_desastres_check_update() -> None:
+def br_sedec_desastres_reconhecimentos_vigentes_check_update() -> None:
     _pipeline.run_check_update()
 
 
-br_sedec_desastres_check_update.deploy_tags = deploy_tags(
-    DATASET_ID, Etapa.CHECK_UPDATE
-)
+br_sedec_desastres_reconhecimentos_vigentes_check_update.deploy_tags = [
+    *deploy_tags(DATASET_ID, Etapa.CHECK_UPDATE, TABLE_ID),
+    "proxy",
+    "Memory: 4Gi",
+]
 # Mesmo cron do flow monolítico antigo (main).
-br_sedec_desastres_check_update.deploy_schedules = [
+br_sedec_desastres_reconhecimentos_vigentes_check_update.deploy_schedules = [
     Cron("10 2 * * *", timezone="America/Sao_Paulo")
 ]
 # O check baixa os 27 exports via Selenium/Chrome (ver tasks.py) — mesma
 # margem de memória do flow monolítico antigo.
-br_sedec_desastres_check_update.job_variables = {
+br_sedec_desastres_reconhecimentos_vigentes_check_update.job_variables = {
     "memory_limit": "4Gi",
     "memory_request": "1Gi",
 }
 
 
 @flow(name=_pipeline.extract_and_load_flow_name, log_prints=True)
-def br_sedec_desastres_extract_and_load(download_params: dict) -> None:
+def br_sedec_desastres_reconhecimentos_vigentes_extract_and_load(
+    download_params: dict,
+) -> None:
     _pipeline.run_extract_and_load(download_params)
 
 
-br_sedec_desastres_extract_and_load.deploy_tags = deploy_tags(
-    DATASET_ID, Etapa.EXTRACT_AND_LOAD
-)
+br_sedec_desastres_reconhecimentos_vigentes_extract_and_load.deploy_tags = [
+    *deploy_tags(DATASET_ID, Etapa.EXTRACT_AND_LOAD, TABLE_ID),
+    "proxy",
+    "Memory: 4Gi",
+]
 # Mesmo custo de Selenium/Chrome do check_update — baixa o retrato de novo.
-br_sedec_desastres_extract_and_load.job_variables = {
+br_sedec_desastres_reconhecimentos_vigentes_extract_and_load.job_variables = {
     "memory_limit": "4Gi",
     "memory_request": "1Gi",
 }
@@ -117,7 +120,7 @@ br_sedec_desastres_extract_and_load.job_variables = {
 # deploy_flows.py). Isso impedia ativar o schedule por nome via o admin-tool
 # do backend (4 deployments diferentes respondiam por "check_update").
 _pipeline.extract_load_deployment = (
-    br_sedec_desastres_extract_and_load.fn.__name__
+    br_sedec_desastres_reconhecimentos_vigentes_extract_and_load.fn.__name__
 )
 
 
@@ -136,9 +139,11 @@ def br_sedec_desastres_reconhecimentos_realizados_check_update() -> None:
     _realizados_pipeline.run_check_update()
 
 
-br_sedec_desastres_reconhecimentos_realizados_check_update.deploy_tags = (
-    deploy_tags(DATASET_ID, Etapa.CHECK_UPDATE, REALIZADOS_TABLE_ID)
-)
+br_sedec_desastres_reconhecimentos_realizados_check_update.deploy_tags = [
+    *deploy_tags(DATASET_ID, Etapa.CHECK_UPDATE, REALIZADOS_TABLE_ID),
+    "proxy",
+    "Memory: 4Gi",
+]
 br_sedec_desastres_reconhecimentos_realizados_check_update.deploy_schedules = [
     Cron("50 2 * * *", timezone="America/Sao_Paulo")
 ]
@@ -155,9 +160,11 @@ def br_sedec_desastres_reconhecimentos_realizados_extract_and_load(
     _realizados_pipeline.run_extract_and_load(download_params)
 
 
-br_sedec_desastres_reconhecimentos_realizados_extract_and_load.deploy_tags = (
-    deploy_tags(DATASET_ID, Etapa.EXTRACT_AND_LOAD, REALIZADOS_TABLE_ID)
-)
+br_sedec_desastres_reconhecimentos_realizados_extract_and_load.deploy_tags = [
+    *deploy_tags(DATASET_ID, Etapa.EXTRACT_AND_LOAD, REALIZADOS_TABLE_ID),
+    "proxy",
+    "Memory: 4Gi",
+]
 br_sedec_desastres_reconhecimentos_realizados_extract_and_load.job_variables = {
     "memory_limit": "4Gi",
     "memory_request": "1Gi",
