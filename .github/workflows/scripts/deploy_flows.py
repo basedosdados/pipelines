@@ -57,6 +57,16 @@ REPO_URL = "https://github.com/basedosdados/pipelines.git"
 # prioridade sobre este default.
 CHECK_UPDATE_JOB_VARIABLES = {"memory_limit": "1Gi", "memory_request": "1Gi"}
 
+# Default de `memory_limit` do template do work pool `basedosdados-dev`
+# (confirmado via API em 2026-12-08: base_job_template.variables.properties
+# .memory_limit.default == "4Gi"). Muitos datasets antigos declaram
+# job_variables={"memory": "..."} — essa chave não existe no template e é
+# silenciosamente ignorada, então o pod real cai neste default, não no
+# valor que o dataset "pensa" estar passando. apply_dev_inline_dispatch_memory_floor
+# usa isso pra calcular o memory_limit efetivo de verdade, em vez de tratar
+# qualquer job_variables sem a chave certa como "sem limite nenhum".
+POOL_DEV_DEFAULT_MEMORY_LIMIT = "4Gi"
+
 
 def _memory_to_mi(value: str) -> int:
     """Converte um valor K8s de memória (`"512Mi"`/`"2Gi"`) pra MiB, pra comparar.
@@ -103,6 +113,35 @@ def _sibling_extract_and_load(
     return next((f for f in flows_in_file if f.name == sibling_name), None)
 
 
+def _effective_memory_limit(
+    job_variables: dict | None, *, is_check_update: bool
+) -> str:
+    """Memory limit que um pod realmente recebe com esse `job_variables`.
+
+    Três casos, na ordem: (1) `job_variables` declara `memory_limit` — usa
+    esse valor; (2) `job_variables` é `None` e é um check_update —
+    `deploy_flow()` aplica `CHECK_UPDATE_JOB_VARIABLES` nesse caso, então o
+    efetivo já é esse default, não o do pool; (3) qualquer outro caso
+    (`job_variables` ausente num extract_and_load, ou presente mas sem a
+    chave `memory_limit` — ex. datasets antigos com a chave errada
+    `"memory"`, ignorada pelo template) — o pod cai no default do próprio
+    work pool.
+
+    Args:
+        job_variables: `job_variables` declarado no flow, ou `None`.
+        is_check_update: se `True`, aplica o fallback de
+            `CHECK_UPDATE_JOB_VARIABLES` do caso (2).
+
+    Returns:
+        O `memory_limit` efetivo, com sufixo `Mi`/`Gi`.
+    """
+    if job_variables and job_variables.get("memory_limit"):
+        return job_variables["memory_limit"]
+    if job_variables is None and is_check_update:
+        return CHECK_UPDATE_JOB_VARIABLES["memory_limit"]
+    return POOL_DEV_DEFAULT_MEMORY_LIMIT
+
+
 def apply_dev_inline_dispatch_memory_floor(
     flow: Flow, flows_in_file: list[Flow]
 ) -> None:
@@ -115,11 +154,19 @@ def apply_dev_inline_dispatch_memory_floor(
     próxima etapa. Sem isso, um check_update com `job_variables` leve o
     bastante causa OOMKill quando a cadeia chega nas etapas seguintes.
 
-    Eleva `flow.job_variables["memory_limit"]` pro maior entre o do
-    próprio check_update, o do extract_and_load irmão (`flows_in_file`) e
-    o do build_and_promote genérico (fixo, compartilhado por todo
-    dataset) — nunca derruba, só sobe. Não faz nada se `flow` não for um
-    check_update (`deploy_tags` sem a tag `"check_update"`).
+    Eleva `flow.job_variables["memory_limit"]` pro maior entre o efetivo
+    (`_effective_memory_limit()`) do próprio check_update, do
+    extract_and_load irmão (`flows_in_file`) e do build_and_promote
+    genérico (fixo, compartilhado por todo dataset) — nunca derruba, só
+    sobe. Não faz nada se `flow` não for um check_update (`deploy_tags`
+    sem a tag `"check_update"`).
+
+    Usa o efetivo, não só o declarado: um extract_and_load sem
+    `job_variables` (ou com a chave errada `"memory"`) não "não tem
+    limite" — na prática recebe o default do pool
+    (`POOL_DEV_DEFAULT_MEMORY_LIMIT`), que pode ser maior que o floor fixo
+    do build_and_promote. Ignorar isso faria este floor *reduzir* a
+    memória de alguns stages, não só elevar.
 
     Quando `flow.job_variables` ainda é `None`, usa `CHECK_UPDATE_JOB_VARIABLES`
     como base — o mesmo default que `deploy_flow()` aplicaria depois. Sem
@@ -136,27 +183,28 @@ def apply_dev_inline_dispatch_memory_floor(
     if "check_update" not in (flow.deploy_tags or []):
         return
 
-    base = flow.job_variables or CHECK_UPDATE_JOB_VARIABLES
+    current = _effective_memory_limit(flow.job_variables, is_check_update=True)
     sibling = _sibling_extract_and_load(flow, flows_in_file)
-    candidates = [
-        base,
-        sibling.job_variables if sibling else None,
-        BUILD_AND_PROMOTE_JOB_VARIABLES,
-    ]
-    limits = [
-        jv["memory_limit"]
-        for jv in candidates
-        if jv and jv.get("memory_limit")
-    ]
-    if not limits:
+    sibling_effective = _effective_memory_limit(
+        sibling.job_variables if sibling else None, is_check_update=False
+    )
+    needed = max(
+        [
+            current,
+            sibling_effective,
+            BUILD_AND_PROMOTE_JOB_VARIABLES["memory_limit"],
+        ],
+        key=_memory_to_mi,
+    )
+    if _memory_to_mi(needed) <= _memory_to_mi(current):
         return
 
-    floor = max(limits, key=_memory_to_mi)
-    current = base.get("memory_limit")
-    if current and _memory_to_mi(current) >= _memory_to_mi(floor):
-        return
-
-    flow.job_variables = {**base, "memory_limit": floor}
+    base = (
+        flow.job_variables
+        if flow.job_variables is not None
+        else CHECK_UPDATE_JOB_VARIABLES
+    )
+    flow.job_variables = {**base, "memory_limit": needed}
 
 
 def all_python_files() -> list[str]:
