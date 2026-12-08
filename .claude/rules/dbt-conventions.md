@@ -81,10 +81,11 @@ models:
           combination_of_columns: [<partition_col>, <primary_key_col>]
       - not_null_proportion_multiple_columns:
           at_least: 0.05
+          ignore_values: [<partition_col>, <primary_key_col>, <central_col>]  # columns with not_null
     columns:
       - name: <col>
         description: <description in Portuguese>
-        tests: [not_null]   # partition columns and primary keys only
+        tests: [not_null]   # unique-key columns and central columns only
       - name: <directory_col>
         description: ...
         tests:
@@ -99,20 +100,25 @@ models:
 
 | Test | When to add |
 |------|-------------|
-| `not_null` | Partition columns and primary keys |
+| `not_null` | Unique-key columns and **central columns** — the measures a user needs to get information out of the table (`ideb` in `br_inep_ideb`, `sigla_partido` in `br_tse_filiacao_partidaria`, `valor_item` in `br_tse_eleicoes.bens_candidato`) |
 | `relationships` | Any column with a `directory_column` in the architecture |
 | `dbt_utils.unique_combination_of_columns` | Every model (use partition + primary key) |
-| `not_null_proportion_multiple_columns` at `0.05` | Every model |
+| `not_null_proportion_multiple_columns` | Every model, covering **every column that has no `not_null`** |
 
-## Handling sparse columns
+Source of truth: the team manual, [testes dbt obrigatórios](https://basedosdados.github.io/manual-equipe-dados/dados/referencia/testes-dbt-obrigatorios/). Read it before writing a `schema.yml`.
 
-Columns that are legitimately empty use `ignore_values` in the proportion test:
+## Filling tests: two tests, two jobs
+
+- **`not_null`** asserts the column is 100% filled. Use it on the unique key and on central columns only. If a column that looked central turns out to come null from the source, drop the `not_null` and document in the dataset README why it can be null.
+- **`not_null_proportion_multiple_columns`** only checks that **no column is entirely empty** (a `safe_cast` that failed on every row, a column renamed or dropped at the source, a directory join that matched nothing). It does **not** measure how filled a column should be — fill rates drift with the source over time.
+  - Keep `at_least` low: the default `0.05` is fine. If a column has less than that filled in the tested partition, lower `at_least` until it passes. No measurement or README note needed.
+  - Columns with `not_null` go in `ignore_values`, so the same check does not run twice.
+  - For now, a column that is **100% null** in the tested partition also goes in `ignore_values`, with the reason in the README. The test will later accept a temporal coverage per column and be renamed `custom_no_empty_columns` (issue #2412).
 
 ```yaml
 - not_null_proportion_multiple_columns:
     at_least: 0.05
-    ignore_values:
-      - column_that_is_legitimately_empty
+    ignore_values: [ano, sigla_uf, id_municipio, ideb]   # not_null columns
 ```
 
 ## Custom test for relaxed uniqueness

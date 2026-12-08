@@ -199,14 +199,15 @@ models:
 
 #### Non-null proportion (custom)
 
-Validates that at least a given proportion of rows are non-null across multiple columns:
+Only checks that no column is entirely empty — it does not measure expected fill rates. Keep `at_least` low (default `0.05`; lower it until a sparse column passes) and put the columns that have `not_null` (unique key and central columns) in `ignore_values`. Rules in `.claude/rules/dbt-conventions.md` ("Filling tests"):
 
 ```yaml
 models:
   - name: dataset_id__table_id
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          at_least: 0.05
+          ignore_values: [ano, id_municipio]  # columns with not_null
 ```
 
 #### Custom referential integrity (`custom_relationships`)

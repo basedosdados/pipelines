@@ -74,19 +74,27 @@
                         / errors["total_records"][loop.index0]
                     ) * 100 %}
 
-                    {% set recommended_at_least = 0.99 - (
-                        errors["quantity"][loop.index0] | float
-                    ) / (errors["total_records"][loop.index0] | float) %}
+                    {#- O teste só procura coluna inteira vazia (manual da equipe,
+                        ADR-0004; reformulação na #2412). Para uma coluna que tem algum
+                        valor, o `at_least` que a faz passar é a proporção preenchida,
+                        arredondada para baixo. -#}
+                    {% set filled = 1 - (errors["quantity"][loop.index0] | float) / (
+                        errors["total_records"][loop.index0] | float
+                    ) %}
+
+                    {% set max_at_least = (filled * 1000000) | round(
+                        0, "floor"
+                    ) / 1000000 %}
 
                     {%- set recommended_message = (
                         " - "
                         ~ colors.amarelo
-                        ~ "'at_least' Recomendado: "
-                        ~ "%0.2f"
-                        | format(recommended_at_least | float) ~ colors.reset
+                        ~ "Coluna não está vazia: para ela passar, use 'at_least' de no máximo "
+                        ~ "%0.6f"
+                        | format(max_at_least | float) ~ colors.reset
                     ) %}
 
-                    {% if recommended_at_least <= 0.0 %}
+                    {% if filled <= 0.0 %}
                         {%- set recommended_message = (
                             " - "
                             ~ colors.vermelho

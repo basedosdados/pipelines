@@ -44,11 +44,11 @@ uv run dbt test --select <gcp_dataset_id>
 
 For each failing test:
 
-1. **`not_null` on a nullable column**: Move to `not_null_proportion_multiple_columns` block. Remove the strict test.
+1. **`not_null` fails**: `not_null` is only for unique-key and central columns. If the column is part of the key, the nulls are a bug to report. If it is a central column that the source really publishes null, remove the `not_null`, take the column out of the proportion test's `ignore_values`, and note in the README why it can be null. Otherwise the column should never have had `not_null`: remove it and let the proportion test cover it.
 
 2. **`relationships` fails** (FK violation): Report failing values. Ask user: (a) remove test, (b) relax to proportion test with `custom_relationships`, or (c) fix the data.
 
-3. **`not_null_proportion_multiple_columns` fails** (below threshold): Report the actual proportion. Ask user to confirm whether the threshold is acceptable.
+3. **`not_null_proportion_multiple_columns` fails**: the test only checks that no column is entirely empty. If the failing column is 100% null, find out why (failed cast, renamed source column, unmatched join) and fix it; if the source genuinely leaves it empty in the tested partition, put it in `ignore_values` and note the reason in the README. If the column has some values, lower `at_least` to the value the failure message suggests — no confirmation needed.
 
 4. **`dbt_utils.unique_combination_of_columns` fails**: Report duplicate count. Ask user whether to switch to `custom_unique_combinations_of_columns` with a tolerance.
 
