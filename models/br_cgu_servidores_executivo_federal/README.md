@@ -16,7 +16,7 @@ Os dados de origem são segmentados em **subsistemas** (SIAPE, BACEN, Militares,
 
 ## Particularidades da Fonte (pontos críticos)
 
-Estas características do Portal da Transparência causaram a defasagem que travou a atualização das tabelas (ver o issue #2279 em [`pipelines/shared/cgu/README.md`](../../shared/cgu/README.md)). Estão tratadas em `source_url_is_available` e `next_available_date` (`pipelines/shared/cgu/utils.py`).
+Estas características do Portal da Transparência causaram a defasagem que travou a atualização das tabelas (ver o issue #2279 em [`pipelines/shared/cgu/README.md`](../../pipelines/shared/cgu/README.md)). Estão tratadas em `source_url_is_available` e `next_available_date` (`pipelines/shared/cgu/utils.py`).
 
 ### 1. Bloqueio por falta de User-Agent (HTTP 405)
 
@@ -44,7 +44,7 @@ O portal prepara o arquivo de forma assíncrona: responde **HTTP 202** enquanto 
 | erro de rede / timeout | `TEMPORARY` (após esgotar as tentativas) | sim |
 | 404 e qualquer outro código | `NOT_PUBLISHED` | não |
 
-Só `NOT_PUBLISHED` faz o flow pular para o mês seguinte. Os detalhes (e os motivos) estão no [README de `shared/cgu`](../../shared/cgu/README.md).
+Só `NOT_PUBLISHED` faz o flow pular para o mês seguinte. Os detalhes (e os motivos) estão no [README de `shared/cgu`](../../pipelines/shared/cgu/README.md).
 
 > **Log de erro que originava a defasagem:** a URL do mês corrente retornava 405, o gate registrava `A URL {url} não existe!` e o flow encerrava sem persistir dados, mês após mês.
 

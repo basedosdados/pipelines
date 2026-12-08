@@ -4,10 +4,10 @@ Este módulo serve os quatro conjuntos baixados do Portal da Transparência da C
 
 | Conjunto | README |
 |----------|--------|
-| `br_cgu_servidores_executivo_federal` | [README](../../datasets/br_cgu_servidores_executivo_federal/README.md) |
-| `br_cgu_cartao_pagamento` | [README](../../datasets/br_cgu_cartao_pagamento/README.md) |
-| `br_cgu_licitacao_contrato` | [README](../../datasets/br_cgu_licitacao_contrato/README.md) |
-| `br_cgu_beneficios_cidadao` | [README](../../datasets/br_cgu_beneficios_cidadao/README.md) |
+| `br_cgu_servidores_executivo_federal` | [README](../../../models/br_cgu_servidores_executivo_federal/README.md) |
+| `br_cgu_cartao_pagamento` | [README](../../../models/br_cgu_cartao_pagamento/README.md) |
+| `br_cgu_licitacao_contrato` | [README](../../../models/br_cgu_licitacao_contrato/README.md) |
+| `br_cgu_beneficios_cidadao` | [README](../../../models/br_cgu_beneficios_cidadao/README.md) |
 
 Todos têm o mesmo desenho: um par de flows por tabela (`check_update` → `extract_and_load`), com as tasks de `tasks.py` e as funções de `utils.py` deste módulo. As particularidades de cada conjunto ficam no README dele.
 

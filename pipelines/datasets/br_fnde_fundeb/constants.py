@@ -4,7 +4,7 @@ Indicadores legais e educacionais calculados pelo FNDE a partir das declaraçõe
 bimestrais de estados, DF e municípios no SIOPE.
 
 O contexto da fonte e as decisões de desenho estão em
-`pipelines/datasets/br_fnde_fundeb/README.md`.
+`models/br_fnde_fundeb/README.md`.
 """
 
 from enum import Enum

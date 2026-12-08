@@ -1,6 +1,6 @@
 # br_cgu_beneficios_cidadao (Benefícios ao Cidadão)
 
-Dados mensais de benefícios sociais, publicados pela CGU no Portal da Transparência. Este README traz só o que é específico do conjunto. A lógica de checagem da fonte, de escolha do mês e de retry é comum aos conjuntos CGU e está em [`pipelines/shared/cgu/README.md`](../../shared/cgu/README.md). Leia esse antes de mexer no pipeline.
+Dados mensais de benefícios sociais, publicados pela CGU no Portal da Transparência. Este README traz só o que é específico do conjunto. A lógica de checagem da fonte, de escolha do mês e de retry é comum aos conjuntos CGU e está em [`pipelines/shared/cgu/README.md`](../../pipelines/shared/cgu/README.md). Leia esse antes de mexer no pipeline.
 
 ## Tabelas
 
