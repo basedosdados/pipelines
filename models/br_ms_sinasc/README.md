@@ -34,17 +34,8 @@ depois como definitivo, e revisa anos já fechados.
 
 ## Como o pipeline funciona *
 
-```text
-check_update  ──▶  extract_and_load  ──▶  build_and_promote
-(maior ano no FTP)  (baixa e limpa o ano,   (dbt dev → prod, cobertura)
-                     staging dev)
-```
-
-- `check_update` compara o maior ano do FTP (contando os dois diretórios, o que na prática é o
-  preliminar) com o fim da cobertura no backend.
-- Staging: CSV em `ano=<ano>/sigla_uf=<UF>/data.csv`, `dump_mode="append"`. Reenviar um ano
-  substitui os arquivos de mesmo nome e preserva o resto da série. `overwrite` apagaria a série.
-- O modelo é `materialized="table"`: cada `dbt run` reconstrói a tabela inteira.
+- `check_update`: lê o maior ano no FTP do DATASUS (contando os dois diretórios, o que na prática é
+  o preliminar) e compara com o fim da cobertura no backend.
 
 ### Agendamento
 
@@ -156,7 +147,8 @@ Anos de três dígitos em `data_nascimento_mae` (978 por 1978) e a data sentinel
 ### Reprocessar um ano
 
 Disparar o `extract_and_load` de prod com `{"reference_date": "<ano>-01-01"}`. É o caminho para
-trazer revisões de anos fechados e para a virada preliminar → definitivo.
+trazer revisões de anos fechados e para a virada preliminar → definitivo. Na staging, só os arquivos daquele ano são
+substituídos; o resto da série fica.
 
 ### 1994 e 1995
 

@@ -40,21 +40,12 @@ sem município IBGE, `id_municipio` fica nulo.
 
 ## Como o pipeline funciona *
 
-```text
-check_update  ──▶  extract_and_load  ─────────────────────────────▶  (fim)
-(maior ano no FTP)  baixa e limpa o ano → staging dev →
-                    dbt microdados + 4 agregadas → prod
-```
-
-- `check_update` compara o maior ano do FTP com o fim da cobertura do `microdados` no backend.
-  Se for maior, dispara o `extract_and_load` com `reference_date = <ano>-01-01`.
-- `extract_and_load` usa `run_extract_and_load_with_derived_tables`: materializa e promove o
-  `microdados` e as quatro agregadas na mesma execução, sem passar pelo `build_and_promote`
-  genérico.
-- Staging: CSV em `ano=<ano>/sigla_uf=<UF>/microdados.csv`, `dump_mode="append"`. Os caminhos são
-  fixos, então reenviar um ano sobrescreve só aquele ano. `overwrite` apagaria a série inteira.
-- O `microdados` é `materialized="table"`: cada `dbt run` reconstrói a tabela toda a partir da
-  staging.
+- `check_update`: lê o maior ano no FTP do DATASUS e compara com o fim da cobertura do `microdados`
+  no backend. Se for maior, dispara o `extract_and_load` com `reference_date = <ano>-01-01`.
+- Desvio do padrão: as quatro tabelas agregadas saem do `microdados` no dbt e não têm download
+  próprio. Por isso o `extract_and_load` usa `run_extract_and_load_with_derived_tables`, que
+  materializa e promove o `microdados` e as agregadas na mesma execução, sem passar pelo
+  `build_and_promote` genérico.
 
 ### Agendamento
 
@@ -149,7 +140,8 @@ precisa ser investigado e acrescentado à lista, não é corrigido por regra.
 
 Disparar o `extract_and_load` de prod com `{"reference_date": "<ano>-01-01"}`. É o caminho para
 trazer revisões de um ano preliminar e para a virada preliminar → definitivo, que troca o dado e
-muda `dado_preliminar` de `1` para `0`.
+muda `dado_preliminar` de `1` para `0`. Na staging, só os arquivos daquele ano são
+substituídos; o resto da série fica.
 
 ### Carga sem Prefect
 
