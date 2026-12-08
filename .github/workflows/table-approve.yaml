@@ -3,15 +3,6 @@ name: table-approve
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      pr_number:
-        # TEMP: só pra testar manualmente o PR  # 1179, que foi mergeado sem
-        # disparar nenhum workflow de push (investigação em andamento,
-        # causa ainda não confirmada). Remover depois do teste.
-        description: '[DEBUG] PR number pra rodar table-approve manualmente'
-        required: true
-        type: string
 jobs:
   table-approve:
     name: table approve
@@ -19,7 +10,6 @@ jobs:
     steps:
       - name: Get PR that triggered the push
         id: get_pr
-        if: github.event_name == 'push'
         uses: actions/github-script@v8
         with:
           script: |
@@ -47,7 +37,7 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const pr_number = '${{ inputs.pr_number }}' || '${{ steps.get_pr.outputs.pr_number }}';
+            const pr_number = core.getInput("pr_number") || '${{ steps.get_pr.outputs.pr_number }}';
             const labels = await github.rest.issues.listLabelsOnIssue({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -62,7 +52,7 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const pr_number = '${{ inputs.pr_number }}' || '${{ steps.get_pr.outputs.pr_number }}';
+            const pr_number = core.getInput("pr_number") || '${{ steps.get_pr.outputs.pr_number }}';
             // Paginate: listFiles returns only 30 files per page by default,
             // so PRs with more than 30 changed files (e.g. a dataset with many
             // models) would silently drop the overflow — including the .sql
