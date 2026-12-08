@@ -10,16 +10,16 @@ skipping it produces a fix that *looks* shipped and is not.
 | Label | Workflow | Triggers on | Scope |
 |---|---|---|---|
 | `deploy-flow` | `cd-prefect3-staging.yaml` | PR labelled or synchronized | Deploys changed `pipelines/**/*.py` to the **`basedosdados-dev`** pool, schedules stripped |
-| `test-dev-model` | `ci.yaml` | PR labelled | Runs dbt on changed `models/**/*.sql` against `basedosdados-dev` |
-| `table-approve` | `table-approve.yaml` | On merge | Materializes the changed models into prod |
-| `check-metadata` | — | PR labelled | Validates metadata between BigQuery and the prod API |
+| `table-approve` | `ci.yaml` (PR), `table-approve.yaml` (merge) | PR labelled; on merge | On the PR: runs the `test-dev-model` and `check-metadata` jobs (dbt against `basedosdados-dev`, metadata BigQuery vs prod API). On merge: materializes the changed models into prod |
 | `deploy-flow-fusion` | — | PR labelled | Same as `deploy-flow` with `DBT_ENGINE=fusion` |
 
 There is **no `trigger-run` label.** A dev run is started through
-`mcp__databasis__run_deployment`, not from GitHub.
+`mcp__databasis__run_deployment`, not from GitHub. There are also no separate
+`test-dev-model`/`check-metadata` labels anymore — `table-approve` alone
+triggers both checks on the PR (issue #2306).
 
 Pick by what the PR changes: `flows.py` → `deploy-flow`; `models/**/*.sql` →
-`test-dev-model`; both → both.
+`table-approve`; both → both.
 
 ### `deploy-flow` only deploys a PR that changes `flows.py`
 

@@ -106,7 +106,7 @@ datasets, and do not touch framework code.
    someone else to file one.
 
    Apply the label that matches what changed: `deploy-flow` for `flows.py`,
-   `test-dev-model` for `models/**/*.sql`.
+   `table-approve` for `models/**/*.sql`.
 
 ## Hard limits
 

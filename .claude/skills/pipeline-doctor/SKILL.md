@@ -225,7 +225,7 @@ fix look shipped when it is not. In brief, per fix:
 2. Make the minimal change. Reuse the shared transform; do not fork it.
 3. Pre-format: `uv run pre-commit run --files <changed>`; `uv run pyrefly check`.
 4. Open the PR and apply the label that matches what changed:
-   `deploy-flow` for `flows.py`, `test-dev-model` for `models/**/*.sql`.
+   `deploy-flow` for `flows.py`, `table-approve` for `models/**/*.sql`.
    There is no `trigger-run` label — a dev run is triggered through
    `mcp__databasis__run_deployment`, not GitHub.
 5. Verify in dev: trigger with **prod explicitly off**

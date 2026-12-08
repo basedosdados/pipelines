@@ -42,7 +42,7 @@ jobs:
         run: uv run pyrefly check
   test-dev-model:
     name: Test DBT dev model
-    if: contains(github.event.pull_request.labels.*.name, 'test-dev-model')
+    if: contains(github.event.pull_request.labels.*.name, 'table-approve')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -71,7 +71,7 @@ jobs:
           BD_SERVICE_ACCOUNT_DEV: dbt_sa_dev.json
   check-metadata:
     name: Metadata validation (BigQuery vs API)
-    if: contains(github.event.pull_request.labels.*.name, 'check-metadata')
+    if: contains(github.event.pull_request.labels.*.name, 'table-approve')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
