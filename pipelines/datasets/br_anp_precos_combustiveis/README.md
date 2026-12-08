@@ -14,8 +14,9 @@ vírgula. Cada um traz **só as últimas 4 semanas**: a tabela acumula o histór
 arquivos, não.
 
 A mesma página publica a série em arquivos semestrais (`dsas/ca/ca-AAAA-SS` e
-`dsas/glp/glp-AAAA-SS`), com as mesmas coletas: no 2º semestre de 2025, a tabela e o
-`ca-2025-02` têm as mesmas 138 datas e as mesmas 384.208 linhas.
+`dsas/glp/glp-AAAA-SS`), com as mesmas semanas e datas de coleta do arquivo de 4
+semanas. Os dois diferem em quando são publicados e em quais correções recebem, como
+explicado abaixo.
 
 A pipeline lê o arquivo de 4 semanas por causa da frequência de atualização. Ele é
 publicado toda semana, poucos dias depois da coleta: o arquivo de 07/12/2026 já trazia
