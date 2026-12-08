@@ -37,7 +37,8 @@ pipelines/
 ├── models/                   # dbt models (one dir per dataset)
 │   └── <dataset_id>/
 │       ├── <dataset_id>__<table_id>.sql
-│       └── schema.yml
+│       ├── schema.yml
+│       └── README.md     # dataset README (template: docs/templates/README_conjunto.md)
 ├── macros/                   # dbt macros
 ├── tests-dbt/generic/        # Custom generic dbt tests
 ├── dbt_project.yml
@@ -361,6 +362,7 @@ Agents use shared rule files in `.claude/rules/`:
 | `bigquery-conventions.md` | Project references, partitioning, type casting |
 | `metadata-schema.md` | Backend API field mapping, MCP tool sequence, tag selection |
 | `onboarding-workflow.md` | 11-step sequence, quality gates, branch & commit discipline |
+| `dataset-readme.md` | Where the dataset README lives (`models/<dataset_id>/README.md`), the template and when it is required |
 
 ### Skills (user-callable shortcuts)
 

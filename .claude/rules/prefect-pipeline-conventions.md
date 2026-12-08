@@ -75,9 +75,12 @@ pipelines/datasets/<gcp_dataset_id>/
 ├── constants.py     # DATASET_ID, one <TABLE>_TABLE_ID per table, URLs, params (no coverage)
 ├── utils.py         # PURE functions: download + cleaning transform (no Prefect)
 ├── tasks.py         # get_latest_update / extract_load_data (factories) + make_pipeline
-├── flows.py         # wiring only: pipeline + @flow(s) + schedule; the deploy unit
-└── README.md        # source, file layout, known issues, what each flow does
+└── flows.py         # wiring only: pipeline + @flow(s) + schedule; the deploy unit
 ```
+
+The dataset README is **not** in this folder: it lives at
+`models/<gcp_dataset_id>/README.md` and follows `dataset-readme`. Describe there
+what each flow does, its schedule and how to operate it.
 
 Flows **must be defined at module level in `flows.py`** — the deploy script only
 picks up `Flow` objects whose function is defined in that file

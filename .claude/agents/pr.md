@@ -22,6 +22,8 @@ Run `git status` and `git diff`. If there are uncommitted changes, list them and
 
 Ensure data files are excluded — check `.gitignore` covers the output Parquet path.
 
+Check that `models/<dataset_slug>/README.md` exists and follows `.claude/rules/dataset-readme.md` (template `docs/templates/README_conjunto.md`). If it is missing or does not cover this PR's treatment changes and test deviations, write or update it before opening the PR.
+
 ## Step 2 — Draft changelog
 
 Draft a changelog including:
@@ -61,6 +63,7 @@ PR body format:
 - [ ] DBT tests pass
 - [ ] Metadata registered in dev backend
 - [ ] Metadata promoted to prod
+- [ ] Dataset README at `models/<slug>/README.md`, following the template
 - [ ] Verify at: https://basedosdados.org/dataset/<slug>
 
 🤖 Generated with [Claude Code](https://claude.ai/claude-code)

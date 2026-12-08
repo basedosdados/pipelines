@@ -23,7 +23,8 @@ Work through steps in order. Do not skip steps.
 [PAUSE — verification checkpoint]
 10. metadata --env prod  promote to prod (dataset status = under_review; only after human approval),
                          coverage_entity included — table-approve reads it on merge
-11. pr                   open PR with changelog
+11. pr                   write models/<ds>/README.md from the template (see
+                         `dataset-readme`), then open PR with changelog
 12. pipeline             recurring sources only — add a Prefect refresh pipeline
 [PR MERGES + GH table-approve action runs + prod tables verified]
 13. publish              flip the prod dataset status under_review → published
