@@ -48,7 +48,8 @@ Para pausar um `check_update`, desmarcar `is_schedule_active` na linha dele em
 `https://backend.basedosdados.org/admin/admin_data_tools/disabledflowschedule/`.
 
 Os quatro deployments têm `memory_limit` de 4Gi e `memory_request` de 1Gi, definidos nos
-`job_variables` do `flows.py`. O valorde  4Gi foi requisitado por conta do uso do chrome no processo de ingestão dos dados
+`job_variables` do `flows.py`. O valor de 4Gi foi requisitado por conta do uso do Chrome no
+processo de ingestão dos dados.
 
 ## Raspagem
 
@@ -203,13 +204,14 @@ parquet), e o `id_municipio` sai de um join no modelo dbt com
 `basedosdados.br_bd_diretorios_brasil.municipio`, por `sigla_uf` e nome normalizado.
 
 Os dois lados, `municipio` e `staging_norm`, normalizam o nome com as mesmas operações, nesta
-ordem: corrigir a grafia, trocar hífen por espaço, `upper` e
+ordem: trocar hífen por espaço, `upper` e
 `regexp_replace(normalize(..., nfd), r'[^A-Z0-9 ]', '')`. A última tira acento e apóstrofo de
 uma vez, porque depois do `nfd` o acento é um caractere à parte. Se as duas expressões
 divergirem, não há erro: o `id_municipio` sai nulo.
 
-As correções de grafia ficam num `case` no `.sql`, cada uma presa à UF
-(`sigla_uf = ... and nome_municipio = ...`), para não reescrever um homônimo de outro estado.
+As correções de grafia ficam só no `staging_norm`, num `case` aplicado antes da normalização,
+cada uma presa à UF (`sigla_uf = ... and nome_municipio = ...`), para não reescrever um
+homônimo de outro estado.
 
 O join é `left`: o município que não casar fica com `id_municipio` nulo, e o `not_null` do
 `schema.yml` acusa.
@@ -266,8 +268,8 @@ A coluna `Desastre` traz só o nome da tipologia, em maiúsculas e sem o código
 sai de `reconhecimentos_realizados.COBRADE`, as 65 tipologias do filtro "Desastre" do próprio
 painel, copiadas dos rótulos `código - nome`. Os dois lados são comparados em maiúsculas, sem
 acento e só com letras e dígitos, o que absorve erros de grafia da fonte como
-`ROMPIMENTO/COLAPSO DEBARRAGENS`. O `nome_cobrade` vem do painel, então um mesmo código tem o
-mesmo nome nas duas tabelas. Um nome sem código interrompe a limpeza; a correção é acrescentar a
+`ROMPIMENTO/COLAPSO DEBARRAGENS`. O `nome_cobrade` vem do painel; na
+`reconhecimentos_vigentes`, vem do próprio export. Um nome sem código interrompe a limpeza; a correção é acrescentar a
 entrada em `COBRADE`.
 
 ### Linhas repetidas e ausência de chave única
