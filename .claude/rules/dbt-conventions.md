@@ -85,7 +85,7 @@ models:
     columns:
       - name: <col>
         description: <description in Portuguese>
-        tests: [not_null]   # unique-key columns and central columns only
+        tests: [not_null]   # unique-key, partition and central columns only
       - name: <directory_col>
         description: ...
         tests:
@@ -100,7 +100,7 @@ models:
 
 | Test | When to add |
 |------|-------------|
-| `not_null` | Unique-key columns and **central columns** — the measures a user needs to get information out of the table (`ideb` in `br_inep_ideb`, `sigla_partido` in `br_tse_filiacao_partidaria`, `valor_item` in `br_tse_eleicoes.bens_candidato`) |
+| `not_null` | Unique-key columns, **partition columns** and **central columns** — the measures a user needs to get information out of the table (`ideb` in `br_inep_ideb`, `sigla_partido` in `br_tse_filiacao_partidaria`, `valor_item` in `br_tse_eleicoes.bens_candidato`) |
 | `relationships` | Any column with a `directory_column` in the architecture |
 | `dbt_utils.unique_combination_of_columns` | Every model (use partition + primary key) |
 | `not_null_proportion_multiple_columns` | Every model, covering **every column that has no `not_null`** |
@@ -109,10 +109,10 @@ Source of truth: the team manual, [testes dbt obrigatórios](https://basedosdado
 
 ## Filling tests: two tests, two jobs
 
-- **`not_null`** asserts the column is 100% filled. Use it on the unique key and on central columns only. The key needs it because `unique_combination_of_columns` groups NULLs together: a key with a NULL still passes the uniqueness test.
+- **`not_null`** asserts the column is 100% filled. Use it on the unique key, the partition columns and central columns only. The key needs it because `unique_combination_of_columns` groups NULLs together: a key with a NULL still passes the uniqueness test.
   - **Partition column: no `where`.** `__most_recent_year__`/`__most_recent_year_month__` compile to `ano = <max>`, which already excludes rows with a NULL `ano`, so a scoped `not_null` on it can never fail. Unscoped, `ano is null` prunes to the NULL partition and stays cheap. For `mes`, scope with `__most_recent_year__`, not `__most_recent_year_month__`, for the same reason. If a column that looked central turns out to come null from the source, drop the `not_null` and document in the dataset README why it can be null.
 - **`not_null_proportion_multiple_columns`** only checks that **no column is entirely empty** (a `safe_cast` that failed on every row, a column renamed or dropped at the source, a directory join that matched nothing). It does **not** measure how filled a column should be — fill rates drift with the source over time.
-  - Keep `at_least` low: the default `0.05` is fine. If a column has less than that filled in the tested partition, lower `at_least` until it passes (the failure message prints the filled proportion). No measurement or README note needed.
+  - Keep `at_least` low: the default `0.05` is fine. If a column has less than that filled in the tested partition, lower `at_least` to the value the failure message suggests (the largest `at_least` that still passes, rounded down). No measurement or README note needed.
   - **`at_least` must be greater than 0.** With `at_least: 0` the condition `nulls/total > 1` never holds, so no column fails — not even an empty one. The whole test is silently disabled.
   - Columns with `not_null` go in `ignore_values`, so the same check does not run twice.
   - For now, a column that is **100% null** in the tested partition also goes in `ignore_values`, with the reason in the README. The test will later accept a temporal coverage per column and be renamed `custom_no_empty_columns` (issue #2412).
