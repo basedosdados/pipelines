@@ -221,16 +221,31 @@ def detect_orphaned_deployments(pool_name: str) -> list[str]:
         falhou não deve ser lida como "nenhum órfão".
     """
     is_dev = "dev" in pool_name
+    # A API rejeita limit > 200 ("Invalid limit: must be less than or equal
+    # to 200") e read_deployments() não pagina sozinho — sem o loop abaixo,
+    # com mais de 200 deployments no pool (caso real de prod, ~1656 no
+    # total) a função só vê uma fatia arbitrária e deixa de reportar
+    # órfãos reais que calharam de ficar fora dela.
+    page_size = 200
     try:
         with get_client(sync_client=True) as client:
-            deployments = client.read_deployments(
-                deployment_filter=DeploymentFilter(
-                    tags=DeploymentFilterTags(all_=["automated-deploy"])
-                ),
-                work_pool_filter=WorkPoolFilter(
-                    name=WorkPoolFilterName(any_=[pool_name])
-                ),
-            )
+            deployments = []
+            offset = 0
+            while True:
+                page = client.read_deployments(
+                    deployment_filter=DeploymentFilter(
+                        tags=DeploymentFilterTags(all_=["automated-deploy"])
+                    ),
+                    work_pool_filter=WorkPoolFilter(
+                        name=WorkPoolFilterName(any_=[pool_name])
+                    ),
+                    limit=page_size,
+                    offset=offset,
+                )
+                deployments.extend(page)
+                if len(page) < page_size:
+                    break
+                offset += len(page)
     except Exception as e:
         print(
             f"  ⚠ Não foi possível checar deployments órfãos: {e}",
