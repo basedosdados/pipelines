@@ -6,7 +6,9 @@ from __future__ import annotations
 
 from prefect.schedules import Cron
 
-from pipelines.utils.clean_orphaned_deployments.tasks import clean_pool_task
+from pipelines.utils.clean_orphaned_deployments.tasks import (
+    clean_orphaned_deployments_task,
+)
 from pipelines.utils.flow import flow
 
 
@@ -27,16 +29,12 @@ def clean_orphaned_deployments_flow() -> None:
     deployment de dev apagado) foi aceito como aceitável dada a baixa
     frequência.
 
-    As duas pools rodam em paralelo (`.submit()`) e uma falha em uma não
-    impede a tentativa na outra — só faz o flow terminar como `Failed`.
-    `clean_pool_task` (`pipelines.utils.clean_orphaned_deployments.tasks`)
-    se recusa a fazer qualquer coisa destrutiva fora do deployment de prod
-    (ver docstring de lá).
+    `clean_orphaned_deployments_task`
+    (`pipelines.utils.clean_orphaned_deployments.tasks`) se recusa a fazer
+    qualquer coisa destrutiva fora do deployment de prod (ver docstring de
+    lá).
     """
-    prod = clean_pool_task.submit(pool_name="basedosdados")
-    dev = clean_pool_task.submit(pool_name="basedosdados-dev")
-    prod.result()
-    dev.result()
+    clean_orphaned_deployments_task()
 
 
 clean_orphaned_deployments_flow.deploy_schedules = [

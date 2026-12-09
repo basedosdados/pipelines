@@ -32,6 +32,7 @@ from pipelines.utils.flow_discovery import (
     all_python_files,
     load_flows_from_file,
 )
+from pipelines.utils.metadata.client import MetadataClient
 
 # Falhas de import esperadas (template do cookiecutter, módulo preso em
 # API do Prefect 0.x) -- testes já são excluídos em all_python_files().
@@ -170,7 +171,7 @@ def delete_orphaned_deployments(
     orphaned: list[OrphanedDeployment],
     unexpected_failures: set[str],
     expected_pairs: set[tuple[str, str]],
-) -> None:
+) -> list[str]:
     """Deleta no Prefect os deployments órfãos detectados.
 
     Aborta (não deleta nada) se `unexpected_failures` não estiver vazio —
@@ -192,6 +193,12 @@ def delete_orphaned_deployments(
             Estreita a janela de risco, mas não a fecha — `delete_deployment`
             só recebe o ID, então a releitura não torna a deleção
             atômica/condicional de verdade.
+
+    Returns:
+        Nomes efetivamente deletados (exclui os pulados pela releitura e
+        os que falharam) — repassado a `_clean_backend_dangling_schedules()`
+        pra limpar a contraparte no backend (`DisabledFlowSchedule`, issue
+        #2155).
     """
     if unexpected_failures:
         print(
@@ -203,11 +210,12 @@ def delete_orphaned_deployments(
         )
         for f in sorted(unexpected_failures):
             print(f"  - {f}", file=sys.stderr)
-        return
+        return []
 
     if not orphaned:
-        return
+        return []
 
+    deleted_names = []
     print(f"\nDeletando {len(orphaned)} deployment(s) órfão(s)...")
     with get_client(sync_client=True) as client:
         for dep in orphaned:
@@ -221,22 +229,34 @@ def delete_orphaned_deployments(
                     continue
                 client.delete_deployment(dep.id)
                 print(f"  ✓ {dep.name} deletado")
+                deleted_names.append(dep.name)
             except Exception as e:
                 print(f"  ✗ Falha ao deletar {dep.name}: {e}", file=sys.stderr)
+    return deleted_names
 
 
-def clean_orphaned_deployments(pool_name: str) -> None:
-    """Detecta, reporta e deleta os deployments órfãos de um pool.
+def clean_orphaned_deployments(pool_name: str) -> list[str]:
+    """Detecta, reporta e deleta os deployments órfãos de um pool no Prefect.
+
+    Só o lado Prefect -- a limpeza correspondente no backend
+    (`DisabledFlowSchedule`, issue #2155) é responsabilidade do chamador
+    (`clean_orphaned_deployments_task`), que faz isso depois que os dois
+    pools terminam, não aqui.
 
     Args:
         pool_name: Work Pool a limpar (`basedosdados` ou `basedosdados-dev`).
+
+    Returns:
+        Nomes efetivamente deletados (ver `delete_orphaned_deployments()`).
     """
     print(f"\nChecando deployments órfãos em {pool_name}...")
     orphaned, unexpected_failures, expected_pairs = (
         detect_orphaned_deployments(pool_name)
     )
     report_orphaned_deployments(orphaned)
-    delete_orphaned_deployments(orphaned, unexpected_failures, expected_pairs)
+    return delete_orphaned_deployments(
+        orphaned, unexpected_failures, expected_pairs
+    )
 
 
 @task(
@@ -244,16 +264,38 @@ def clean_orphaned_deployments(pool_name: str) -> None:
     tags=["clean-orphaned-deployments"],
     log_prints=True,
 )
-def clean_pool_task(pool_name: str) -> None:
-    """Task usada pelo flow agendado (`clean_orphaned_deployments.flows`).
+def clean_pool_task(pool_name: str) -> list[str]:
+    """Task usada por `clean_orphaned_deployments_task()`, uma por pool.
 
-    Só deleta quando a run parte do deployment de prod (tag `env:prod`) --
-    este flow também é deployado em `basedosdados-dev`, com `GitRepository`
-    apontando pro branch de um PR, e um disparo manual dali limparia PROD
-    com código desatualizado sem essa guarda.
+    Sem guarda própria -- quem decide se é seguro rodar (tag `env:prod`) é
+    `clean_orphaned_deployments_task()`, uma vez só pros dois pools.
 
     Args:
         pool_name: Work Pool a limpar (`basedosdados` ou `basedosdados-dev`).
+
+    Returns:
+        Nomes efetivamente deletados (ver `delete_orphaned_deployments()`).
+    """
+    return clean_orphaned_deployments(pool_name)
+
+
+@task(
+    name="Limpa deployments órfãos no Prefect e no backend",
+    tags=["clean-orphaned-deployments"],
+    log_prints=True,
+)
+def clean_orphaned_deployments_task() -> None:
+    """Task usada pelo flow agendado (`clean_orphaned_deployments.flows`).
+
+    Só roda quando a run parte do deployment de prod (tag `env:prod`) --
+    este flow também é deployado em `basedosdados-dev`, com `GitRepository`
+    apontando pro branch de um PR, e um disparo manual dali limparia PROD
+    com código desatualizado sem essa guarda. Checada uma vez só aqui, não
+    em cada `clean_pool_task`.
+
+    Os dois pools rodam em paralelo (`.submit()`); a limpeza do backend só
+    é feita pro pool `basedosdados` (prod) -- o pool `basedosdados-dev`
+    escreveria no backend de staging, fora de escopo por ora.
     """
     if "env:prod" not in flow_run.tags:
         print(
@@ -263,4 +305,27 @@ def clean_pool_task(pool_name: str) -> None:
         )
         return
 
-    clean_orphaned_deployments(pool_name)
+    prod = clean_pool_task.submit(pool_name="basedosdados")
+    dev = clean_pool_task.submit(pool_name="basedosdados-dev")
+
+    _clean_backend_dangling_schedules(prod.result())
+    dev.result()
+
+
+def _clean_backend_dangling_schedules(deleted_names: list[str]) -> None:
+    """Limpa no backend de prod o `DisabledFlowSchedule` de cada deployment
+    deletado do pool `basedosdados` (issue #2155) -- sem isso, essas linhas
+    nunca são removidas sozinhas (ver `SyncDeploymentsView` no backend).
+
+    Args:
+        deleted_names: Devolvido por `clean_pool_task(pool_name="basedosdados")`.
+    """
+    if not deleted_names:
+        return
+    removed = MetadataClient(env="prod").clean_dangling_flow_schedules(
+        deleted_names
+    )
+    print(
+        f"Backend: {removed} DisabledFlowSchedule removido(s) "
+        f"correspondente(s) a {len(deleted_names)} deployment(s) deletado(s)."
+    )
