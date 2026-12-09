@@ -177,8 +177,8 @@ query. That query derives everything from records registered in this step sequen
 | `tier` | the table's `Coverage` records (`is_closed`): `all_free` (free only), `part_bdpro` (free + pro), `all_bdpro` (pro only) |
 
 Both paths that register a materialization go through it: the recurring pipeline's
-`build_and_promote` **and** the `table-approve` action on merge (via
-`transfer_files_to_prod_flow`). So this applies to every new table with a time
+`build_and_promote` **and** the `table-approve` action on merge (which triggers
+the same `build_and_promote` deployment). So this applies to every new table with a time
 dimension, with or without a pipeline.
 
 ### What to mark

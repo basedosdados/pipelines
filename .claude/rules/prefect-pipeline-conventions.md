@@ -372,7 +372,7 @@ re-linked afterwards. Register the `RawDataSource` **before** migrating.
 ### Coverage comes from the backend (`utils.metadata.coverage`)
 
 Datasets no longer build a `CoverageSpec`. `register_table_materialization_task`
-(inside `build_and_promote` and `transfer_files_to_prod_flow`) calls
+(inside `build_and_promote`) calls
 `coverage_from_backend(client, dataset_id, table_id)`, which reads the backend's
 `coverageSpec` query and returns a flat `CoverageSpec`:
 
@@ -446,8 +446,7 @@ is no tier to set in code. Reference: `us_bls_cpi` — `monthly` is `part_bdpro`
 
 ### It is already built — do not hand-roll it
 
-`register_table_materialization_task` (reached through `build_and_promote` /
-`transfer_files_to_prod_flow`) does the whole thing on every promoted run:
+`register_table_materialization_task` (called by `build_and_promote`) does the whole thing on every promoted run:
 
 1. `source_end = bq.read_max_date(...)`, on the columns marked with `coverage_entity`
 2. `free_end = source_end - PART_BDPRO_FREE_LAG` (6 months)
@@ -781,7 +780,8 @@ dataset's three stages.
 
 ### 4. What is NOT verifiable before arming
 
-The prod promotion (`transfer_files_to_prod_flow` inside `build_and_promote`) needs
+The prod promotion inside `build_and_promote` (`transfer_files_to_prod_flow`, then
+`dbt run/test` on prod and `register_table_materialization_task`) needs
 the prod pool's rights and runs for the first time on the first armed run. So does
 `apply_row_access_policies` — but **only if a table is `part_bdpro`**; an all-free
 pipeline never issues them, so there is nothing unexercised on that front. Say which
