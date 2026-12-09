@@ -33,16 +33,16 @@ from pipelines.utils.flow_discovery import (
 
 # Arquivos cuja falha de import é esperada e não indica um flow real
 # "sumido" da varredura: o template do cookiecutter (nunca é código de
-# verdade) e 2 módulos que ainda dependem de uma API do Prefect 0.x não
-# migrada (são utilitários/testes, não flows). Qualquer OUTRA falha de
-# import, fora desta lista, é tratada como possível bug de ambiente —
+# verdade) e um módulo que ainda depende de uma API do Prefect 0.x não
+# migrada (utilitário, não flow). Arquivos de teste já são excluídos antes
+# disso, em `all_python_files()`. Qualquer OUTRA falha de import, fora desta
+# lista, é tratada como possível bug de ambiente —
 # `delete_orphaned_deployments()` aborta a deleção inteira nesse caso, pra
 # não arriscar deletar um deployment cujo flow só sumiu por acidente.
 _EXPECTED_IMPORT_FAILURES = frozenset(
     {
         "pipelines/datasets/test_pipeline/tasks.py",
         "pipelines/utils/metadata/utils_async.py",
-        "pipelines/utils/tests/test_check_if_data_is_outdated_by_size_task.py",
         "pipelines/{{cookiecutter.pipeline_name}}/flows.py",
     }
 )
@@ -94,7 +94,7 @@ class OrphanedDeployment:
 
 def detect_orphaned_deployments(
     pool_name: str,
-) -> tuple[list[OrphanedDeployment], set[str]]:
+) -> tuple[list[OrphanedDeployment], set[str], set[tuple[str, str]]]:
     """Deployments no Prefect sem flow correspondente no código atual.
 
     Args:
@@ -102,7 +102,11 @@ def detect_orphaned_deployments(
             `basedosdados-dev`).
 
     Returns:
-        Tupla `(órfãos, arquivos com falha de import inesperada)`.
+        Tupla `(órfãos, arquivos com falha de import inesperada, pares
+        esperados)` — o terceiro item é repassado a
+        `delete_orphaned_deployments()`, que o usa pra conferir de novo,
+        logo antes de cada deleção, que o deployment ainda está órfão (ver
+        docstring de lá).
 
     Raises:
         Exception: se a consulta ao Prefect falhar — propaga em vez de
@@ -148,7 +152,7 @@ def detect_orphaned_deployments(
         ),
         key=lambda o: o.name,
     )
-    return orphaned, unexpected_failures
+    return orphaned, unexpected_failures, expected_pairs
 
 
 def report_orphaned_deployments(orphaned: list[OrphanedDeployment]) -> None:
@@ -171,7 +175,9 @@ def report_orphaned_deployments(orphaned: list[OrphanedDeployment]) -> None:
 
 
 def delete_orphaned_deployments(
-    orphaned: list[OrphanedDeployment], unexpected_failures: set[str]
+    orphaned: list[OrphanedDeployment],
+    unexpected_failures: set[str],
+    expected_pairs: set[tuple[str, str]],
 ) -> None:
     """Deleta no Prefect os deployments órfãos detectados.
 
@@ -186,6 +192,14 @@ def delete_orphaned_deployments(
     Args:
         orphaned: Devolvido por `detect_orphaned_deployments()`.
         unexpected_failures: Idem.
+        expected_pairs: Idem — usado pra reconferir cada deployment, logo
+            antes de deletar, contra um deploy concorrente que tenha
+            "consertado" aquele mesmo ID entre a detecção e a deleção (ex.
+            um push em `main`, bem na janela da run semanal, movendo um
+            flow pra um entrypoint novo sem mudar nome/ID do deployment).
+            Estreita a janela de risco, mas não a fecha — `delete_deployment`
+            só recebe o ID, então a releitura não torna a deleção
+            atômica/condicional de verdade.
     """
     if unexpected_failures:
         print(
@@ -206,6 +220,13 @@ def delete_orphaned_deployments(
     with get_client(sync_client=True) as client:
         for dep in orphaned:
             try:
+                current = client.read_deployment(dep.id)
+                if (current.entrypoint, current.name) in expected_pairs:
+                    print(
+                        f"  ⏭ {dep.name} não está mais órfão (atualizado "
+                        "por um deploy concorrente) — pulando"
+                    )
+                    continue
                 client.delete_deployment(dep.id)
                 print(f"  ✓ {dep.name} deletado")
             except Exception as e:
@@ -222,6 +243,8 @@ def clean_orphaned_deployments(pool_name: str) -> None:
         pool_name: Work Pool a limpar (`basedosdados` ou `basedosdados-dev`).
     """
     print(f"\nChecando deployments órfãos em {pool_name}...")
-    orphaned, unexpected_failures = detect_orphaned_deployments(pool_name)
+    orphaned, unexpected_failures, expected_pairs = (
+        detect_orphaned_deployments(pool_name)
+    )
     report_orphaned_deployments(orphaned)
-    delete_orphaned_deployments(orphaned, unexpected_failures)
+    delete_orphaned_deployments(orphaned, unexpected_failures, expected_pairs)

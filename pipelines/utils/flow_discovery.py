@@ -14,21 +14,34 @@ from pipelines.utils.flow import Flow
 
 
 def all_python_files() -> list[str]:
-    """Lista todo arquivo `.py` de `pipelines/`, exceto `__init__.py`.
+    """Lista todo arquivo `.py` de `pipelines/`, exceto `__init__.py` e testes.
 
     Usado por `--all` (bootstrap/disaster recovery) e por
-    `clean_orphaned_deployments.py` (precisa varrer o repo inteiro, não só
-    os arquivos de uma run específica).
+    `clean_orphaned_deployments` (precisa varrer o repo inteiro, não só os
+    arquivos de uma run específica).
 
     Returns:
         Caminhos relativos à raiz do repo de todo `.py` em `pipelines/`,
-        exceto `__init__.py`.
+        exceto `__init__.py` e arquivos de teste.
     """
     files = []
     for root, _, filenames in os.walk("pipelines"):
+        # Teste nunca define um Flow — e em produção (`uv sync --no-dev`,
+        # sem `pytest`) importar um teste falha de verdade, sem relação
+        # nenhuma com um flow ter sumido do código. Sem este filtro, essa
+        # falha "normal" (confirmada: 40 arquivos, todos por `pytest`
+        # ausente) é inseparável de uma falha real, e
+        # `clean_orphaned_deployments.delete_orphaned_deployments()` aborta
+        # a deleção sempre — a rede de segurança vira um desligamento
+        # permanente da funcionalidade.
+        if "tests" in Path(root).parts:
+            continue
         for filename in filenames:
-            if filename.endswith(".py") and filename != "__init__.py":
-                files.append(os.path.join(root, filename))
+            if not filename.endswith(".py") or filename == "__init__.py":
+                continue
+            if filename.startswith("test_") or filename == "conftest.py":
+                continue
+            files.append(os.path.join(root, filename))
     return files
 
 
