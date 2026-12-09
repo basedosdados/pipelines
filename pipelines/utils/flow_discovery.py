@@ -1,7 +1,8 @@
 """
-Descoberta de flows Prefect 3 no código do repo — usado tanto por
-`deploy_flows.py` (deploy em si) quanto por `clean_orphaned_deployments.py`
-(saber quais deployments o código atual ainda justifica).
+Descoberta de flows Prefect 3 no código do repo — usado tanto pelo script de
+CI `deploy_flows.py` (deploy em si) quanto por
+`pipelines.utils.clean_orphaned_deployments` (saber quais deployments o
+código atual ainda justifica).
 """
 
 import importlib.util

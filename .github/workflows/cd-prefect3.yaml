@@ -112,13 +112,6 @@ jobs:
               --changed ${{ steps.changed-files.outputs.files }} \
               --output deployed_names.json
           fi
-      - name: Clean orphaned deployments
-        if: ${{ !cancelled() && (steps.deploy.conclusion == 'success' || steps.deploy.conclusion == 'failure') }}
-        env:
-          PREFECT_API_URL: https://prefect3.basedosdados.org/api
-          PREFECT_API_KEY: ${{ secrets.PREFECT3_AUTH_TOKEN }}
-        run: uv run .github/workflows/scripts/clean_orphaned_deployments.py --pool
-          basedosdados
       - name: Sync deployments with backend
         # !cancelled() avoids an implicit success() the condition would
         # otherwise get, which'd skip this step whenever deploy failed.

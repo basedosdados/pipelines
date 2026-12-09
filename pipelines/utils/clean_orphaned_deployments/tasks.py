@@ -6,41 +6,29 @@ renomeado/removido no código: o registro antigo continua no Prefect,
 agendado, apontando pra código que não existe mais, e falha toda vez que
 roda (issue #2155).
 
-Roda como um step próprio no workflow, entre "Deploy flows to ..." e
-"Sync deployments with backend" — depois que os flows desta run já foram
-registrados, pra não considerar órfão um flow novo que ainda não tinha
-deployment.
-
-Uso:
-  uv run .github/workflows/scripts/clean_orphaned_deployments.py --pool basedosdados-dev
-  uv run .github/workflows/scripts/clean_orphaned_deployments.py --pool basedosdados
-
-Define "esperado" a partir do código atual (repo inteiro, não só os
-arquivos desta run) — é o que `expected_deployment_names()` varre. Compara
-contra os deployments reais no Prefect (tag `automated-deploy`, no pool
-informado) e deleta os que sobrarem — a menos que a varredura do código
-tenha tido alguma falha de import fora da allowlist conhecida, caso em que
-aborta a deleção por segurança (ver `delete_orphaned_deployments()`).
+Define "esperado" a partir do código atual (repo inteiro) — é o que
+`expected_deployment_pairs()` varre. Compara contra os deployments reais no
+Prefect (tag `automated-deploy`, no pool informado) e deleta os que
+sobrarem — a menos que a varredura do código tenha tido alguma falha de
+import fora da allowlist conhecida, caso em que aborta a deleção por
+segurança (ver `delete_orphaned_deployments()`).
 """
 
-import argparse
-import os
 import sys
 from dataclasses import dataclass
 from uuid import UUID
 
-# pyrefly: ignore [missing-import]
-# Resolve em runtime: `uv run .github/workflows/scripts/clean_orphaned_deployments.py`
-# roda o arquivo direto, e o próprio Python adiciona o diretório do script
-# a sys.path[0] — pyrefly não simula isso (resolve só a partir da raiz do
-# projeto), por isso o import "não existe" pra ele, mas existe de verdade.
-from flow_discovery import all_python_files, load_flows_from_file
 from prefect.client.orchestration import get_client
 from prefect.client.schemas.filters import (
     DeploymentFilter,
     DeploymentFilterTags,
     WorkPoolFilter,
     WorkPoolFilterName,
+)
+
+from pipelines.utils.flow_discovery import (
+    all_python_files,
+    load_flows_from_file,
 )
 
 # Arquivos cuja falha de import é esperada e não indica um flow real
@@ -60,31 +48,40 @@ _EXPECTED_IMPORT_FAILURES = frozenset(
 )
 
 
-def expected_deployment_names(is_dev: bool) -> tuple[set[str], set[str]]:
-    """Nomes de deployment que o código atual (repo inteiro) deveria gerar.
+def expected_deployment_pairs(
+    is_dev: bool,
+) -> tuple[set[tuple[str, str]], set[str]]:
+    """Pares (entrypoint, nome de deployment) que o código atual deveria gerar.
 
     Usado por `detect_orphaned_deployments()` pra comparar com o que existe
-    de fato no Prefect.
+    de fato no Prefect. Compara por `(entrypoint, nome)`, não só por nome:
+    dois datasets diferentes podem definir uma função com o mesmo nome (ex.
+    `check_update` em `br_bcb_taxa_selic` e `br_ibge_pnadc`) — como o nome do
+    deployment vem do nome da variável Python (`deploy_flow()`, em
+    `deploy_flows.py`), os dois gerariam o mesmo nome de deployment, e
+    comparar só por nome faria o órfão de um "se esconder atrás" do outro.
+    `entrypoint` (`<file_path>:<nome_da_função>`) é único por construção.
 
     Args:
-        is_dev: Se `True`, cada nome ganha o prefixo `dev-` (mesma regra de
-            `deploy_flow()` em `deploy_flows.py`).
+        is_dev: Se `True`, cada nome de deployment ganha o prefixo `dev-`
+            (mesma regra de `deploy_flow()` em `deploy_flows.py`).
 
     Returns:
-        Tupla `(nomes esperados, arquivos com falha de import fora de
+        Tupla `(pares esperados, arquivos com falha de import fora de
         `_EXPECTED_IMPORT_FAILURES`)` — o segundo item é o sinal que
         `delete_orphaned_deployments()` usa pra saber se pode confiar
         nesta varredura.
     """
-    names: set[str] = set()
+    pairs: set[tuple[str, str]] = set()
     import_failures: set[str] = set()
     for file_path in all_python_files():
         for flow_name in load_flows_from_file(
             file_path, import_failures=import_failures
         ):
-            names.add(f"dev-{flow_name}" if is_dev else flow_name)
+            deployment_name = f"dev-{flow_name}" if is_dev else flow_name
+            pairs.add((f"{file_path}:{flow_name}", deployment_name))
     unexpected_failures = import_failures - _EXPECTED_IMPORT_FAILURES
-    return names, unexpected_failures
+    return pairs, unexpected_failures
 
 
 @dataclass(frozen=True)
@@ -105,9 +102,13 @@ def detect_orphaned_deployments(
             `basedosdados-dev`).
 
     Returns:
-        Tupla `(órfãos, arquivos com falha de import inesperada)`. Ambos
-        vazios também em caso de erro ao consultar o Prefect (ver stderr)
-        — uma checagem que falhou não deve ser lida como "nenhum órfão".
+        Tupla `(órfãos, arquivos com falha de import inesperada)`.
+
+    Raises:
+        Exception: se a consulta ao Prefect falhar — propaga em vez de
+            devolver um resultado "vazio", que seria indistinguível de
+            "rodou certinho, nenhum órfão encontrado" (deixa a run do flow
+            falhar e ser visível normalmente, em vez de mascarar o erro).
     """
     is_dev = "dev" in pool_name
     # A API rejeita limit > 200 ("Invalid limit: must be less than or equal
@@ -119,38 +120,31 @@ def detect_orphaned_deployments(
     # tempo (servidor parece serializar de qualquer forma) e a rota de
     # count não é tipada no SDK — não compensa a complexidade extra.
     page_size = 200
-    try:
-        with get_client(sync_client=True) as client:
-            deployments = []
-            offset = 0
-            while True:
-                page = client.read_deployments(
-                    deployment_filter=DeploymentFilter(
-                        tags=DeploymentFilterTags(all_=["automated-deploy"])
-                    ),
-                    work_pool_filter=WorkPoolFilter(
-                        name=WorkPoolFilterName(any_=[pool_name])
-                    ),
-                    limit=page_size,
-                    offset=offset,
-                )
-                deployments.extend(page)
-                if len(page) < page_size:
-                    break
-                offset += len(page)
-    except Exception as e:
-        print(
-            f"  ⚠ Não foi possível checar deployments órfãos: {e}",
-            file=sys.stderr,
-        )
-        return [], set()
+    with get_client(sync_client=True) as client:
+        deployments = []
+        offset = 0
+        while True:
+            page = client.read_deployments(
+                deployment_filter=DeploymentFilter(
+                    tags=DeploymentFilterTags(all_=["automated-deploy"])
+                ),
+                work_pool_filter=WorkPoolFilter(
+                    name=WorkPoolFilterName(any_=[pool_name])
+                ),
+                limit=page_size,
+                offset=offset,
+            )
+            deployments.extend(page)
+            if len(page) < page_size:
+                break
+            offset += len(page)
 
-    expected_names, unexpected_failures = expected_deployment_names(is_dev)
+    expected_pairs, unexpected_failures = expected_deployment_pairs(is_dev)
     orphaned = sorted(
         (
             OrphanedDeployment(name=d.name, id=d.id)
             for d in deployments
-            if d.name not in expected_names
+            if (d.entrypoint, d.name) not in expected_pairs
         ),
         key=lambda o: o.name,
     )
@@ -158,7 +152,7 @@ def detect_orphaned_deployments(
 
 
 def report_orphaned_deployments(orphaned: list[OrphanedDeployment]) -> None:
-    """Imprime o relatório de órfãos e, no CI, escreve no Step Summary.
+    """Imprime o relatório de órfãos encontrados.
 
     Args:
         orphaned: Devolvido por `detect_orphaned_deployments()`.
@@ -175,18 +169,6 @@ def report_orphaned_deployments(orphaned: list[OrphanedDeployment]) -> None:
     for dep in orphaned:
         print(f"  - {dep.name}")
 
-    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
-    if not summary_path:
-        return
-    with open(summary_path, "a") as f:
-        f.write("\n## ⚠️ Deployments órfãos detectados\n\n")
-        f.write(
-            "Existem no Prefect, mas não correspondem a nenhum flow do "
-            "código atual (ver issue #2155).\n\n"
-        )
-        for dep in orphaned:
-            f.write(f"- `{dep.name}`\n")
-
 
 def delete_orphaned_deployments(
     orphaned: list[OrphanedDeployment], unexpected_failures: set[str]
@@ -198,7 +180,7 @@ def delete_orphaned_deployments(
     de ambiente (não por ter sido removido de verdade), e a deleção
     pegaria um deployment legítimo. Não é uma rede de segurança contra
     todo falso positivo possível (ver limitações em
-    `expected_deployment_names()`/`detect_orphaned_deployments()`), só
+    `expected_deployment_pairs()`/`detect_orphaned_deployments()`), só
     contra esse caso específico e já observado na prática.
 
     Args:
@@ -230,23 +212,16 @@ def delete_orphaned_deployments(
                 print(f"  ✗ Falha ao deletar {dep.name}: {e}", file=sys.stderr)
 
 
-def main() -> None:
-    """Ponto de entrada da CLI."""
-    parser = argparse.ArgumentParser(
-        description="Detecta e deleta deployments órfãos no Prefect 3"
-    )
-    parser.add_argument(
-        "--pool",
-        required=True,
-        help="Work Pool a inspecionar (basedosdados ou basedosdados-dev)",
-    )
-    args = parser.parse_args()
+def clean_orphaned_deployments(pool_name: str) -> None:
+    """Detecta, reporta e deleta os deployments órfãos de um pool.
 
-    print(f"\nChecando deployments órfãos em {args.pool}...")
-    orphaned, unexpected_failures = detect_orphaned_deployments(args.pool)
+    Ponto de entrada único usado pelo flow agendado
+    (`pipelines.utils.clean_orphaned_deployments.flows`).
+
+    Args:
+        pool_name: Work Pool a limpar (`basedosdados` ou `basedosdados-dev`).
+    """
+    print(f"\nChecando deployments órfãos em {pool_name}...")
+    orphaned, unexpected_failures = detect_orphaned_deployments(pool_name)
     report_orphaned_deployments(orphaned)
     delete_orphaned_deployments(orphaned, unexpected_failures)
-
-
-if __name__ == "__main__":
-    main()

@@ -34,15 +34,13 @@ import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-# pyrefly: ignore [missing-import]
-# Resolve em runtime: `uv run .github/workflows/scripts/deploy_flows.py`
-# roda o arquivo direto, e o próprio Python adiciona o diretório do script
-# a sys.path[0] — pyrefly não simula isso (resolve só a partir da raiz do
-# projeto), por isso o import "não existe" pra ele, mas existe de verdade.
-from flow_discovery import all_python_files, load_flows_from_file
 from prefect.runner.storage import GitRepository
 
 from pipelines.utils.flow import Flow
+from pipelines.utils.flow_discovery import (
+    all_python_files,
+    load_flows_from_file,
+)
 
 # Nome do work pool local criado por `scripts/dev_local.sh up`. Contém
 # "dev" de propósito — `deploy_flow()` decide comportamento de dev
