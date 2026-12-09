@@ -168,7 +168,7 @@ tabela de fatos.
 
 ## Arquitetura
 
-A arquitetura das tabelas fica no Drive, na pasta
-[`Conjuntos/br_ibama_fiscalizacao`](https://drive.google.com/drive/folders/19nTyIT0zrkzz4_pKmG3KWDYJQjcJ8LZR)
+A arquitetura das tabelas fica no Drive, em
+[`br_ibama_fiscalizacao/extra/architecture/`](https://drive.google.com/drive/folders/1muSpB9kfsY_2YvH9Uhnk99iLqXHWxDdi)
 (uma planilha por tabela); os metadados ficam no backend. Para recarregar o histórico,
 basta disparar o `check_update`: cada execução já sobe a fonte inteira.
