@@ -33,14 +33,9 @@ from pipelines.utils.flow_discovery import (
     load_flows_from_file,
 )
 
-# Arquivos cuja falha de import é esperada e não indica um flow real
-# "sumido" da varredura: o template do cookiecutter (nunca é código de
-# verdade) e um módulo que ainda depende de uma API do Prefect 0.x não
-# migrada (utilitário, não flow). Arquivos de teste já são excluídos antes
-# disso, em `all_python_files()`. Qualquer OUTRA falha de import, fora desta
-# lista, é tratada como possível bug de ambiente —
-# `delete_orphaned_deployments()` aborta a deleção inteira nesse caso, pra
-# não arriscar deletar um deployment cujo flow só sumiu por acidente.
+# Falhas de import esperadas (template do cookiecutter, módulo preso em
+# API do Prefect 0.x) -- testes já são excluídos em all_python_files().
+# Qualquer falha fora daqui aborta a deleção (ver delete_orphaned_deployments()).
 _EXPECTED_IMPORT_FAILURES = frozenset(
     {
         "pipelines/datasets/test_pipeline/tasks.py",
@@ -48,6 +43,14 @@ _EXPECTED_IMPORT_FAILURES = frozenset(
         "pipelines/{{cookiecutter.pipeline_name}}/flows.py",
     }
 )
+
+
+@dataclass(frozen=True)
+class OrphanedDeployment:
+    """Um deployment no Prefect sem flow correspondente no código atual."""
+
+    name: str
+    id: UUID
 
 
 def expected_deployment_pairs(
@@ -86,14 +89,6 @@ def expected_deployment_pairs(
     return pairs, unexpected_failures
 
 
-@dataclass(frozen=True)
-class OrphanedDeployment:
-    """Um deployment no Prefect sem flow correspondente no código atual."""
-
-    name: str
-    id: UUID
-
-
 def detect_orphaned_deployments(
     pool_name: str,
 ) -> tuple[list[OrphanedDeployment], set[str], set[tuple[str, str]]]:
@@ -117,14 +112,9 @@ def detect_orphaned_deployments(
             falhar e ser visível normalmente, em vez de mascarar o erro).
     """
     is_dev = "dev" in pool_name
-    # A API rejeita limit > 200 ("Invalid limit: must be less than or equal
-    # to 200") e read_deployments() não pagina sozinho — sem o loop abaixo,
-    # com mais de 200 deployments no pool (caso real de prod, ~1656 no
-    # total) a função só vê uma fatia arbitrária e deixa de reportar
-    # órfãos reais que calharam de ficar fora dela. Testada paginação em
-    # paralelo (asyncio.gather + /deployments/count): sem ganho real de
-    # tempo (servidor parece serializar de qualquer forma) e a rota de
-    # count não é tipada no SDK — não compensa a complexidade extra.
+    # API rejeita limit > 200 e read_deployments() não pagina sozinho --
+    # sem isso, pools com mais de 200 deployments (prod tem ~1656) perdem
+    # órfãos reais. Paginação paralela foi tentada e descartada (sem ganho).
     page_size = 200
     with get_client(sync_client=True) as client:
         deployments = []
@@ -257,17 +247,10 @@ def clean_orphaned_deployments(pool_name: str) -> None:
 def clean_pool_task(pool_name: str) -> None:
     """Task usada pelo flow agendado (`clean_orphaned_deployments.flows`).
 
-    Este mesmo flow também é deployado em `basedosdados-dev` (como
-    qualquer outro — `deploy_flow()` não faz exceção), com `GitRepository`
-    apontando pro branch do PR que o tocou por último, não `main`. Sem
-    guarda nenhuma, disparar esse deployment manualmente (humano ou script)
-    rodaria a limpeza de PROD com um snapshot parcial/desatualizado do
-    código, classificando um deployment válido como órfão e deletando-o.
-    A tag `env:prod`/`env:dev` (`deploy_flow()`, lida aqui via
-    `prefect.runtime.flow_run.tags`) distingue de qual deployment a run
-    partiu — só a run a partir do deployment de prod (sempre `main`) tem
-    permissão de fazer qualquer coisa destrutiva, em qualquer um dos dois
-    pools.
+    Só deleta quando a run parte do deployment de prod (tag `env:prod`) --
+    este flow também é deployado em `basedosdados-dev`, com `GitRepository`
+    apontando pro branch de um PR, e um disparo manual dali limparia PROD
+    com código desatualizado sem essa guarda.
 
     Args:
         pool_name: Work Pool a limpar (`basedosdados` ou `basedosdados-dev`).

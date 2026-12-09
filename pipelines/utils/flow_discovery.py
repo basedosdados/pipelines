@@ -26,14 +26,9 @@ def all_python_files() -> list[str]:
     """
     files = []
     for root, _, filenames in os.walk("pipelines"):
-        # Teste nunca define um Flow — e em produção (`uv sync --no-dev`,
-        # sem `pytest`) importar um teste falha de verdade, sem relação
-        # nenhuma com um flow ter sumido do código. Sem este filtro, essa
-        # falha "normal" (confirmada: 40 arquivos, todos por `pytest`
-        # ausente) é inseparável de uma falha real, e
-        # `clean_orphaned_deployments.delete_orphaned_deployments()` aborta
-        # a deleção sempre — a rede de segurança vira um desligamento
-        # permanente da funcionalidade.
+        # Em produção (`uv sync --no-dev`, sem `pytest`) importar um teste
+        # falha de verdade -- sem este filtro, essa falha "normal" é
+        # inseparável de um flow ter sumido de verdade.
         if "tests" in Path(root).parts:
             continue
         for filename in filenames:
@@ -59,19 +54,15 @@ def load_flows_from_file(
             Exception genérica, SystemExit) — não quando o arquivo
             simplesmente não define nenhum `Flow` (caso normal de
             `tasks.py`/`constants.py`). Usado por
-            `clean_orphaned_deployments.py` (`expected_deployment_names()`)
-            pra dar a `delete_orphaned_deployments()` um sinal de "essa
-            varredura é confiável o bastante pra deletar algo com base
-            nela".
+            `clean_orphaned_deployments.tasks.expected_deployment_pairs()`
+            pra sinalizar se a varredura é confiável o bastante pra deletar
+            algo com base nela.
     """
     path = Path(file_path)
 
-    # `__main__.py` é o ponto de entrada de `python -m <pacote>`, nunca um
-    # arquivo de flows. Como o módulo é importado com o nome do arquivo, ele
-    # seria carregado como `__main__`: o guard `if __name__ == "__main__"`
-    # dispararia, rodando a CLI do pacote com o argv deste script (foi o que
-    # derrubou o deploy de prod com `pipelines/diagnostics/__main__.py`), e
-    # ainda sobrescreveria `sys.modules["__main__"]`.
+    # `__main__.py` seria importado como módulo `__main__`, disparando o
+    # guard `if __name__ == "__main__"` com o argv deste script (derrubou
+    # o deploy de prod com `pipelines/diagnostics/__main__.py`).
     if path.name == "__main__.py":
         return {}
 

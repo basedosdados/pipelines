@@ -42,3 +42,4 @@ def clean_orphaned_deployments_flow() -> None:
 clean_orphaned_deployments_flow.deploy_schedules = [
     Cron("0 6 * * 6", timezone="America/Sao_Paulo")
 ]
+clean_orphaned_deployments_flow.deploy_tags = ["utils"]
