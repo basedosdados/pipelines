@@ -34,8 +34,14 @@ models:
         description: Código do autor da emenda parlamentar.
       - name: nome_autor_emenda
         description: Nome do autor da emenda parlamentar.
+      - name: possui_apoiador_solicitante
+        description: >-
+          Indica se a emenda parlamentar possui apoiador ou solicitante (Sim, Não
+          ou Não se aplica). A fonte não oferece descrição oficial desta coluna
       - name: localidade
-        description: Locadidade de aplicação de destinação do recurso.
+        description: >-
+          Localidade de destinação do recurso. Este campo poderá estar em
+          branco, a depender da localidade de aplicação.
       - name: sigla_uf_gasto
         description: Sigla da Unidade da Federação de destinação do recurso. Este
           campo poderá estar em branco, a depender da localidade de aplicação.
