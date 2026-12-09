@@ -20,6 +20,7 @@ from pipelines.datasets.br_ibama_fiscalizacao.utils import (
     download_files,
     source_last_modified,
 )
+from pipelines.utils.data_tests.rows import check_rows_written
 from pipelines.utils.stage_dispatch import (
     ExtractAndLoad,
     SourceInspection,
@@ -47,8 +48,11 @@ def baixar_arquivos(table_id: str) -> None:
 
 @task
 def tratar_tabela(table_id: str) -> str:
-    """trata a tabela e devolve o diretório particionado."""
+    """trata a tabela e devolve o diretório do parquet."""
     result = clean_table(table_id, PATH_INPUT / table_id, PATH_OUTPUT)
+    check_rows_written(
+        rows_read=result["rows_read"], output_dir=result["path"]
+    )
     return str(result["path"])
 
 
@@ -57,7 +61,8 @@ def make_get_latest_update(table_id: str) -> Callable[[], SourceInspection]:
 
     def get_latest_update() -> SourceInspection:
         return SourceInspection(
-            reference_date=get_ultima_modificacao(table_id)
+            reference_date=get_ultima_modificacao(table_id),
+            compare_against="table_update",
         )
 
     return get_latest_update

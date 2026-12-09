@@ -10,7 +10,6 @@
 with
     staging as (
         select
-            safe_cast(ano as int64) ano,
             safe_cast(sigla_uf as string) sigla_uf,
             safe_cast(id_municipio as string) id_municipio,
             safe_cast(id_auto as string) id_auto,
@@ -50,7 +49,8 @@ with
         select id_municipio, geometria from `basedosdados.br_geobr_mapas.municipio`
     )
 select
-    s.ano,
+    -- nulo quando a data é nula ou foi anulada
+    extract(year from s.data_auto) ano,
     s.sigla_uf,
     s.id_municipio,
     s.id_auto,

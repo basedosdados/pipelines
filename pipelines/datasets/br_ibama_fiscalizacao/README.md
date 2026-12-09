@@ -19,9 +19,101 @@ Particularidades:
 
 - o registro do termo de embargo no CKAN aponta para `TERMOS/TERMO_EMBARGO/`, que dá
   404; o caminho que funciona é `TERMOS_DE_EMBARGO/TERMO_EMBARGO/`;
-- o arquivo de multas é o último a ser regerado, por volta de 06h10;
-- algumas datas de embargo estão séculos à frente (ex.: 2925); o dbt anula toda data
-  posterior a `data_extracao`.
+- o arquivo de multas é o último a ser regerado, por volta de 06h10.
+
+### Dois sistemas: Sicafi e AIe
+
+O Ibama registra os documentos em dois sistemas (dicionários nas páginas do
+[auto de infração](https://dadosabertos.ibama.gov.br/dataset/fiscalizacao-auto-de-infracao)
+e do [termo de embargo](https://dadosabertos.ibama.gov.br/dataset/fiscalizacao-termo-de-embargo)):
+
+- **Sicafi**, o sistema antigo. A chave é o `SEQ_*` da fonte, que vira `id_auto` e
+  `id_embargo`;
+- **AIe** (Auto de Infração Eletrônico), que emite os documentos desde 08/10/2019, com
+  número alfanumérico e sem série. Enquanto o documento não entra no Sicafi, fica sem
+  `id_auto`/`id_embargo` (7.438 autos e 3.295 embargos na extração de 26/11/2026).
+
+Por isso a chave única das tabelas é o par id + número (ver "Testes").
+
+## Como ler as tabelas
+
+- **A tabela é uma fotografia.** O Ibama publica a série inteira a cada extração e a
+  carga substitui a tabela: ela mostra o estado na data de `data_extracao`, e o estado
+  anterior não fica guardado. Um auto pode mudar de situação na carga seguinte, e um
+  registro do AIe ganha `id_auto` quando entra no Sicafi.
+- **Documentos com mais de uma linha.** Na extração de 26/11/2026:
+  - 223 autos e 92 embargos do AIe têm dois registros no Sicafi, com ids diferentes, em
+    geral com a mesma data, valor e UF, às vezes um deles cancelado ou excluído. Ex.:
+    `0DN8V45R` tem `id_auto` 2068187 ("Lavrado") e 2134167 ("Cancelado");
+  - 5 autos aparecem ao mesmo tempo no Sicafi e no AIe (`GZSPGKD1`, `X1HD4G5I`,
+    `V8CBS3KJ`, `NSA1EUW6`, `IHLQP9H6`), o que pode ser um estado passageiro da migração.
+
+  Para contar autos ou somar `valor_multa`, filtrar pela situação ou contar números
+  distintos; somar todas as linhas conta esses documentos duas vezes.
+
+### Nulos
+
+Preenchimento das colunas incompletas na extração de 26/11/2026:
+
+| Tabela | Coluna | Preenchimento | Motivo |
+|---|---|---|---|
+| `auto_infracao` | `gravidade` | 6,1% | quase vazia antes de 2010; 37% nos autos do AIe |
+| `auto_infracao` | `latitude`, `longitude`, `indicador_coordenada_valida` | ~42% | 1% antes de 2000, 13% nos anos 2000, 96% depois de 2010 |
+| `auto_infracao` | `tipo_infracao` | 60,4% | 14% antes de 2000, 49% nos anos 2000, completa depois de 2010 |
+| `auto_infracao` | `serie_auto_infracao` | 86,7% | o AIe não tem série |
+| `auto_infracao` | `situacao_debito`, `moeda` | 97,0% | auto sem registro no arquivo de multas |
+| `auto_infracao` | `tipo_pessoa_infrator`, `cpf_cnpj_infrator` | 95,4% | a fonte não traz o documento do autuado |
+| `auto_infracao` | `id_auto`, `situacao_auto` | 99,0% | auto do AIe que ainda não entrou no Sicafi |
+| `area_embargada` | `nome_imovel` | 14,3% | preenchida sobretudo nos anos 2000; 1% no AIe |
+| `area_embargada` | `indicador_desembargado`, `data_desembargo` | 16,9% | só existem para embargo desembargado (`S`) |
+| `area_embargada` | `tipo_area` | 38,7% | 4% nos anos 2000, 88% no AIe |
+| `area_embargada` | `geometria` | 51,4% | 33% nos anos 2000, 72% no AIe |
+| `area_embargada` | `area_ha` | 62,1% | 50% nos anos 2000, 73% no AIe |
+| `area_embargada` | `serie_tad` | 72,4% | o AIe não tem série |
+| `area_embargada` | `id_auto`, `numero_auto_infracao` | 82,4%, 85,7% | embargo sem auto de infração associado na fonte |
+| `area_embargada` | `latitude`, `longitude`, `indicador_coordenada_valida` | ~86% | a fonte não traz a coordenada |
+| `area_embargada` | `tipo_pessoa_embargado`, `cpf_cnpj_embargado` | 91,1% | a fonte não traz o documento do embargado |
+| `area_embargada` | `id_embargo`, `data_ultima_alteracao` | 97,2% | embargo do AIe que ainda não entrou no Sicafi |
+
+### Valores da fonte que viram nulo
+
+Contagens na extração de 26/11/2026:
+
+- `id_municipio` `9999999` ("Município provisório") e `1400000` ("Roraima"), que não
+  identificam município (`MUNICIPIO_SENTINELA` em `utils.py`): 182 autos (170 e 12) e 9
+  embargos. Códigos que não têm 7 dígitos também viram nulo: 36 autos e 2 embargos;
+- `data_auto` e `data_embargo` posteriores a `data_extracao` viram nulo no dbt, porque
+  uma data no futuro desmontaria a janela de 6 meses do BD Pro, calculada pela maior data.
+  Hoje são 4 embargos (2063-06-20, 2080, 2090 e 2925-09-25) e nenhum auto;
+- `ano` é calculado da data no dbt e fica nulo quando a data é nula ou foi anulada (os 4
+  embargos acima).
+
+Ficam como a fonte publica, sem anular:
+
+- `data_ultima_alteracao` posterior à extração em 27 autos (de 2028-04-08 a 2081-06-23);
+- `data_embargo` 1667-05-31 em 1 embargo (`ano` = 1667);
+- `data_desembargo` 0026-03-11 em 1 embargo.
+
+### Os 11 `id_municipio` fora do diretório
+
+O `custom_relationships` de `id_municipio` ignora 11 códigos que a fonte publica e que
+não existem no IBGE. A maioria é o código de um município real com algum dígito trocado:
+
+| Código na fonte | Município na fonte | Código IBGE do município |
+|---|---|---|
+| `1400505` | São Luiz do Anauá (RR) | `1400605` (São Luiz) |
+| `2104551` | Governador Edson Lobão (MA) | `2104552` |
+| `2401450` | Baraúna (RN) | `2401453` |
+| `2503055` | Cacimbas (PB) | `2503555` |
+| `2614887` | Tamandaré (PE) | `2614857` |
+| `3172203` | Justinópolis (MG) | distrito de Ribeirão das Neves (`3154606`), não é município |
+| `4219854` | Passos de Torres (SC) | `4212254` (Passo de Torres) |
+| `4311753` | Manoel Viana (RS) | `4311759` |
+| `4314530` | Pinto Bandeira (RS) | `4314548` |
+| `5205505` | Colinas de Goiás (GO) | sem correspondente certo |
+| `5217906` | Ponte Alta do Norte (GO) | Ponte Alta do Norte é de SC (`4213351`) |
+
+Os códigos ficam como a fonte publica.
 
 ## Como a pipeline funciona
 
@@ -31,13 +123,15 @@ check_update  ──▶  extract_and_load  ──▶  build_and_promote
 ```
 
 - **`check_update`**: faz HEAD nos arquivos da tabela e compara o maior
-  `Last-Modified` com a cobertura. Se for mais novo, dispara o próximo estágio.
-  Como o Ibama regera os arquivos todo dia, a data do arquivo fica sempre à frente
-  da maior data do ato, e a carga roda toda quarta. Isso é proposital: mesmo sem
-  ato novo, campos como `situacao_debito` mudam sem alterar a data do ato (21.754
-  autos entre as extrações de 23/09 e 26/11).
+  `Last-Modified` com a última atualização da tabela (`compare_against="table_update"`).
+  Se for mais novo, dispara o próximo estágio. Como o Ibama regera os arquivos todo
+  dia, a carga roda toda quarta: mesmo sem ato novo, campos como `situacao_debito`
+  mudam sem alterar a data do ato (21.754 autos entre as extrações de 23/09 e 26/11).
+  Se o Ibama parar de regerar, o `check_update` registra que não há novidade.
 - **`extract_and_load`**: baixa só os arquivos da tabela, trata (`utils.py`) e grava
-  `ano=aaaa/data.parquet`, todas as colunas STRING, com `dump_mode="overwrite"`.
+  um `data.parquet`, todas as colunas STRING, com `dump_mode="overwrite"`. Nenhuma
+  linha é descartada: `check_rows_written` compara as linhas lidas da fonte com as
+  gravadas e falha se forem diferentes.
 - **`build_and_promote`**: estágio comum a todos os conjuntos
   (`pipelines/utils/metadata/flows.py`). Roda o dbt e publica em produção.
 
@@ -51,15 +145,15 @@ free e pro); a materialização recalcula a janela e as Row Access Policies a ca
 
 ## Testes
 
-- `not_null_proportion_multiple_columns` exige 99% de preenchimento. Ficam de fora
-  as colunas que a fonte publica com menos que isso (preenchimento medido em dev em
-  02/12/2026):
-
-| Tabela | Colunas |
-|---|---|
-| `auto_infracao` | `id_auto` (98,97%), `serie_auto_infracao` (86,7%), `tipo_infracao` (60,4%), `gravidade` (6,1%), `valor_multa` (98,43%), `moeda` (97,0%), `situacao_debito` (97,0%), `situacao_auto` (98,97%), `tipo_pessoa_infrator` (95,4%), `cpf_cnpj_infrator` (95,4%), `latitude` (41,9%), `longitude` (42,0%), `indicador_coordenada_valida` (41,8%) |
-| `area_embargada` | `id_embargo` (97,3%), `serie_tad` (72,3%), `id_auto` (82,5%), `numero_auto_infracao` (85,7%), `area_ha` (62,1%), `tipo_area` (38,7%), `nome_imovel` (14,3%), `tipo_pessoa_embargado` (91,1%), `cpf_cnpj_embargado` (91,1%), `nome_embargado` (94,6%), `latitude` (86,5%), `longitude` (85,3%), `indicador_coordenada_valida` (85,3%), `geometria` (51,4%), `indicador_desembargado` (16,9%), `data_desembargo` (16,9%), `data_ultima_alteracao` (97,3%) |
-
+- Chave única: `[id_auto, numero_auto_infracao]` e `[id_embargo, numero_tad]`. Fora do
+  padrão, `id_auto` e `id_embargo` ficam sem `not_null`, porque são nulos nos documentos
+  do AIe; o `not_null` fica em `numero_auto_infracao` e `numero_tad`, sempre preenchidos.
+  O teste não acusa os documentos com mais de uma linha (ver "Como ler as tabelas"),
+  porque os ids são diferentes.
+- `ano` fica sem `not_null`, porque é nulo quando a data é nula ou foi anulada.
+- `not_null_proportion_multiple_columns` só confere se alguma coluna chegou inteira
+  vazia: `at_least: 0.05` em `auto_infracao` e `0.10` em `area_embargada`, com as
+  colunas que têm `not_null` no `ignore_values`.
 - `area_embargada.id_auto` → `auto_infracao.id_auto` aceita até 0,5% de órfãos
   (`proportion_allowed_failures: 0.005`): embargos que citam um auto ausente do arquivo
   de autos. Medido em 02/12/2026: 61 de 96.925 embargos com `id_auto` (0,063%). Na
@@ -74,6 +168,6 @@ tabela de fatos.
 
 ## Arquitetura
 
-A arquitetura das tabelas fica no Drive, em `Conjuntos/br_ibama_fiscalizacao/architecture/`
+A arquitetura das tabelas fica no Drive, em `br_ibama_fiscalizacao/extra/architecture/`
 (uma planilha por tabela); os metadados ficam no backend. Para recarregar o histórico,
 basta disparar o `check_update`: cada execução já sobe a fonte inteira.

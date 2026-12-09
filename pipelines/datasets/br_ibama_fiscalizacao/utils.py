@@ -1,8 +1,8 @@
 """
 Utils for br_ibama_fiscalizacao.
 
-Funções puras (sem prefect) de download e tratamento. Gera parquet particionado por ``ano``,
-com todas as colunas STRING; o dbt faz o ``safe_cast``.
+Funções puras (sem prefect) de download e tratamento. Gera um parquet por tabela, com
+todas as colunas STRING; o dbt faz o ``safe_cast`` e calcula o ``ano``.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import logging
 import re
 import shutil
 import zipfile
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import date
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -31,12 +31,7 @@ log = logging.getLogger("br_ibama_fiscalizacao")
 
 csv.field_size_limit(10**9)
 
-ANO_MIN, ANO_MAX = 1970, date.today().year + 1
-TODAY = date.today().isoformat()
-PARTITION_COL = "ano"
-
 AUTO_COLS = [
-    "ano",
     "sigla_uf",
     "id_municipio",
     "id_auto",
@@ -61,7 +56,6 @@ AUTO_COLS = [
 ]
 
 EMBARGO_COLS = [
-    "ano",
     "sigla_uf",
     "id_municipio",
     "id_embargo",
@@ -84,10 +78,6 @@ EMBARGO_COLS = [
     "data_ultima_alteracao",
     "data_extracao",
 ]
-
-# posição de data_extracao nas linhas, que são listas simples
-_AUTO_EXTRACTED = AUTO_COLS.index("data_extracao")
-_EMB_EXTRACTED = EMBARGO_COLS.index("data_extracao")
 
 
 # ----------------------------------------------------------------------- download
@@ -179,14 +169,6 @@ def to_date(v: str | None) -> str | None:
     return f"{y}-{mo}-{d}"
 
 
-def year_of(iso: str | None) -> str | None:
-    """Partition year, only when the date is calendrically plausible."""
-    if not iso:
-        return None
-    y = int(iso[:4])
-    return str(y) if ANO_MIN <= y <= ANO_MAX else None
-
-
 # Placeholders the source uses where the municipality is unknown. They are
 # 7 digits but identify nothing, and left in place they join silently to no row
 # of the municipality directory.
@@ -230,39 +212,20 @@ def pessoa_from_doc(doc: str | None) -> str | None:
     return {11: "PF", 14: "PJ"}.get(len(doc))
 
 
-def write_partitions(
-    rows_by_year: dict[str, list[list[str | None]]],
-    cols: list[str],
-    out_dir: Path,
-) -> dict[str, int]:
-    """One parquet per ano=<year>; every column STRING, stable order.
-
-    ``ano`` is written as the hive directory key only, never as a column inside
-    the file. ``basedosdados`` builds the staging external table with
-    ``HivePartitioningOptions(mode="STRINGS")``, so BigQuery derives ``ano`` from
-    the path; carrying it in the file as well makes it a duplicate column. The
-    dbt model ``safe_cast``s the path-derived string to INT64.
-
-    Returns:
-        Row count per partition year.
-    """
-    file_cols = [c for c in cols if c != PARTITION_COL]
-    keep = [i for i, c in enumerate(cols) if c != PARTITION_COL]
-    schema = pa.schema([(c, pa.string()) for c in file_cols])
-    counts: dict[str, int] = {}
-    for year, rows in sorted(rows_by_year.items()):
-        d = out_dir / f"{PARTITION_COL}={year}"
-        d.mkdir(parents=True, exist_ok=True)
-        arrays = [
-            pa.array([r[i] for r in rows], type=pa.string()) for i in keep
-        ]
-        pq.write_table(
-            pa.Table.from_arrays(arrays, schema=schema),
-            d / "data.parquet",
-            compression="snappy",
-        )
-        counts[year] = len(rows)
-    return counts
+def write_parquet(
+    rows: list[list[str | None]], cols: list[str], path: Path
+) -> int:
+    """grava as linhas num parquet só, todas as colunas STRING; devolve o total."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    schema = pa.schema([(c, pa.string()) for c in cols])
+    arrays = [
+        pa.array([r[i] for r in rows], type=pa.string())
+        for i in range(len(cols))
+    ]
+    pq.write_table(
+        pa.Table.from_arrays(arrays, schema=schema), path, compression="snappy"
+    )
+    return len(rows)
 
 
 # ----------------------------------------------------------------- multas (SICAFI)
@@ -289,172 +252,110 @@ def load_multas(
 # ---------------------------------------------------------------- auto de infração
 def clean_auto(
     input_dir: Path,
-    out_dir: Path,
+    out_path: Path,
     multas: dict[tuple[str, str], tuple[str | None, str | None]],
     diag: Counter,
-    extracao: dict[str, str],
-) -> dict[str, int]:
-    rows_by_year: dict[str, list[list[str | None]]] = defaultdict(list)
+) -> int:
+    rows: list[list[str | None]] = []
 
     for path in sorted((input_dir / "ai").glob("auto_infracao_*.csv")):
-        # Ibama names each yearly file auto_infracao_<YYYY>.csv. That year is
-        # the fallback partition key when DAT_HORA_AUTO_INFRACAO is missing.
-        match = re.search(r"(\d{4})\.csv$", path.name)
-        if match is None:
-            raise ValueError(
-                f"cannot read the year from source file name: {path}"
-            )
-        file_year = match.group(1)
         with open(path, newline="", encoding="utf-8-sig") as f:
             for r in csv.DictReader(f, delimiter=";"):
-                diag["auto_read"] += 1
-                data_auto = to_date(r.get("DAT_HORA_AUTO_INFRACAO"))
-                ano = year_of(data_auto) or (
-                    file_year if ANO_MIN <= int(file_year) <= ANO_MAX else None
-                )
-                if ano is None:
-                    diag["auto_no_year"] += 1
-                    continue
-
+                diag["read"] += 1
                 numero = s(r.get("NUM_AUTO_INFRACAO"))
                 serie = s(r.get("SER_AUTO_INFRACAO"))
                 sit_deb, moeda = multas.get(
                     (numero or "", serie or ""), (None, None)
                 )
-
-                out = [
-                    ano,
-                    s(r.get("UF")),
-                    municipio(r.get("COD_MUNICIPIO")),
-                    intlike(r.get("SEQ_AUTO_INFRACAO")),
-                    numero,
-                    serie,
-                    data_auto,
-                    s(r.get("TIPO_AUTO")),
-                    s(r.get("TIPO_INFRACAO")),
-                    s(r.get("GRAVIDADE_INFRACAO")),
-                    num(r.get("VAL_AUTO_INFRACAO")),
-                    moeda,
-                    sit_deb,
-                    s(r.get("DES_STATUS_FORMULARIO")),
-                    s(r.get("SIT_CANCELADO")),
-                    s(r.get("TP_PESSOA_INFRATOR")),
-                    only_digits(r.get("CPF_CNPJ_INFRATOR")),
-                    s(r.get("NOME_INFRATOR")),
-                    num(r.get("NUM_LATITUDE_AUTO")),
-                    num(r.get("NUM_LONGITUDE_AUTO")),
-                    to_date(r.get("DT_ULT_ALTERACAO")),
-                    to_date(r.get("ULTIMA_ATUALIZACAO_RELATORIO")),
-                ]
                 if sit_deb:
-                    diag["auto_multas_hit"] += 1
-                stamp = out[_AUTO_EXTRACTED]
-                if stamp and stamp > extracao["max"]:
-                    extracao["max"] = stamp
-                if (
-                    data_auto
-                    and extracao["auto_infracao"] < data_auto <= TODAY
-                ):
-                    extracao["auto_infracao"] = data_auto
-                rows_by_year[ano].append(out)
+                    diag["multas_hit"] += 1
+                rows.append(
+                    [
+                        s(r.get("UF")),
+                        municipio(r.get("COD_MUNICIPIO")),
+                        intlike(r.get("SEQ_AUTO_INFRACAO")),
+                        numero,
+                        serie,
+                        to_date(r.get("DAT_HORA_AUTO_INFRACAO")),
+                        s(r.get("TIPO_AUTO")),
+                        s(r.get("TIPO_INFRACAO")),
+                        s(r.get("GRAVIDADE_INFRACAO")),
+                        num(r.get("VAL_AUTO_INFRACAO")),
+                        moeda,
+                        sit_deb,
+                        s(r.get("DES_STATUS_FORMULARIO")),
+                        s(r.get("SIT_CANCELADO")),
+                        s(r.get("TP_PESSOA_INFRATOR")),
+                        only_digits(r.get("CPF_CNPJ_INFRATOR")),
+                        s(r.get("NOME_INFRATOR")),
+                        num(r.get("NUM_LATITUDE_AUTO")),
+                        num(r.get("NUM_LONGITUDE_AUTO")),
+                        to_date(r.get("DT_ULT_ALTERACAO")),
+                        to_date(r.get("ULTIMA_ATUALIZACAO_RELATORIO")),
+                    ]
+                )
 
-    return write_partitions(rows_by_year, AUTO_COLS, out_dir)
+    return write_parquet(rows, AUTO_COLS, out_path)
 
 
 # ---------------------------------------------------------------- termo de embargo
-def clean_embargo(
-    input_dir: Path, out_dir: Path, diag: Counter, extracao: dict[str, str]
-) -> dict[str, int]:
-    rows_by_year: dict[str, list[list[str | None]]] = defaultdict(list)
+def clean_embargo(input_dir: Path, out_path: Path, diag: Counter) -> int:
+    rows: list[list[str | None]] = []
 
     with open(
         input_dir / "termo_de_embargo.csv", newline="", encoding="utf-8-sig"
     ) as f:
         for r in csv.DictReader(f, delimiter=";"):
-            diag["emb_read"] += 1
-            data_embargo = to_date(r.get("DAT_EMBARGO"))
-            ano = year_of(data_embargo)
-            if ano is None:
-                # A handful of records carry impossible years (1667, 2063, 2080,
-                # 2090, 2925). Keep the raw date; park the row in the extraction
-                # year's partition so nothing is dropped and no junk partition is
-                # created. The dbt model nulls the future ones.
-                ano = year_of(to_date(r.get("ULTIMA_ATUALIZACAO_RELATORIO")))
-                diag["emb_bad_year"] += 1
-                if ano is None:
-                    diag["emb_dropped"] += 1
-                    continue
-
+            diag["read"] += 1
             doc = only_digits(r.get("CPF_CNPJ_EMBARGADO"))
-            geometria = s(r.get("GEOM_AREA_EMBARGADA"))
-            if geometria:
-                diag["emb_geometria"] += 1
-            out = [
-                ano,
-                s(r.get("UF")),
-                municipio(r.get("COD_MUNICIPIO")),
-                intlike(r.get("SEQ_TAD")),
-                s(r.get("NUM_TAD")),
-                s(r.get("SER_TAD")),
-                data_embargo,
-                intlike(r.get("SEQ_AUTO_INFRACAO")),
-                s(r.get("NUM_AUTO_INFRACAO")),
-                num(r.get("QTD_AREA_EMBARGADA")),
-                s(r.get("TIPO_AREA")),
-                s(r.get("NOME_IMOVEL")),
-                pessoa_from_doc(doc),
-                doc,
-                s(r.get("NOME_EMBARGADO")),
-                num(r.get("NUM_LATITUDE_TAD")),
-                num(r.get("NUM_LONGITUDE_TAD")),
-                geometria,
-                s(r.get("SIT_DESEMBARGO")),
-                to_date(r.get("DAT_DESEMBARGO")),
-                to_date(r.get("DAT_ULT_ALTERACAO")),
-                to_date(r.get("ULTIMA_ATUALIZACAO_RELATORIO")),
-            ]
-            stamp = out[_EMB_EXTRACTED]
-            if stamp and stamp > extracao["max"]:
-                extracao["max"] = stamp
-            if (
-                data_embargo
-                and extracao["area_embargada"] < data_embargo <= TODAY
-            ):
-                extracao["area_embargada"] = data_embargo
-            rows_by_year[ano].append(out)
+            rows.append(
+                [
+                    s(r.get("UF")),
+                    municipio(r.get("COD_MUNICIPIO")),
+                    intlike(r.get("SEQ_TAD")),
+                    s(r.get("NUM_TAD")),
+                    s(r.get("SER_TAD")),
+                    to_date(r.get("DAT_EMBARGO")),
+                    intlike(r.get("SEQ_AUTO_INFRACAO")),
+                    s(r.get("NUM_AUTO_INFRACAO")),
+                    num(r.get("QTD_AREA_EMBARGADA")),
+                    s(r.get("TIPO_AREA")),
+                    s(r.get("NOME_IMOVEL")),
+                    pessoa_from_doc(doc),
+                    doc,
+                    s(r.get("NOME_EMBARGADO")),
+                    num(r.get("NUM_LATITUDE_TAD")),
+                    num(r.get("NUM_LONGITUDE_TAD")),
+                    s(r.get("GEOM_AREA_EMBARGADA")),
+                    s(r.get("SIT_DESEMBARGO")),
+                    to_date(r.get("DAT_DESEMBARGO")),
+                    to_date(r.get("DAT_ULT_ALTERACAO")),
+                    to_date(r.get("ULTIMA_ATUALIZACAO_RELATORIO")),
+                ]
+            )
 
-    return write_partitions(rows_by_year, EMBARGO_COLS, out_dir)
+    return write_parquet(rows, EMBARGO_COLS, out_path)
 
 
 def clean_table(table: str, input_dir: Path, output_dir: Path) -> dict:
-    """trata uma tabela e grava `output_dir/<table>/ano=<ano>/data.parquet`.
+    """trata uma tabela e grava `output_dir/<table>/data.parquet`.
 
-    devolve `path`, `data_extracao`, `max_date` (maior data do ato até hoje),
-    `rows` e `diagnostics`.
+    devolve `path` (diretório da tabela), `rows_read` e `rows_written`.
     """
     diag: Counter = Counter()
-    extracao = {"max": "", "auto_infracao": "", "area_embargada": ""}
     path = output_dir / table
-    # partição que sumiu da fonte não fica de uma execução anterior
+    # não deixa arquivo de uma execução anterior
     shutil.rmtree(path, ignore_errors=True)
+    out_path = path / "data.parquet"
 
     if table == "auto_infracao":
         multas = load_multas(input_dir)
         log.info("loaded %s SICAFI keys", f"{len(multas):,}")
-        counts = clean_auto(input_dir, path, multas, diag, extracao)
+        written = clean_auto(input_dir, out_path, multas, diag)
     elif table == "area_embargada":
-        counts = clean_embargo(input_dir, path, diag, extracao)
+        written = clean_embargo(input_dir, out_path, diag)
     else:
         raise ValueError(f"Tabela desconhecida: {table}.")
 
-    if not extracao["max"]:
-        raise ValueError(f"Sem data de extração na fonte de {table}.")
-    rows = sum(counts.values())
-    log.info("%s: %s rows in %d partitions", table, f"{rows:,}", len(counts))
-    return {
-        "path": path,
-        "data_extracao": extracao["max"],
-        "max_date": extracao[table],
-        "rows": rows,
-        "diagnostics": dict(diag),
-    }
+    log.info("%s: %s rows, %s", table, f"{written:,}", dict(diag))
+    return {"path": path, "rows_read": diag["read"], "rows_written": written}

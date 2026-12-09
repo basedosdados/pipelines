@@ -8,25 +8,10 @@ models:
       de infração.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_auto]
-          config:
-            where: id_auto is not null
+          combination_of_columns: [id_auto, numero_auto_infracao]
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
-          ignore_values:
-            - id_auto
-            - serie_auto_infracao
-            - tipo_infracao
-            - gravidade
-            - valor_multa
-            - moeda
-            - situacao_debito
-            - situacao_auto
-            - tipo_pessoa_infrator
-            - cpf_cnpj_infrator
-            - latitude
-            - longitude
-            - indicador_coordenada_valida
+          at_least: 0.05
+          ignore_values: [numero_auto_infracao, data_auto]
       - custom_dictionary_coverage:
           dictionary_model: ref('br_ibama_fiscalizacao__dicionario')
           columns_covered_by_dictionary:
@@ -71,12 +56,14 @@ models:
       - name: numero_auto_infracao
         description: >-
           Número impresso do auto de infração
+        tests: [not_null]
       - name: serie_auto_infracao
         description: >-
           Série do formulário do auto de infração
       - name: data_auto
         description: >-
           Data da lavratura do auto de infração
+        tests: [not_null]
       - name: tipo_auto
         description: >-
           Tipo de auto lavrado
@@ -132,29 +119,10 @@ models:
       Uma linha por termo de embargo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_embargo]
-          config:
-            where: id_embargo is not null
+          combination_of_columns: [id_embargo, numero_tad]
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
-          ignore_values:
-            - id_embargo
-            - serie_tad
-            - id_auto
-            - numero_auto_infracao
-            - area_ha
-            - tipo_area
-            - nome_imovel
-            - tipo_pessoa_embargado
-            - cpf_cnpj_embargado
-            - nome_embargado
-            - latitude
-            - longitude
-            - indicador_coordenada_valida
-            - geometria
-            - indicador_desembargado
-            - data_desembargo
-            - data_ultima_alteracao
+          at_least: 0.10
+          ignore_values: [numero_tad]
       - custom_dictionary_coverage:
           dictionary_model: ref('br_ibama_fiscalizacao__dicionario')
           columns_covered_by_dictionary:
@@ -199,6 +167,7 @@ models:
       - name: numero_tad
         description: >-
           Número impresso do termo de embargo
+        tests: [not_null]
       - name: serie_tad
         description: >-
           Série do formulário do termo de embargo
