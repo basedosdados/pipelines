@@ -18,6 +18,7 @@ import sys
 from dataclasses import dataclass
 from uuid import UUID
 
+from prefect import task
 from prefect.client.orchestration import get_client
 from prefect.client.schemas.filters import (
     DeploymentFilter,
@@ -25,6 +26,7 @@ from prefect.client.schemas.filters import (
     WorkPoolFilter,
     WorkPoolFilterName,
 )
+from prefect.runtime import flow_run
 
 from pipelines.utils.flow_discovery import (
     all_python_files,
@@ -236,9 +238,6 @@ def delete_orphaned_deployments(
 def clean_orphaned_deployments(pool_name: str) -> None:
     """Detecta, reporta e deleta os deployments órfãos de um pool.
 
-    Ponto de entrada único usado pelo flow agendado
-    (`pipelines.utils.clean_orphaned_deployments.flows`).
-
     Args:
         pool_name: Work Pool a limpar (`basedosdados` ou `basedosdados-dev`).
     """
@@ -248,3 +247,37 @@ def clean_orphaned_deployments(pool_name: str) -> None:
     )
     report_orphaned_deployments(orphaned)
     delete_orphaned_deployments(orphaned, unexpected_failures, expected_pairs)
+
+
+@task(
+    name="Limpa deployments órfãos de um pool",
+    tags=["clean-orphaned-deployments"],
+    log_prints=True,
+)
+def clean_pool_task(pool_name: str) -> None:
+    """Task usada pelo flow agendado (`clean_orphaned_deployments.flows`).
+
+    Este mesmo flow também é deployado em `basedosdados-dev` (como
+    qualquer outro — `deploy_flow()` não faz exceção), com `GitRepository`
+    apontando pro branch do PR que o tocou por último, não `main`. Sem
+    guarda nenhuma, disparar esse deployment manualmente (humano ou script)
+    rodaria a limpeza de PROD com um snapshot parcial/desatualizado do
+    código, classificando um deployment válido como órfão e deletando-o.
+    A tag `env:prod`/`env:dev` (`deploy_flow()`, lida aqui via
+    `prefect.runtime.flow_run.tags`) distingue de qual deployment a run
+    partiu — só a run a partir do deployment de prod (sempre `main`) tem
+    permissão de fazer qualquer coisa destrutiva, em qualquer um dos dois
+    pools.
+
+    Args:
+        pool_name: Work Pool a limpar (`basedosdados` ou `basedosdados-dev`).
+    """
+    if "env:prod" not in flow_run.tags:
+        print(
+            "Abortando: só limpa deployments quando executado a partir do "
+            "próprio deployment de prod (código de main) — tags da run "
+            f"atual: {flow_run.tags}"
+        )
+        return
+
+    clean_orphaned_deployments(pool_name)
