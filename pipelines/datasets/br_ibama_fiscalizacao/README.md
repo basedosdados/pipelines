@@ -115,6 +115,9 @@ não existem no IBGE. A maioria é o código de um município real com algum dí
 
 Os códigos ficam como a fonte publica.
 
+As dúvidas sobre a chave, os documentos com mais de uma linha e as datas impossíveis
+foram enviadas ao Ibama via LAI (#2425).
+
 ## Como a pipeline funciona
 
 ```text
