@@ -37,7 +37,7 @@ check_update  ──▶  extract_and_load  ──▶  build_and_promote
 - **`extract_and_load`**: baixa e trata os três arquivos (`utils.py`) e grava
   `data_coleta=aaaa-mm-dd/data.csv` na staging.
 - **`build_and_promote`**: estágio comum a todos os conjuntos
-  (`pipelines/utils/metadata/flows.py`). Roda o dbt e publica em produção.
+  (`pipelines/utils/build_and_promote/flows.py`). Roda o dbt e publica em produção.
 
 O modelo dbt é incremental com `insert_overwrite`: cada run regrava, a partir da
 staging, as datas desde 1º de janeiro do ano de `max(data_coleta) - 35 dias` (a maior

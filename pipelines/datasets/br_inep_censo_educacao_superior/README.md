@@ -34,7 +34,7 @@ check_update  ──▶  extract_and_load  ──▶  build_and_promote
 - **`extract_and_load`**: para cada ano, baixa o zip, trata o CSV (`utils.py`) e grava
   `ano=<ano>/data.csv` no staging. Só o arquivo dos anos carregados é substituído.
 - **`build_and_promote`**: estágio comum a todos os conjuntos da BD
-  (`pipelines/utils/metadata/flows.py`). Roda o dbt
+  (`pipelines/utils/build_and_promote/flows.py`). Roda o dbt
   (`models/br_inep_censo_educacao_superior/`) e publica em produção.
 
 Cada tabela tem o seu próprio par de flows, e as duas são atualizadas de forma

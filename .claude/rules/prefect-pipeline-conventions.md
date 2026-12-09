@@ -41,7 +41,7 @@ each its own Prefect deployment in its own pod:
 |---|---|---|
 | `check_update` | Asks the source for its latest date, compares to the backend; if newer, commits the source `Update` and dispatches the next stage | one per dataset (per table if multi-table); **carries the cron** |
 | `extract_and_load` | Downloads/cleans the data, uploads to dev staging, dispatches `build_and_promote` | one per dataset/table; **no schedule** — only triggered by the check |
-| `build_and_promote` | `dbt run/test` in dev → (if allowed) transfer to prod → `dbt run/test` in prod → register materialization/coverage | **one generic deployment shared by every dataset** (`pipelines/utils/metadata/flows.py`) — never defined in a dataset's `flows.py` |
+| `build_and_promote` | `dbt run/test` in dev → (if allowed) transfer to prod → `dbt run/test` in prod → register materialization/coverage | **one generic deployment shared by every dataset** (`pipelines/utils/build_and_promote/flows.py`) — never defined in a dataset's `flows.py` |
 
 - **Chaining** is `run_deployment(timeout=0, as_subflow=True)`, called by the
   pipeline class — the dataset code never dispatches by hand.
@@ -301,7 +301,7 @@ flag them.
 | `check_update_and_dispatch` (`utils.stage_dispatch`) | `prefect_dataset_id, dataset_id, table_id, reference_date, …, compare_against` | poll → commit source `Update` → `run_deployment` next stage (internal to the pipeline class) |
 | `dispatch_build_and_promote` (`utils.stage_dispatch`) | `dataset_id, table_id, result: ExtractAndLoad, env` | Triggers the generic `build_and_promote`; derives `promote_to_prod` |
 | `deploy_tags` (`utils.stage_dispatch`) | `dataset_id, etapa, table_id=None` | Tags for finding deployments (`staged-pipeline`, stage, dataset, `<ds>__<table>`) |
-| `build_and_promote` (`utils.metadata.flows`) | `dataset_id, table_id, env, bq_project, prefect_mode, promote_to_prod, partition_folders, dump_mode, …` | The shared flow; do not define one per dataset |
+| `build_and_promote` (`utils.build_and_promote.flows`) | `dataset_id, table_id, env, bq_project, prefect_mode, promote_to_prod, partition_folders, dump_mode, …` | The shared flow; do not define one per dataset |
 | `rename_flow_run_dataset_table` (`utils.tasks`) | `prefix, dataset_id, table_id` | Names the run in the UI (done for you by the pipeline class) |
 | `upload_to_gcs` (`utils.tasks`) | `data_path, dataset_id, table_id, bucket_name, dump_mode="append", source_format="csv"` | Upload a file/partitioned dir to `<bucket>/staging/<ds>/<table>` + create staging BQ table (done for you; don't call from `extract_load_data`) |
 | `run_dbt` (`utils.tasks`) | `dataset_id, table_id=None, dbt_alias=True, dbt_command="run", target="dev", flags=None, _vars=None` | dbt run and/or test, then upload artifacts (done for you in `build_and_promote`) |
