@@ -28,6 +28,7 @@ jobs:
         if: steps.changed-files.outputs.any_changed == 'true'
         run: uv sync --locked --no-dev
       - name: Deploy flows to basedosdados-dev
+        id: deploy
         if: steps.changed-files.outputs.any_changed == 'true'
         env:
           PREFECT_API_URL: https://prefect3.basedosdados.org/api
@@ -37,3 +38,10 @@ jobs:
             --pool basedosdados-dev \
             --branch ${{ github.head_ref }} \
             --changed ${{ steps.changed-files.outputs.all_changed_files }}
+      - name: Clean orphaned deployments
+        if: ${{ !cancelled() && (steps.deploy.conclusion == 'success' || steps.deploy.conclusion == 'failure') }}
+        env:
+          PREFECT_API_URL: https://prefect3.basedosdados.org/api
+          PREFECT_API_KEY: ${{ secrets.PREFECT3_AUTH_TOKEN }}
+        run: uv run .github/workflows/scripts/clean_orphaned_deployments.py --pool
+          basedosdados-dev
