@@ -65,32 +65,32 @@ jobs:
             });
             const fileNames = files
               .filter(file => file.status !== 'removed')
-              .map(f => f.filename)
-              .join(',');
-            console.log("Changed files:", fileNames);
-            core.setOutput("files", fileNames);
+              .map(f => f.filename);
+            console.log("Changed files:", fileNames.join(','));
+            core.setOutput("files_json", JSON.stringify(fileNames));
       - name: Checkout
-        if: steps.check_label.outputs.table-approve == 'true' && steps.changed_files.outputs.files
-          != ''
+        if: steps.check_label.outputs.table-approve == 'true' && steps.changed_files.outputs.files_json
+          != '[]'
         uses: actions/checkout@v6
       - name: Install uv
-        if: steps.check_label.outputs.table-approve == 'true' && steps.changed_files.outputs.files
-          != ''
+        if: steps.check_label.outputs.table-approve == 'true' && steps.changed_files.outputs.files_json
+          != '[]'
         uses: astral-sh/setup-uv@v7
       - name: Set up python
-        if: steps.check_label.outputs.table-approve == 'true' && steps.changed_files.outputs.files
-          != ''
+        if: steps.check_label.outputs.table-approve == 'true' && steps.changed_files.outputs.files_json
+          != '[]'
         run: uv python install
       - name: Install requirements
-        if: steps.check_label.outputs.table-approve == 'true' && steps.changed_files.outputs.files
-          != ''
+        if: steps.check_label.outputs.table-approve == 'true' && steps.changed_files.outputs.files_json
+          != '[]'
         run: uv sync --locked --no-dev
       - name: Run build_and_promote to promote tables to prod
-        if: steps.check_label.outputs.table-approve == 'true' && steps.changed_files.outputs.files
-          != ''
+        if: steps.check_label.outputs.table-approve == 'true' && steps.changed_files.outputs.files_json
+          != '[]'
         run: |-
+          FILES_CSV=$(python3 -c "import json, sys; print(','.join(json.loads(sys.argv[1])))" "$CHANGED_FILES_JSON")
           uv run .github/workflows/scripts/prefect_run_dbt.py \
-            --modified-files "${{ steps.changed_files.outputs.files }}"
+            --modified-files "$FILES_CSV"
         env:
           # Sem isso, o stdout do Python fica bufferizado por bloco (não é
           # um terminal) e os prints de progresso só aparecem no log do
@@ -101,3 +101,4 @@ jobs:
           BASEDOSDADOS_CONFIG: ${{ secrets.BASEDOSDADOS_CONFIG }}
           BASEDOSDADOS_CREDENTIALS_PROD: ${{ secrets.BASEDOSDADOS_CREDENTIALS_PROD }}
           BASEDOSDADOS_CREDENTIALS_STAGING: ${{ secrets.BASEDOSDADOS_CREDENTIALS_STAGING }}
+          CHANGED_FILES_JSON: ${{ steps.changed_files.outputs.files_json }}
