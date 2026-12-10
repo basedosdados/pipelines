@@ -313,10 +313,6 @@ Aprendizados de MCP/backend (para a próxima vez):
   `upload_columns_from_sheet` **cria** (não faz upsert por nome) — duplica se a coluna já existe,
   e não seta `is_partition` (setar depois). `update_column` com `directory_column_name` só
   *preserva* um diretório existente; para *criar* o link, GraphQL com `directoryPrimaryKey`.
-- **RAP (Row Access Policy):** o worker de **dev** não tem `bigquery.rowAccessPolicies.setIamPolicy`
-  (limitação geral do dev, afeta toda tabela BD Pro com o `pre_hook DROP ALL ROW ACCESS POLICIES`),
-  então `dbt run --target dev` falha no pre_hook; o worker de **prod** tem a permissão. Validar
-  este tipo de flow no de prod, ou conceder a permissão à SA de dev por tabela.
 - Nomes de exibição ainda são da era ME ("Microdados CNAE"/"Microdados Vínculo") — cosmético;
   renomear o **slug** quebraria URLs públicas.
 
