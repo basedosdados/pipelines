@@ -5,7 +5,7 @@ import io
 import json
 import re
 import shutil
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -76,6 +76,38 @@ def posicao_do_arquivo(nome_arquivo: str) -> date | None:
     return None
 
 
+def data_publicacao(url: str) -> date:
+    """data do upload do arquivo, lida do código no fim do cacheid da url."""
+    alfabeto = (
+        "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_"
+    )
+    # o código vem depois do uuid do arquivo e pode conter "-"
+    achado = re.search(
+        r"CACHEID=[^&]*[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+        r"-([0-9a-zA-Z_-]+)(?:&|$)",
+        url,
+    )
+    if not achado:
+        raise ValueError(
+            f"cacheid ilegível, não dá para ler a publicação: {url!r}"
+        )
+    milissegundos = 0
+    for caractere in achado.group(1):
+        milissegundos = milissegundos * 64 + alfabeto.index(caractere)
+    brasilia = timezone(timedelta(hours=-3))
+    inicio = datetime(2020, 1, 1, tzinfo=brasilia).timestamp() * 1000
+    if (
+        not inicio
+        <= milissegundos
+        <= datetime.now(brasilia).timestamp() * 1000
+    ):
+        raise ValueError(
+            f"código do cacheid fora de uma data plausível: {url!r}"
+        )
+    publicado = datetime.fromtimestamp(milissegundos / 1000, brasilia)
+    return publicado.date()
+
+
 def buscar_item_central(nome: str) -> dict:
     """lê a central e devolve título, posição e url do csv do item `nome`."""
     resposta = httpx.get(
@@ -119,8 +151,14 @@ def buscar_item_central(nome: str) -> dict:
     url_csv = (
         constants.BNDES_URL.value + item["urlArquivo2"].split("&CACHEID")[0]
     )
-    log(f"{nome}: posição {posicao}, csv {url_csv}")
-    return {"titulo": item["titulo"], "posicao": posicao, "url_csv": url_csv}
+    publicacao = data_publicacao(item["urlArquivo2"])
+    log(f"{nome}: posição {posicao}, publicado em {publicacao}, csv {url_csv}")
+    return {
+        "titulo": item["titulo"],
+        "posicao": posicao,
+        "publicacao": publicacao,
+        "url_csv": url_csv,
+    }
 
 
 def baixar_csv(url: str, destino: Path) -> Path:

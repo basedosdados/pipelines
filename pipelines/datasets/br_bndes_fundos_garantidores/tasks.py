@@ -36,14 +36,13 @@ def limpar(csv_path: Path, pasta_saida: Path, table_id: str) -> Path:
 
 
 def make_get_latest_update(table_id: str) -> Callable[[], SourceInspection]:
-    """check_update de `table_id`: posição na central vs última carga."""
+    """check_update de `table_id`: publicação na central vs última carga."""
     nome = constants.NOME_CENTRAL.value[table_id]
 
     def get_latest_update() -> SourceInspection:
         item = buscar_item_central(nome)
-        # posição e cobertura são datas de natureza diferente
         return SourceInspection(
-            reference_date=item["posicao"],
+            reference_date=item["publicacao"],
             extra_download_params={"posicao": item["posicao"].isoformat()},
             compare_against="table_update",
         )

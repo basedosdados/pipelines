@@ -115,7 +115,7 @@ No pool de dev (label `deploy-flow` na PR), o `check_update` roda sem parâmetro
 forçar o download:
 
 ```json
-{"download_params": {"reference_date": "2026-10-31", "posicao": "2026-10-31"}}
+{"download_params": {"reference_date": "2026-12-09", "posicao": "2026-11-30"}}
 ```
 
 O `check_update` grava a verificação da fonte no backend de produção, mesmo no pool de
