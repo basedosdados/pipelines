@@ -115,6 +115,68 @@ def test_upsert_raw_source_update_uses_rawdatasource_fk(client, backend):
     assert "table" not in v
 
 
+def test_upsert_raw_source_update_never_regresses_latest(client, backend):
+    # Tabela com dado mais antigo não pode fazer o latest da fonte voltar.
+    backend.set_response(
+        "allRawdatasource", node_response("allRawdatasource", RDS)
+    )
+    backend.set_response(
+        "allUpdate",
+        {"allUpdate": {"items": [{"_id": "upd-9", "latest": "2026-09-01T00:00:00"}]}},
+    )
+    backend.set_response(
+        "CreateUpdateUpdate", mutation_response("CreateUpdateUpdate")
+    )
+
+    client.upsert_raw_source_update(
+        "br_x", "tab", latest=datetime.date(2026, 8, 1)
+    )
+
+    writes = backend.calls_matching("CreateUpdateUpdate(input")
+    assert not writes, "upsert_raw_source_update regrediu o latest da fonte"
+
+
+def test_upsert_raw_source_update_writes_when_latest_is_greater(client, backend):
+    backend.set_response(
+        "allRawdatasource", node_response("allRawdatasource", RDS)
+    )
+    backend.set_response(
+        "allUpdate",
+        {"allUpdate": {"items": [{"_id": "upd-9", "latest": "2026-09-01T00:00:00"}]}},
+    )
+    backend.set_response(
+        "CreateUpdateUpdate", mutation_response("CreateUpdateUpdate")
+    )
+
+    client.upsert_raw_source_update(
+        "br_x", "tab", latest=datetime.date(2026, 10, 1)
+    )
+
+    v = _input(backend.mutation_for("CreateUpdateUpdate"))
+    assert v["id"] == "upd-9"
+    assert v["latest"] == "2026-10-01T00:00:00"
+
+
+def test_upsert_raw_source_update_skips_write_when_latest_is_equal(client, backend):
+    backend.set_response(
+        "allRawdatasource", node_response("allRawdatasource", RDS)
+    )
+    backend.set_response(
+        "allUpdate",
+        {"allUpdate": {"items": [{"_id": "upd-9", "latest": "2026-09-01T00:00:00"}]}},
+    )
+    backend.set_response(
+        "CreateUpdateUpdate", mutation_response("CreateUpdateUpdate")
+    )
+
+    client.upsert_raw_source_update(
+        "br_x", "tab", latest=datetime.date(2026, 9, 1)
+    )
+
+    writes = backend.calls_matching("CreateUpdateUpdate(input")
+    assert not writes, "upsert_raw_source_update regravou um latest igual"
+
+
 def test_upsert_coverage_datetime_range_passes_dto_fields(client, backend):
     backend.set_response(
         "allDatetimerange", node_response("allDatetimerange", None)

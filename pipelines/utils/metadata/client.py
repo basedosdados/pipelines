@@ -30,6 +30,7 @@ from pipelines.utils.metadata.dto import (
     TableUpdateInput,
     _to_iso8601,
 )
+from pipelines.utils.utils import log
 from pipelines.utils.vault import get_credentials_from_secret
 
 _API_URL_BY_ENV = {
@@ -396,6 +397,24 @@ class MetadataClient:
             "allUpdate", {"$rawDataSource_Id: ID": rds_id}
         )
         if existing:
+            # O Update da fonte é o máximo entre as tabelas que a usam: uma
+            # tabela com dado mais antigo não pode fazê-lo regredir.
+            current = self._read_update_latest(
+                "$rawDataSource_Id: ID", rds_id, "rawDataSource_Id"
+            )
+            new = (
+                latest.date()
+                if isinstance(latest, datetime.datetime)
+                else latest
+                if isinstance(latest, datetime.date)
+                else datetime.date.fromisoformat(str(latest)[:10])
+            )
+            if current is not None and new <= current:
+                log(
+                    f"RawDataSource.Update não alterado: {new} não é maior "
+                    f"que o latest atual {current} ({dataset_id}.{table_id})"
+                )
+                return existing
             return self._mutate(
                 "CreateUpdateUpdate",
                 {"id": existing, "latest": _to_iso8601(latest)},
