@@ -52,17 +52,6 @@ DIRECTORY_MODEL = {
 # calendar years back when the run happens in January.
 INCREMENTAL_LOOKBACK_YEARS = {"orden_compra_item": 2}
 
-# BigQuery blocks DML on a table that carries row access policies, and insert_overwrite
-# is DML -- hence the pre-hook that the house pattern uses on every part_bdpro
-# incremental model. The adapter.get_relation guard matters: an unguarded DROP fails on
-# the FIRST build, when the table does not exist yet, and fails identically inside the
-# GitHub table-approve prod materialisation.
-DROP_POLICIES_PRE_HOOK = (
-    "{% if adapter.get_relation(this.database, this.schema, this.identifier) %}"
-    "DROP ALL ROW ACCESS POLICIES ON {{ this }}"
-    "{% else %}SELECT 1{% endif %}"
-)
-
 # Tests on this table are scoped to the most recent year partition. Unscoped, the
 # uniqueness and dictionary-coverage tests each scan all 105.4M rows.
 SCOPED_TEST_TABLES = {"orden_compra_item"}
@@ -216,13 +205,7 @@ def write_models() -> None:
             '            "data_type": "int64",\n'
             '            "range": {"start": 2007, "end": 2031, "interval": 1},\n'
             "        },\n"
-            '        cluster_by=["mes"],\n'
-            + (
-                f'        pre_hook="{DROP_POLICIES_PRE_HOOK}",\n'
-                if lookback
-                else ""
-            )
-            + "    )\n"
+            '        cluster_by=["mes"],\n' + "    )\n"
             "}}\n\n\nselect\n"
             + ("," + NL).join(casts)
             + f'\nfrom\n    {{{{ set_datalake_project("{DS}_staging.{table}") }}}}\n    as t\n'
