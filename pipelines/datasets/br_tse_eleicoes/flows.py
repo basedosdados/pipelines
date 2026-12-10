@@ -192,3 +192,55 @@ br_tse_eleicoes_receitas_candidato_download.deploy_tags = deploy_tags(
 _receitas_candidato_pipeline.extract_load_deployment = (
     br_tse_eleicoes_receitas_candidato_download.fn.__name__
 )
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# receitas_candidato_doador_originario
+# check_update: br_tse_eleicoes__receitas_candidato_doador_originario
+# extract_and_load: br_tse_eleicoes__receitas_candidato_doador_originario
+# ──────────────────────────────────────────────────────────────────────────────
+
+RECEITAS_DOADOR_ORIGINARIO_TABLE_ID = "receitas_candidato_doador_originario"
+_receitas_doador_originario_pipeline = make_pipeline(
+    RECEITAS_DOADOR_ORIGINARIO_TABLE_ID
+)
+
+
+@flow(
+    name=_receitas_doador_originario_pipeline.check_update_flow_name,
+    log_prints=True,
+)
+def br_tse_eleicoes_receitas_candidato_doador_originario_check_update() -> (
+    None
+):
+    _receitas_doador_originario_pipeline.run_check_update()
+
+
+br_tse_eleicoes_receitas_candidato_doador_originario_check_update.deploy_tags = deploy_tags(
+    DATASET_ID, Etapa.CHECK_UPDATE, RECEITAS_DOADOR_ORIGINARIO_TABLE_ID
+)
+# Depois de receitas_candidato (06:30): as duas tabelas se ligam por
+# sequencial_receita, que o TSE renumera entre versões.
+br_tse_eleicoes_receitas_candidato_doador_originario_check_update.deploy_schedules = [
+    Cron("45 6 * * *", timezone="America/Sao_Paulo")
+]
+
+
+@flow(
+    name=_receitas_doador_originario_pipeline.extract_and_load_flow_name,
+    log_prints=True,
+)
+def br_tse_eleicoes_receitas_candidato_doador_originario_download(
+    download_params: dict,
+) -> None:
+    _receitas_doador_originario_pipeline.run_extract_and_load(download_params)
+
+
+br_tse_eleicoes_receitas_candidato_doador_originario_download.deploy_tags = (
+    deploy_tags(
+        DATASET_ID, Etapa.EXTRACT_AND_LOAD, RECEITAS_DOADOR_ORIGINARIO_TABLE_ID
+    )
+)
+_receitas_doador_originario_pipeline.extract_load_deployment = (
+    br_tse_eleicoes_receitas_candidato_doador_originario_download.fn.__name__
+)
