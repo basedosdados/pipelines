@@ -117,13 +117,11 @@ mês não acumule versões, o arquivo do ano tem sempre o mesmo nome
 mudasse a cada envio, a partição `ano=2026` teria os dois arquivos, e a staging leria as linhas de
 janeiro a setembro duas vezes.
 
-**Como o modelo lê a staging.** O `microdados` é incremental, com `merge` pela chave `data`,
-`hora` e `id_estacao`. A cada `dbt run`, o modelo relê da staging o ano mais recente que já está
-na tabela (`ano >= max(ano)`) e atualiza as linhas existentes. Assim, se o INMET corrigir um valor
-de um mês desse ano, a correção chega à tabela na execução seguinte. Anos anteriores não são
-relidos: depois que entra o primeiro dado de janeiro, as correções do ano anterior ficam de fora.
-O `merge` também não apaga linhas que sumiram da fonte. Para reprocessar tudo, rode o modelo com
-`--full-refresh`, porque a staging guarda um arquivo por ano desde 2000.
+**Como o modelo lê a staging.** O `microdados` é materializado como `table`: a cada `dbt run`, a
+tabela é recriada a partir de todos os arquivos da staging (um por ano, desde 2000), mantendo uma
+linha por `data`, `hora` e `id_estacao`. Assim, a tabela espelha a versão vigente dos ZIPs do
+INMET: correções da fonte entram na execução seguinte, e estações retiradas do ZIP do ano corrente
+saem da tabela, como saem da `estacao` (#2399).
 
 ## Cadastro das estações
 
