@@ -122,7 +122,11 @@ def test_upsert_raw_source_update_never_regresses_latest(client, backend):
     )
     backend.set_response(
         "allUpdate",
-        {"allUpdate": {"items": [{"_id": "upd-9", "latest": "2026-09-01T00:00:00"}]}},
+        {
+            "allUpdate": {
+                "items": [{"_id": "upd-9", "latest": "2026-09-01T00:00:00"}]
+            }
+        },
     )
     backend.set_response(
         "CreateUpdateUpdate", mutation_response("CreateUpdateUpdate")
@@ -136,13 +140,19 @@ def test_upsert_raw_source_update_never_regresses_latest(client, backend):
     assert not writes, "upsert_raw_source_update regrediu o latest da fonte"
 
 
-def test_upsert_raw_source_update_writes_when_latest_is_greater(client, backend):
+def test_upsert_raw_source_update_writes_when_latest_is_greater(
+    client, backend
+):
     backend.set_response(
         "allRawdatasource", node_response("allRawdatasource", RDS)
     )
     backend.set_response(
         "allUpdate",
-        {"allUpdate": {"items": [{"_id": "upd-9", "latest": "2026-09-01T00:00:00"}]}},
+        {
+            "allUpdate": {
+                "items": [{"_id": "upd-9", "latest": "2026-09-01T00:00:00"}]
+            }
+        },
     )
     backend.set_response(
         "CreateUpdateUpdate", mutation_response("CreateUpdateUpdate")
@@ -157,13 +167,19 @@ def test_upsert_raw_source_update_writes_when_latest_is_greater(client, backend)
     assert v["latest"] == "2026-10-01T00:00:00"
 
 
-def test_upsert_raw_source_update_skips_write_when_latest_is_equal(client, backend):
+def test_upsert_raw_source_update_skips_write_when_latest_is_equal(
+    client, backend
+):
     backend.set_response(
         "allRawdatasource", node_response("allRawdatasource", RDS)
     )
     backend.set_response(
         "allUpdate",
-        {"allUpdate": {"items": [{"_id": "upd-9", "latest": "2026-09-01T00:00:00"}]}},
+        {
+            "allUpdate": {
+                "items": [{"_id": "upd-9", "latest": "2026-09-01T00:00:00"}]
+            }
+        },
     )
     backend.set_response(
         "CreateUpdateUpdate", mutation_response("CreateUpdateUpdate")
