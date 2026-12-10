@@ -9,7 +9,6 @@
             "range": {"start": 2020, "end": 2025, "interval": 1},
         },
         labels={"project_id": "basedosdados", "tema": "economia"},
-        pre_hook="DROP ALL ROW ACCESS POLICIES ON {{ this }}",
     )
 }}
 
