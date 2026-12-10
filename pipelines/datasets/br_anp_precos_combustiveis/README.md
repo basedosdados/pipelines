@@ -13,9 +13,21 @@ publica três arquivos em endereços fixos (`ultimas-4-semanas-glp.csv`,
 vírgula. Cada um traz **só as últimas 4 semanas**: a tabela acumula o histórico; os
 arquivos, não.
 
-A mesma página publica arquivos semestrais (`dsas/ca/ca-AAAA-SS` e
-`dsas/glp/glp-AAAA-SS`), que a pipeline não lê. Eles servem para recuperar semanas
-perdidas (ver [Operação](#operação)).
+A mesma página publica a série em arquivos semestrais (`dsas/ca/ca-AAAA-SS` e
+`dsas/glp/glp-AAAA-SS`), com as mesmas semanas e datas de coleta do arquivo de 4
+semanas. Os dois diferem em quando são publicados e em quais correções recebem, como
+explicado abaixo.
+
+A pipeline lê o arquivo de 4 semanas por causa da frequência de atualização. Ele é
+publicado toda semana, poucos dias depois da coleta: o arquivo de 07/12/2026 já trazia
+as coletas até 04/12. O semestral sai uma vez a cada seis meses, algumas semanas depois
+do fim do semestre (o `ca-2025-01`, por exemplo, foi gerado em 11/07/2025), então uma
+coleta de janeiro só aparece nele em julho. Lendo o semestral, a tabela e a janela do
+BD Pro ficariam meses atrasadas.
+
+O semestral continua sendo a referência para o histórico. Uma semana que sai do arquivo
+de 4 semanas sem ter sido carregada só pode ser recuperada por ele, e é nele que a ANP
+publica as correções, como as de dezembro de 2026.
 
 Particularidades:
 
@@ -83,12 +95,11 @@ para pegar a semana que saiu do arquivo sem ser carregada.
 
 ## Problemas conhecidos
 
-### A ANP repete chaves no próprio arquivo
+### Chaves repetidas nos arquivos da ANP (corrigidas em dez/2026)
 
-Algumas combinações de `(cnpj_revenda, data_coleta, produto)` aparecem mais de uma vez
-nos arquivos da ANP, com o mesmo preço ou com preços diferentes. As linhas ficam como
-publicadas: o arquivo não traz identificador da coleta, então uma repetição pode ser um
-registro dobrado ou duas coletas no mesmo dia. Nenhum outro ano tem repetição.
+Até dezembro de 2026, 56 combinações de `(cnpj_revenda, data_coleta, produto)`
+apareciam mais de uma vez nos arquivos da ANP, com o mesmo preço ou com preços
+diferentes:
 
 | ano | datas | postos | chaves repetidas | linhas a mais | % das linhas do ano |
 |---|---|---|---|---|---|
@@ -96,8 +107,21 @@ registro dobrado ou duas coletas no mesmo dia. Nenhum outro ano tem repetição.
 | 2024 | 10/06 e 12/06 | Posto Metano (RJ) e Souza Filho (SC), com o mesmo preço; Auto Posto Mangueira II (Taubaté/SP), com preços diferentes | 14 | 14 | 0,0013% |
 | 2026 | 16/02 e 18/02 | H. D. Portella (RS), com o mesmo preço | 6 | 6 | 0,0007% |
 
-A causa foi perguntada à ANP via LAI (protocolo 48003.023478/2026-51, prazo
-21/12/2026), acompanhada na #2371.
+A causa foi perguntada à ANP via LAI, em dois pedidos
+([pedido 1](https://buscalai.cgu.gov.br/busca/12115502) e
+[pedido 2](https://buscalai.cgu.gov.br/busca/12138112), acompanhados na #2371). A ANP
+respondeu em 04/12/2026 que:
+
+- as linhas eram coletas registradas em duplicidade;
+- os arquivos foram corrigidos (os semestrais `ca-2005-01`, `ca-2024-01` e
+  `ca-2026-01` foram regravados em 02/12/2026);
+- não existe identificador da coleta na extração.
+
+A tabela foi corrigida a partir dos semestrais regravados, nas 11 datas afetadas: 167
+linhas a menos, as 164 repetidas e as 3 de 02/05/2005 do Auto Posto Guaçu Mirim, data
+que a ANP removeu. Onde os preços diferiam, ficou o que a ANP manteve: em Taubaté,
+R$ 5,48 e R$ 5,59 em 10/06/2024 e R$ 5,65 e R$ 5,77 em 12/06/2024; no posto Raimundo
+Fahning Castro Junior, R$ 2,349 na gasolina em 03/05 e 06/05/2005.
 
 ## Testes
 
@@ -107,7 +131,7 @@ Ficam em `models/br_anp_precos_combustiveis/schema.yml`, rodam só no ano mais r
 
 | teste | o que verifica |
 |---|---|
-| `custom_unique_combinations_of_columns` | `(cnpj_revenda, data_coleta, produto)` repetida em no máximo 0,002% das linhas (`proportion_allowed_failures: 0.00002`), acima do medido em 2024 (0,0013%) e 2026 (0,0007%). Enquanto a #2324 não for corrigida, o teste compara cada chave repetida, e não o total, com esse limite |
+| `dbt_utils.unique_combination_of_columns` | uma linha por `(cnpj_revenda, data_coleta, produto)`, sem tolerância: a ANP confirmou que as repetições eram duplicidade (ver [Problemas conhecidos](#problemas-conhecidos)) |
 | `not_null_proportion_multiple_columns` | pelo menos 99% de preenchimento em cada coluna, exceto `preco_compra` (vazio desde 2021) |
 | `dbt_utils.expression_is_true` (unidade) | `R$/13kg` para GLP, `R$/m3` para GNV e `R$/litro` para os demais |
 | `dbt_utils.expression_is_true` (preço) | `preco_venda` entre R$ 50 e R$ 250 para GLP e entre R$ 1 e R$ 20 para os demais. De 2021 a 2026, nenhuma linha ficou fora: o GLP variou de R$ 55,99 a R$ 170 e os demais, de R$ 2,05 a R$ 9,99 |
@@ -131,7 +155,9 @@ Ficam em `models/br_anp_precos_combustiveis/schema.yml`, rodam só no ano mais r
 
      O script usa o mesmo tratamento do flow e só cria pastas novas. Para refazer datas
      que já existem, copie antes a staging para um prefixo de backup e passe
-     `--substituir <prefixo>`;
+     `--substituir <prefixo>`. Apague antes a pasta `input/` de `ANP_DATA_DIR`: o
+     script reaproveita os arquivos já baixados, e a ANP regrava os semestrais com o
+     mesmo nome;
   2. rodar `dbt run --full-refresh` e `dbt test` em dev;
   3. levar só as pastas novas para produção com `transfer_files_to_prod_flow`
      (`folders`). Se as datas são a partir de 1º de janeiro do ano de
