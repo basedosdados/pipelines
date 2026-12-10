@@ -81,4 +81,4 @@ def extract_load_data(download_params: dict) -> ExtractAndLoad:
     output_dir = clean_table(
         table_id=MAPEAMENTO_BNDES_CNAE_TABLE_ID, csv_path=csv_path
     )
-    return ExtractAndLoad(data_path=str(output_dir), dump_mode="overwrite")
+    return ExtractAndLoad(data_path=str(output_dir), dump_mode="append")

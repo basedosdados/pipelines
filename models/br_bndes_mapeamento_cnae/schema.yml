@@ -19,8 +19,15 @@ models:
             - regra_produto
             - subsetor_cnae_agrupado
       - not_null_proportion_multiple_columns:
-          at_least: 0.99
-          ignore_values: [cnae_2_grupo, cnae_2_classe, cnae_2_subclasse]
+          at_least: 0.01
+          ignore_values:
+            - cnae_2_secao
+            - cnae_2_divisao
+            - regra_produto
+            - setor_cnae
+            - subsetor_cnae_agrupado
+            - setor_bndes
+            - subsetor_bndes
     columns:
       - name: cnae_2_secao
         description: >-
@@ -69,14 +76,18 @@ models:
       - name: setor_cnae
         description: >-
           Setor no agrupamento estatístico do BNDES baseado nos códigos CNAE
+        tests: [not_null]
       - name: subsetor_cnae_agrupado
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
+        tests: [not_null]
       - name: setor_bndes
         description: >-
           Setor no agrupamento estatístico do BNDES baseado nos códigos CNAE e
           nos produtos do BNDES
+        tests: [not_null]
       - name: subsetor_bndes
         description: >-
           Subsetor no agrupamento estatístico do BNDES baseado nos códigos CNAE
           e nos produtos do BNDES
+        tests: [not_null]

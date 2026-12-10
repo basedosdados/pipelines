@@ -37,7 +37,7 @@ Contagens e ocorrências citadas abaixo se referem ao arquivo com `last_modified
 
 ### Valores ausentes
 
-`cnae_2_grupo`, `cnae_2_classe` e `cnae_2_subclasse` ficam nulas quando o código da fonte é de um nível acima: 101, 106 e 107 das 109 linhas. A linha vale para o nível inteiro, então o nulo não é dado faltando. As três estão no `ignore_values` do teste de nulos.
+`cnae_2_grupo`, `cnae_2_classe` e `cnae_2_subclasse` ficam nulas quando o código da fonte é de um nível acima: 101, 106 e 107 das 109 linhas. A linha vale para o nível inteiro, então o nulo não é dado faltando. As três ficam sem `not_null`; o teste de nulos só confere que nenhuma delas está inteira vazia.
 
 ## Pipeline
 
@@ -51,4 +51,4 @@ No primeiro registro de metadados, `Table.Update.latest` precisa ficar um dia an
 
 ### Carga
 
-O `extract_and_load` baixa o CSV, confere o MD5 com o `hash` do recurso no CKAN, trata as colunas como descrito em [Colunas](#colunas) e grava um parquet só, todo em texto. Como cada versão traz o arquivo inteiro, a staging é reescrita (`dump_mode="overwrite"`).
+O `extract_and_load` baixa o CSV, confere o MD5 com o `hash` do recurso no CKAN, trata as colunas como descrito em [Colunas](#colunas) e grava um parquet só, todo em texto, sempre como `data.parquet`. Como cada versão traz o arquivo inteiro, o upload substitui esse arquivo na staging (`dump_mode="append"`).
