@@ -638,7 +638,8 @@ Deploy is CI, via `.github/workflows/scripts/deploy_flows.py`:
   **The label only covers `flows.py`** — see the subsection below.
 - **Prod pool** (`cd-prefect3.yaml`, `--pool basedosdados --all`, on merge to main):
   `deploy_schedules` is passed straight to the deployment (name `<flow_name>`,
-  tag `env:prod`); deployed **`paused=True`**.
+  tag `env:prod`); deployed **`paused=True`** and then activated by the
+  backend's selective sync — see "Merging activates what the PR deployed" below.
 - Cron in `America/Sao_Paulo`; see crontab.guru.
 
 ### `deploy-flow` only deploys a PR that changes `flows.py`
@@ -684,31 +685,50 @@ Related: `load_flows_from_file` also **swallows import errors** and returns `{}`
 broken import is a silent no-deploy with a green check for the same reason. A green
 "deploy flows" is never evidence that anything deployed.
 
-### Arming is a manual step — merging does NOT start the schedule
+### Merging activates what the PR deployed
 
-Merging deploys to prod **paused**. CI then POSTs `admin-tools/sync-deployments/`,
-which for an **unknown** deployment creates a `DisabledFlowSchedule` row with
-`is_schedule_active=False` — so it **stays paused**. Sync only *enforces* the stored
-state for deployments it already knows; it never arms a new one. Only the
-`check_update` deployments carry a schedule, so those are the ones to arm.
+A merged PR carrying the `deploy-flow` label deploys its flows to prod **paused**,
+then CI POSTs `admin-tools/sync-deployments/` with `{"activate": [<names just
+deployed>]}` — the **selective sync**. For every name in that list the backend
+**forces** `is_schedule_active=True` and `reactivated_at=now()`, whatever the stored
+state was: a brand-new deployment, one paused by hand, or one the backend
+auto-deactivated after failures. Deployments not in the list are not touched. If the
+sync call fails, the CD job fails, so a redeployed flow never silently stays paused.
 
-To arm: **https://backend.basedosdados.org/admin/admin_data_tools/disabledflowschedule/**
-→ find `flow_name` → tick `is_schedule_active` → save, **or** use the MCP tool
+What follows from that:
+
+- **A new pipeline starts on its cron right after merge.** Only the `check_update`
+  deployments carry a schedule, so the first scheduled `check_update` is the first
+  real run. See "Before merging" below.
+- **The scope is the whole dataset folder.** A PR that touches any `.py` of a dataset
+  redeploys every flow in its `flows.py` and activates all of them — including one
+  someone paused on purpose for an unrelated reason. If a neighbour must stay off,
+  pause it again after the merge and say so in the PR.
+- **No label, no activation.** A merge without `deploy-flow` deploys nothing and
+  changes no schedule.
+- **Replacing a monolith:** turn the old monolithic deployment off before (or right
+  after) the merge, or both will ingest.
+
+A sync **without** `activate` (manual `workflow_dispatch`, a direct call) is the full
+sync: it re-applies the state stored in the backend to every deployment and forces
+nothing.
+
+To pause or re-activate by hand (the kill switch):
+**https://backend.basedosdados.org/admin/admin_data_tools/disabledflowschedule/**
+→ find `flow_name` → tick/untick `is_schedule_active` → save, **or** use the MCP tool
 `set_deployment_schedule_active` (`mcp__databasis__set_deployment_schedule_active`).
 Either goes through the backend, whose `save_model` calls
-`Prefect3Client().set_paused(deployment_id, paused=False)`; unticking re-pauses it
-(the kill switch). **Never un-pause directly in the Prefect UI** — the next sync
-re-imposes the stored state and silently pauses it again.
+`Prefect3Client().set_paused(deployment_id, paused=...)`. **Never pause or un-pause
+directly in the Prefect UI** — the next full sync re-imposes the stored state.
 
 Note a paused deployment still shows its schedule as `active=True` — deployment-level
 `paused` wins. Read `paused`, not the schedule flag.
 
-**Before arming, know what the first run does**: it is the first execution of the prod
-`build_and_promote` path (prod upload via `transfer_files_to_prod_flow`) and, for
+**Before merging, know what the first run does**: it is the first execution of the
+prod `build_and_promote` path (prod upload via `transfer_files_to_prod_flow`) and, for
 `part_bdpro`, of `apply_row_access_policies` — i.e. the paywall goes live and the
 open-data export starts excluding the pro window. Neither is exercisable locally.
-Watch that run. Also arm the new `check_update` only **after** the old monolithic
-deployment is off, or both will ingest.
+Watch that run.
 
 ## Verification — a dev run is part of the job, not a bonus
 
@@ -779,10 +799,11 @@ API; anything pointing at `prefect.basedosdados.org` is the retired Prefect 2 ho
 returns nothing. Search by tag `staged-pipeline` / `<dataset>__<table>` to find a
 dataset's three stages.
 
-### 4. What is NOT verifiable before arming
+### 4. What is NOT verifiable before the first prod run
 
 The prod promotion (`transfer_files_to_prod_flow` inside `build_and_promote`) needs
-the prod pool's rights and runs for the first time on the first armed run. So does
+the prod pool's rights and runs for the first time on the first scheduled run
+after the merge. So does
 `apply_row_access_policies` — but **only if a table is `part_bdpro`**; an all-free
 pipeline never issues them, so there is nothing unexercised on that front. Say which
 of the two applies, plainly, rather than implying the pipeline is proven end-to-end.

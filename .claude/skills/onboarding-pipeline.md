@@ -24,8 +24,9 @@ force_run=True`; the defaults would write prod and apply the paywall). Done mean
 `dbt run OK` + `dbt test OK` per table, read from the logs — a green state alone
 proves nothing, since the poll guard returns early and still reports `COMPLETED`.
 
-The prod upload only runs once the schedule is armed (a manual tick in Django
-admin — merging does **not** arm it), and the Row Access Policies only if a table
+The prod upload first runs on the first scheduled run after the merge (merging a
+PR with `deploy-flow` activates the schedule through the backend's selective sync),
+and the Row Access Policies only if a table
 is `part_bdpro` — an all-free pipeline never issues them. The agent says plainly
 which of those remain unexercised.
 
