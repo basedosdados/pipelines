@@ -155,4 +155,10 @@ def build_and_promote(
         )
 
 
+# Em dev, a cadeia de dispatch inline (stage_dispatch.py) busca sempre
+# `build_and_promote/dev-build_and_promote` — esse deployment precisa
+# existir no pool basedosdados-dev. A CI só deploya os arquivos alterados
+# em cada PR, nunca este arquivo sozinho; mantenha-o registrado rodando
+# `deploy_flows.py --files pipelines/utils/metadata/flows.py` sempre que
+# `build_and_promote` mudar.
 build_and_promote.job_variables = BUILD_AND_PROMOTE_JOB_VARIABLES
