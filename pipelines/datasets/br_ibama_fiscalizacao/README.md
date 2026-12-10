@@ -163,16 +163,20 @@ free e pro); a materialização recalcula a janela e as Row Access Policies a ca
 
 ## Testes
 
-- Chave única: `[id_auto, numero_auto_infracao]` e `[id_embargo, numero_tad]`, com
-  `custom_unique_combinations_of_columns` e `proportion_allowed_failures: 0`, porque
-  `id_auto` e `id_embargo` vêm nulos da fonte nos documentos do AIe que ainda não entraram
-  no Sicafi: 7.438 autos (1,04%) e 3.295 embargos (2,81%) na extração de 26/11/2026, sem
-  nenhum par repetido. Por isso os ids ficam sem `not_null`; `numero_auto_infracao` e
-  `numero_tad`, sempre preenchidos, têm `not_null`. O teste não acusa os documentos com
-  mais de uma linha (ver "Como ler as tabelas"), porque os ids são diferentes.
-- `data_auto` e `data_embargo` ficam sem `not_null`, porque viram nulo quando a fonte traz
-  data no futuro (ver "Valores da fonte que viram nulo"); `ano` também, porque vem da data.
-- `valor_multa` fica sem `not_null`: 11.182 autos (1,6%) vêm sem valor da fonte.
+- Chave única: `[id_auto, numero_auto_infracao]` e `[id_embargo, numero_tad]`. Fora do
+  padrão, `id_auto` e `id_embargo` ficam sem `not_null`, porque vêm nulos da fonte nos
+  documentos do AIe que ainda não entraram no Sicafi: 7.438 autos (1,04%) e 3.295 embargos
+  (2,81%) na extração de 26/11/2026, sem nenhum par repetido. O `not_null` fica em
+  `numero_auto_infracao` e `numero_tad`, sempre preenchidos, e garante que o par nunca
+  fica todo nulo. O teste não acusa os documentos com mais de uma linha (ver "Como ler
+  as tabelas"), porque os ids são diferentes.
+- `ano` fica sem `not_null`, porque é nulo quando a data é nula ou foi anulada.
+- Colunas centrais: `data_auto` (100% preenchida) tem `not_null`. `valor_multa` (98,43%)
+  e `data_embargo` (99,997%) vêm com nulos da fonte e ficam sem `not_null`.
+- `not_null_proportion_multiple_columns` só confere se alguma coluna chegou inteira
+  vazia: `at_least: 0.05` em `auto_infracao` (a menos preenchida, `gravidade`, tem 6,07%)
+  e `0.10` em `area_embargada` (`nome_imovel`, 14,28%), com as colunas que têm `not_null`
+  no `ignore_values`.
 - `area_embargada.id_auto` → `auto_infracao.id_auto` aceita até 0,5% de órfãos
   (`proportion_allowed_failures: 0.005`): embargos que citam um auto ausente do arquivo
   de autos. Medido em 02/12/2026: 61 de 96.925 embargos com `id_auto` (0,063%). Na

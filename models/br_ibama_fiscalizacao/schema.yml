@@ -7,12 +7,11 @@ models:
       da multa, a situação do débito e a localização declarada. Uma linha por auto
       de infração.
     tests:
-      - custom_unique_combinations_of_columns:
+      - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [id_auto, numero_auto_infracao]
-          proportion_allowed_failures: 0
       - not_null_proportion_multiple_columns:
           at_least: 0.05
-          ignore_values: [numero_auto_infracao]
+          ignore_values: [numero_auto_infracao, data_auto]
       - custom_dictionary_coverage:
           dictionary_model: ref('br_ibama_fiscalizacao__dicionario')
           columns_covered_by_dictionary:
@@ -64,6 +63,7 @@ models:
       - name: data_auto
         description: >-
           Data da lavratura do auto de infração
+        tests: [not_null]
       - name: tipo_auto
         description: >-
           Tipo de auto lavrado
@@ -121,11 +121,10 @@ models:
       a situação de desembargo e a ligação com o auto de infração que os originou.
       Uma linha por termo de embargo.
     tests:
-      - custom_unique_combinations_of_columns:
+      - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [id_embargo, numero_tad]
-          proportion_allowed_failures: 0
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
+          at_least: 0.10
           ignore_values: [numero_tad]
       - custom_dictionary_coverage:
           dictionary_model: ref('br_ibama_fiscalizacao__dicionario')
