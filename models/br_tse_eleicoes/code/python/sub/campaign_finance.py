@@ -1442,6 +1442,148 @@ def _build_receitas_2018_plus(ano: int) -> pd.DataFrame:
     return result
 
 
+# ---------------------------------------------------------------------------
+# receitas_candidato_doador_originario (2018+)
+# ---------------------------------------------------------------------------
+#
+# From 2018 TSE publishes, next to receitas_candidatos_{ano}_{uf}, a second
+# file receitas_candidatos_doador_originario_{ano}_{uf}: one row per original
+# donor behind a receipt the candidate got second-hand (crowdfunding
+# platforms, party transfers of private money, transfers from other
+# candidates). In receitas_candidato those receipts name the platform or the
+# party as donor; this table names the people behind them. Before 2018 the
+# same information is in the *_doador_orig columns of receitas_candidato
+# (2014, 2016) or does not exist (2002-2012).
+#
+# Rows link to receitas_candidato on (ano, sequencial_prestador_contas,
+# sequencial_receita). Both must come from the same TSE release: TSE
+# renumbers SQ_RECEITA between releases.
+
+_ORIG_COLS = {
+    "ano_eleicao": "ano",
+    "aa_eleicao": "ano",
+    "st_turno": "turno",
+    "cd_eleicao": "id_eleicao",
+    "ds_eleicao": "tipo_eleicao",
+    "dt_eleicao": "data_eleicao",
+    "sg_uf": "sigla_uf",
+    "tp_prestacao_contas": "tipo_prestacao_contas",
+    "dt_prestacao_contas": "data_prestacao_contas",
+    "sq_prestador_contas": "sequencial_prestador_contas",
+    "sq_receita": "sequencial_receita",
+    "dt_receita": "data_receita",
+    "ds_receita": "origem_receita",
+    "vr_receita": "valor_receita",
+    "nr_cpf_cnpj_doador_originario": "cpf_cnpj_doador_orig",
+    "nm_doador_originario": "nome_doador_orig",
+    "nm_doador_originario_rfb": "nome_doador_orig_rf",
+    "tp_doador_originario": "tipo_doador_orig",
+    "cd_cnae_doador_originario": "cnae_2_doador_orig",
+    "ds_cnae_doador_originario": "descricao_cnae_2_doador_orig",
+}
+
+# Candidate fields copied from receitas_candidato of the same year, by
+# sequencial_prestador_contas (one campaign account per candidate)
+_ORIG_CANDIDATE_COLS = [
+    "id_municipio_tse",
+    "sequencial_candidato",
+    "numero_candidato",
+    "numero_partido",
+    "sigla_partido",
+    "cargo",
+]
+
+
+def build_receitas_doador_originario(ano: int) -> pd.DataFrame:
+    """Build receitas_candidato_doador_originario for one year (2018+).
+
+    Requires receitas_candidato_{ano}.parquet from build_receitas(ano).
+    """
+    if ano < 2018:
+        raise ValueError("receitas_candidato_doador_originario starts in 2018")
+
+    frames = []
+    for uf in _ufs_for_year(ano):
+        base = (
+            INPUT_DIR
+            / f"prestacao_contas/prestacao_de_contas_eleitorais_candidatos_{ano}/receitas_candidatos_doador_originario_{ano}_{uf}"
+        )
+        df = read_raw_csv(str(base), drop_first_row=True)
+        if not df.attrs.get("tse_has_header"):
+            raise ValueError(f"no header in {base}: layout unknown")
+        frames.append(select_named(df, _ORIG_COLS))
+    result = pd.concat(frames, ignore_index=True)
+    print(f"    doador_originario {ano}: {len(result):,} raw rows")
+
+    # TSE writes one placeholder row per campaign account with no original
+    # donor (SQ_RECEITA -1, no donor, value 0). Drop them.
+    placeholder = result["sequencial_receita"].isin(
+        ["-1", "#NULO#", "#NULO", ""]
+    ) & result["cpf_cnpj_doador_orig"].isin(["-1", "#NULO#", "#NULO", ""])
+    result = result.loc[~placeholder].reset_index(drop=True)
+    print(
+        f"    doador_originario {ano}: dropped {placeholder.sum():,} placeholder rows, {len(result):,} left"
+    )
+
+    result["sigla_uf"] = _clean_br(result["sigla_uf"])
+    result = _clean_nulo_cols(
+        result,
+        [
+            "origem_receita",
+            "cpf_cnpj_doador_orig",
+            "nome_doador_orig",
+            "nome_doador_orig_rf",
+            "tipo_doador_orig",
+            "cnae_2_doador_orig",
+            "descricao_cnae_2_doador_orig",
+        ],
+    )
+    for col in [
+        "tipo_eleicao",
+        "tipo_prestacao_contas",
+        "origem_receita",
+        "descricao_cnae_2_doador_orig",
+    ]:
+        result[col] = clean_string_series(result[col])
+    result["tipo_eleicao"] = clean_election_type_series(
+        result["tipo_eleicao"], ano
+    )
+    result["data_eleicao"] = parse_date_br(result["data_eleicao"])
+    for col in ["data_receita", "data_prestacao_contas"]:
+        result[col] = _parse_date_receipt(result[col])
+    result["valor_receita"] = _clean_valor(result["valor_receita"])
+
+    # Candidate identity from the parent receipts of the same year
+    rec_path = OUTPUT_PYTHON / f"receitas_candidato_{ano}.parquet"
+    rec = pd.read_parquet(
+        rec_path,
+        columns=["sequencial_prestador_contas", *_ORIG_CANDIDATE_COLS],
+    ).drop_duplicates()
+    n_dup = rec["sequencial_prestador_contas"].duplicated().sum()
+    if n_dup:
+        print(
+            f"    warning: {n_dup} campaign accounts map to >1 candidate; keeping first"
+        )
+        rec = rec.drop_duplicates("sequencial_prestador_contas")
+    n0 = len(result)
+    result = result.merge(rec, on="sequencial_prestador_contas", how="left")
+    assert len(result) == n0
+    n_unmatched = result["sequencial_candidato"].isna().sum()
+    print(
+        f"    doador_originario {ano}: {n_unmatched:,} rows with no candidate in receitas_candidato"
+    )
+
+    result["id_municipio_tse"] = (
+        pd.to_numeric(result["id_municipio_tse"], errors="coerce")
+        .astype("Int64")
+        .astype(str)
+        .replace("<NA>", "")
+    )
+    result = merge_municipio(result)
+    result["ano"] = ano
+    return result
+
+
 def build_receitas(ano: int) -> pd.DataFrame:
     """Build receitas_candidato for a single year (2002-2024)."""
     builders = {
@@ -2508,6 +2650,16 @@ def build_all():
         df = build_receitas(ano)
         out = OUTPUT_PYTHON / f"receitas_candidato_{ano}.parquet"
         out.parent.mkdir(parents=True, exist_ok=True)
+        df.to_parquet(out, index=False)
+
+    # receitas_candidato_doador_originario (needs receitas_candidato parquets)
+    for ano in range(2018, 2025, 2):
+        print(f"  receitas_candidato_doador_originario {ano}")
+        df = build_receitas_doador_originario(ano)
+        out = (
+            OUTPUT_PYTHON
+            / f"receitas_candidato_doador_originario_{ano}.parquet"
+        )
         df.to_parquet(out, index=False)
 
     # despesas
