@@ -10,7 +10,6 @@
             "range": {"start": 2014, "end": 2026, "interval": 1},
         },
         cluster_by=["mes", "sigla_uf"],
-        pre_hook="DROP ALL ROW ACCESS POLICIES ON {{ this }}",
     )
 }}
 
