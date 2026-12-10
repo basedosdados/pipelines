@@ -117,11 +117,12 @@ mês não acumule versões, o arquivo do ano tem sempre o mesmo nome
 mudasse a cada envio, a partição `ano=2026` teria os dois arquivos, e a staging leria as linhas de
 janeiro a setembro duas vezes.
 
-**Como o modelo lê a staging.** O `microdados` é materializado como `table`: a cada `dbt run`, a
-tabela é recriada a partir de todos os arquivos da staging (um por ano, desde 2000), mantendo uma
-linha por `data`, `hora` e `id_estacao`. Assim, a tabela espelha a versão vigente dos ZIPs do
-INMET: correções da fonte entram na execução seguinte, e estações retiradas do ZIP do ano corrente
-saem da tabela, como saem da `estacao` (#2399).
+**Como o modelo lê a staging.** O `microdados` é materializado como `table`: a cada `dbt run`,
+a tabela é recriada a partir de todos os arquivos da staging (um por ano, desde 2000). Como o
+flow só baixa o ZIP do ano corrente (e, em janeiro, o do ano anterior), correções em anos já
+fechados só entram se o arquivo daquele ano for recarregado. Se uma estação sai do ZIP do ano
+corrente, as medições dela nesse ano saem da tabela; as de anos anteriores continuam, assim
+como o cadastro na `estacao` quando ela aparece em ZIPs anteriores (#2399).
 
 ## Cadastro das estações
 
