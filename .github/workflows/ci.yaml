@@ -78,9 +78,12 @@ jobs:
         run: uv run dbt deps
       - name: Run dbt test
         if: steps.changed-files.outputs.any_changed == 'true'
-        run: uv run dbt test --select ${{ steps.changed-files.outputs.all_changed_files }}
+        run: |-
+          read -ra selectors <<< "$CHANGED_FILES"
+          uv run dbt test --select "${selectors[@]}"
         env:
           BD_SERVICE_ACCOUNT_DEV: dbt_sa_dev.json
+          CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
   check-metadata:
     name: Metadata validation (BigQuery vs API)
     # Mesma lógica de test-dev-model acima: label própria OU table-approve.
@@ -103,11 +106,12 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --only-dev
       - name: Run metadata validation
-        run: uv run .github/workflows/scripts/check_metadata.py --modified-files "${{ steps.changed-files.outputs.all_modified_files }}"
+        run: uv run .github/workflows/scripts/check_metadata.py --modified-files "$MODIFIED_FILES"
         env:
           BASEDOSDADOS_CONFIG: ${{ secrets.BASEDOSDADOS_CONFIG }}
           BASEDOSDADOS_CREDENTIALS_PROD: ${{ secrets.BASEDOSDADOS_CREDENTIALS_PROD }}
           BASEDOSDADOS_CREDENTIALS_STAGING: ${{ secrets.BASEDOSDADOS_CREDENTIALS_STAGING }}
+          MODIFIED_FILES: ${{ steps.changed-files.outputs.all_modified_files }}
   table-approve-checks:
     name: table-approve checks
     # Gate pra marcar como required status check no branch protection: sempre
