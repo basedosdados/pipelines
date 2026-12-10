@@ -3,6 +3,12 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # Sem "unlabeled" de propósito -- tirar uma label (ex. test-dev-model
+    # adicionada sem querer) não dispara run novo. O github.event.pull_request
+    # usado nos "if:" dos jobs abaixo é o payload congelado de quando a run
+    # atual foi disparada, então só "Re-run jobs" na mesma run continua vendo
+    # a label antiga. Pra destravar: tirar a label e dar push de um commit
+    # novo (mesmo vazio, synchronize), ou fechar/reabrir o PR (reopened).
     types: [labeled, opened, synchronize, reopened]
   push:
     branches: [main]
@@ -42,7 +48,13 @@ jobs:
         run: uv run pyrefly check
   test-dev-model:
     name: Test DBT dev model
-    if: contains(github.event.pull_request.labels.*.name, 'table-approve')
+    # PRs que promovem a tabela pelo próprio pipeline (não table-approve, ex.
+    # PRs 2411/2382), ou tabelas que não podem receber table-approve (ex.
+    # reconhecimentos_vigentes), continuam rodando via label própria.
+    # table-approve segue obrigando este check também, como a issue 2306 pede.
+    if: |-
+      contains(github.event.pull_request.labels.*.name, 'test-dev-model') ||
+      contains(github.event.pull_request.labels.*.name, 'table-approve')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -71,7 +83,10 @@ jobs:
           BD_SERVICE_ACCOUNT_DEV: dbt_sa_dev.json
   check-metadata:
     name: Metadata validation (BigQuery vs API)
-    if: contains(github.event.pull_request.labels.*.name, 'table-approve')
+    # Mesma lógica de test-dev-model acima: label própria OU table-approve.
+    if: |-
+      contains(github.event.pull_request.labels.*.name, 'check-metadata') ||
+      contains(github.event.pull_request.labels.*.name, 'table-approve')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
