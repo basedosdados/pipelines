@@ -163,20 +163,24 @@ free e pro); a materialização recalcula a janela e as Row Access Policies a ca
 
 ## Testes
 
-- Chave única: `[id_auto, numero_auto_infracao]` e `[id_embargo, numero_tad]`. Fora do
-  padrão, `id_auto` e `id_embargo` ficam sem `not_null`, porque são nulos nos documentos
-  do AIe; o `not_null` fica em `numero_auto_infracao` e `numero_tad`, sempre preenchidos.
-  O teste não acusa os documentos com mais de uma linha (ver "Como ler as tabelas"),
-  porque os ids são diferentes.
-- `ano` fica sem `not_null`, porque é nulo quando a data é nula ou foi anulada.
-- `not_null_proportion_multiple_columns` só confere se alguma coluna chegou inteira
-  vazia: `at_least: 0.05` em `auto_infracao` e `0.10` em `area_embargada`, com as
-  colunas que têm `not_null` no `ignore_values`.
+- Chave única: `[id_auto, numero_auto_infracao]` e `[id_embargo, numero_tad]`, com
+  `custom_unique_combinations_of_columns` e `proportion_allowed_failures: 0`, porque
+  `id_auto` e `id_embargo` vêm nulos da fonte nos documentos do AIe que ainda não entraram
+  no Sicafi: 7.438 autos (1,04%) e 3.295 embargos (2,81%) na extração de 26/11/2026, sem
+  nenhum par repetido. Por isso os ids ficam sem `not_null`; `numero_auto_infracao` e
+  `numero_tad`, sempre preenchidos, têm `not_null`. O teste não acusa os documentos com
+  mais de uma linha (ver "Como ler as tabelas"), porque os ids são diferentes.
+- `data_auto` e `data_embargo` ficam sem `not_null`, porque viram nulo quando a fonte traz
+  data no futuro (ver "Valores da fonte que viram nulo"); `ano` também, porque vem da data.
+- `valor_multa` fica sem `not_null`: 11.182 autos (1,6%) vêm sem valor da fonte.
 - `area_embargada.id_auto` → `auto_infracao.id_auto` aceita até 0,5% de órfãos
   (`proportion_allowed_failures: 0.005`): embargos que citam um auto ausente do arquivo
   de autos. Medido em 02/12/2026: 61 de 96.925 embargos com `id_auto` (0,063%). Na
   carga de 26/11 eram 60 de 96.492 (0,062%); com ~47 embargos novos por semana, o pior
   caso estimado fica em torno de 0,11%.
+- `dicionario` não tem `not_null_proportion_multiple_columns`: `id_tabela`,
+  `nome_coluna`, `chave` e `valor` têm `not_null`, e `cobertura_temporal` é sempre nula,
+  porque os rótulos valem para toda a série.
 
 ## Dicionário
 
