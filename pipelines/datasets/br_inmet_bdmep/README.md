@@ -152,9 +152,8 @@ cadastro.
 
 ## BD Pro
 
-O `microdados` é `part_bdpro`: os meses mais recentes ficam restritos a assinantes. O `pre_hook` do modelo apaga as row access policies a cada `dbt run`, e
-elas só voltam quando o pipeline registra a materialização. Um `dbt run` feito à mão em prod deixa
-a tabela sem as políticas até o próximo run do pipeline.
+O `microdados` é `part_bdpro`: os meses mais recentes ficam restritos a assinantes. As row access
+policies são reaplicadas pelo pipeline sempre que ele registra a materialização.
 
 ## Referências
 

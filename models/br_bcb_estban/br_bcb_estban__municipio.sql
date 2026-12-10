@@ -9,7 +9,6 @@
             "range": {"start": 1987, "end": 2025, "interval": 1},
         },
         cluster_by=["mes", "sigla_uf"],
-        pre_hook="DROP ALL ROW ACCESS POLICIES ON {{ this }}",
     )
 }}
 select
