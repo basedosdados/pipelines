@@ -633,11 +633,11 @@ models:
       - name: id_unidade_notificacao
         description: ID da unidade de saúde de notificação
       - name: id_categoria_cid10
-        description: >
+        description: >-
           Código CID-10 do agravo notificado. Nas notificações de violência é
           sempre Y09
       - name: id_subcategoria_cid10
-        description: >
+        description: >-
           Código CID-10 da circunstância da lesão, sem ponto (ex. Y040). Pode
           vir no nível de categoria (3 caracteres) ou de subcategoria (4
           caracteres), conforme o preenchimento na ficha
