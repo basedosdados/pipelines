@@ -274,22 +274,24 @@ só o `Table.Update`.
 
 ### BD Pro
 
-36 tabelas restringem ao BD Pro os 6 meses mais recentes (`part_bdpro`). A faixa de cada tabela
+35 tabelas restringem ao BD Pro os 6 meses mais recentes (`part_bdpro`). A faixa de cada tabela
 vem do backend, e não do código. A cada carga, o `build_and_promote` recalcula a faixa e reaplica as
 row access policies do BigQuery.
 
 | Tabelas | Coluna de data | Granularidade | Faixa |
 |---|---|---|---|
 | as 28 de `data_extracao` | `data_extracao` | dia | `part_bdpro`, 6 meses |
-| `despesa_ceaps`, `servidor_hora_extra_dia`, `suprido_ato_concessao`, `suprido_empenho`, `suprido_transacao`, `suprido_movimentacao` | `data` | dia | `part_bdpro`, 6 meses |
+| `despesa_ceaps`, `servidor_hora_extra_dia`, `suprido_ato_concessao`, `suprido_empenho`, `suprido_transacao` | `data` | dia | `part_bdpro`, 6 meses |
 | `servidor_remuneracao`, `servidor_hora_extra` | `ano`, `mes` | mês | `part_bdpro`, 6 meses |
+| `suprido_movimentacao` | `data` | dia | `all_free` |
 | `suprido_transacao_objeto`, `suprido_movimentacao_subtipo` | `ano` | ano | `all_free` |
 | `senador` | — | — | `non_historical` |
 | `dicionario` | — | — | sem cobertura |
 
 Nas tabelas de `data_extracao`, a parte livre vai até 6 meses antes do snapshot mais recente.
 `suprido_transacao_objeto` e `suprido_movimentacao_subtipo` só têm `ano` como data, e uma faixa de
-6 meses não se expressa em ano.
+6 meses não se expressa em ano. `suprido_movimentacao` não tem registro desde 2019 (ver "Supridos"), então
+não tem faixa de BD Pro.
 
 ### Agendamento
 
