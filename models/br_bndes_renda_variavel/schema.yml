@@ -5,7 +5,8 @@ models:
     description: >-
       Participações acionárias da carteira de renda variável do BNDES ao fim de
       cada ano, por empresa, desde 2006, com a participação do BNDES no capital
-      total e nas ações ordinárias e preferenciais.
+      total e nas ações ordinárias e preferenciais. A posição do último ano pode
+      ser anterior ao fim do ano: a fonte não informa a data de referência.
     tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [ano, sigla]
@@ -70,7 +71,8 @@ models:
     description: >-
       Fundos de investimento da carteira de renda variável do BNDES ao fim de
       cada ano, desde 2006, com a participação total do BNDES no capital de
-      cada fundo.
+      cada fundo. A posição do último ano pode ser anterior ao fim do ano: a
+      fonte não informa a data de referência.
     tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [ano, sigla]
@@ -113,8 +115,10 @@ models:
   - name: br_bndes_renda_variavel__empresa_debenture
     description: >-
       Debêntures da carteira de renda variável do BNDES ao fim de cada ano, por
-      empresa, desde 2006, com a quantidade de debêntures detidas. A tabela não
-      tem chave única, porque a fonte repete ano e CNPJ em algumas linhas.
+      empresa, desde 2006, com a quantidade de debêntures detidas. A posição do
+      último ano pode ser anterior ao fim do ano: a fonte não informa a data de
+      referência. A tabela não tem chave única, porque a fonte repete ano e CNPJ
+      em algumas linhas.
     tests:
       - not_null_proportion_multiple_columns:
           at_least: 0.99
@@ -170,7 +174,8 @@ models:
     description: >-
       Desembolsos do BNDES via renda variável, por operação, desde 2007:
       participações acionárias, debêntures e cotas de fundos, em valores
-      nominais. A tabela não tem chave única, porque a fonte traz várias
+      nominais. O último ano pode estar incompleto: a fonte não informa a data
+      de corte. A tabela não tem chave única, porque a fonte traz várias
       operações por empresa e ano sem identificador da operação.
     tests:
       - not_null_proportion_multiple_columns:

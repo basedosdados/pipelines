@@ -1,5 +1,5 @@
 """
-Download, limpeza e particionamento de br_bndes_renda_variavel.
+Download e limpeza de br_bndes_renda_variavel.
 
 O módulo não importa Prefect. As funções são chamadas pelas tasks de `tasks.py`
 e também podem ser executadas diretamente, o que permite conferir a contagem de
@@ -15,6 +15,8 @@ from typing import Any
 
 import httpx
 import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 from pipelines.datasets.br_bndes_renda_variavel.constants import constants
 from pipelines.utils.utils import brasil_proxy_url, log
@@ -23,8 +25,8 @@ from pipelines.utils.utils import brasil_proxy_url, log
 def build_paths(table_id: str) -> tuple[Path, Path]:
     """Cria os diretórios de trabalho da tabela.
 
-    O `output/` é apagado a cada chamada: só as partições desta execução podem
-    estar nele, porque o pipeline promove para prod toda pasta que achar ali.
+    O `output/` é apagado a cada chamada: só o parquet desta execução pode
+    estar nele, porque o pipeline sobe e promove para prod tudo o que achar ali.
 
     Args:
         table_id: Slug da tabela.
@@ -234,14 +236,14 @@ def clean_column(column: str, values: pd.Series) -> pd.Series:
 
 
 def clean_table(table_id: str, csv_path: Path) -> Path:
-    """Renomeia, trata e particiona o CSV da tabela.
+    """Renomeia, trata e grava o CSV da tabela em parquet.
 
     Args:
         table_id: Slug da tabela.
         csv_path: CSV baixado por `download_table`.
 
     Returns:
-        O diretório particionado em formato Hive (`ano=2026/`).
+        O diretório com o `data.parquet` da tabela.
 
     Raises:
         ValueError: Quando as colunas da fonte não são as esperadas.
@@ -264,36 +266,24 @@ def clean_table(table_id: str, csv_path: Path) -> Path:
         dataframe[column] = clean_column(column, dataframe[column])
 
     log(f"{table_id}: {len(dataframe)} linhas")
-    write_partitions(dataframe, constants.PARTITION_COLUMNS.value, output_dir)
+    write_table(dataframe, output_dir)
     return output_dir
 
 
-def write_partitions(
-    dataframe: pd.DataFrame,
-    partition_columns: list[str],
-    output_dir: Path,
-) -> None:
-    """Grava em partições Hive com todas as colunas como texto.
+def write_table(dataframe: pd.DataFrame, output_dir: Path) -> None:
+    """Grava a tabela num parquet só, com todas as colunas como texto.
 
     A staging é toda STRING por convenção da casa, e o `.sql` faz `safe_cast`
-    de cada coluna.
+    de cada coluna. O esquema explícito mantém como STRING também a coluna
+    que vem toda nula, como `setor_atividade` em `fundo_participacao`.
 
     Args:
         dataframe: Dados a gravar.
-        partition_columns: Colunas que compõem o caminho da partição.
-        output_dir: Raiz do particionado.
+        output_dir: Diretório do parquet.
     """
-    for keys, group in dataframe.groupby(partition_columns, dropna=False):
-        keys = keys if isinstance(keys, tuple) else (keys,)
-        partition = output_dir.joinpath(
-            *(
-                f"{col}={key}"
-                for col, key in zip(partition_columns, keys, strict=True)
-            )
-        )
-        partition.mkdir(parents=True, exist_ok=True)
-        group.drop(columns=partition_columns).map(
-            lambda value: None if pd.isna(value) else str(value)
-        ).to_parquet(
-            partition / "data.parquet", compression="snappy", index=False
-        )
+    schema = pa.schema([(column, pa.string()) for column in dataframe.columns])
+    pq.write_table(
+        pa.Table.from_pandas(dataframe, schema=schema, preserve_index=False),
+        output_dir / "data.parquet",
+        compression="snappy",
+    )

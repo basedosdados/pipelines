@@ -39,7 +39,6 @@ class constants(Enum):
     PATH = "/tmp/br_bndes_renda_variavel/"
     SEPARATOR = ";"
     ENCODING = "cp1252"
-    PARTITION_COLUMNS = ["ano"]
 
     NULL_VALUES = ["", "N/A", "-"]
     INDICATOR_VALUES = {"SIM": "1", "NÃO": "0"}

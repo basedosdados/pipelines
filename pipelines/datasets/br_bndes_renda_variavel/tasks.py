@@ -49,14 +49,14 @@ def download_table(table_id: str) -> Path:
 
 @task
 def clean_table(table_id: str, csv_path: Path) -> Path:
-    """Trata o CSV e particiona por ano.
+    """Trata o CSV e grava o parquet da tabela.
 
     Args:
         table_id: Slug da tabela.
         csv_path: CSV baixado por `download_table`.
 
     Returns:
-        O diretório particionado em formato Hive.
+        O diretório com o `data.parquet` da tabela.
     """
     return utils.clean_table(table_id=table_id, csv_path=csv_path)
 
@@ -84,7 +84,7 @@ def extract_load_data(table_id: str, download_params: dict) -> ExtractAndLoad:
         download_params: O que o check_update mandou; não é usado.
 
     Returns:
-        A pasta particionada e o modo de escrita.
+        A pasta com o parquet e o modo de escrita.
     """
     csv_path = download_table(table_id=table_id)
     output_dir = clean_table(table_id=table_id, csv_path=csv_path)

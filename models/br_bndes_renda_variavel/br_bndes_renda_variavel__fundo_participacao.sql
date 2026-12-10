@@ -3,11 +3,6 @@
         alias="fundo_participacao",
         schema="br_bndes_renda_variavel",
         materialized="table",
-        partition_by={
-            "field": "ano",
-            "data_type": "int64",
-            "range": {"start": 2006, "end": 2031, "interval": 1},
-        },
         labels={"project_id": "basedosdados"},
     )
 }}
