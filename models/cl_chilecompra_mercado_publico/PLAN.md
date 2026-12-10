@@ -357,12 +357,6 @@ Three things about it are load-bearing:
   needs a source that only holds the window. Staging here always holds the full history,
   so each partition `insert_overwrite` replaces is rebuilt complete from source.
 
-The `pre_hook` dropping row access policies is required — BigQuery blocks DML on a table
-that carries them, and `insert_overwrite` is DML. It is guarded with
-`adapter.get_relation`, because an unguarded `DROP ALL ROW ACCESS POLICIES` fails on the
-**first** build of a relation, including inside the GitHub table-approve prod
-materialisation.
-
 Its tests are scoped to the most recent year partition — unscoped, the uniqueness and
 dictionary-coverage tests each scan all 105.4M rows. The one exception is `not_null` on
 `ano`: `__most_recent_year__` expands to `ano = <max>`, which drops exactly the null rows
