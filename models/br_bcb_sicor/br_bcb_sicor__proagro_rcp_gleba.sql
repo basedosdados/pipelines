@@ -8,7 +8,6 @@
             "data_type": "int64",
             "range": {"start": 2015, "end": 2031, "interval": 1},
         },
-        pre_hook="             BEGIN                 DROP ALL ROW ACCESS POLICIES ON {{ this }};             EXCEPTION WHEN ERROR THEN                 SELECT 1;              END;         ",
     )
 }}
 
