@@ -7,10 +7,8 @@ models:
       preços da Agência Nacional do Petróleo, Gás Natural e Biocombustíveis realizada
       a partir da primeira semana de 2004 até os dias de hoje.
     tests:
-      - custom_unique_combinations_of_columns:
+      - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [cnpj_revenda, data_coleta, produto]
-          # a anp repete chaves no próprio arquivo (2024: 0,0013%; 2026: 0,0007%)
-          proportion_allowed_failures: 0.00002
           config:
             where: __most_recent_year__
       - not_null_proportion_multiple_columns:
