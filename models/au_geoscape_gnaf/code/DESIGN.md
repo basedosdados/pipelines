@@ -56,7 +56,7 @@ Each quarterly release is a full snapshot. We **stack** releases, keeping full h
 - Every table carries `snapshot_date` (DATE) = the release date (first day of release month,
   e.g. May 2026 → `2026-05-01`).
 - dbt: `materialized="incremental"`, `partition_by={field:"snapshot_date", data_type:"date"}`,
-  `cluster_by=["year","id_state"]`, `pre_hook="DROP ALL ROW ACCESS POLICIES ON {{ this }}"`.
+  `cluster_by=["year","id_state"]`.
 - Derived `year` (INT64) = year of snapshot_date.
 - Tests scoped `where: __most_recent_date__`; `is_row_count_increasing` on `snapshot_date`.
 - Pipeline `dump_mode="append"` (stack new snapshot); NOT overwrite.
