@@ -10,7 +10,6 @@
             "range": {"start": 2007, "end": 2031, "interval": 1},
         },
         cluster_by=["mes"],
-        pre_hook="{% if adapter.get_relation(this.database, this.schema, this.identifier) %}DROP ALL ROW ACCESS POLICIES ON {{ this }}{% else %}SELECT 1{% endif %}",
     )
 }}
 

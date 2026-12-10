@@ -3,7 +3,6 @@
         alias="operacoes_desclassificadas",
         schema="br_bcb_sicor",
         materialized="table",
-        pre_hook="             BEGIN                 DROP ALL ROW ACCESS POLICIES ON {{ this }};             EXCEPTION WHEN ERROR THEN                 SELECT 1;              END;         ",
     )
 }}
 with
