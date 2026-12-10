@@ -366,6 +366,9 @@ models:
     br_bndes_desembolsos:
       +materialized: table
       +schema: br_bndes_desembolsos
+    br_bndes_mapeamento_cnae:
+      +materialized: table
+      +schema: br_bndes_mapeamento_cnae
     br_bndes_operacoes_contratadas:
       +materialized: table
       +schema: br_bndes_operacoes_contratadas
