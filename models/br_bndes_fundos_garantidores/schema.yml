@@ -210,8 +210,8 @@ models:
           Valor do crédito concedido na operação
       - name: valor_garantido
         description: >-
-          Valor da operação coberto pela garantia do Fundo Garantidor BNDES-
-          Sebrae
+          Valor da operação coberto pela garantia do Fundo Garantidor
+          BNDES-Sebrae
       - name: valor_desembolsado
         description: >-
           Valor já liberado ao cliente na operação
