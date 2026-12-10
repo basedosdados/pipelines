@@ -15,7 +15,6 @@ from pipelines.datasets.br_senatran_estatisticas.constants import (
     constants as senatran_constants,
 )
 from pipelines.datasets.br_senatran_estatisticas.utils import (
-    LAYOUTS,
     DenatranType,
     available_months,
     call_downloader,
@@ -452,7 +451,7 @@ def get_breakdown_months_task(
     percorre tudo a partir daquele mês — é como se reconstrói uma tabela do zero
     sem mexer na cobertura de um dataset em produção.
     """
-    layout = LAYOUTS[layout_key]
+    layout = senatran_constants.LAYOUTS.value[layout_key]
     if backfill_start:
         inicio = datetime.datetime.strptime(backfill_start, "%Y-%m").date()
         log(f"Backfill: percorrendo a partir de {backfill_start}")
@@ -482,7 +481,7 @@ def treat_breakdown_task(
     output_dir: str | Path,
 ) -> Path:
     """Baixa, limpa e grava um mês de um recorte como parquet particionado."""
-    layout = LAYOUTS[layout_key]
+    layout = senatran_constants.LAYOUTS.value[layout_key]
     arquivo = download(url, input_dir)
     log(f"------- Baixado {arquivo.name}")
 

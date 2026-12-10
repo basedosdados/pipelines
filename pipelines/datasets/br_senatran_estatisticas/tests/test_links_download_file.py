@@ -10,8 +10,10 @@ import pytest
 import requests
 
 from pipelines.datasets.br_senatran_estatisticas import utils
+from pipelines.datasets.br_senatran_estatisticas.constants import (
+    constants as senatran_constants,
+)
 from pipelines.datasets.br_senatran_estatisticas.utils import (
-    LAYOUTS,
     NoFilesOnPageError,
     available_months,
     download,
@@ -108,7 +110,8 @@ def test_nome_com_separador_de_pasta_nao_vira_arquivo(nome):
 @pytest.mark.parametrize("table_id", sorted(RECORTES))
 def test_recortes_encontram_os_meses_no_formato_atual(table_id):
     sessao = _Sessao({2026: _Resposta(PAGINA_2026)})
-    links = extract_breakdown_links(2026, LAYOUTS[table_id], session=sessao)  # pyrefly: ignore [bad-argument-type]
+    layout = senatran_constants.LAYOUTS.value[table_id]
+    links = extract_breakdown_links(2026, layout, session=sessao)  # pyrefly: ignore [bad-argument-type]
 
     assert sorted(links) == [9, 10]
     esperado = f"{RECORTES[table_id]}_outubro_2026.xlsx"
@@ -137,7 +140,7 @@ def test_download_grava_com_o_nome_do_arquivo(tmp_path):
 def test_available_months_devolve_outubro():
     sessao = _Sessao({2026: _Resposta(PAGINA_2026)})
     meses = available_months(
-        LAYOUTS["municipio_cor"],
+        senatran_constants.LAYOUTS.value["municipio_cor"],
         start_after=datetime.date(2026, 9, 1),
         today=datetime.date(2026, 12, 7),
         session=sessao,  # pyrefly: ignore [bad-argument-type]
@@ -154,7 +157,7 @@ def test_falha_quando_as_paginas_recentes_nao_tem_arquivo_do_recorte():
     )
     with pytest.raises(NoFilesOnPageError):
         available_months(
-            LAYOUTS["municipio_cor"],
+            senatran_constants.LAYOUTS.value["municipio_cor"],
             start_after=datetime.date(2026, 9, 1),
             today=datetime.date(2026, 12, 7),
             session=sessao,  # pyrefly: ignore [bad-argument-type]
@@ -165,7 +168,7 @@ def test_falha_quando_a_pagina_do_ano_corrente_nao_pode_ser_lida():
     sessao = _Sessao({2026: _Resposta("", status=403)})
     with pytest.raises(requests.HTTPError):
         available_months(
-            LAYOUTS["municipio_cor"],
+            senatran_constants.LAYOUTS.value["municipio_cor"],
             start_after=datetime.date(2026, 9, 1),
             today=datetime.date(2026, 12, 7),
             session=sessao,  # pyrefly: ignore [bad-argument-type]
@@ -178,7 +181,7 @@ def test_comeco_do_ano_sem_pagina_nova_usa_a_do_ano_anterior():
         {2026: _Resposta(PAGINA_2026), 2027: _Resposta("", status=404)}
     )
     meses = available_months(
-        LAYOUTS["municipio_cor"],
+        senatran_constants.LAYOUTS.value["municipio_cor"],
         start_after=datetime.date(2026, 10, 1),
         today=datetime.date(2027, 1, 10),
         session=sessao,  # pyrefly: ignore [bad-argument-type]

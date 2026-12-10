@@ -16,7 +16,8 @@ Trânsito (Senatran) no gov.br.
 | `municipio_tipo_especie_eixos` | município, tipo, espécie e número de eixos | recorte |
 
 Todas são mensais. Os dois grupos têm código separado no `utils.py`: o da frota por tipo vai do
-começo do arquivo até `get_data_from_prod`, e o dos recortes vai de `MONTHS` até o fim.
+começo do arquivo até `get_data_from_prod`, e o dos recortes vai de `fix_utf8_read_as_latin1` até
+o fim.
 
 A staging de todas as tabelas é parquet, com todas as colunas como texto, em pastas
 `ano=<ano>/mes=<mes>/`. No BigQuery, as tabelas são particionadas por `ano` e clusterizadas por
@@ -130,8 +131,8 @@ As planilhas vêm em formato largo, com uma coluna por tipo de veículo e uma `T
 
 Cada recorte tem um arquivo por mês na página anual, sempre no formato
 `UF | Município | <dimensões> | quantidade`, e o mesmo código trata os sete. A configuração de
-cada um fica em `LAYOUTS`: os tokens que identificam o arquivo e as colunas de dimensão, na ordem
-da planilha.
+cada um fica em `LAYOUTS`, no `constants.py`: os tokens que identificam o arquivo e as colunas de
+dimensão, na ordem da planilha.
 
 Em `cep`, `potencia` e `eixos`, `0` quer dizer não informado. `ano_modelo` e `ano_fabricacao` são
 texto: além do ano, trazem "não identificado" e "sem informação".
@@ -145,7 +146,7 @@ trocado por `_`.
 - **Token delimitado.** O token precisa estar entre `_` ou nas pontas do nome: `cor` e `cep` são
   curtos e casariam dentro de outras palavras.
 - **Mais de um token por recorte.** O gov.br muda o nome do mesmo recorte de um ano para outro, e
-  um recorte pode ter vários tokens em `LAYOUTS`.
+  um recorte pode ter vários tokens em `LAYOUTS` (`constants.py`).
 - **Mês.** Sai do nome do arquivo (`month_from_filename`), que traz o mês por extenso, abreviado em
   três letras ou como "Maro" (março sem o "ç"). Os nomes mais longos são testados primeiro, para
   "marco" casar antes de "mar".

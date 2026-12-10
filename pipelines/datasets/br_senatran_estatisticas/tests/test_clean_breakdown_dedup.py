@@ -8,10 +8,10 @@ foi o que aconteceria com `municipio_cep` (38 chaves) e `municipio_combustivel`
 import polars as pl
 import pytest
 
-from pipelines.datasets.br_senatran_estatisticas.utils import (
-    LAYOUTS,
-    clean_breakdown,
+from pipelines.datasets.br_senatran_estatisticas.constants import (
+    constants as senatran_constants,
 )
+from pipelines.datasets.br_senatran_estatisticas.utils import clean_breakdown
 
 IBGE = pl.DataFrame(
     {
@@ -33,7 +33,7 @@ def _bruto(linhas: list[tuple[str, str, str, str]]) -> pl.DataFrame:
     )
 
 
-LAYOUT = LAYOUTS["municipio_combustivel"]
+LAYOUT = senatran_constants.LAYOUTS.value["municipio_combustivel"]
 
 
 def test_soma_variantes_de_espaco_da_mesma_dimensao():

@@ -5,10 +5,11 @@ São dois grupos:
 - ``uf_tipo`` e ``municipio_tipo``: extração dos links
   (``extract_links_post_2012``, ``extraction_pre_2012``), download e
   tratamento das planilhas de frota por tipo de veículo.
-- os 7 recortes ``municipio_*`` (fim do arquivo, de ``MONTHS`` em diante): as
-  planilhas têm o mesmo formato, ``UF | Município | <dimensões> |
-  quantidade``, e só mudam as colunas de dimensão. Todos são tratados pelo
-  mesmo código, a partir da configuração em ``LAYOUTS``.
+- os 7 recortes ``municipio_*`` (fim do arquivo, de
+  ``fix_utf8_read_as_latin1`` em diante): as planilhas têm o mesmo formato,
+  ``UF | Município | <dimensões> | quantidade``, e só mudam as colunas de
+  dimensão. Todos são tratados pelo mesmo código, a partir da configuração em
+  ``constants.LAYOUTS``.
 """
 
 import datetime
@@ -17,7 +18,6 @@ import os
 import re
 import unicodedata
 import urllib.parse
-from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from zipfile import ZipFile
@@ -31,6 +31,7 @@ from dateutil import relativedelta
 from rarfile import RarFile
 from string_utils import asciify
 
+from pipelines.datasets.br_senatran_estatisticas.constants import Layout
 from pipelines.datasets.br_senatran_estatisticas.constants import (
     constants as senatran_constants,
 )
@@ -872,91 +873,6 @@ def get_data_from_prod(dataset_id: str, table_id: str) -> list:
         return df
 
 
-MONTHS: dict[str, int] = {
-    "janeiro": 1,
-    "fevereiro": 2,
-    "marco": 3,
-    "abril": 4,
-    "maio": 5,
-    "junho": 6,
-    "julho": 7,
-    "agosto": 8,
-    "setembro": 9,
-    "outubro": 10,
-    "novembro": 11,
-    "dezembro": 12,
-}
-
-MONTH_ALIASES: dict[str, int] = {
-    **MONTHS,
-    "maro": 3,
-    **{name[:3]: number for name, number in MONTHS.items()},
-}
-
-
-@dataclass(frozen=True)
-class Layout:
-    """Configuração de um recorte da frota publicado mensalmente.
-
-    Attributes:
-        table_id: Tabela do recorte.
-        tokens: Tokens normalizados que identificam o recorte no nome do
-            arquivo, um para cada nome que o recorte já teve.
-        dimensions: Nomes finais das colunas de dimensão, na ordem da
-            planilha.
-        excludes: Tokens que, presentes no nome, descartam o arquivo.
-    """
-
-    table_id: str
-    tokens: tuple[str, ...]
-    dimensions: tuple[str, ...]
-    excludes: tuple[str, ...] = field(default=())
-
-
-LAYOUTS: dict[str, Layout] = {
-    "municipio_combustivel": Layout(
-        table_id="municipio_combustivel",
-        tokens=("combustivel",),
-        dimensions=("combustivel",),
-    ),
-    "municipio_cor": Layout(
-        table_id="municipio_cor",
-        tokens=("cor",),
-        dimensions=("cor",),
-    ),
-    "municipio_potencia": Layout(
-        table_id="municipio_potencia",
-        tokens=("potencia",),
-        dimensions=("potencia",),
-    ),
-    "municipio_restricao": Layout(
-        table_id="municipio_restricao",
-        tokens=("restricao",),
-        dimensions=("restricao",),
-    ),
-    "municipio_cep": Layout(
-        table_id="municipio_cep",
-        tokens=("cep",),
-        dimensions=("cep",),
-    ),
-    "municipio_ano_fabricacao_modelo": Layout(
-        table_id="municipio_ano_fabricacao_modelo",
-        tokens=(
-            "ano_fab",
-            "ano_fab_mod",
-            "ano_fab_modelo",
-            "ano_de_fabricacao",
-        ),
-        dimensions=("ano_modelo", "ano_fabricacao"),
-    ),
-    "municipio_tipo_especie_eixos": Layout(
-        table_id="municipio_tipo_especie_eixos",
-        tokens=("especie", "tipoespecieeixo", "tipo_especie_eixos"),
-        dimensions=("tipo_veiculo", "especie", "eixos"),
-    ),
-}
-
-
 def fix_utf8_read_as_latin1(text: str | None) -> str | None:
     """Desfaz texto UTF-8 lido como Latin-1 (``NÃ£o`` volta a ``Não``).
 
@@ -995,9 +911,6 @@ def normalize(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
 
 
-FILE_EXTENSIONS = ("xlsx", "xls", "csv", "zip", "rar")
-
-
 def filename_from_url(url: str) -> str:
     """Extrai o nome do arquivo de um link do gov.br.
 
@@ -1024,13 +937,14 @@ def file_link(href: str) -> tuple[str, str] | None:
     Returns:
         ``(url absoluta, nome do arquivo)``, com a URL mantendo o sufixo
         ``/@@download/file``; ``None`` se o nome não termina numa extensão de
-        ``FILE_EXTENSIONS`` ou se contém ``/`` ou ``\\`` depois de
+        ``constants.FILE_EXTENSIONS`` ou se contém ``/`` ou ``\\`` depois de
         decodificado.
     """
     filename = filename_from_url(href)
     if "/" in filename or "\\" in filename:
         return None
-    if not re.search(rf"\.({'|'.join(FILE_EXTENSIONS)})$", filename, re.I):
+    extensions = "|".join(senatran_constants.FILE_EXTENSIONS.value)
+    if not re.search(rf"\.({extensions})$", filename, re.I):
         return None
     return urllib.parse.urljoin("https://www.gov.br", href), filename
 
@@ -1039,7 +953,7 @@ def month_from_filename(filename: str) -> int | None:
     """Lê o mês do nome de um arquivo de recorte.
 
     Procura no nome normalizado, como palavra, um dos nomes de
-    ``MONTH_ALIASES``, dos mais longos aos mais curtos.
+    ``constants.MONTH_ALIASES``, dos mais longos aos mais curtos.
 
     Args:
         filename: Nome do arquivo.
@@ -1048,9 +962,10 @@ def month_from_filename(filename: str) -> int | None:
         O mês, de 1 a 12, ou ``None`` se o nome não tem mês.
     """
     normalized = normalize(filename)
-    for name in sorted(MONTH_ALIASES, key=len, reverse=True):
+    aliases = senatran_constants.MONTH_ALIASES.value
+    for name in sorted(aliases, key=len, reverse=True):
         if re.search(rf"(?:^|_){name}(?:_|$|\d)", normalized):
-            return MONTH_ALIASES[name]
+            return aliases[name]
     return None
 
 

@@ -7,8 +7,10 @@
 import polars as pl
 import pytest
 
+from pipelines.datasets.br_senatran_estatisticas.constants import (
+    constants as senatran_constants,
+)
 from pipelines.datasets.br_senatran_estatisticas.utils import (
-    LAYOUTS,
     clean_breakdown,
     fix_utf8_read_as_latin1,
 )
@@ -46,6 +48,7 @@ def test_grafias_do_mesmo_rotulo_somam_numa_chave():
             "quantidade": ["3", "4"],
         }
     )
-    final, _ = clean_breakdown(bruto, LAYOUTS["municipio_cor"], 2016, 3, IBGE)
+    layout = senatran_constants.LAYOUTS.value["municipio_cor"]
+    final, _ = clean_breakdown(bruto, layout, 2016, 3, IBGE)
     assert final["cor"].to_list() == ["Não Identificado"]
     assert final["quantidade"].to_list() == [7]

@@ -7,12 +7,12 @@ dados; sem o filtro, todo mês de 2014 falhava na checagem de colunas.
 import pandas as pd
 import pytest
 
-from pipelines.datasets.br_senatran_estatisticas.utils import (
-    LAYOUTS,
-    read_breakdown,
+from pipelines.datasets.br_senatran_estatisticas.constants import (
+    constants as senatran_constants,
 )
+from pipelines.datasets.br_senatran_estatisticas.utils import read_breakdown
 
-LAYOUT = LAYOUTS["municipio_cor"]
+LAYOUT = senatran_constants.LAYOUTS.value["municipio_cor"]
 
 
 def _dados() -> pd.DataFrame:
