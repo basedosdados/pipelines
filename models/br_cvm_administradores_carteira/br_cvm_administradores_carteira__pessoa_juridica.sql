@@ -8,7 +8,6 @@
             "data_type": "date",
             "granularity": "day",
         },
-        pre_hook="DROP ALL ROW ACCESS POLICIES ON {{ this }}",
     )
 }}
 
