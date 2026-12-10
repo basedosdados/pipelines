@@ -10,13 +10,13 @@ from enum import Enum
 class constants(Enum):
     """Constantes de br_bndes_desembolsos."""
 
-    CKAN_RESOURCE_ID = "179950b8-b504-4cc7-b0db-9c9eed99e9ba"
     RESOURCE_SHOW_URL = (
         "https://dadosabertos.bndes.gov.br/api/3/action/resource_show"
     )
 
-    PATH = "/tmp/br_bndes_desembolsos/mensal/"
-    CSV_FILENAME = "desembolsos-mensais.csv"
+    MENSAL_CKAN_RESOURCE_ID = "179950b8-b504-4cc7-b0db-9c9eed99e9ba"
+    MENSAL_PATH = "/tmp/br_bndes_desembolsos/mensal/"
+    MENSAL_CSV_FILENAME = "desembolsos-mensais.csv"
     CHUNKSIZE = 500_000
 
     SEPARATOR = ";"
@@ -64,6 +64,23 @@ class constants(Enum):
 
     # Código que a fonte usa com o município "DIVERSOS".
     ID_MUNICIPIO_DIVERSOS = "9999998"
+
+    MENSAL_SETOR_LABELS = {
+        "setor_cnae": {
+            "Agropecuária": "Agropecuária e pesca",
+        },
+        "subsetor_cnae_agrupado": {
+            "Equip info, eletronico, ótico": "Equip info, eletrônico, ótico",
+            "Máq, aparelho eletrico": "Máq, aparelho elétrico",
+        },
+        "setor_bndes": {
+            "Industria": "Indústria",
+        },
+        "subsetor_bndes": {
+            "Atv. aux. transportes": "Atividades auxiliares de transportes",
+            "Serv. utilidade pública": "Serviços de utilidade pública",
+        },
+    }
 
     PARTITION_COLUMNS = ["ano"]
 
