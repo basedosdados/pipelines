@@ -623,7 +623,7 @@ models:
       - name: tipo_notificacao
         description: Tipo de notificação
       - name: id_uf_notificacao
-        description: Sigla da Unidade da Federação de notificação
+        description: ID da Unidade da Federação de notificação
       - name: id_municipio_notificacao
         description: ID do município de notificação
         tests:
