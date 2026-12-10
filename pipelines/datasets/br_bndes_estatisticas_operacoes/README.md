@@ -16,7 +16,7 @@ histórico inteiro, republicado inteiro a cada versão. O CKAN declara atualiza�
 - O dicionário de cada conjunto é um PDF no próprio conjunto e fica na fonte. Ele define os campos (forma
   de apoio, produto, porte, UF, setores, BNDES Exim), mas não lista as categorias de nenhum.
 - O mapeamento BNDES → CNAE dos dois conjuntos é o mesmo arquivo da tabela
-  `br_bndes_desembolsos.mapeamento_bndes_cnae`.
+  `br_bndes_mapeamento_cnae.mapeamento_bndes_cnae`.
 - O portal recusa conexões do cluster: toda chamada passa pelo proxy brasileiro
   (`brasil_proxy_url()`).
 
