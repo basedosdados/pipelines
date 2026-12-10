@@ -7,7 +7,7 @@ dados; sem o filtro, todo mês de 2014 falhava na checagem de colunas.
 import pandas as pd
 import pytest
 
-from pipelines.datasets.br_senatran_estatisticas.breakdowns import (
+from pipelines.datasets.br_senatran_estatisticas.utils import (
     LAYOUTS,
     read_breakdown,
 )

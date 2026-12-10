@@ -7,10 +7,10 @@
 import polars as pl
 import pytest
 
-from pipelines.datasets.br_senatran_estatisticas.breakdowns import (
+from pipelines.datasets.br_senatran_estatisticas.utils import (
     LAYOUTS,
     clean_breakdown,
-    fix_mojibake,
+    fix_utf8_read_as_latin1,
 )
 
 IBGE = pl.DataFrame(
@@ -29,12 +29,12 @@ IBGE = pl.DataFrame(
         (None, None),
     ],
 )
-def test_fix_mojibake(bruto, esperado):
-    assert fix_mojibake(bruto) == esperado
+def test_fix_utf8_read_as_latin1(bruto, esperado):
+    assert fix_utf8_read_as_latin1(bruto) == esperado
 
 
 def test_texto_que_nao_reverte_fica_intacto():
-    assert fix_mojibake("Ã sozinho") == "Ã sozinho"
+    assert fix_utf8_read_as_latin1("Ã sozinho") == "Ã sozinho"
 
 
 def test_grafias_do_mesmo_rotulo_somam_numa_chave():

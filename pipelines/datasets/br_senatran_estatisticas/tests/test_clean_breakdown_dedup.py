@@ -8,7 +8,7 @@ foi o que aconteceria com `municipio_cep` (38 chaves) e `municipio_combustivel`
 import polars as pl
 import pytest
 
-from pipelines.datasets.br_senatran_estatisticas.breakdowns import (
+from pipelines.datasets.br_senatran_estatisticas.utils import (
     LAYOUTS,
     clean_breakdown,
 )

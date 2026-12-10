@@ -1,0 +1,222 @@
+# br_senatran_estatisticas
+
+Frota de veículos por UF e por município, publicada mês a mês pela Secretaria Nacional de
+Trânsito (Senatran) no gov.br.
+
+| Tabela | Frota por | Grupo |
+|---|---|---|
+| `uf_tipo` | UF e tipo de veículo | frota por tipo |
+| `municipio_tipo` | município e tipo de veículo | frota por tipo |
+| `municipio_combustivel` | município e combustível | recorte |
+| `municipio_cor` | município e cor | recorte |
+| `municipio_potencia` | município e potência | recorte |
+| `municipio_restricao` | município e restrição | recorte |
+| `municipio_cep` | município e CEP | recorte |
+| `municipio_ano_fabricacao_modelo` | município, ano de fabricação e ano do modelo | recorte |
+| `municipio_tipo_especie_eixos` | município, tipo, espécie e número de eixos | recorte |
+
+Todas são mensais. Os dois grupos têm código separado no `utils.py`: o da frota por tipo vai do
+começo do arquivo até `get_data_from_prod`, e o dos recortes vai de `MONTHS` até o fim.
+
+A staging de todas as tabelas é parquet, com todas as colunas como texto, em pastas
+`ano=<ano>/mes=<mes>/`. No BigQuery, as tabelas são particionadas por `ano` e clusterizadas por
+`mes`, menos a `uf_tipo`, que não tem partição nem cluster.
+
+---
+
+## A fonte
+
+De 2013 em diante, cada ano tem uma página no gov.br com as planilhas do ano, mês a mês, tanto as
+de frota por tipo quanto as dos recortes:
+
+```text
+https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-Senatran/frota-de-veiculos-<ano>
+```
+
+Até 2012, a frota por tipo vem de um zip anual. Os recortes só são procurados a partir de 2013.
+
+```text
+https://www.gov.br/transportes/pt-br/assuntos/transito/arquivos-senatran/estatisticas/renavam/<ano>/frota<ano>.zip     até 2008
+https://www.gov.br/transportes/pt-br/assuntos/transito/arquivos-senatran/estatisticas/renavam/<ano>/frota_<ano>.zip    de 2009 a 2012
+```
+
+### Links com `/@@download/file`
+
+Os links das páginas anuais são relativos e terminam em `/@@download/file`:
+
+```text
+<pasta>/<arquivo>.xlsx/@@download/file
+```
+
+O nome do arquivo é o trecho antes do sufixo (`filename_from_url`). A URL com o sufixo baixa a
+planilha; sem ele, o gov.br devolve uma página HTML. `file_link`, usado pelos dois grupos, monta a
+URL absoluta sobre `https://www.gov.br` e descarta o link cujo nome tem `/` ou `\` depois de
+decodificado: um `%2F` no nome faria o download gravar fora da pasta de destino.
+
+### Download truncado
+
+O gov.br corta conexões longas, e o `requests` devolve o corpo truncado sem erro nenhum. Num
+`.xlsx` de 2019 chegaram 11,0 MB dos 15,97 MB, e o erro só aparece ao abrir a planilha, como
+`BadZipFile`.
+
+O download dos recortes (`download`) compara o tamanho recebido com o `Content-Length`, quando o
+servidor manda o cabeçalho e o corpo vem sem compressão, e tenta até 4 vezes. O da frota por tipo
+(`download_file`) faz uma tentativa só, sem conferir o tamanho.
+
+---
+
+## Frota por tipo (`uf_tipo` e `municipio_tipo`)
+
+### Links da frota por tipo
+
+**De 2013 em diante**, `extract_links_post_2012` lê a página anual e escolhe os blocos pelo texto:
+links "Frota por UF e Tipo de Veículo" ou "Município e Tipo" e títulos que começam com "Frota",
+fora os que falam em "Quantidade". O mês e o ano saem do título do bloco, no formato
+"Frota … (Mês de Ano)". Link com "município" no texto é o arquivo de município; com "tipo" ou
+"uf", o de UF.
+
+O nome do arquivo local sai do texto do link (`make_file_path`). Em 2013, o texto dos links não
+traz "uf e tipo" nem "municipio e tipo", e `make_file_path` troca "tipo" por "uf e tipo" e
+"Municipio" por "municipio e tipo".
+
+**Até 2012**, `extraction_pre_2012` abre o zip anual. Até 2009, o zip anual traz outros zips,
+abertos um a um. O tipo do arquivo (UF ou município) e o mês saem do nome de cada planilha, por
+expressões regulares que mudam conforme o ano (`make_file_path`).
+
+### Tratamento
+
+As planilhas vêm em formato largo, com uma coluna por tipo de veículo e uma `TOTAL`.
+
+- **Aba.** O código lê a primeira aba que não é `Glossário`. Na `uf_tipo`, uma planilha que o
+  leitor padrão não decodifica (`UnicodeDecodeError`) é relida com o engine `calamine`.
+- **Primeira coluna vazia.** Na `municipio_tipo`, alguns arquivos antigos têm a primeira coluna
+  toda vazia, que sai antes de tudo.
+- **Cabeçalho.** `guess_header` procura o cabeçalho nas 10 primeiras linhas: é a linha que
+  coincide, posição a posição, com pelo menos 60% do cabeçalho esperado (`UF_TIPO_HEADER` e
+  `MUNICIPIO_TIPO_HEADER`, em `constants.py`).
+- **UF.** Na `uf_tipo`, ficam só as linhas em que a primeira coluna é uma UF de `DICT_UFS`, e o
+  nome por extenso vira sigla.
+- **Traço.** Na `uf_tipo`, a célula `" -   "` vira 0.
+- **Total.** `verify_total` confere a soma das colunas de tipo contra a `TOTAL`. Em alguns
+  arquivos antigos, uma das colunas vem multiplicada por 10: quando a soma não bate, o código
+  divide cada coluna por 10, uma de cada vez, e usa a primeira divisão em que a soma bate. Se
+  nenhuma bate, o tratamento falha:
+
+  ```text
+  ValueError: A coluna de TOTAL da base original tem inconsistências e é diferente da soma das demais colunas.
+  ```
+
+- **Formato longo.** A `TOTAL` sai, e cada coluna de tipo vira uma linha, com `tipo_veiculo` e
+  `quantidade`.
+- **Município.** Na `municipio_tipo`, as linhas "município não informado" saem, e as outras passam
+  pelo cruzamento com o diretório (ver "Município" abaixo).
+- **Grafias do tipo.** O `.sql` unifica as grafias de `tipo_veiculo` entre arquivos (acentos,
+  nomes cortados como `CHASSI PLATAF` e `TRATOR ESTEI`, `moto cicleta`) e passa tudo para
+  minúsculas.
+
+---
+
+## Recortes (`municipio_*`)
+
+| Tabela | Recorte na fonte | Colunas de dimensão | Desde |
+|---|---|---|---|
+| `municipio_cep` | A | `cep` | 2014 |
+| `municipio_cor` | C | `cor` | 2014 |
+| `municipio_combustivel` | D | `combustivel` | 2013 |
+| `municipio_potencia` | E | `potencia` | 2013 |
+| `municipio_ano_fabricacao_modelo` | F | `ano_modelo`, `ano_fabricacao` | 2015 |
+| `municipio_tipo_especie_eixos` | G | `tipo_veiculo`, `especie`, `eixos` | 2013 |
+| `municipio_restricao` | H | `restricao` | 2013 |
+
+Cada recorte tem um arquivo por mês na página anual, sempre no formato
+`UF | Município | <dimensões> | quantidade`, e o mesmo código trata os sete. A configuração de
+cada um fica em `LAYOUTS`: os tokens que identificam o arquivo e as colunas de dimensão, na ordem
+da planilha.
+
+Em `cep`, `potencia` e `eixos`, `0` quer dizer não informado. `ano_modelo` e `ano_fabricacao` são
+texto: além do ano, trazem "não identificado" e "sem informação".
+
+### Links dos recortes
+
+`extract_breakdown_links` escolhe o arquivo pelo nome, e não pelo texto do link. O nome passa por
+`normalize`: URL decodificada, sem acento, em minúsculas, com tudo que não é letra ou número
+trocado por `_`.
+
+- **Token delimitado.** O token precisa estar entre `_` ou nas pontas do nome: `cor` e `cep` são
+  curtos e casariam dentro de outras palavras.
+- **Mais de um token por recorte.** O gov.br muda o nome do mesmo recorte de um ano para outro, e
+  um recorte pode ter vários tokens em `LAYOUTS`.
+- **Mês.** Sai do nome do arquivo (`month_from_filename`), que traz o mês por extenso, abreviado em
+  três letras ou como "Maro" (março sem o "ç"). Os nomes mais longos são testados primeiro, para
+  "marco" casar antes de "mar".
+- **Duplicatas.** A página repete arquivos com prefixo `copy_of_` ou `copy2_of_`. Fica o nome sem
+  prefixo de cópia e, no empate, o mais curto.
+
+### Leitura (`read_breakdown`)
+
+- **Arquivos compactados.** Os recortes de 2013, 2015 e 2016 vêm em `.zip` ou `.rar`; de 2017 em
+  diante, em `.xlsx`. Para o `.rar`, o `rarfile` depende de um binário externo (`unrar` ou
+  `bsdtar`). Arquivo que não abre, ou sem planilha dentro, levanta `UnsupportedArchiveError`.
+- **Várias abas.** Recorte com mais de 999.999 linhas continua numa segunda aba: no de potência,
+  `Layout E` e `Continuação_Layout E`. O arquivo é ordenado por UF, e lida só a primeira aba, a
+  cauda fica de fora: em 2026-07, seriam Sergipe, Tocantins e São Paulo a partir de Lençóis
+  Paulista, 554 municípios ao todo. Por isso `read_breakdown` lê todas as abas, menos o glossário,
+  e empilha as linhas. O nome da aba de dados varia (`"Layout C"`, `"Layout D "` com espaço no
+  fim), e a escolha é por exclusão do glossário.
+- **Abas vazias.** Os arquivos de 2014 trazem abas vazias (`Plan2` a `Plan4`), que são puladas.
+  Uma aba com dados e menos colunas que o esperado é erro.
+- **Colunas por posição.** Cada aba é recortada e renomeada por posição antes de empilhar, porque o
+  cabeçalho muda de grafia entre meses (`Município`, `MUNICIPIO`).
+- **Tudo como texto.** O CEP tem zeros à esquerda, e a leitura como número transformaria `069900`
+  em `69900`.
+
+### Limpeza (`clean_breakdown`)
+
+- **UF.** A UF vem por extenso e vira sigla por `DICT_UFS`. As linhas sem UF reconhecida e as de
+  "município não informado", que vêm em todo mês, saem.
+- **UTF-8 lido como Latin-1.** Entre 2014 e 2019, as células trazem os acentos quebrados
+  (`NÃ£o Identificado`, `AlienaÃ§Ã£o FiduciÃ¡ria`), às vezes no mesmo mês que a grafia certa.
+  `fix_utf8_read_as_latin1` repara as colunas de dimensão antes da soma; o texto que não volta
+  limpo fica como está.
+- **Rótulos que diferem só por espaço.** A fonte repete o mesmo rótulo com variantes só de espaço:
+  `'0'` e `'0    '` no CEP, `'GASOLINA'` e `'GASOLINA '` no combustível. Depois do `strip`, as
+  variantes viram a mesma chave, e as quantidades são somadas. Em 2026-07, são 38 chaves repetidas
+  em `municipio_cep` e 7 em `municipio_combustivel`, sempre a linha cheia mais uma de quantidade 1.
+  Um grupo com todas as quantidades nulas continua nulo, e não vira zero.
+- **Quantidade.** Fica só com dígitos e `-` antes de virar inteiro; o que não é número vira nulo.
+- **Município.** Toda linha precisa de `id_municipio` (ver "Município" abaixo). Se alguma linha do
+  mês fica sem, o tratamento do mês falha:
+
+  ```text
+  ValueError: <arquivo>: <n> linhas sem id_municipio — adicione o município em constants.SUBSTITUTIONS
+  ```
+
+- **Minúsculas.** O `.sql` passa as colunas de dimensão para minúsculas.
+
+---
+
+## Município
+
+As planilhas identificam o município pelo nome, dentro da UF. O `id_municipio` sai do cruzamento
+desse nome com o do diretório `basedosdados.br_bd_diretorios_brasil.municipio`:
+
+1. Os dois nomes são normalizados: sem acento e em minúsculas.
+2. Dentro da UF, o nome do Senatran fica com o nome mais parecido do diretório
+   (`difflib.get_close_matches`). Sem nenhum parecido o bastante, fica sem par.
+3. `constants.SUBSTITUTIONS` sobrepõe o resultado para os nomes que não casam sozinhos. A chave é
+   `(sigla_uf, nome no Senatran)` e o valor é o nome no diretório, os dois normalizados:
+
+   ```python
+   ("SP", "embu"): "embu das artes",
+   ```
+
+4. O join por UF e nome traz o `id_municipio`.
+
+Nos recortes, o cruzamento é feito uma vez por nome distinto do arquivo
+(`build_municipio_lookup`), porque cada município aparece em muitas linhas. Na `municipio_tipo`, é
+feito linha a linha (`treat_uf`).
+
+| Grupo | Nome sem par no diretório |
+|---|---|
+| Recortes | o tratamento do mês falha e pede o município em `SUBSTITUTIONS` |
+| `municipio_tipo` | a linha fica com `id_municipio` nulo |

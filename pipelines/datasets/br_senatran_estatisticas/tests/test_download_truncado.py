@@ -6,7 +6,7 @@ o arquivo só falhava depois, como BadZipFile, e o mês era perdido.
 
 import pytest
 
-from pipelines.datasets.br_senatran_estatisticas.breakdowns import download
+from pipelines.datasets.br_senatran_estatisticas.utils import download
 
 URL = "https://www.gov.br/x/frota_cor_jan_2019.xlsx"
 

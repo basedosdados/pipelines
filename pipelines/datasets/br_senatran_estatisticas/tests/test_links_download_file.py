@@ -10,7 +10,7 @@ import pytest
 import requests
 
 from pipelines.datasets.br_senatran_estatisticas import utils
-from pipelines.datasets.br_senatran_estatisticas.breakdowns import (
+from pipelines.datasets.br_senatran_estatisticas.utils import (
     LAYOUTS,
     NoFilesOnPageError,
     available_months,
