@@ -114,7 +114,7 @@ def test_download_data_to_gcs_all_cases_flow() -> None:
 # backend pra test_dataset.test_event_pipeline. download_flow simula
 # um download (CSV pequeno) e sobe pro staging. A materialização de
 # verdade (dbt run/test em dev e prod + atualização da coverage) é feita
-# pelo build_and_promote genérico (pipelines/utils/metadata/flows.py).
+# pelo build_and_promote genérico (pipelines/utils/build_and_promote/flows.py).
 #
 # Cadeia: check_update -> (run_deployment) -> extract_and_load -> (run_deployment) -> build_and_promote.
 #

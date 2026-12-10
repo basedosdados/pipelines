@@ -1,6 +1,11 @@
 """
-Flow de transferência de arquivos do bucket basedosdados-dev para basedosdados
-(produção) e materialização da tabela em produção — Prefect 3.
+Flow de transferência do staging do bucket basedosdados-dev para basedosdados
+(produção) — Prefect 3.
+
+Só copia os arquivos e sincroniza a tabela de staging de prod. Quem
+materializa (dbt) e registra a materialização é o `build_and_promote`
+(`pipelines/utils/build_and_promote/flows.py`), que chama este flow como
+subflow.
 """
 
 from __future__ import annotations
@@ -10,9 +15,7 @@ from pipelines.utils.materialize_prod.tasks import (
     copy_staging_to_prod,
     sync_prod_staging_table,
 )
-from pipelines.utils.metadata.coverage import CoverageSpec
-from pipelines.utils.metadata.tasks import register_table_materialization_task
-from pipelines.utils.tasks import rename_flow_run_dataset_table, run_dbt
+from pipelines.utils.tasks import rename_flow_run_dataset_table
 
 
 @flow(
@@ -25,20 +28,12 @@ def transfer_files_to_prod_flow(
     folders: list[str] | None = None,
     source_bucket: str = "basedosdados-dev",
     download_billing_project: str = "basedosdados",
-    materialize_after_dump: bool = True,
-    dbt_command: str = "run",
-    coverage: CoverageSpec | None = None,
-    env: str = "prod",
-    bq_project: str = "basedosdados",
-    prefect_mode: str = "prod",
-    flags: str | None = None,
 ) -> None:
     """Copia o staging de dev pro staging de prod (cópia server-side, sem
-    baixar/subir pelo worker), materializa, testa e registra a
-    materialização de uma tabela.
+    baixar/subir pelo worker) e sincroniza a tabela de staging de prod.
 
-    Chamada por `build_and_promote` como subflow, depois do `dbt run/test`
-    em dev.
+    Não roda dbt nem registra metadado: isso fica no `build_and_promote`,
+    que chama este flow como subflow depois do `dbt run/test` em dev.
 
     Args:
         dataset_id: ID do dataset no backend/BigQuery.
@@ -53,24 +48,9 @@ def transfer_files_to_prod_flow(
         source_bucket: bucket de origem (requester-pays).
         download_billing_project: projeto cobrado pelo acesso
             requester-pays ao `source_bucket`.
-        materialize_after_dump: quando `False`, só copia os arquivos e
-            encerra — não roda dbt, não registra metadado.
-        dbt_command: comando dbt a rodar em prod (`"run"`, `"test"`,
-            `"run/test"`, ...).
-        coverage: `CoverageSpec` já validado, se disponível — útil pra
-            disparo manual sobrescrevendo o que está no backend. Quando
-            `None` (padrão), busca do próprio backend (`coverageSpec`, ver
-            `pipelines.utils.metadata.coverage`).
-        env: backend de destino.
-        bq_project: projeto BigQuery onde a tabela vive.
-        prefect_mode: resolve o projeto de billing.
-        flags: argumentos extras pro `dbt run` (ex. `"--full-refresh"`) —
-            só vale quando `dbt_command` inclui `"run"`, nunca `"test"`
-            (ver `run_dbt`). Não é sobre `folders`/`is_full_promotion`
-            abaixo (cópia de staging, não estratégia de dbt).
     """
     rename_flow_run_dataset_table(
-        prefix="Materialização Prod: ",
+        prefix="Transferência Prod: ",
         dataset_id=dataset_id,
         table_id=table_id,
     )
@@ -83,41 +63,15 @@ def transfer_files_to_prod_flow(
         billing_project=download_billing_project,
     )
 
-    if not materialize_after_dump:
-        return
-
     # Sem folders: promoção completa (backup + recriação da tabela, igual
     # ao table-approve atual). Com folders: promoção parcial (só sincroniza
     # colunas novas ao schema existente).
-    is_full_promotion = folders is None
-
-    # Chamadas diretas (síncronas e bloqueantes): garantem a ordem
-    # sync → dbt → register e propagam falhas para o flow run. Usar
-    # .submit() aqui faria o flow retornar antes das tasks terminarem e o
-    # task runner cancelaria as pendentes ("cancelled by the runtime").
     sync_prod_staging_table(
         dataset_id=dataset_id,
         table_id=table_id,
         sample_path=sample_path,
         bucket_name="basedosdados",
-        recreate=is_full_promotion,
-    )
-
-    run_dbt(
-        dataset_id=dataset_id,
-        table_id=table_id,
-        dbt_command=dbt_command,
-        target="prod",
-        flags=flags,
-    )
-
-    register_table_materialization_task(
-        dataset_id=dataset_id,
-        table_id=table_id,
-        coverage=coverage,
-        env=env,
-        bq_project=bq_project,
-        prefect_mode=prefect_mode,
+        recreate=folders is None,
     )
 
 

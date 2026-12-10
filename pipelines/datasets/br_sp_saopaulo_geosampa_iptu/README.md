@@ -37,7 +37,7 @@ check_update  ──▶  extract_and_load  ──▶  build_and_promote
 - **`extract_and_load`**: baixa o ZIP do ano, trata o CSV (`utils.py`) e grava
   `ano=<ano>/data.parquet` no staging, com todas as colunas como texto.
 - **`build_and_promote`**: estágio comum a todos os conjuntos da BD
-  (`pipelines/utils/metadata/flows.py`). Roda o dbt
+  (`pipelines/utils/build_and_promote/flows.py`). Roda o dbt
   (`models/br_sp_saopaulo_geosampa_iptu/`), publica em produção e atualiza a
   cobertura.
 

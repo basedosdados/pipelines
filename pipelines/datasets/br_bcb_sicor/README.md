@@ -149,7 +149,7 @@ com o tamanho anterior, e a execução seguinte vê o arquivo maior e roda de no
 
 No modelo em estágios (`check_update` → `extract_and_load` → `build_and_promote`), cada etapa
 dispara a seguinte com `run_deployment(timeout=0)` e termina. Quem atualiza prod é o
-`build_and_promote`, um flow só para todos os conjuntos (`pipelines/utils/metadata/flows.py`).
+`build_and_promote`, um flow só para todos os conjuntos (`pipelines/utils/build_and_promote/flows.py`).
 Quando prod termina de ser atualizada, nenhum flow do sicor está rodando, e não há onde chamar
 `commit_source_size_update_task`.
 
