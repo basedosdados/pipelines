@@ -22,13 +22,16 @@ from pipelines.utils.metadata.domain import DateFormat
 from pipelines.utils.utils import brasil_proxy_url, log
 
 
-def build_paths() -> tuple[Path, Path]:
+def build_paths(path: str) -> tuple[Path, Path]:
     """Cria os diretórios de trabalho da tabela, apagando o `output/`.
+
+    Args:
+        path: Diretório de trabalho da tabela.
 
     Returns:
         Os caminhos de `input/` e de `output/`, nessa ordem.
     """
-    base = Path(constants.PATH.value)
+    base = Path(path)
     input_dir = base / "input"
     output_dir = base / "output"
     shutil.rmtree(output_dir, ignore_errors=True)
@@ -37,8 +40,11 @@ def build_paths() -> tuple[Path, Path]:
     return input_dir, output_dir
 
 
-def get_resource() -> dict[str, Any]:
+def get_resource(resource_id: str) -> dict[str, Any]:
     """Lê os metadados do recurso no CKAN.
+
+    Args:
+        resource_id: Id do recurso no CKAN.
 
     Returns:
         O campo `result` do `resource_show`, com `last_modified`, `url` e
@@ -46,7 +52,7 @@ def get_resource() -> dict[str, Any]:
     """
     response = httpx.get(
         constants.RESOURCE_SHOW_URL.value,
-        params={"id": constants.CKAN_RESOURCE_ID.value},
+        params={"id": resource_id},
         timeout=60,
         proxy=brasil_proxy_url(),
     )
@@ -54,19 +60,29 @@ def get_resource() -> dict[str, Any]:
     return response.json()["result"]
 
 
-def get_source_last_modified() -> str:
+def get_source_last_modified(resource_id: str) -> str:
     """Lê a data da última republicação do recurso.
+
+    Args:
+        resource_id: Id do recurso no CKAN.
 
     Returns:
         A data do `last_modified` do recurso, no formato `%Y-%m-%d`.
     """
-    last_modified = datetime.fromisoformat(get_resource()["last_modified"])
+    last_modified = datetime.fromisoformat(
+        get_resource(resource_id=resource_id)["last_modified"]
+    )
     log(f"last_modified do recurso: {last_modified}")
     return last_modified.strftime(DateFormat.YEAR_MD)
 
 
-def download_table() -> Path:
+def download_table(resource_id: str, path: str, filename: str) -> Path:
     """Baixa o CSV do recurso e confere o MD5 contra o que o CKAN publica.
+
+    Args:
+        resource_id: Id do recurso no CKAN.
+        path: Diretório de trabalho da tabela.
+        filename: Nome com que o CSV é gravado em `input/`.
 
     Returns:
         O caminho do CSV baixado.
@@ -75,10 +91,10 @@ def download_table() -> Path:
         ValueError: Quando o CKAN não publica o MD5, ou quando o arquivo
             baixado não bate com ele.
     """
-    input_dir, _ = build_paths()
-    csv_path = input_dir / constants.CSV_FILENAME.value
+    input_dir, _ = build_paths(path=path)
+    csv_path = input_dir / filename
 
-    resource = get_resource()
+    resource = get_resource(resource_id=resource_id)
     expected_md5 = resource["hash"]
     if not expected_md5:
         raise ValueError(
@@ -186,6 +202,9 @@ def transform(dataframe: pd.DataFrame) -> pd.DataFrame:
     dataframe = dataframe.apply(lambda column: column.str.strip())
     dataframe = dataframe.replace("", pd.NA)
 
+    for column, labels in constants.MENSAL_SETOR_LABELS.value.items():
+        dataframe[column] = dataframe[column].str.capitalize().replace(labels)
+
     dataframe["sigla_uf"] = parse_sigla_uf(dataframe["sigla_uf"])
     dataframe["id_municipio"] = parse_id_municipio(dataframe["id_municipio"])
     dataframe["valor_desembolsado"] = parse_valor(
@@ -197,8 +216,8 @@ def transform(dataframe: pd.DataFrame) -> pd.DataFrame:
     ]
 
 
-def clean_table(csv_path: Path) -> Path:
-    """Limpa o CSV em blocos e grava um parquet por `ano`.
+def clean_mensal(csv_path: Path) -> Path:
+    """Limpa o CSV da mensal em blocos e grava um parquet por `ano`.
 
     O CSV tem o histórico inteiro e passa de 700 MB, então é lido em blocos de
     `constants.CHUNKSIZE` linhas. Cada `ano` mantém um escritor aberto até o
@@ -211,7 +230,7 @@ def clean_table(csv_path: Path) -> Path:
     Returns:
         O diretório particionado, no formato esperado por `upload_to_gcs`.
     """
-    _, output_dir = build_paths()
+    _, output_dir = build_paths(path=constants.MENSAL_PATH.value)
 
     columns = constants.COLUMNS.value
     schema = pa.schema([(column, pa.string()) for column in columns])

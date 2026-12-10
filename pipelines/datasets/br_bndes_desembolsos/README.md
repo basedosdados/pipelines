@@ -16,7 +16,7 @@ O CKAN declara atualização a cada 3 meses. O pacote tem três recursos:
 |---|---|---|
 | CSV "Desembolsos Mensais": ~754 MB, histórico inteiro desde 1995, republicado inteiro a cada versão | `179950b8-b504-4cc7-b0db-9c9eed99e9ba` | tabela `mensal` |
 | PDF "Dicionário de dados de desembolsos mensais" | `d11d3295-abb5-438d-8a1d-847b0a135eff` | fica na fonte, acessível pelo link da fonte original |
-| CSV "Mapeamento de BNDES para CNAE": correspondência entre as classificações do BNDES e a CNAE do IBGE | `94ca01fe-7554-49a2-9200-e9625a304b88` | fica na fonte, acessível pelo link da fonte original |
+| CSV "Mapeamento de BNDES para CNAE": correspondência entre as classificações do BNDES e a CNAE do IBGE | `94ca01fe-7554-49a2-9200-e9625a304b88` | conjunto `br_bndes_mapeamento_cnae` |
 
 ## Tabela `mensal`
 
@@ -44,7 +44,20 @@ Contagens e ocorrências citadas abaixo se referem ao arquivo de 02/10/2026, cuj
 - `inovacao` e `instrumento_financeiro` vêm vazios em todas as linhas de 1995 a 2001 (204.269 linhas), e só nelas. Ficam nulos.
 - `desembolsos_reais` vem com vírgula decimal e sem ponto de milhar (`24753538073,6`). A vírgula vira ponto; valor fora desse formato interrompe a limpeza.
 
-Os rótulos ficam como a fonte publica, em caixa alta. Nenhuma coluna tem o mesmo valor escrito de dois jeitos (diferença de acento, caixa, espaço ou pontuação). Em `instrumento_financeiro`, a caixa, o travessão e o acento dos nomes mudam de um programa para outro, e dois nomes têm espaço duplo, mantido.
+`setor_cnae`, `subsetor_cnae_agrupado`, `setor_bndes` e `subsetor_bndes` ficam com a inicial maiúscula e o resto minúsculo, como pede o manual de estilo da BD, e com os mesmos rótulos da tabela `br_bndes_mapeamento_cnae.mapeamento_bndes_cnae`, para que as duas se juntem pelo setor. Seis rótulos da fonte são escritos de outro jeito no arquivo do mapeamento, e um de-para em `constants.py` (`MENSAL_SETOR_LABELS`) usa a grafia do mapeamento:
+
+| Coluna | Fonte | Tabela |
+|---|---|---|
+| `setor_cnae` | `AGROPECUÁRIA` | `Agropecuária e pesca` |
+| `subsetor_cnae_agrupado` | `EQUIP INFO, ELETRONICO, ÓTICO` | `Equip info, eletrônico, ótico` |
+| `subsetor_cnae_agrupado` | `MÁQ, APARELHO ELETRICO` | `Máq, aparelho elétrico` |
+| `setor_bndes` | `INDUSTRIA` | `Indústria` |
+| `subsetor_bndes` | `ATV. AUX. TRANSPORTES` | `Atividades auxiliares de transportes` |
+| `subsetor_bndes` | `SERV. UTILIDADE PÚBLICA` | `Serviços de utilidade pública` |
+
+Que cada par seja a mesma categoria é dedução pelo nome; nenhum documento do BNDES liga as duas grafias.
+
+Os demais rótulos ficam como a fonte publica, em caixa alta. Nenhuma coluna tem o mesmo valor escrito de dois jeitos (diferença de acento, caixa, espaço ou pontuação). Em `instrumento_financeiro`, a caixa, o travessão e o acento dos nomes mudam de um programa para outro, e dois nomes têm espaço duplo, mantido.
 
 ## Pipeline
 
