@@ -11,7 +11,7 @@ Define "esperado" a partir do código atual (repo inteiro) — é o que
 Prefect (tag `automated-deploy`, no pool informado) e deleta os que
 sobrarem — a menos que a varredura do código tenha tido alguma falha de
 import fora da allowlist conhecida, caso em que aborta a deleção por
-segurança (ver `delete_orphaned_deployments()`).
+segurança (ver `collect_orphaned_deployments()`).
 """
 
 import sys
@@ -36,7 +36,7 @@ from pipelines.utils.metadata.client import MetadataClient
 
 # Falhas de import esperadas (template do cookiecutter, módulo preso em
 # API do Prefect 0.x) -- testes já são excluídos em all_python_files().
-# Qualquer falha fora daqui aborta a deleção (ver delete_orphaned_deployments()).
+# Qualquer falha fora daqui aborta a deleção (ver collect_orphaned_deployments()).
 _EXPECTED_IMPORT_FAILURES = frozenset(
     {
         "pipelines/datasets/test_pipeline/tasks.py",
@@ -75,7 +75,7 @@ def expected_deployment_pairs(
     Returns:
         Tupla `(pares esperados, arquivos com falha de import fora de
         `_EXPECTED_IMPORT_FAILURES`)` — o segundo item é o sinal que
-        `delete_orphaned_deployments()` usa pra saber se pode confiar
+        `collect_orphaned_deployments()` usa pra saber se pode confiar
         nesta varredura.
     """
     pairs: set[tuple[str, str]] = set()
@@ -102,9 +102,8 @@ def detect_orphaned_deployments(
     Returns:
         Tupla `(órfãos, arquivos com falha de import inesperada, pares
         esperados)` — o terceiro item é repassado a
-        `delete_orphaned_deployments()`, que o usa pra conferir de novo,
-        logo antes de cada deleção, que o deployment ainda está órfão (ver
-        docstring de lá).
+        `confirm_still_orphaned()`, que o usa pra conferir de novo, logo
+        antes da deleção, que o deployment ainda está órfão.
 
     Raises:
         Exception: se a consulta ao Prefect falhar — propaga em vez de
@@ -167,39 +166,69 @@ def report_orphaned_deployments(orphaned: list[OrphanedDeployment]) -> None:
         print(f"  - {dep.name}")
 
 
-def delete_orphaned_deployments(
+def confirm_still_orphaned(
     orphaned: list[OrphanedDeployment],
-    unexpected_failures: set[str],
     expected_pairs: set[tuple[str, str]],
-) -> list[str]:
-    """Deleta no Prefect os deployments órfãos detectados.
-
-    Aborta (não deleta nada) se `unexpected_failures` não estiver vazio —
-    nesse caso um flow real pode ter sumido da lista esperada por um bug
-    de ambiente (não por ter sido removido de verdade), e a deleção
-    pegaria um deployment legítimo. Não é uma rede de segurança contra
-    todo falso positivo possível (ver limitações em
-    `expected_deployment_pairs()`/`detect_orphaned_deployments()`), só
-    contra esse caso específico e já observado na prática.
+) -> list[OrphanedDeployment]:
+    """Relê cada órfão detectado e descarta os que um deploy concorrente já
+    corrigiu -- a detecção e a confirmação não são atômicas, então um push
+    em `main` bem na janela da run semanal (movendo um flow pra um
+    entrypoint novo sem mudar nome/ID do deployment) pode "consertar" um
+    órfão entre as duas.
 
     Args:
         orphaned: Devolvido por `detect_orphaned_deployments()`.
-        unexpected_failures: Idem.
-        expected_pairs: Idem — usado pra reconferir cada deployment, logo
-            antes de deletar, contra um deploy concorrente que tenha
-            "consertado" aquele mesmo ID entre a detecção e a deleção (ex.
-            um push em `main`, bem na janela da run semanal, movendo um
-            flow pra um entrypoint novo sem mudar nome/ID do deployment).
-            Estreita a janela de risco, mas não a fecha — `delete_deployment`
-            só recebe o ID, então a releitura não torna a deleção
-            atômica/condicional de verdade.
+        expected_pairs: Idem.
 
     Returns:
-        Nomes efetivamente deletados (exclui os pulados pela releitura e
-        os que falharam) — repassado a `_clean_backend_dangling_schedules()`
-        pra limpar a contraparte no backend (`DisabledFlowSchedule`, issue
-        #2155).
+        Subconjunto de `orphaned` que ainda está órfão de fato.
     """
+    confirmed = []
+    with get_client(sync_client=True) as client:
+        for dep in orphaned:
+            try:
+                current = client.read_deployment(dep.id)
+            except Exception as e:
+                print(f"  ✗ Falha ao reler {dep.name}: {e}", file=sys.stderr)
+                continue
+            if (current.entrypoint, current.name) in expected_pairs:
+                print(
+                    f"  ⏭ {dep.name} não está mais órfão (atualizado "
+                    "por um deploy concorrente) — pulando"
+                )
+                continue
+            confirmed.append(dep)
+    return confirmed
+
+
+@task(
+    name="Pega os deployments órfãos a excluir de um pool",
+    tags=["clean-orphaned-deployments"],
+    log_prints=True,
+)
+def collect_orphaned_deployments(pool_name: str) -> list[OrphanedDeployment]:
+    """Detecta, reporta e confirma os órfãos de um pool -- não deleta nada.
+
+    Primeiro passo de `clean_orphaned_deployments()`, uma vez por pool (em
+    paralelo). Aborta (devolve lista vazia) se a varredura do código teve
+    alguma falha de import fora da allowlist conhecida (ver
+    `_EXPECTED_IMPORT_FAILURES`) -- nesse caso um flow real pode ter
+    sumido da lista esperada por um bug de ambiente, não por ter sido
+    removido de verdade, e a deleção pegaria um deployment legítimo.
+
+    Args:
+        pool_name: Work Pool a checar (`basedosdados` ou `basedosdados-dev`).
+
+    Returns:
+        Órfãos confirmados (ver `confirm_still_orphaned()`), ainda não
+        deletados do Prefect.
+    """
+    print(f"\nChecando deployments órfãos em {pool_name}...")
+    orphaned, unexpected_failures, expected_pairs = (
+        detect_orphaned_deployments(pool_name)
+    )
+    report_orphaned_deployments(orphaned)
+
     if unexpected_failures:
         print(
             "\n⚠ Abortando deleção de órfãos: houve falha de import fora "
@@ -215,18 +244,71 @@ def delete_orphaned_deployments(
     if not orphaned:
         return []
 
+    return confirm_still_orphaned(orphaned, expected_pairs)
+
+
+@task(
+    name="Limpa DisabledFlowSchedule no backend",
+    tags=["clean-orphaned-deployments"],
+    log_prints=True,
+)
+def clean_backend_dangling_schedules(flow_names: list[str]) -> None:
+    """Limpa no backend de prod o `DisabledFlowSchedule` de cada órfão
+    confirmado do pool `basedosdados` (issue #2155) -- sem isso, essas
+    linhas nunca são removidas sozinhas (ver `SyncDeploymentsView` no
+    backend).
+
+    Segundo passo de `clean_orphaned_deployments()`, chamado **antes** de
+    deletar os deployments do Prefect (terceiro passo), não depois: se a
+    mutation falhar, nada foi feito ainda no Prefect, e a run semanal
+    seguinte detecta e tenta tudo de novo do zero. Fazendo na ordem
+    inversa (Prefect primeiro), uma falha na mutation deixaria o
+    deployment já deletado do Prefect pra sempre sem uma forma de
+    re-detectar e retentar a limpeza do backend depois -- ele já não
+    existe mais no Prefect pra aparecer como "acabado de deletar" de novo.
+
+    Args:
+        flow_names: Devolvido por `collect_orphaned_deployments("basedosdados")`
+            -- nomes confirmados órfãos, ainda não deletados do Prefect
+            neste ponto.
+    """
+    if not flow_names:
+        return
+    removed = MetadataClient(env="prod").clean_dangling_flow_schedules(
+        flow_names
+    )
+    print(
+        f"Backend: {removed} DisabledFlowSchedule removido(s) "
+        f"correspondente(s) a {len(flow_names)} órfão(s) confirmado(s)."
+    )
+
+
+@task(
+    name="Deleta os deployments órfãos confirmados de um pool",
+    tags=["clean-orphaned-deployments"],
+    log_prints=True,
+)
+def delete_confirmed_orphans(confirmed: list[OrphanedDeployment]) -> list[str]:
+    """Deleta no Prefect os órfãos já confirmados por `collect_orphaned_deployments()`.
+
+    Terceiro e último passo de `clean_orphaned_deployments()`, uma vez por
+    pool (em paralelo) -- pro pool de prod, roda só depois de
+    `clean_backend_dangling_schedules()` ter tido sucesso.
+
+    Args:
+        confirmed: Devolvido por `collect_orphaned_deployments()`.
+
+    Returns:
+        Nomes efetivamente deletados (exclui os que falharam).
+    """
+    if not confirmed:
+        return []
+
     deleted_names = []
-    print(f"\nDeletando {len(orphaned)} deployment(s) órfão(s)...")
+    print(f"\nDeletando {len(confirmed)} deployment(s) órfão(s)...")
     with get_client(sync_client=True) as client:
-        for dep in orphaned:
+        for dep in confirmed:
             try:
-                current = client.read_deployment(dep.id)
-                if (current.entrypoint, current.name) in expected_pairs:
-                    print(
-                        f"  ⏭ {dep.name} não está mais órfão (atualizado "
-                        "por um deploy concorrente) — pulando"
-                    )
-                    continue
                 client.delete_deployment(dep.id)
                 print(f"  ✓ {dep.name} deletado")
                 deleted_names.append(dep.name)
@@ -235,67 +317,28 @@ def delete_orphaned_deployments(
     return deleted_names
 
 
-def clean_orphaned_deployments(pool_name: str) -> list[str]:
-    """Detecta, reporta e deleta os deployments órfãos de um pool no Prefect.
-
-    Só o lado Prefect -- a limpeza correspondente no backend
-    (`DisabledFlowSchedule`, issue #2155) é responsabilidade do chamador
-    (`clean_orphaned_deployments_task`), que faz isso depois que os dois
-    pools terminam, não aqui.
-
-    Args:
-        pool_name: Work Pool a limpar (`basedosdados` ou `basedosdados-dev`).
-
-    Returns:
-        Nomes efetivamente deletados (ver `delete_orphaned_deployments()`).
-    """
-    print(f"\nChecando deployments órfãos em {pool_name}...")
-    orphaned, unexpected_failures, expected_pairs = (
-        detect_orphaned_deployments(pool_name)
-    )
-    report_orphaned_deployments(orphaned)
-    return delete_orphaned_deployments(
-        orphaned, unexpected_failures, expected_pairs
-    )
-
-
-@task(
-    name="Limpa deployments órfãos de um pool",
-    tags=["clean-orphaned-deployments"],
-    log_prints=True,
-)
-def clean_pool_task(pool_name: str) -> list[str]:
-    """Task usada por `clean_orphaned_deployments_task()`, uma por pool.
-
-    Sem guarda própria -- quem decide se é seguro rodar (tag `env:prod`) é
-    `clean_orphaned_deployments_task()`, uma vez só pros dois pools.
-
-    Args:
-        pool_name: Work Pool a limpar (`basedosdados` ou `basedosdados-dev`).
-
-    Returns:
-        Nomes efetivamente deletados (ver `delete_orphaned_deployments()`).
-    """
-    return clean_orphaned_deployments(pool_name)
-
-
 @task(
     name="Limpa deployments órfãos no Prefect e no backend",
     tags=["clean-orphaned-deployments"],
     log_prints=True,
 )
-def clean_orphaned_deployments_task() -> None:
+def clean_orphaned_deployments() -> None:
     """Task usada pelo flow agendado (`clean_orphaned_deployments.flows`).
 
     Só roda quando a run parte do deployment de prod (tag `env:prod`) --
     este flow também é deployado em `basedosdados-dev`, com `GitRepository`
     apontando pro branch de um PR, e um disparo manual dali limparia PROD
-    com código desatualizado sem essa guarda. Checada uma vez só aqui, não
-    em cada `clean_pool_task`.
+    com código desatualizado sem essa guarda.
 
-    Os dois pools rodam em paralelo (`.submit()`); a limpeza do backend só
-    é feita pro pool `basedosdados` (prod) -- o pool `basedosdados-dev`
-    escreveria no backend de staging, fora de escopo por ora.
+    Três passos, nessa ordem:
+    1. `collect_orphaned_deployments`: pega os órfãos confirmados de cada
+       pool (`basedosdados`/`basedosdados-dev` em paralelo, via `.submit()`).
+    2. `clean_backend_dangling_schedules`: limpa no backend de prod os
+       nomes confirmados do pool `basedosdados` -- só esse pool, o
+       `basedosdados-dev` escreveria no backend de staging, fora de
+       escopo por ora. Roda antes do passo 3 (ver docstring de lá).
+    3. `delete_confirmed_orphans`: deleta de fato cada pool do Prefect, de
+       novo em paralelo.
     """
     if "env:prod" not in flow_run.tags:
         print(
@@ -305,27 +348,19 @@ def clean_orphaned_deployments_task() -> None:
         )
         return
 
-    prod = clean_pool_task.submit(pool_name="basedosdados")
-    dev = clean_pool_task.submit(pool_name="basedosdados-dev")
-
-    _clean_backend_dangling_schedules(prod.result())
-    dev.result()
-
-
-def _clean_backend_dangling_schedules(deleted_names: list[str]) -> None:
-    """Limpa no backend de prod o `DisabledFlowSchedule` de cada deployment
-    deletado do pool `basedosdados` (issue #2155) -- sem isso, essas linhas
-    nunca são removidas sozinhas (ver `SyncDeploymentsView` no backend).
-
-    Args:
-        deleted_names: Devolvido por `clean_pool_task(pool_name="basedosdados")`.
-    """
-    if not deleted_names:
-        return
-    removed = MetadataClient(env="prod").clean_dangling_flow_schedules(
-        deleted_names
+    prod_future = collect_orphaned_deployments.submit(pool_name="basedosdados")
+    dev_future = collect_orphaned_deployments.submit(
+        pool_name="basedosdados-dev"
     )
-    print(
-        f"Backend: {removed} DisabledFlowSchedule removido(s) "
-        f"correspondente(s) a {len(deleted_names)} deployment(s) deletado(s)."
-    )
+    prod_confirmed = prod_future.result()
+    dev_confirmed = dev_future.result()
+
+    if prod_confirmed:
+        clean_backend_dangling_schedules(
+            flow_names=[dep.name for dep in prod_confirmed]
+        )
+
+    prod_deleted = delete_confirmed_orphans.submit(confirmed=prod_confirmed)
+    dev_deleted = delete_confirmed_orphans.submit(confirmed=dev_confirmed)
+    prod_deleted.result()
+    dev_deleted.result()

@@ -7,7 +7,7 @@ from __future__ import annotations
 from prefect.schedules import Cron
 
 from pipelines.utils.clean_orphaned_deployments.tasks import (
-    clean_orphaned_deployments_task,
+    clean_orphaned_deployments,
 )
 from pipelines.utils.flow import flow
 
@@ -29,12 +29,12 @@ def clean_orphaned_deployments_flow() -> None:
     deployment de dev apagado) foi aceito como aceitável dada a baixa
     frequência.
 
-    `clean_orphaned_deployments_task`
+    `clean_orphaned_deployments`
     (`pipelines.utils.clean_orphaned_deployments.tasks`) se recusa a fazer
     qualquer coisa destrutiva fora do deployment de prod (ver docstring de
     lá).
     """
-    clean_orphaned_deployments_task()
+    clean_orphaned_deployments()
 
 
 clean_orphaned_deployments_flow.deploy_schedules = [
