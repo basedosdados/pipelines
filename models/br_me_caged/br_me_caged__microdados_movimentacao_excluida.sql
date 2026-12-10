@@ -4,7 +4,6 @@
         materialized="table",
         alias="microdados_movimentacao_excluida",
         labels={"project_id": "basedosdados", "tema": "economia"},
-        pre_hook="DROP ALL ROW ACCESS POLICIES ON {{ this }}",
     )
 }}
 
