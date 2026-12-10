@@ -3,7 +3,6 @@
         alias="uf_tipo",
         schema="br_senatran_estatisticas",
         materialization="table",
-        pre_hook="{% if adapter.get_relation(this.database, this.schema, this.identifier) %}DROP ALL ROW ACCESS POLICIES ON {{ this }}{% else %}SELECT 1{% endif %}",
     )
 }}
 
