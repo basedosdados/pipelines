@@ -97,7 +97,7 @@ em dev impede a publicação em produção.
 
 | teste | o que verifica |
 |---|---|
-| `not_null_proportion_multiple_columns` | pelo menos 99% de preenchimento em cada coluna. O mínimo é 98% no FG Sebrae, que publica `porte_cliente` vazio em 302 linhas (1,25%), e 85% na PEAC CS-RS, que publica `nome_cliente` vazio em 683 linhas (10,6%). Em `id_municipio`, uma grafia nova de município só faz o teste falhar quando passa de 1% das linhas |
+| `not_null_proportion_multiple_columns` | pelo menos 99% de preenchimento em cada coluna, exceto `porte_cliente` no FG Sebrae e `nome_cliente` na PEAC CS-RS, que a fonte publica vazios: 786 linhas (2,99%) na posição de 30/11/2026, a maioria de operações recentes da Nu Financeira, e 683 linhas (10,6%), respectivamente. Em `id_municipio`, uma grafia nova de município só faz o teste falhar quando passa de 1% das linhas |
 | `relationships` | `ano`, as duas UFs e os dois municípios existem nos diretórios da BD |
 
 Não há teste de unicidade: a fonte não publica identificador da operação, e as linhas

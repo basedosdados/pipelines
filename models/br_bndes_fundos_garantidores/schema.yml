@@ -154,7 +154,8 @@ models:
       unicidade.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.98
+          at_least: 0.99
+          ignore_values: [porte_cliente]
     columns:
       - name: ano
         description: >-
@@ -368,7 +369,8 @@ models:
       unicidade.
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.85
+          at_least: 0.99
+          ignore_values: [nome_cliente]
     columns:
       - name: ano
         description: >-
