@@ -103,7 +103,7 @@ O que é seguro: atualizar **apenas a definição** da tabela externa, sem tocar
 uv run dbt run --select br_bcb_sicor__saldo --full-refresh
 ```
 
-Vale lembrar que o full-refresh reprocessa o histórico inteiro com `select distinct` mais o join do macro `add_ano_mes_operacao_data` — não é run barato. E o `pre_hook` do modelo dropa as row access policies, que voltam no `register_table_materialization` seguinte.
+Vale lembrar que o full-refresh reprocessa o histórico inteiro com `select distinct` mais o join do macro `add_ano_mes_operacao_data` — não é run barato.
 
 Referência de custo, do full-refresh feito em 30/07/2026 para o `indicador_renegociacao`: **641,2 milhões de linhas, 32,7 GiB processados, 58 segundos** de execução (2min52 no total, contando o parse do projeto).
 
