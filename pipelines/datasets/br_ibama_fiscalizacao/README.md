@@ -50,6 +50,19 @@ Por isso a chave única das tabelas é o par id + número (ver "Testes").
 
   Para contar autos ou somar `valor_multa`, filtrar pela situação ou contar números
   distintos; somar todas as linhas conta esses documentos duas vezes.
+- **Documentos cancelados, excluídos ou substituídos ficam na tabela.** Para ficar só
+  com os válidos, filtrar `indicador_cancelado = 'N'`, preenchido em todas as linhas das
+  duas tabelas. As colunas de situação dizem o motivo:
+  - `situacao_auto` e `situacao_embargo`: situação no Sicafi (Lavrado, Cancelado,
+    Excluído, Substituído por outro). Vazias nos documentos do AIe que ainda não entraram
+    no Sicafi;
+  - `situacao_auto_aie` e `situacao_embargo_aie`: situação no AIe (Impresso, Excluído e,
+    nos embargos, Em execução). Preenchidas só nos documentos que passaram pelo AIe.
+
+  Na extração de 26/11/2026, 26.215 autos e 6.395 embargos têm `indicador_cancelado =
+  'S'`. A fonte traz algumas combinações contraditórias, que ficam como publicadas: 421
+  autos e 2 embargos "Lavrado" com `S`; 29 autos "Lavrado" no Sicafi e "Excluído" no AIe
+  com `N`; 6 autos do AIe "Excluído" com `N`.
 
 ### Nulos
 
@@ -57,6 +70,7 @@ Preenchimento das colunas incompletas na extração de 26/11/2026:
 
 | Tabela | Coluna | Preenchimento | Motivo |
 |---|---|---|---|
+| `auto_infracao` | `situacao_auto_aie` | 13,0% | só nos autos que passaram pelo AIe |
 | `auto_infracao` | `gravidade` | 6,1% | quase vazia antes de 2010; 37% nos autos do AIe |
 | `auto_infracao` | `latitude`, `longitude`, `indicador_coordenada_valida` | ~42% | 1% antes de 2000, 13% nos anos 2000, 96% depois de 2010 |
 | `auto_infracao` | `tipo_infracao` | 60,4% | 14% antes de 2000, 49% nos anos 2000, completa depois de 2010 |
@@ -64,6 +78,7 @@ Preenchimento das colunas incompletas na extração de 26/11/2026:
 | `auto_infracao` | `situacao_debito`, `moeda` | 97,0% | auto sem registro no arquivo de multas |
 | `auto_infracao` | `tipo_pessoa_infrator`, `cpf_cnpj_infrator` | 95,4% | a fonte não traz o documento do autuado |
 | `auto_infracao` | `id_auto`, `situacao_auto` | 99,0% | auto do AIe que ainda não entrou no Sicafi |
+| `area_embargada` | `situacao_embargo_aie` | 25,8% | só nos embargos que passaram pelo AIe |
 | `area_embargada` | `nome_imovel` | 14,3% | preenchida sobretudo nos anos 2000; 1% no AIe |
 | `area_embargada` | `indicador_desembargado`, `data_desembargo` | 16,9% | só existem para embargo desembargado (`S`) |
 | `area_embargada` | `tipo_area` | 38,7% | 4% nos anos 2000, 88% no AIe |
@@ -73,7 +88,7 @@ Preenchimento das colunas incompletas na extração de 26/11/2026:
 | `area_embargada` | `id_auto`, `numero_auto_infracao` | 82,4%, 85,7% | embargo sem auto de infração associado na fonte |
 | `area_embargada` | `latitude`, `longitude`, `indicador_coordenada_valida` | ~86% | a fonte não traz a coordenada |
 | `area_embargada` | `tipo_pessoa_embargado`, `cpf_cnpj_embargado` | 91,1% | a fonte não traz o documento do embargado |
-| `area_embargada` | `id_embargo`, `data_ultima_alteracao` | 97,2% | embargo do AIe que ainda não entrou no Sicafi |
+| `area_embargada` | `id_embargo`, `situacao_embargo`, `data_ultima_alteracao` | 97,2% | embargo do AIe que ainda não entrou no Sicafi |
 
 ### Valores da fonte que viram nulo
 

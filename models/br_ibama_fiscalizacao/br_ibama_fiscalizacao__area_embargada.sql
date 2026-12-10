@@ -36,6 +36,9 @@ with
             safe.st_geogfromtext(
                 safe_cast(geometria as string), make_valid => true
             ) geometria,
+            safe_cast(situacao_embargo as string) situacao_embargo,
+            safe_cast(situacao_embargo_aie as string) situacao_embargo_aie,
+            safe_cast(indicador_cancelado as string) indicador_cancelado,
             safe_cast(indicador_desembargado as string) indicador_desembargado,
             safe_cast(data_desembargo as date) data_desembargo,
             safe_cast(data_ultima_alteracao as date) data_ultima_alteracao,
@@ -78,6 +81,9 @@ select
         else 'nao'
     end indicador_coordenada_valida,
     s.geometria,
+    s.situacao_embargo,
+    s.situacao_embargo_aie,
+    s.indicador_cancelado,
     s.indicador_desembargado,
     s.data_desembargo,
     s.data_ultima_alteracao,

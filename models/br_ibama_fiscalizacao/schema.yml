@@ -85,6 +85,9 @@ models:
       - name: situacao_auto
         description: >-
           Situação do formulário do auto de infração
+      - name: situacao_auto_aie
+        description: >-
+          Situação do auto de infração no Auto de Infração Eletrônico (AIe)
       - name: indicador_cancelado
         description: >-
           Indica se o auto de infração foi cancelado
@@ -128,6 +131,7 @@ models:
           columns_covered_by_dictionary:
             - tipo_pessoa_embargado
             - indicador_desembargado
+            - indicador_cancelado
     columns:
       - name: ano
         description: >-
@@ -217,6 +221,15 @@ models:
       - name: geometria
         description: >-
           Polígono da área embargada
+      - name: situacao_embargo
+        description: >-
+          Situação do formulário do termo de embargo
+      - name: situacao_embargo_aie
+        description: >-
+          Situação do termo de embargo no Auto de Infração Eletrônico (AIe)
+      - name: indicador_cancelado
+        description: >-
+          Indica se o termo de embargo foi cancelado
       - name: indicador_desembargado
         description: >-
           Indica se a área foi desembargada
