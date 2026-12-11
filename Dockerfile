@@ -22,6 +22,7 @@ RUN apt-get update && \
     libcrypto++-dev \
     libssl-dev \
     p7zip-full \
+    unar \
     python3-dev \
     traceroute \
     unzip \

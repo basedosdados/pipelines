@@ -7,10 +7,12 @@
 import polars as pl
 import pytest
 
-from pipelines.datasets.br_senatran_estatisticas.breakdowns import (
-    LAYOUTS,
+from pipelines.datasets.br_senatran_estatisticas.constants import (
+    constants as senatran_constants,
+)
+from pipelines.datasets.br_senatran_estatisticas.utils import (
     clean_breakdown,
-    fix_mojibake,
+    fix_utf8_read_as_latin1,
 )
 
 IBGE = pl.DataFrame(
@@ -29,12 +31,12 @@ IBGE = pl.DataFrame(
         (None, None),
     ],
 )
-def test_fix_mojibake(bruto, esperado):
-    assert fix_mojibake(bruto) == esperado
+def test_fix_utf8_read_as_latin1(bruto, esperado):
+    assert fix_utf8_read_as_latin1(bruto) == esperado
 
 
 def test_texto_que_nao_reverte_fica_intacto():
-    assert fix_mojibake("Ã sozinho") == "Ã sozinho"
+    assert fix_utf8_read_as_latin1("Ã sozinho") == "Ã sozinho"
 
 
 def test_grafias_do_mesmo_rotulo_somam_numa_chave():
@@ -46,6 +48,7 @@ def test_grafias_do_mesmo_rotulo_somam_numa_chave():
             "quantidade": ["3", "4"],
         }
     )
-    final, _ = clean_breakdown(bruto, LAYOUTS["municipio_cor"], 2016, 3, IBGE)
+    layout = senatran_constants.LAYOUTS.value["municipio_cor"]
+    final, _ = clean_breakdown(bruto, layout, 2016, 3, IBGE)
     assert final["cor"].to_list() == ["Não Identificado"]
     assert final["quantidade"].to_list() == [7]

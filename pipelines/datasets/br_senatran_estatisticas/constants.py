@@ -2,7 +2,31 @@
 Constant values for the datasets projects
 """
 
+from dataclasses import dataclass, field
 from enum import Enum
+
+
+@dataclass(frozen=True)
+class Layout:
+    """Configuração de um recorte da frota publicado mensalmente.
+
+    Attributes:
+        table_id: Tabela do recorte.
+        tokens: Tokens normalizados que identificam o recorte no nome do
+            arquivo, um para cada nome que o recorte já teve.
+        dimensions: Nomes finais das colunas de dimensão, na ordem da
+            planilha.
+        glued_tokens: Começos, sem ``_``, do trecho que vem logo depois de
+            ``municipio`` nos nomes emendados, como ``combustivel`` em
+            ``3_frotaporufmunicipiocombustivel_jan2014``.
+        excludes: Tokens que, presentes no nome, descartam o arquivo.
+    """
+
+    table_id: str
+    tokens: tuple[str, ...]
+    dimensions: tuple[str, ...]
+    glued_tokens: tuple[str, ...] = field(default=())
+    excludes: tuple[str, ...] = field(default=())
 
 
 class constants(Enum):
@@ -29,6 +53,8 @@ class constants(Enum):
     }
 
     MONTHS_SHORT = {month[:3]: number for month, number in MONTHS.items()}
+
+    MONTH_ALIASES = MONTHS | MONTHS_SHORT | {"maro": 3, "janeito": 1, "mac": 3}
 
     DATASET = "br_senatran_estatisticas"
     HEADERS = {
@@ -96,6 +122,62 @@ class constants(Enum):
 
     UF_TIPO_BASIC_FILENAME = "frota_por_uf_e_tipo_de_veiculo"
     MUNIC_TIPO_BASIC_FILENAME = "frota_por_municipio_e_tipo"
+
+    FILE_EXTENSIONS = ("xlsx", "xls", "csv", "zip", "rar")
+    FILE_SIGNATURES = (b"PK\x03\x04", b"\xd0\xcf\x11\xe0", b"Rar!\x1a\x07")
+    FIRST_BREAKDOWN_YEAR = 2014
+    CONTINUATION_MIN_ROWS = 999_999
+    DOWNLOAD_RETRY_WAITS = (30, 60, 120)
+
+    LAYOUTS = {
+        "municipio_combustivel": Layout(
+            table_id="municipio_combustivel",
+            tokens=("combustivel",),
+            dimensions=("combustivel",),
+            glued_tokens=("combustivel",),
+        ),
+        "municipio_cor": Layout(
+            table_id="municipio_cor",
+            tokens=("cor",),
+            dimensions=("cor",),
+            glued_tokens=("cor",),
+        ),
+        "municipio_potencia": Layout(
+            table_id="municipio_potencia",
+            tokens=("potencia",),
+            dimensions=("potencia",),
+            glued_tokens=("potencia",),
+        ),
+        "municipio_restricao": Layout(
+            table_id="municipio_restricao",
+            tokens=("restricao",),
+            dimensions=("restricao",),
+            glued_tokens=("restricao", "tiporestricao", "tipoderestricao"),
+        ),
+        "municipio_cep": Layout(
+            table_id="municipio_cep",
+            tokens=("cep",),
+            dimensions=("cep",),
+            glued_tokens=("cep",),
+        ),
+        "municipio_ano_fabricacao_modelo": Layout(
+            table_id="municipio_ano_fabricacao_modelo",
+            tokens=(
+                "ano_fab",
+                "ano_fab_mod",
+                "ano_fab_modelo",
+                "ano_de_fabricacao",
+            ),
+            dimensions=("ano_modelo", "ano_fabricacao"),
+            glued_tokens=("anofab", "anomodelofab", "anodefab"),
+        ),
+        "municipio_tipo_especie_eixos": Layout(
+            table_id="municipio_tipo_especie_eixos",
+            tokens=("especie", "tipoespecieeixo", "tipo_especie_eixos"),
+            dimensions=("tipo_veiculo", "especie", "eixos"),
+            glued_tokens=("tipoespecie", "especie"),
+        ),
+    }
 
     UF_TIPO_HEADER = [
         "Grandes Regiões e\nUnidades da Federação",
