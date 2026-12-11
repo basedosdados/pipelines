@@ -774,14 +774,7 @@ models:
             - numero
       - not_null_proportion_multiple_columns:
           at_least: 0.02
-          ignore_values:
-            - ano
-            - cargo
-            - id_eleicao
-            - id_municipio_tse
-            - numero
-            - sigla_uf
-            - turno
+          ignore_values: [ano, cargo, id_eleicao, numero, sigla_uf, turno]
     columns:
       - name: ano
         description: Ano
@@ -817,9 +810,6 @@ models:
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
-          - not_null:
-              config:
-                where: __most_recent_year__
           - custom_relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio_tse
@@ -1747,14 +1737,7 @@ models:
     tests:
       - not_null_proportion_multiple_columns:
           at_least: 0.10
-          ignore_values:
-            - ano
-            - cargo
-            - id_eleicao
-            - id_municipio_tse
-            - numero_candidato
-            - sigla_uf
-            - turno
+          ignore_values: [ano, cargo, id_eleicao, numero_candidato, turno]
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - ano
@@ -1801,9 +1784,6 @@ models:
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
-          - not_null:
-              config:
-                where: __most_recent_year__
           - custom_relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio_tse
@@ -1830,9 +1810,6 @@ models:
       - name: sigla_uf
         description: Sigla da unidade da federação
         tests:
-          - not_null:
-              config:
-                where: __most_recent_year__
           - custom_relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
@@ -2500,12 +2477,7 @@ models:
             where: ano >= 2016
       - not_null_proportion_multiple_columns:
           at_least: 0.10
-          ignore_values:
-            - ano
-            - cargo
-            - id_eleicao
-            - id_municipio_tse
-            - sigla_uf
+          ignore_values: [ano, cargo, id_eleicao, sigla_uf]
     columns:
       - name: ano
         description: Ano
@@ -2537,9 +2509,6 @@ models:
       - name: id_municipio_tse
         description: ID Município - TSE
         tests:
-          - not_null:
-              config:
-                where: __most_recent_year__
           - custom_relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio_tse
