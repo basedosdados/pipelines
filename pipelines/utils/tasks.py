@@ -237,6 +237,8 @@ def _upload_to_gcs(
         bucket_name=bucket_name,
         billing_project_id=billing_project_id,
     )
+    # Prefixo dos logs: a mesma função roda no gate de dev e na carga de prod.
+    env = "dev" if bucket_name.endswith("-dev") else "prod"
     storage_link = (
         f"https://console.cloud.google.com/storage/browser/"
         f"{bucket_name}/staging/{dataset_id}/{table_id}"
@@ -256,10 +258,10 @@ def _upload_to_gcs(
                 mode="staging", bucket_name=bucket_name, not_found_ok=True
             )
             print(
-                f"Tabela criada: {tb.table_full_name['staging']}\n{storage_link}"
+                f"[{env}] Tabela criada: {tb.table_full_name['staging']}\n{storage_link}"
             )
         else:
-            print(f"Tabela já existe: {tb.table_full_name['staging']}")
+            print(f"[{env}] Tabela já existe: {tb.table_full_name['staging']}")
             checked = _check_staging(
                 tb=tb,
                 data_path=data_path,
@@ -297,7 +299,9 @@ def _upload_to_gcs(
             # a etapa de dev (bucket basedosdados-dev) apagaria
             # `basedosdados.<dataset>.<tabela>`. Ver #2296.
             tb.delete(mode="staging")
-            print(f"Tabela anterior removida: {tb.table_full_name['staging']}")
+            print(
+                f"[{env}] Tabela anterior removida: {tb.table_full_name['staging']}"
+            )
         tb.create(
             path=header_path,
             if_storage_data_exists="replace",
@@ -308,7 +312,7 @@ def _upload_to_gcs(
             mode="staging", bucket_name=bucket_name, not_found_ok=True
         )
         print(
-            f"Tabela recriada: {tb.table_full_name['staging']}\n{storage_link}"
+            f"[{env}] Tabela recriada: {tb.table_full_name['staging']}\n{storage_link}"
         )
 
     if not tb.table_exists(mode="staging"):
@@ -318,7 +322,7 @@ def _upload_to_gcs(
 
     st.upload(path=data_path, mode="staging", if_exists="replace")
     print(
-        f"Upload concluído: gs://{bucket_name}/staging/{dataset_id}/{table_id}"
+        f"[{env}] Upload concluído: gs://{bucket_name}/staging/{dataset_id}/{table_id}"
     )
     return result, source_format
 
