@@ -111,6 +111,31 @@ de acesso preenchido. **Investigação pendente:** abrir os CSVs de 2017–2020 
 os headers com `RENAME_MICRODADOS` (`constants.py`) para decidir entre documentar
 (decomposição legítima) ou corrigir o parse.
 
+### Códigos 4300001 e 4300002: lagoas do RS, não municípios
+
+De vez em quando, a Anatel publica linhas com `id_municipio` igual a **4300001** ou
+**4300002**, os dois no RS. Em out/2026, o microdados trouxe uma linha de cada.
+
+Esses códigos são do IBGE, mas não são municípios. Na tabela de
+[Áreas Territoriais 2025](https://www.ibge.gov.br/geociencias/organizacao-do-territorio/estrutura-territorial/15761-areas-dos-municipios.html)
+([planilha](https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/areas_territoriais/2025/AR_BR_RG_UF_RGINT_RGI_MUN_2025.xls),
+aba `AR_BR_MUN_2025`), o IBGE os lista assim:
+
+| `CD_MUN` | `NM_MUN` | Área (km²) |
+| -------- | -------- | ---------- |
+| 4300001 | Área Operacional "Lagoa Mirim" | 2.884,34 |
+| 4300002 | Área Operacional "Lagoa dos Patos" | 10.199,391 |
+
+A nota da mesma planilha diz que essas áreas operacionais não fazem parte de nenhuma
+região intermediária nem imediata.
+
+Por isso, esses códigos não estão em `br_bd_diretorios_brasil.municipio`, que só tem
+municípios. As linhas ficam na tabela como a Anatel publicou. Os testes de
+`id_municipio` do `microdados` e do `densidade_municipio` usam o `custom_relationships`
+com os dois códigos como exceção (`ignore_values: ['4300001', '4300002']` no
+`schema.yml`). Sem essa exceção, o `build_and_promote` reprova e o
+deployment é pausado, como aconteceu em 02/12/2026.
+
 ### Densidades: `densidade_brasil`, `densidade_uf`, `densidade_municipio`
 
 Densidade = acessos por 100 domicílios. Níveis geográficos consistentes em 1 (Brasil) /
