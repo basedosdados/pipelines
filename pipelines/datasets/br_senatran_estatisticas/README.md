@@ -56,9 +56,8 @@ decodificado: um `%2F` no nome faria o download gravar fora da pasta de destino.
 
 ### Download truncado
 
-O gov.br corta conexões longas, e o `requests` devolve o corpo truncado sem erro nenhum. Num
-`.xlsx` de 2019 chegaram 11,0 MB dos 15,97 MB, e o erro só aparece ao abrir a planilha, como
-`BadZipFile`.
+O gov.br corta conexões longas, e o `requests` devolve o corpo truncado sem erro nenhum. O erro
+só aparece ao abrir a planilha, como `BadZipFile`.
 
 O download dos recortes (`download`) compara o tamanho recebido com o `Content-Length`, quando o
 servidor manda o cabeçalho e o corpo vem sem compressão, e tenta até 4 vezes. O da frota por tipo
@@ -159,10 +158,9 @@ trocado por `_`.
   diante, em `.xlsx`. Para o `.rar`, o `rarfile` depende de um binário externo (`unrar` ou
   `bsdtar`). Arquivo que não abre, ou sem planilha dentro, levanta `UnsupportedArchiveError`.
 - **Várias abas.** Recorte com mais de 999.999 linhas continua numa segunda aba: no de potência,
-  `Layout E` e `Continuação_Layout E`. O arquivo é ordenado por UF, e lida só a primeira aba, a
-  cauda fica de fora: em 2026-07, seriam Sergipe, Tocantins e São Paulo a partir de Lençóis
-  Paulista, 554 municípios ao todo. Por isso `read_breakdown` lê todas as abas, menos o glossário,
-  e empilha as linhas. O nome da aba de dados varia (`"Layout C"`, `"Layout D "` com espaço no
+  `Layout E` e `Continuação_Layout E`. O arquivo é ordenado por UF, e a segunda aba continua de
+  onde a primeira parou, às vezes no meio de uma UF. `read_breakdown` lê todas as abas, menos o
+  glossário, e empilha as linhas. O nome da aba de dados varia (`"Layout C"`, `"Layout D "` com espaço no
   fim), e a escolha é por exclusão do glossário.
 - **Abas vazias.** Os arquivos de 2014 trazem abas vazias (`Plan2` a `Plan4`), que são puladas.
   Uma aba com dados e menos colunas que o esperado é erro.
@@ -181,10 +179,11 @@ trocado por `_`.
   limpo fica como está.
 - **Rótulos que diferem só por espaço.** A fonte repete o mesmo rótulo com variantes só de espaço:
   `'0'` e `'0    '` no CEP, `'GASOLINA'` e `'GASOLINA '` no combustível. Depois do `strip`, as
-  variantes viram a mesma chave, e as quantidades são somadas. Em 2026-07, são 38 chaves repetidas
-  em `municipio_cep` e 7 em `municipio_combustivel`, sempre a linha cheia mais uma de quantidade 1.
-  Um grupo com todas as quantidades nulas continua nulo, e não vira zero.
-- **Quantidade.** Fica só com dígitos e `-` antes de virar inteiro; o que não é número vira nulo.
+  variantes viram a mesma chave, e as quantidades são somadas. Um grupo com todas as quantidades
+  nulas continua nulo, e não vira zero.
+- **Quantidade.** Perde os espaços das pontas e um `.0` no fim, fica só com dígitos e `-` e vira
+  inteiro; o que não converte vira nulo. A planilha é lida como texto, e célula numérica do Excel
+  pode chegar como `58.0`: `" 58.0"` vira 58, e `"1.000"`, com ponto de milhar, vira 1000.
 - **Município.** Toda linha precisa de `id_municipio` (ver "Município" abaixo). Se alguma linha do
   mês fica sem, o tratamento do mês falha:
 

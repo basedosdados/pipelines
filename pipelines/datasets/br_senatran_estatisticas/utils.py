@@ -1203,8 +1203,9 @@ def clean_breakdown(
 
     Troca o nome da UF pela sigla, descarta as linhas sem UF reconhecida e as
     de "município não informado", acrescenta ``id_municipio``, ``ano`` e
-    ``mes``, repara o texto das dimensões e soma as linhas que ficam com a
-    mesma chave depois de tirar os espaços das pontas.
+    ``mes``, converte a quantidade em inteiro (``"58.0"`` vira 58 e
+    ``"1.000"`` vira 1000), repara o texto das dimensões e soma as linhas que
+    ficam com a mesma chave depois de tirar os espaços das pontas.
 
     Args:
         frame: Saída de ``read_breakdown``.
@@ -1251,6 +1252,8 @@ def clean_breakdown(
         pl.lit(month, dtype=pl.Int64).alias("mes"),
         pl.col("id_municipio").cast(pl.Utf8).alias("id_municipio"),
         pl.col("quantidade")
+        .str.strip_chars()
+        .str.replace(r"\.0$", "")
         .str.replace_all(r"[^0-9-]", "")
         .cast(pl.Int64, strict=False)
         .alias("quantidade"),
