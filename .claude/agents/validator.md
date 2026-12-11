@@ -44,7 +44,7 @@ uv run dbt test --select <gcp_dataset_id>
 
 For each failing test:
 
-1. **`not_null` fails**: `not_null` is only for unique-key, partition and central columns. If the column is part of the key, the nulls are a bug to report. If it is a central column that the source really publishes null, remove the `not_null`, take the column out of the proportion test's `ignore_values`, and note in the README why it can be null. Otherwise the column should never have had `not_null`: remove it and let the proportion test cover it.
+1. **`not_null` fails**: `not_null` is only for unique-key, partition and central columns. If the column is part of the key or is a partition column, the nulls are a bug to report: keep the `not_null` (a null partition value sends rows to `__NULL__`). If it is a central column that the source really publishes null, remove the `not_null`, take the column out of the proportion test's `ignore_values`, and note in the README why it can be null. Otherwise the column should never have had `not_null`: remove it **and** take it out of the proportion test's `ignore_values`, so the proportion test covers it.
 
 2. **`relationships` fails** (FK violation): Report failing values. Ask user: (a) remove test, (b) relax to proportion test with `custom_relationships`, or (c) fix the data.
 
