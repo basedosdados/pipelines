@@ -28,7 +28,6 @@ movendo-o pro pool dev.
 
 import argparse
 import glob
-import importlib.util
 import json
 import os
 import sys
@@ -38,6 +37,10 @@ from pathlib import Path
 from prefect.runner.storage import GitRepository
 
 from pipelines.utils.flow import Flow
+from pipelines.utils.flow_discovery import (
+    all_python_files,
+    load_flows_from_file,
+)
 from pipelines.utils.metadata.constants import BUILD_AND_PROMOTE_JOB_VARIABLES
 
 # Nome do work pool local criado por `scripts/dev_local.sh up`. Contém
@@ -184,23 +187,6 @@ def apply_dev_inline_dispatch_memory_floor(
     flow.job_variables = {**base, "memory_limit": needed}
 
 
-def all_python_files() -> list[str]:
-    """Lista todo arquivo `.py` de `pipelines/`, exceto `__init__.py`.
-
-    Usado por `--all` (bootstrap/disaster recovery, ver docstring do módulo).
-
-    Returns:
-        Caminhos relativos à raiz do repo de todo `.py` em `pipelines/`,
-        exceto `__init__.py`.
-    """
-    files = []
-    for root, _, filenames in os.walk("pipelines"):
-        for filename in filenames:
-            if filename.endswith(".py") and filename != "__init__.py":
-                files.append(os.path.join(root, filename))
-    return files
-
-
 def expand_changed_files(changed: list[str]) -> list[str]:
     """Expande uma lista de arquivos alterados pra decidir o que deployar.
 
@@ -247,58 +233,6 @@ def expand_changed_files(changed: list[str]) -> list[str]:
             expanded.add(file_path)
 
     return sorted(expanded)
-
-
-def load_flows_from_file(file_path: str) -> dict[str, Flow]:
-    """
-    Importa dinamicamente um arquivo Python e retorna os flows Prefect 3 encontrados.
-    Arquivos que ainda usam Prefect 0.15.9 vão falhar na importação e serão pulados.
-    """
-    path = Path(file_path)
-
-    # `__main__.py` é o ponto de entrada de `python -m <pacote>`, nunca um
-    # arquivo de flows. Como o módulo é importado com o nome do arquivo, ele
-    # seria carregado como `__main__`: o guard `if __name__ == "__main__"`
-    # dispararia, rodando a CLI do pacote com o argv deste script (foi o que
-    # derrubou o deploy de prod com `pipelines/diagnostics/__main__.py`), e
-    # ainda sobrescreveria `sys.modules["__main__"]`.
-    if path.name == "__main__.py":
-        return {}
-
-    module_name = path.stem
-
-    spec = importlib.util.spec_from_file_location(module_name, file_path)
-    if spec is None or spec.loader is None:
-        print(f"  Pulando {file_path}: não foi possível carregar o spec.")
-        return {}
-
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[module_name] = module
-
-    try:
-        spec.loader.exec_module(module)
-    except ImportError as e:
-        print(
-            f"  Pulando {file_path}: ImportError (provavelmente Prefect 0.x) — {e}"
-        )
-        return {}
-    except Exception as e:
-        print(f"  Pulando {file_path}: erro ao carregar — {e}")
-        return {}
-    except SystemExit as e:
-        # `SystemExit` não herda de `Exception`: sem isto, um único arquivo
-        # que chame `sys.exit()` na importação encerra o deploy inteiro.
-        print(f"  Pulando {file_path}: chamou sys.exit({e.code}) ao carregar")
-        return {}
-
-    flows = {}
-    for name, obj in vars(module).items():
-        if isinstance(obj, Flow) and obj.fn.__code__.co_filename == str(
-            path.resolve()
-        ):
-            flows[name] = obj
-
-    return flows
 
 
 def deploy_flow(

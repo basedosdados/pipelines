@@ -448,3 +448,38 @@ class MetadataClient:
             # janela paga como gratuita) cai na primeira materialização.
             payload.setdefault("interval", 1)
         return self._mutate("CreateUpdateDateTimeRange", payload)
+
+    # ------------------------------------------------------------------ limpeza
+    def clean_dangling_flow_schedules(self, flow_names: list[str]) -> int:
+        """Remove no backend o `DisabledFlowSchedule` de deployments já
+        deletados do Prefect -- outra metade da limpeza de órfãos (issue
+        #2155), chamada por
+        `clean_orphaned_deployments.tasks._clean_backend_dangling_schedules`
+        logo depois de deletar cada deployment de verdade.
+
+        Args:
+            flow_names: Nomes de deployment confirmados deletados do
+                Prefect (mesmo valor de `DisabledFlowSchedule.flow_name`
+                no backend).
+
+        Returns:
+            Quantidade de linhas removidas.
+        """
+        mutation = """
+            mutation($flowNames: [String]!) {
+                cleanDanglingFlowSchedules(flowNames: $flowNames) {
+                    ok
+                    removed
+                    errors
+                }
+            }
+        """
+        response = self._execute(
+            mutation, {"flowNames": flow_names}, self._auth_headers()
+        )
+        result = response["cleanDanglingFlowSchedules"]
+        if not result["ok"]:
+            raise BackendMutationError(
+                "CleanDanglingFlowSchedules", result["errors"]
+            )
+        return result["removed"]
