@@ -576,6 +576,9 @@ models:
     br_me_siconfi:
       +materialized: table
       +schema: br_me_siconfi
+    br_me_trabalho_domestico:
+      +materialized: table
+      +schema: br_me_trabalho_domestico
     br_mec_prouni:
       +materialized: table
       +schema: br_mec_prouni
