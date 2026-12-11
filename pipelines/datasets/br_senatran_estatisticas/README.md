@@ -155,8 +155,12 @@ trocado por `_`.
 ### Leitura (`read_breakdown`)
 
 - **Arquivos compactados.** Os recortes de 2013, 2015 e 2016 vêm em `.zip` ou `.rar`; de 2017 em
-  diante, em `.xlsx`. Para o `.rar`, o `rarfile` depende de um binário externo (`unrar` ou
-  `bsdtar`). Arquivo que não abre, ou sem planilha dentro, levanta `UnsupportedArchiveError`.
+  diante, em `.xlsx`. O `rarfile` descompacta o `.rar` com o primeiro programa que encontrar entre
+  `unrar`, `unar`, `7z`, `7zz` e `bsdtar`, nessa ordem; no worker é o `unar`, instalado pelo
+  `Dockerfile`, e fora dele a máquina precisa de um desses programas (`sudo apt install unar`).
+  O `7z` do `p7zip-full` não lê RAR e, quando é o único disponível, a leitura falha com
+  `BadRarFile: Failed the read enough data: req=65536 got=…`, como se o arquivo estivesse truncado.
+  Arquivo que não abre, ou sem planilha dentro, levanta `UnsupportedArchiveError`.
 - **Várias abas.** Recorte com mais de 999.999 linhas continua numa segunda aba: no de potência,
   `Layout E` e `Continuação_Layout E`. O arquivo é ordenado por UF, e a segunda aba continua de
   onde a primeira parou, às vezes no meio de uma UF. `read_breakdown` lê todas as abas, menos o
