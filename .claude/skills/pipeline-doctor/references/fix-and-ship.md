@@ -10,16 +10,24 @@ skipping it produces a fix that *looks* shipped and is not.
 | Label | Workflow | Triggers on | Scope |
 |---|---|---|---|
 | `deploy-flow` | `cd-prefect3-staging.yaml` | PR labelled or synchronized | Deploys changed `pipelines/**/*.py` to the **`basedosdados-dev`** pool, schedules stripped |
-| `test-dev-model` | `ci.yaml` | PR labelled | Runs dbt on changed `models/**/*.sql` against `basedosdados-dev` |
-| `table-approve` | `table-approve.yaml` | On merge | Materializes the changed models into prod |
-| `check-metadata` | — | PR labelled | Validates metadata between BigQuery and the prod API |
+| `test-dev-model` | `ci.yaml` | PR labelled, or `table-approve` present | Runs dbt on changed `models/**/*.sql` against `basedosdados-dev` |
+| `check-metadata` | `ci.yaml` | PR labelled, or `table-approve` present | Validates metadata between BigQuery and the prod API |
+| `table-approve` | `ci.yaml` (PR), `table-approve.yaml` (merge) | PR labelled; on merge | On the PR: forces `test-dev-model` and `check-metadata` to run even without their own labels (gate `table-approve-checks`, issue #2306). On merge: materializes the changed models into prod — **only** `models/<dataset_id>/<model>.sql` (exactly that path depth) counts; a nested per-state model under `models/<dataset_id>/states/` is skipped, and so is its published parent unless the parent file is also in the diff |
 | `deploy-flow-fusion` | — | PR labelled | Same as `deploy-flow` with `DBT_ENGINE=fusion` |
 
 There is **no `trigger-run` label.** A dev run is started through
-`mcp__databasis__run_deployment`, not from GitHub.
+`mcp__databasis__run_deployment`, not from GitHub. `test-dev-model` and
+`check-metadata` can be applied on their own, not only via `table-approve` —
+restored after basedosdados/pipelines#2415 for tables that must not receive
+`table-approve`.
 
 Pick by what the PR changes: `flows.py` → `deploy-flow`; `models/**/*.sql` →
-`test-dev-model`; both → both.
+`table-approve` (or `test-dev-model`/`check-metadata` alone, validation-only,
+for tables that cannot be promoted this way); both → both. Check the
+dataset's README first — some tables document that `table-approve` must not
+be applied to them (e.g. `br_sedec_desastres__reconhecimentos_vigentes`: it
+mirrors dev staging into prod staging and would delete prod-only data) — use
+`test-dev-model`/`check-metadata` there instead.
 
 ### `deploy-flow` only deploys a PR that changes `flows.py`
 
