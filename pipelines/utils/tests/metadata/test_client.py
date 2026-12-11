@@ -193,6 +193,71 @@ def test_upsert_raw_source_update_skips_write_when_latest_is_equal(
     assert not writes, "upsert_raw_source_update regravou um latest igual"
 
 
+def test_upsert_raw_source_update_preserves_datetime_precision(
+    client, backend
+):
+    backend.set_response(
+        "allRawdatasource", node_response("allRawdatasource", RDS)
+    )
+    backend.set_response(
+        "allUpdate",
+        {
+            "allUpdate": {
+                "items": [{"_id": "upd-9", "latest": "2026-09-01T08:00:00"}]
+            }
+        },
+    )
+    backend.set_response(
+        "CreateUpdateUpdate", mutation_response("CreateUpdateUpdate")
+    )
+
+    client.upsert_raw_source_update(
+        "br_x", "tab", latest=datetime.datetime(2026, 9, 1, 14, 0)
+    )
+
+    v = _input(backend.mutation_for("CreateUpdateUpdate"))
+    assert v["latest"] == "2026-09-01T14:00:00"
+
+
+def test_upsert_raw_source_update_accepts_iso_week_datetime(
+    client, backend
+):
+    backend.set_response(
+        "allRawdatasource", node_response("allRawdatasource", RDS)
+    )
+    backend.set_response(
+        "allUpdate",
+        {
+            "allUpdate": {
+                "items": [{"_id": "upd-9", "latest": "2026-09-28T08:00:00"}]
+            }
+        },
+    )
+    backend.set_response(
+        "CreateUpdateUpdate", mutation_response("CreateUpdateUpdate")
+    )
+
+    client.upsert_raw_source_update(
+        "br_x", "tab", latest="2026-W40T12:00:00"
+    )
+
+    v = _input(backend.mutation_for("CreateUpdateUpdate"))
+    assert v["latest"] == "2026-09-28T12:00:00"
+
+
+def test_upsert_raw_source_update_rejects_missing_raw_source(client, backend):
+    backend.set_response(
+        "allRawdatasource", node_response("allRawdatasource", None)
+    )
+
+    with pytest.raises(ValueError, match="RawDataSource não encontrado"):
+        client.upsert_raw_source_update(
+            "br_x", "tab", latest=datetime.date(2026, 9, 1)
+        )
+
+    assert not backend.calls_matching("allUpdate(")
+
+
 def test_upsert_coverage_datetime_range_passes_dto_fields(client, backend):
     backend.set_response(
         "allDatetimerange", node_response("allDatetimerange", None)

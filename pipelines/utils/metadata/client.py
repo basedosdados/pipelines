@@ -295,7 +295,8 @@ class MetadataClient:
     ) -> datetime.date | None:
         """Lê o campo `latest` do `Update` vinculado à `Table`."""
         table_pk = self.get_table_id(dataset_id, table_id)
-        return self._read_update_latest("$table_Id: ID", table_pk, "table_Id")
+        latest = self._read_update_latest("$table_Id: ID", table_pk, "table_Id")
+        return latest.date() if latest is not None else None
 
     def get_coverage_max_date(
         self, dataset_id: str, table_id: str
@@ -342,13 +343,14 @@ class MetadataClient:
         rds_id = self._raw_source_id(dataset_id, table_id, url=url)
         if rds_id is None:
             return None
-        return self._read_update_latest(
+        latest = self._read_update_latest(
             "$rawDataSource_Id: ID", rds_id, "rawDataSource_Id"
         )
+        return latest.date() if latest is not None else None
 
     def _read_update_latest(
         self, filter_decl: str, value: str, field: str
-    ) -> datetime.date | None:
+    ) -> datetime.datetime | None:
         query = f"""query({filter_decl}) {{
             allUpdate({field}: ${field}) {{ edges {{ node {{ id, latest }} }} }}
         }}"""
@@ -356,9 +358,9 @@ class MetadataClient:
         nodes = response["allUpdate"]["items"]
         if not nodes or not nodes[0].get("latest"):
             return None
-        return datetime.datetime.strptime(
-            nodes[0]["latest"][:10], "%Y-%m-%d"
-        ).date()
+        return datetime.datetime.fromisoformat(
+            _to_iso8601(nodes[0]["latest"])
+        )
 
     # ------------------------------------------------------ escrita (1 por entidade)
     def upsert_raw_source_poll(
@@ -393,6 +395,11 @@ class MetadataClient:
         mais de uma fonte ligada; `None` (padrão) mantém o comportamento de
         fonte única."""
         rds_id = self._raw_source_id(dataset_id, table_id, url=url)
+        if rds_id is None:
+            raise ValueError(
+                f"RawDataSource não encontrado para {dataset_id}.{table_id}"
+            )
+        latest_iso = _to_iso8601(latest)
         existing = self._query_id(
             "allUpdate", {"$rawDataSource_Id: ID": rds_id}
         )
@@ -402,13 +409,7 @@ class MetadataClient:
             current = self._read_update_latest(
                 "$rawDataSource_Id: ID", rds_id, "rawDataSource_Id"
             )
-            new = (
-                latest.date()
-                if isinstance(latest, datetime.datetime)
-                else latest
-                if isinstance(latest, datetime.date)
-                else datetime.date.fromisoformat(str(latest)[:10])
-            )
+            new = datetime.datetime.fromisoformat(latest_iso)
             if current is not None and new <= current:
                 log(
                     f"RawDataSource.Update não alterado: {new} não é maior "
@@ -417,7 +418,7 @@ class MetadataClient:
                 return existing
             return self._mutate(
                 "CreateUpdateUpdate",
-                {"id": existing, "latest": _to_iso8601(latest)},
+                {"id": existing, "latest": latest_iso},
             )
         dto = RawSourceUpdateInput(
             # pyrefly: ignore [bad-argument-type]
