@@ -915,7 +915,8 @@ def filename_from_url(url: str) -> str:
     """Extrai o nome do arquivo de um link do gov.br.
 
     Tira o sufixo ``/@@download/file``, se houver, e decodifica o último
-    trecho do caminho.
+    trecho do caminho. Um trecho que termina em hífen e extensão, sem ponto
+    (``...-janeiro-2020-xlsx``), ganha o ponto (``...-janeiro-2020.xlsx``).
 
     Args:
         url: Link absoluto ou relativo.
@@ -925,7 +926,9 @@ def filename_from_url(url: str) -> str:
     """
     path = urllib.parse.urlsplit(url).path
     path = re.sub(r"/@@download/file/?$", "", path)
-    return urllib.parse.unquote(path.rstrip("/").rsplit("/", 1)[-1])
+    filename = urllib.parse.unquote(path.rstrip("/").rsplit("/", 1)[-1])
+    extensions = "|".join(senatran_constants.FILE_EXTENSIONS.value)
+    return re.sub(rf"-({extensions})$", r".\1", filename, flags=re.I)
 
 
 def file_link(href: str) -> tuple[str, str] | None:

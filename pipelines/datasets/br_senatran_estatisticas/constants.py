@@ -50,7 +50,7 @@ class constants(Enum):
 
     MONTHS_SHORT = {month[:3]: number for month, number in MONTHS.items()}
 
-    MONTH_ALIASES = MONTHS | MONTHS_SHORT | {"maro": 3}
+    MONTH_ALIASES = MONTHS | MONTHS_SHORT | {"maro": 3, "janeito": 1, "mac": 3}
 
     DATASET = "br_senatran_estatisticas"
     HEADERS = {

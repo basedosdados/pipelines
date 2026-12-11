@@ -54,6 +54,12 @@ planilha; sem ele, o gov.br devolve uma página HTML. `file_link`, usado pelos d
 URL absoluta sobre `https://www.gov.br` e descarta o link cujo nome tem `/` ou `\` depois de
 decodificado: um `%2F` no nome faria o download gravar fora da pasta de destino.
 
+Nas páginas de 2020, de janeiro a maio, os links dos sete recortes não têm ponto antes da
+extensão: o nome termina em hífen e extensão (`...-janeiro-2020-xlsx/@@download/file`), e a
+URL baixa a planilha normalmente. `filename_from_url` troca o último hífen por ponto quando o
+nome termina em `-xlsx`, `-xls`, `-csv`, `-zip` ou `-rar` (`...-janeiro-2020.xlsx`), porque
+`file_link` só aceita nome terminado em ponto e uma extensão de `FILE_EXTENSIONS`.
+
 ### Download truncado
 
 O gov.br corta conexões longas, e o `requests` devolve o corpo truncado sem erro nenhum. O erro
@@ -147,8 +153,10 @@ trocado por `_`.
 - **Mais de um token por recorte.** O gov.br muda o nome do mesmo recorte de um ano para outro, e
   um recorte pode ter vários tokens em `LAYOUTS` (`constants.py`).
 - **Mês.** Sai do nome do arquivo (`month_from_filename`), que traz o mês por extenso, abreviado em
-  três letras ou como "Maro" (março sem o "ç"). Os nomes mais longos são testados primeiro, para
-  "marco" casar antes de "mar".
+  três letras ou numa das grafias erradas de `MONTH_ALIASES`: "Maro" (março sem o "ç"), "janeito"
+  no combustível de janeiro de 2019 (`..._combustivel_janeito_2019.xlsx`) e "mac" na cor de março
+  de 2018 (`frota_por_uf_municipio_cor_mac_18.xlsx`). Os nomes mais longos são testados primeiro,
+  para "marco" casar antes de "mar".
 - **Duplicatas.** A página repete arquivos com prefixo `copy_of_` ou `copy2_of_`. Fica o nome sem
   prefixo de cópia e, no empate, o mais curto.
 
