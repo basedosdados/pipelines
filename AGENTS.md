@@ -109,13 +109,31 @@ Flows reach Prefect 3 through CI only — never register storage or run-config b
 | | Staging | Production |
 |---|---|---|
 | Workflow | `cd-prefect3-staging.yaml` | `cd-prefect3.yaml` |
-| Trigger | PR to `main` carrying the **`deploy-flow`** label | push to `main` |
-| Scope | changed `pipelines/**/*.py` only | `--all` |
+| Trigger | PR to `main` carrying the **`deploy-flow`** label | push to `main`, but only when the triggering PR carries the **`deploy-flow`** label too (found via the commit's associated PR) |
+| Scope | changed files' dataset, expanded (within that PR) | changed files' dataset, expanded (within the PR that triggered the push) |
 | Pool | `basedosdados-dev` — schedules stripped, manual runs only | `basedosdados` — schedules active |
 
+"Expanded" means every `.py` in the changed file's dataset folder, not just the files the
+PR touched — a PR that only changes `tasks.py` also redeploys (and activates in prod)
+every flow in that dataset's `flows.py`, including ones someone paused on purpose for an
+unrelated reason.
+
 Both deploy with `paused=True`; production deployments are activated by the backend sync
-step (`admin-tools/sync-deployments/`), which is soft-failed with `|| echo` and can leave
-a deployment paused without failing the job.
+step (`admin-tools/sync-deployments/`), which POSTs the list of names just (re-)deployed —
+if that call fails, the job fails too, so a successfully (re-)deployed flow never silently
+stays paused.
+
+Known gap: `flow.deploy()` applies `paused=True` (`update_deployment`) before recreating
+triggers, non-atomically. If the trigger step fails on an already-active flow that's a
+dataset neighbor of what the PR actually touched, that flow ends up paused in Prefect but
+missing from the activation list — stuck until someone notices. Narrow in practice: the
+Prefect client already retries common transient network/HTTP errors internally, so this
+needs a non-retried failure (e.g. a real 500) right in that window. Accepted as-is for now.
+
+Production also takes a manual `workflow_dispatch` with no inputs, which always runs
+`--all` (bootstrap/disaster recovery only) — this activates every deployment in the repo,
+including ones someone paused on purpose for an unrelated reason, so only run it when
+that's actually intended.
 
 To exercise a flow before merging: add the **`deploy-flow`** label to the PR (the workflow
 triggers on the `labeled` event), then start a run from the Prefect UI with any
@@ -282,7 +300,7 @@ To onboard a new dataset (raw data → BigQuery → metadata), spawn the `orches
 ```text
 Onboard dataset <slug>.
 Sources: <URL or local path to raw files>
-Drive folder: BD/Dados/Conjuntos/<slug>/
+Drive folder: https://drive.google.com/drive/folders/1OYYGPFPW6WuXNInxzitrX2iQuw2L_8xk → <gcp_dataset_id>/extra/architecture/
 Architecture suggestion: <brief description>
 Organization: <source org name>
 Notes: <anything unusual>
@@ -338,6 +356,7 @@ Agents use shared rule files in `.claude/rules/`:
 | Rule file | Contents |
 |-----------|----------|
 | `data-basis-style.md` | Column naming, ordering, prefixes, directory mappings |
+| `architecture-drive.md` | Where architecture sheets live on Drive, native Google Sheets format, connector setup |
 | `dbt-conventions.md` | SQL patterns, schema.yml structure, test types |
 | `bigquery-conventions.md` | Project references, partitioning, type casting |
 | `metadata-schema.md` | Backend API field mapping, MCP tool sequence, tag selection |
@@ -355,7 +374,7 @@ Individual steps can also be invoked directly as skills (`.claude/skills/`):
 Before running AI-assisted onboarding, ensure the following are configured:
 
 1. **`mcp__databasis` MCP server** — Data Basis backend API. Required by `discover` and `metadata` agents.
-2. **`mcp__databasis-workspace` MCP server** — Google Drive/Sheets access via `rdahis@basedosdados.org`. Required by `context`, `architecture`, and `metadata` agents to read and write architecture tables on Drive.
+2. **claude.ai Google Drive and Google Sheets connectors** — authenticated in Claude Code via `/mcp` with your own `@basedosdados.org` account, which needs edit access to the [architecture folder](https://drive.google.com/drive/folders/1OYYGPFPW6WuXNInxzitrX2iQuw2L_8xk). Required by `context`, `architecture`, and `metadata` agents to read and write architecture tables (native Google Sheets at `<gcp_dataset_id>/extra/architecture/<table_id>`). See `.claude/rules/architecture-drive.md`.
 3. **`mcp__github` MCP server** — GitHub API. Required by the `pr` agent.
 4. **`~/.basedosdados/config.toml`** — basedosdados SDK config. Required by the `uploader` agent (`basedosdados config init`).
 5. **`GOOGLE_APPLICATION_CREDENTIALS`** — Service account key with BigQuery write access to `basedosdados-dev`.

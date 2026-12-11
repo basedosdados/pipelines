@@ -28,6 +28,7 @@ from pipelines.datasets.br_ibge_pnadc.constants import (
 )
 from pipelines.datasets.br_ibge_pnadc.utils import (
     build_dicionario,
+    check_columns_layout,
     get_extraction_year,
     replace_null_strings,
 )
@@ -135,7 +136,6 @@ def download_txt(url, chunk_size=128, mkdir=False) -> str:
     Gets all csv files from a url and saves them to a directory.
     """
     if mkdir:
-        # pyrefly: ignore [deprecated]
         os.system("mkdir -p /tmp/data/input/")
 
     request_headers = {
@@ -150,7 +150,6 @@ def download_txt(url, chunk_size=128, mkdir=False) -> str:
 
     with zipfile.ZipFile(save_path) as z:
         z.extractall("/tmp/data/input")
-    # pyrefly: ignore [deprecated]
     os.system('cd /tmp/data/input; find . -type f ! -iname "*.txt" -delete')
     filepath = glob("/tmp/data/input/*.txt")[0]
 
@@ -241,6 +240,7 @@ def build_partitions(input_path: str | Path, output_dir: str | Path) -> str:
             )
 
         # Release memory
+        # pyrefly: ignore[unbound-name]
         del df_uf
         del chunk
     log("Partitions created")
@@ -265,7 +265,12 @@ def get_latest_update() -> SourceInspection:
         (comparada contra `Table.Update.latest`, não coverage — ver
         `compare_against`) e a URL do arquivo em `extra_download_params`,
         pro `extract_and_load` baixar sem precisar relistar o FTP.
+
+    Raises:
+        ValueError: Se `COLUMNS_WIDTHS` e `COLUMNS_NAMES` tiverem tamanhos
+            diferentes (`check_columns_layout`).
     """
+    check_columns_layout()
     last_modified, url = get_data_source_date_and_url(year=None, quarter=None)
     return SourceInspection(
         reference_date=last_modified.date(),

@@ -6,8 +6,7 @@ Uso:
   uv run .github/workflows/scripts/deploy_flows.py --pool basedosdados-dev --branch feat/meu-flow --files pipelines/datasets/meu_dataset/flows.py
 
   # Deploy a partir de uma lista de arquivos alterados (CI, dev e prod) —
-  # expande pra pasta inteira do dataset e escala pra --all quando a
-  # mudança é em infra compartilhada (ver expand_changed_files)
+  # expande pra pasta inteira do dataset (ver expand_changed_files)
   uv run .github/workflows/scripts/deploy_flows.py --pool basedosdados-dev --branch feat/meu-flow --changed pipelines/datasets/meu_dataset/tasks.py
 
   # Deploy de todos os flows (recuperação manual, ex. depois de um drift)
@@ -30,6 +29,7 @@ movendo-o pro pool dev.
 import argparse
 import glob
 import importlib.util
+import json
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -38,6 +38,7 @@ from pathlib import Path
 from prefect.runner.storage import GitRepository
 
 from pipelines.utils.flow import Flow
+from pipelines.utils.metadata.constants import BUILD_AND_PROMOTE_JOB_VARIABLES
 
 # Nome do work pool local criado por `scripts/dev_local.sh up`. Contém
 # "dev" de propósito — `deploy_flow()` decide comportamento de dev
@@ -46,13 +47,6 @@ from pipelines.utils.flow import Flow
 LOCAL_POOL_NAME = "local-dev"
 
 REPO_URL = "https://github.com/basedosdados/pipelines.git"
-
-# Pastas cuja mudança pode afetar deploy de flows em mais de um dataset
-# (lógica compartilhada, ex. CheckThenExtractLoadPipeline em stage_dispatch.py,
-# ou um módulo usado por vários datasets como pipelines/shared/datasus) —
-# não dá pra saber quais datasets são afetados sem reprocessar tudo, então
-# escala pra --all nesse caso, em vez de arriscar deixar algo desatualizado.
-SHARED_PREFIXES = ("pipelines/utils/", "pipelines/shared/")
 
 # Perfil de recursos padrão pra qualquer flow com a tag "check_update"
 # (issue #1867, pendência da revisão #1932) que não sobrescreva
@@ -63,12 +57,137 @@ SHARED_PREFIXES = ("pipelines/utils/", "pipelines/shared/")
 # prioridade sobre este default.
 CHECK_UPDATE_JOB_VARIABLES = {"memory_limit": "1Gi", "memory_request": "1Gi"}
 
+# Default de `memory_limit` do template do work pool `basedosdados-dev`
+# (confirmado via API em 2026-12-08: base_job_template.variables.properties
+# .memory_limit.default == "4Gi"). Muitos datasets antigos declaram
+# job_variables={"memory": "..."} — essa chave não existe no template e é
+# silenciosamente ignorada, então o pod real cai neste default, não no
+# valor que o dataset "pensa" estar passando. apply_dev_inline_dispatch_memory_floor
+# usa isso pra calcular o memory_limit efetivo de verdade, em vez de tratar
+# qualquer job_variables sem a chave certa como "sem limite nenhum".
+POOL_DEV_DEFAULT_MEMORY_LIMIT = "4Gi"
+
+
+def _memory_to_mi(value: str) -> int:
+    """Converte um valor K8s de memória (`"512Mi"`/`"2Gi"`) pra MiB, pra comparar.
+
+    Args:
+        value: valor de `memory_limit`/`memory_request`, com sufixo `Mi` ou `Gi`.
+
+    Returns:
+        O valor equivalente em MiB.
+
+    Raises:
+        ValueError: se `value` não terminar em `Mi` nem `Gi`.
+    """
+    if value.endswith("Gi"):
+        return int(float(value[:-2]) * 1024)
+    if value.endswith("Mi"):
+        return int(value[:-2])
+    raise ValueError(f"Unidade de memória não suportada: {value!r}")
+
+
+def _sibling_extract_and_load(
+    check_update_flow: Flow, flows_in_file: list[Flow]
+) -> Flow | None:
+    """Acha o flow de extract_and_load da mesma pipeline que `check_update_flow`.
+
+    Casa pelo nome do flow Prefect (`"check_update: <id>"` /
+    `"extract_and_load: <id>"`, convenção de `_flow_name()` em
+    `stage_dispatch.py`) — mais confiável que casar por tags genéricas
+    quando um dataset multi-tabela tem várias pipelines no mesmo arquivo.
+
+    Args:
+        check_update_flow: o flow de check_update.
+        flows_in_file: todos os flows carregados do mesmo arquivo.
+
+    Returns:
+        O flow de extract_and_load irmão, ou `None` se não achar (ex.
+        `check_update_flow` não segue a convenção de nome, ou o irmão não
+        está no mesmo arquivo).
+    """
+    prefix = "check_update: "
+    if not check_update_flow.name.startswith(prefix):
+        return None
+    sibling_name = f"extract_and_load: {check_update_flow.name[len(prefix) :]}"
+    return next((f for f in flows_in_file if f.name == sibling_name), None)
+
+
+def _effective_memory_limit(
+    job_variables: dict | None, *, is_check_update: bool
+) -> str:
+    """Memory limit que um pod realmente recebe com esse `job_variables`.
+
+    Considera o fallback de `CHECK_UPDATE_JOB_VARIABLES` (quando
+    `job_variables` é `None` num check_update) e o default do próprio
+    work pool (`POOL_DEV_DEFAULT_MEMORY_LIMIT`, quando nenhum dos dois
+    se aplica) — não só o valor declarado.
+
+    Args:
+        job_variables: `job_variables` declarado no flow, ou `None`.
+        is_check_update: se `True`, aplica o fallback de
+            `CHECK_UPDATE_JOB_VARIABLES` quando `job_variables` é `None`.
+
+    Returns:
+        O `memory_limit` efetivo, com sufixo `Mi`/`Gi`.
+    """
+    if job_variables and job_variables.get("memory_limit"):
+        return job_variables["memory_limit"]
+    if job_variables is None and is_check_update:
+        return CHECK_UPDATE_JOB_VARIABLES["memory_limit"]
+    return POOL_DEV_DEFAULT_MEMORY_LIMIT
+
+
+def apply_dev_inline_dispatch_memory_floor(
+    flow: Flow, flows_in_file: list[Flow]
+) -> None:
+    """Eleva memory_limit do check_update pro máximo da cadeia, só em dev.
+
+    Em dev o dispatch entre etapas roda inline no mesmo pod
+    (`_dispatch_inline`, `stage_dispatch.py`), então o pod do check_update
+    precisa comportar também o extract_and_load irmão e o build_and_promote
+    genérico.
+
+    Chamar ANTES de `deploy_flow()`, nunca em prod. Não faz nada se `flow`
+    não for um check_update (`deploy_tags` sem a tag `"check_update"`).
+
+    Args:
+        flow: flow candidato a deploy — só age se tiver a tag
+            `"check_update"`.
+        flows_in_file: todos os flows carregados do mesmo arquivo que
+            `flow`, usado pra achar o extract_and_load irmão.
+    """
+    if "check_update" not in (flow.deploy_tags or []):
+        return
+
+    current = _effective_memory_limit(flow.job_variables, is_check_update=True)
+    sibling = _sibling_extract_and_load(flow, flows_in_file)
+    sibling_effective = _effective_memory_limit(
+        sibling.job_variables if sibling else None, is_check_update=False
+    )
+    needed = max(
+        [
+            current,
+            sibling_effective,
+            BUILD_AND_PROMOTE_JOB_VARIABLES["memory_limit"],
+        ],
+        key=_memory_to_mi,
+    )
+    if _memory_to_mi(needed) <= _memory_to_mi(current):
+        return
+
+    base = (
+        flow.job_variables
+        if flow.job_variables is not None
+        else CHECK_UPDATE_JOB_VARIABLES
+    )
+    flow.job_variables = {**base, "memory_limit": needed}
+
 
 def all_python_files() -> list[str]:
     """Lista todo arquivo `.py` de `pipelines/`, exceto `__init__.py`.
 
-    Usado tanto por `--all` quanto como fallback de
-    `expand_changed_files()` quando a mudança exige redeploy completo.
+    Usado por `--all` (bootstrap/disaster recovery, ver docstring do módulo).
 
     Returns:
         Caminhos relativos à raiz do repo de todo `.py` em `pipelines/`,
@@ -82,7 +201,7 @@ def all_python_files() -> list[str]:
     return files
 
 
-def expand_changed_files(changed: list[str]) -> list[str] | None:
+def expand_changed_files(changed: list[str]) -> list[str]:
     """Expande uma lista de arquivos alterados pra decidir o que deployar.
 
     `deploy_flow()` só registra um flow se o arquivo processado contém
@@ -104,18 +223,20 @@ def expand_changed_files(changed: list[str]) -> list[str] | None:
     Returns:
         Lista ordenada e sem duplicatas de arquivos a passar pro deploy,
         com cada mudança em `pipelines/datasets/<dataset>/` expandida pra
-        todos os `.py` daquele dataset. `None` se algum arquivo alterado
-        estiver em `SHARED_PREFIXES` — sinal pra quem chamar escalar pra
-        `--all`, já que o impacto não é computável sem reprocessar tudo.
+        todos os `.py` daquele dataset. Um arquivo de lógica compartilhada
+        (ex. `pipelines/utils/`, `pipelines/shared/`) passa por aqui sem
+        expansão, mas nunca gera deploy: `load_flows_from_file()` não acha
+        nenhum objeto `Flow` nele e o pula — o mesmo caminho que já existe
+        pra `tasks.py`/`constants.py` de qualquer dataset. Mudar esse tipo
+        de módulo não exige redeploy de quem o usa: o Prefect 3 lê o código
+        do Git em runtime (GitRepository), a cada execução, não no momento
+        do deploy, então a próxima run de qualquer flow já pega a versão
+        nova automaticamente.
     """
     expanded: set[str] = set()
 
     for file_path in changed:
         normalized = file_path.replace(os.sep, "/")
-
-        if normalized.startswith(SHARED_PREFIXES):
-            return None
-
         parts = normalized.split("/")
         if parts[:2] == ["pipelines", "datasets"] and len(parts) > 2:
             dataset_dir = "/".join(parts[:3])
@@ -187,7 +308,7 @@ def deploy_flow(
     pool_name: str,
     branch_name: str,
     local: bool = False,
-) -> tuple[bool, str]:
+) -> tuple[bool, str, str]:
     """Registra um flow no Prefect 3.
 
     Não imprime nada diretamente — devolve a mensagem pronta pra quem
@@ -209,7 +330,9 @@ def deploy_flow(
             uma mudança ainda não commitada.
 
     Returns:
-        Tupla `(sucesso, mensagem)` pronta pra impressão.
+        Tupla `(sucesso, mensagem, deployment_name)` — `mensagem` pronta
+        pra impressão, `deployment_name` usado por quem chamar pra montar
+        a lista de deployments registrados com sucesso nesta run.
     """
     entrypoint = f"{file_path}:{flow_name}"
     pool_name = LOCAL_POOL_NAME if local else pool_name
@@ -234,10 +357,11 @@ def deploy_flow(
     # (issue #1867/#1932) — sem isso, o dispatch check_update→extract_and_load
     # e extract_and_load→build_and_promote só acha o nome certo em prod.
     # `env:local`: sinal extra, só quando `local=True` — `local-dev` já
-    # cai em `env:dev` (contém "dev"), mas `stage_dispatch.py` precisa
-    # distinguir "dev de verdade" de "pool local" pra decidir se despacha
-    # o próximo estágio via `run_deployment()` ou chama a função direto
-    # (ver `_is_local()`/`_run_flow_locally()` em `stage_dispatch.py`).
+    # cai em `env:dev` (contém "dev"), então `_dispatch_inline()`
+    # (`stage_dispatch.py`) já trata os dois pools igual (despacha o
+    # próximo estágio chamando a função direto, não via
+    # `run_deployment()`). `env:local` fica só pra distinguir os dois no
+    # Prefect UI — nenhuma lógica de dispatch lê essa tag.
     tags = [
         "automated-deploy",
         f"env:{'dev' if is_dev else 'prod'}",
@@ -287,9 +411,17 @@ def deploy_flow(
             if not schedules
             else f"com schedules: {schedules}"
         )
-        return True, f"  ✓ {deployment_name} registrado {status}, tags={tags}"
+        return (
+            True,
+            f"  ✓ {deployment_name} registrado {status}, tags={tags}",
+            deployment_name,
+        )
     except Exception as e:
-        return False, f"  ✗ Falha ao registrar {deployment_name}: {e}"
+        return (
+            False,
+            f"  ✗ Falha ao registrar {deployment_name}: {e}",
+            deployment_name,
+        )
 
 
 def _positive_int(value: str) -> int:
@@ -355,8 +487,7 @@ def main() -> None:
         nargs="*",
         help=(
             "Arquivos alterados (ex. saída do tj-actions/changed-files) — "
-            "expandido por dataset e escalado pra --all quando necessário, "
-            "ver expand_changed_files()"
+            "expandido por dataset, ver expand_changed_files()"
         ),
     )
     parser.add_argument(
@@ -368,6 +499,14 @@ def main() -> None:
         default=8,
         help="Quantos flows registrar em paralelo (default: 8)",
     )
+    parser.add_argument(
+        "--output",
+        help=(
+            "Caminho de um arquivo JSON onde salvar a lista de deployment "
+            "names registrados com sucesso nesta run (usado pelo CI pra "
+            "ativá-los no backend). Opcional."
+        ),
+    )
     args = parser.parse_args()
 
     if not args.local and (not args.pool or not args.branch):
@@ -378,15 +517,7 @@ def main() -> None:
     if args.all:
         files_to_process = all_python_files()
     elif args.changed is not None:
-        expanded = expand_changed_files(args.changed)
-        if expanded is None:
-            print(
-                "Mudança em infra compartilhada "
-                f"({', '.join(SHARED_PREFIXES)}) — escalando para --all.\n"
-            )
-            files_to_process = all_python_files()
-        else:
-            files_to_process = expanded
+        files_to_process = expand_changed_files(args.changed)
     elif args.files:
         files_to_process = args.files
     else:
@@ -402,6 +533,8 @@ def main() -> None:
     print(f"Arquivos  : {len(files_to_process)}")
     print(f"Workers   : {args.workers}\n")
 
+    is_dev = args.local or "dev" in (args.pool or "")
+
     skipped = 0
     to_deploy: list[tuple[Flow, str, str]] = []
 
@@ -416,6 +549,11 @@ def main() -> None:
             skipped += 1
             continue
 
+        flow_objs = list(flows.values())
+        if is_dev:
+            for flow_obj in flow_objs:
+                apply_dev_inline_dispatch_memory_floor(flow_obj, flow_objs)
+
         for name, flow_obj in flows.items():
             to_deploy.append((flow_obj, name, file_path))
 
@@ -424,6 +562,7 @@ def main() -> None:
     )
 
     success, failed = 0, 0
+    deployed_names: list[str] = []
 
     with ThreadPoolExecutor(max_workers=args.workers) as executor:
         futures = {
@@ -439,16 +578,21 @@ def main() -> None:
             for flow_obj, name, file_path in to_deploy
         }
         for future in as_completed(futures):
-            ok, message = future.result()
+            ok, message, deployment_name = future.result()
             print(message)
             if ok:
                 success += 1
+                deployed_names.append(deployment_name)
             else:
                 failed += 1
 
     print(
         f"\nResultado: {success} registrados, {skipped} pulados, {failed} com erro"
     )
+
+    if args.output:
+        with open(args.output, "w") as f:
+            json.dump(sorted(deployed_names), f)
 
     if failed > 0:
         sys.exit(1)

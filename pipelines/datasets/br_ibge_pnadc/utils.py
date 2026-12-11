@@ -28,6 +28,7 @@ from pipelines.datasets.br_ibge_pnadc.constants import (
     COLUNAS_STRIP_ZERO,
     COLUNAS_V3_EM_MICRODADOS,
     URL_DOCUMENTACAO,
+    constants,
 )
 
 
@@ -50,6 +51,21 @@ def replace_null_strings(df: pd.DataFrame) -> pd.DataFrame:
             lambda x: None if str(x).strip() in null_strings else x
         )
     return df
+
+
+def check_columns_layout() -> None:
+    """Confere se `COLUMNS_WIDTHS` e `COLUMNS_NAMES` têm o mesmo tamanho.
+
+    Raises:
+        ValueError: Se as duas listas tiverem tamanhos diferentes.
+    """
+    widths = constants.COLUMNS_WIDTHS.value
+    names = constants.COLUMNS_NAMES.value
+    if len(widths) != len(names):
+        raise ValueError(
+            f"COLUMNS_WIDTHS tem {len(widths)} larguras e COLUMNS_NAMES tem "
+            f"{len(names)} nomes: o read_fwf da microdados recusaria o arquivo"
+        )
 
 
 def cell(i: int, row: pd.Series) -> str:
