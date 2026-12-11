@@ -295,7 +295,9 @@ class MetadataClient:
     ) -> datetime.date | None:
         """Lê o campo `latest` do `Update` vinculado à `Table`."""
         table_pk = self.get_table_id(dataset_id, table_id)
-        latest = self._read_update_latest("$table_Id: ID", table_pk, "table_Id")
+        latest = self._read_update_latest(
+            "$table_Id: ID", table_pk, "table_Id"
+        )
         return latest.date() if latest is not None else None
 
     def get_coverage_max_date(
@@ -358,9 +360,7 @@ class MetadataClient:
         nodes = response["allUpdate"]["items"]
         if not nodes or not nodes[0].get("latest"):
             return None
-        return datetime.datetime.fromisoformat(
-            _to_iso8601(nodes[0]["latest"])
-        )
+        return datetime.datetime.fromisoformat(_to_iso8601(nodes[0]["latest"]))
 
     # ------------------------------------------------------ escrita (1 por entidade)
     def upsert_raw_source_poll(
