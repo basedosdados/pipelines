@@ -109,8 +109,10 @@ exception in `state_message` usually names the wrapper, not the cause.
 ## Reading the stored arming state
 
 `scripts/deployments.py` reports Prefect's `paused`. The backend also stores
-`is_schedule_active` and `reactivated_at` in `DisabledFlowSchedule`, and that
-pair is what `sync-deployments` re-enforces on every merge to `main`.
+`is_schedule_active` and `reactivated_at` in `DisabledFlowSchedule`. A full
+`sync-deployments` (no `activate` list) re-applies that pair; the selective sync
+that runs on a merge with `deploy-flow` overwrites it with `True` for every flow
+the PR deployed.
 
 To read the backend record for a **paused** deployment without changing
 anything:
@@ -138,10 +140,13 @@ in the Django admin's `flow_name` column.
 
 ## Re-arming: always an explicit human decision
 
-Merging does **not** arm anything. Prod deployments land `paused=True`, and the
-backend sync registers an unknown deployment with `is_schedule_active=False` —
-sync only *enforces* stored state for deployments it already knows; it never
-arms a new one.
+**Merging a PR with `deploy-flow` re-arms every flow it deployed.** Prod
+deployments land `paused=True`, and the backend's selective sync then forces
+`is_schedule_active=True` on each of them — including a flow the team disarmed on
+purpose or the backend auto-deactivated after failures, and every neighbour in
+the same `flows.py`. So a fix PR for a disarmed pipeline re-arms it on merge:
+that is an arming decision, and it belongs to the user. Say it in the PR body.
+A merge without the label deploys nothing and arms nothing.
 
 Arming is three writes together (stored flag, `reactivated_at`, Prefect
 unpause), which `set_deployment_schedule_active(..., active=True)` does in one
