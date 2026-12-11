@@ -406,6 +406,14 @@ def run_dbt(
     Executa um modelo dbt (run e/ou test) e sobe os artefatos ao GCS ao final.
 
     dbt_command aceita: "run", "test", "run/test", "run and test"
+
+    flags: argumentos extras pro `dbt run` (ex. `"--full-refresh"`) —
+    aplicados **só** no subcomando `run`, nunca em `test`. `dbt test` não
+    aceita `--full-refresh` (nem a maioria das flags de `run`) — passar
+    pra ele derruba o flow com `No such option` mesmo o `run` tendo
+    passado. Confirmado invocando `dbtRunner().invoke(["test", ...,
+    "--full-refresh"])` diretamente: `result.exception` vem com
+    `"No such option: '--full-refresh'."`.
     """
     if dbt_command not in ["run", "test", "run and test", "run/test"]:
         raise ValueError(f"dbt_command inválido: {dbt_command!r}")
@@ -446,9 +454,7 @@ def run_dbt(
                 "--target",
                 target,
             ]
-            if flags and flags.startswith("--full-refresh") and cmd == "run":
-                cli_args.insert(1, "--full-refresh")
-            elif flags:
+            if flags and cmd == "run":
                 cli_args.extend(flags.split())
             if vars_dict:
                 cli_args.extend(["--vars", json.dumps(vars_dict)])
@@ -463,6 +469,7 @@ def run_dbt(
                 run_result = getattr(result, "result", None)
                 if run_result is not None:
                     separator = "─" * 80
+                    # pyrefly: ignore[missing-attribute]
                     for node_result in run_result.results:
                         if node_result.status not in {"error", "fail"}:
                             continue

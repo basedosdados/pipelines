@@ -19,7 +19,7 @@ Para fazer o onboarding de um novo conjunto de dados, inicie o agente `orchestra
 ```text
 Onboard dataset <dataset_slug>.
 Sources: <URL or local path to raw files — e.g. https://dados.gov.br/... or ~/Downloads/dados_xyz/>
-Drive folder: BD/Dados/Conjuntos/<dataset_slug>/
+Drive folder: https://drive.google.com/drive/folders/1OYYGPFPW6WuXNInxzitrX2iQuw2L_8xk → <gcp_dataset_id>/extra/architecture/
 Architecture suggestion: <brief description — e.g. "one table per year, annual updates, municipal level">
 Organization: <source organization name — e.g. "IBGE", "Ministério do Meio Ambiente">
 Notes: <anything unusual — e.g. "data is in wide format", "files split by state", "API requires auth">

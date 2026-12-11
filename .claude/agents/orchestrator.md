@@ -23,7 +23,7 @@ For sources that republish on a cadence, an optional **step 12** adds a recurrin
 ```text
 Onboard dataset <slug>.
 Sources: <URL or local path to raw files>
-Drive folder: Base dos Dados - Geral/Dados/Conjuntos/<slug>/
+Drive folder: https://drive.google.com/drive/folders/1OYYGPFPW6WuXNInxzitrX2iQuw2L_8xk → <gcp_dataset_id>/extra/architecture/
 Architecture suggestion: <brief description, e.g. "one table per year, annual updates">
 Organization: <source org name, e.g. "IBGE", "MMA">
 Notes: <anything unusual about the data>

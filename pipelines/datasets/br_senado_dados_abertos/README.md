@@ -272,6 +272,14 @@ do voto:
 | `Abstenção` | `voto_abstencao` |
 | qualquer outra | `voto_outro` |
 
+#### `sigla_colegiado` e `nome_colegiado`: fora do teste de nulos
+
+As duas colunas vêm do `informeLegislativo` da votação, e a API publica a votação antes do informe.
+Nas votações mais recentes, elas ficam nulas até o Senado publicar o informe, alguns dias depois;
+o próximo run que extrair o ano refaz a partição e preenche as colunas. Com cerca de 100 votações por ano,
+4 nulos já derrubam o teste de 95% (as 4 votações de 18/11/2026 travaram a tabela no run de 19/11).
+Por isso, as duas colunas ficam no `ignore_values` do `not_null_proportion_multiple_columns`.
+
 ### processo
 
 `sigla` e `numero` saem da identificação do processo, no formato `<SIGLA> <NUMERO>/<ANO>`; sufixos
