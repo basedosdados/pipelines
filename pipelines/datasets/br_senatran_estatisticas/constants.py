@@ -127,6 +127,7 @@ class constants(Enum):
     FILE_SIGNATURES = (b"PK\x03\x04", b"\xd0\xcf\x11\xe0", b"Rar!\x1a\x07")
     FIRST_BREAKDOWN_YEAR = 2014
     CONTINUATION_MIN_ROWS = 999_999
+    DOWNLOAD_RETRY_WAITS = (30, 60, 120)
 
     LAYOUTS = {
         "municipio_combustivel": Layout(

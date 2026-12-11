@@ -70,17 +70,22 @@ nome termina em `-xlsx`, `-xls`, `-csv`, `-zip` ou `-rar` (`...-janeiro-2020.xls
 ### Download truncado ou sem o arquivo
 
 O gov.br corta conexões longas, e o `requests` devolve o corpo truncado sem erro nenhum. Às vezes,
-o gov.br também responde com status 200 e um corpo que não é o arquivo. Nos dois casos, o erro só
-aparece ao abrir a planilha: `BadZipFile` no corpo truncado,
+o gov.br também responde com status 200 e uma página HTML no lugar do arquivo, por alguns segundos
+seguidos. Nos dois casos, o erro só aparece ao abrir a planilha: `BadZipFile` no corpo truncado,
 `Excel file format cannot be determined` no corpo que não é planilha.
 
-O download dos recortes (`download`) recusa os dois casos e tenta de novo, até 4 tentativas:
+O download dos recortes (`download`) recusa os dois casos:
 
 - **Tamanho.** O tamanho recebido precisa bater com o `Content-Length`, quando o servidor manda o
   cabeçalho e o corpo vem sem compressão.
 - **Assinatura.** O corpo precisa começar com a assinatura de um xlsx ou zip (`PK\x03\x04`), de um
   xls (`D0 CF 11 E0`) ou de um rar (`Rar!\x1a\x07`), listadas em `FILE_SIGNATURES`
   (`constants.py`). O corpo vazio também é recusado.
+
+Quando uma tentativa falha, `download` espera e tenta de novo: 30 segundos antes da segunda, 60
+antes da terceira e 120 antes da quarta (`DOWNLOAD_RETRY_WAITS`, em `constants.py`). As 4
+tentativas se espalham por cerca de 3,5 minutos, mais que os segundos seguidos em que o gov.br
+responde HTML.
 
 Quando as 4 tentativas falham, o erro traz o motivo da última; na assinatura, com os primeiros 16
 bytes recebidos:

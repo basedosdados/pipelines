@@ -9,6 +9,7 @@ import pytest
 from pipelines.datasets.br_senatran_estatisticas.utils import download
 
 URL = "https://www.gov.br/x/frota_cor_jan_2019.xlsx"
+SEM_ESPERA = (0, 0, 0)
 XLSX = b"PK\x03\x04ab"
 
 
@@ -39,7 +40,7 @@ def test_tenta_de_novo_quando_o_corpo_vem_truncado(tmp_path):
             _Resposta(XLSX, {"Content-Length": "6"}),
         ]
     )
-    destino = download(URL, tmp_path, session=sessao)
+    destino = download(URL, tmp_path, session=sessao, retry_waits=SEM_ESPERA)
     assert destino.read_bytes() == XLSX
     assert sessao.chamadas == 2
 
@@ -47,7 +48,7 @@ def test_tenta_de_novo_quando_o_corpo_vem_truncado(tmp_path):
 def test_falha_se_todas_as_tentativas_vem_truncadas(tmp_path):
     sessao = _Sessao([_Resposta(XLSX[:3], {"Content-Length": "6"})])
     with pytest.raises(RuntimeError, match="truncado"):
-        download(URL, tmp_path, session=sessao)
+        download(URL, tmp_path, session=sessao, retry_waits=SEM_ESPERA)
 
 
 def test_ignora_content_length_de_corpo_comprimido(tmp_path):
@@ -59,4 +60,9 @@ def test_ignora_content_length_de_corpo_comprimido(tmp_path):
             )
         ]
     )
-    assert download(URL, tmp_path, session=sessao).read_bytes() == XLSX
+    assert (
+        download(
+            URL, tmp_path, session=sessao, retry_waits=SEM_ESPERA
+        ).read_bytes()
+        == XLSX
+    )

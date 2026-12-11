@@ -16,6 +16,7 @@ import datetime
 import difflib
 import os
 import re
+import time
 import unicodedata
 import urllib.parse
 from enum import Enum
@@ -1472,10 +1473,18 @@ def _check_recent_files(
         )
 
 
-def download(url: str, dest_dir: str | Path, session=None) -> Path:
+def download(
+    url: str,
+    dest_dir: str | Path,
+    session=None,
+    retry_waits: tuple[
+        int, ...
+    ] = senatran_constants.DOWNLOAD_RETRY_WAITS.value,
+) -> Path:
     """Baixa um arquivo de recorte para ``dest_dir``.
 
-    Tenta até 4 vezes. Recusa o corpo de tamanho diferente do
+    Tenta uma vez e, se falha, tenta de novo depois de esperar cada um dos
+    ``retry_waits``, em segundos. Recusa o corpo de tamanho diferente do
     ``Content-Length``, quando a resposta não vem comprimida, e o que não
     começa com uma das assinaturas de ``constants.FILE_SIGNATURES`` (xlsx
     ou zip, xls, rar), o que inclui o corpo vazio.
@@ -1484,19 +1493,22 @@ def download(url: str, dest_dir: str | Path, session=None) -> Path:
         url: URL do arquivo, com o sufixo ``/@@download/file`` se houver.
         dest_dir: Pasta de destino.
         session: Sessão HTTP; sem ela, abre uma nova.
+        retry_waits: Segundos de espera antes de cada nova tentativa.
 
     Returns:
         O caminho do arquivo, com o nome de ``filename_from_url``.
 
     Raises:
-        RuntimeError: Se as 4 tentativas falham.
+        RuntimeError: Se todas as tentativas falham.
     """
     session = session or requests.Session()
     dest_dir = Path(dest_dir)
     dest_dir.mkdir(parents=True, exist_ok=True)
     destino = dest_dir / filename_from_url(url)
     ultimo_erro: Exception | None = None
-    for _ in range(4):
+    for tentativa in range(len(retry_waits) + 1):
+        if tentativa:
+            time.sleep(retry_waits[tentativa - 1])
         try:
             resposta = session.get(
                 url, headers=senatran_constants.HEADERS.value, timeout=600
