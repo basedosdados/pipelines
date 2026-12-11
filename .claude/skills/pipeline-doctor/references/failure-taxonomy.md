@@ -106,6 +106,10 @@ resort and must be documented in the model description, per repo convention
 (`custom_relationships` with `ignore_values`, or
 `custom_unique_combinations_of_columns` with `proportion_allowed_failures`).
 Never relax a test to make a run go green without saying why in the PR.
+The exception is the `at_least` of `not_null_proportion_multiple_columns`: it only
+checks that no column is entirely empty, so lowering it until a sparse column
+passes needs no justification — as long as it stays above 0 (see
+`.claude/rules/dbt-conventions.md`, "Filling tests").
 
 **Cost note.** `not_null_proportion_multiple_columns` compiles a scan of *every*
 column. Unscoped on a wide table it burns the daily BigQuery byte quota — which
