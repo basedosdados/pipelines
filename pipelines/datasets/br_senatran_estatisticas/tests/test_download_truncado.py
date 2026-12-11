@@ -9,6 +9,7 @@ import pytest
 from pipelines.datasets.br_senatran_estatisticas.utils import download
 
 URL = "https://www.gov.br/x/frota_cor_jan_2019.xlsx"
+XLSX = b"PK\x03\x04ab"
 
 
 class _Resposta:
@@ -34,17 +35,17 @@ class _Sessao:
 def test_tenta_de_novo_quando_o_corpo_vem_truncado(tmp_path):
     sessao = _Sessao(
         [
-            _Resposta(b"abc", {"Content-Length": "6"}),
-            _Resposta(b"abcdef", {"Content-Length": "6"}),
+            _Resposta(XLSX[:3], {"Content-Length": "6"}),
+            _Resposta(XLSX, {"Content-Length": "6"}),
         ]
     )
     destino = download(URL, tmp_path, session=sessao)
-    assert destino.read_bytes() == b"abcdef"
+    assert destino.read_bytes() == XLSX
     assert sessao.chamadas == 2
 
 
 def test_falha_se_todas_as_tentativas_vem_truncadas(tmp_path):
-    sessao = _Sessao([_Resposta(b"abc", {"Content-Length": "6"})])
+    sessao = _Sessao([_Resposta(XLSX[:3], {"Content-Length": "6"})])
     with pytest.raises(RuntimeError, match="truncado"):
         download(URL, tmp_path, session=sessao)
 
@@ -53,9 +54,9 @@ def test_ignora_content_length_de_corpo_comprimido(tmp_path):
     sessao = _Sessao(
         [
             _Resposta(
-                b"abcdef",
+                XLSX,
                 {"Content-Length": "3", "Content-Encoding": "gzip"},
             )
         ]
     )
-    assert download(URL, tmp_path, session=sessao).read_bytes() == b"abcdef"
+    assert download(URL, tmp_path, session=sessao).read_bytes() == XLSX

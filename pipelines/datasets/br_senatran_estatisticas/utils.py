@@ -972,6 +972,42 @@ def month_from_filename(filename: str) -> int | None:
     return None
 
 
+def matches_layout(filename: str, layout: Layout) -> bool:
+    """Diz se um arquivo é do recorte, pelo nome.
+
+    O nome normalizado casa se tem, como palavra, um dos ``layout.tokens``,
+    ou se, sem os ``_``, o trecho logo depois de ``municipio`` (com ou sem
+    ``e``) começa com um dos ``layout.glued_tokens``, como em
+    ``3_frotaporufmunicipiocombustivel_jan2014``. Nome com um dos
+    ``layout.excludes`` nunca casa.
+
+    Args:
+        filename: Nome do arquivo.
+        layout: Recorte.
+
+    Returns:
+        ``True`` se o arquivo é do recorte.
+    """
+    normalized = normalize(filename)
+    if any(bad in normalized for bad in layout.excludes):
+        return False
+    if any(
+        re.search(rf"(?:^|_){re.escape(t)}(?:_|$)", normalized)
+        for t in layout.tokens
+    ):
+        return True
+    compact = normalized.replace("_", "")
+    if "municipio" not in compact:
+        return False
+    rest = compact.split("municipio", 1)[1]
+    candidates = [rest, rest[1:]] if rest.startswith("e") else [rest]
+    return any(
+        candidate.startswith(token)
+        for candidate in candidates
+        for token in layout.glued_tokens
+    )
+
+
 def extract_breakdown_links(
     year: int,
     layout: Layout,
@@ -979,13 +1015,12 @@ def extract_breakdown_links(
 ) -> dict[int, str]:
     """Lista os arquivos de um recorte na página anual do gov.br.
 
-    Casa pelo nome do arquivo normalizado: o nome precisa ter, como palavra,
-    um dos ``layout.tokens``, nenhum dos ``layout.excludes`` e um mês. Entre
-    arquivos do mesmo mês, fica o nome sem ``copy`` e, empatando, o mais
-    curto.
+    Fica o arquivo cujo nome é do recorte (``matches_layout``) e tem mês.
+    Entre arquivos do mesmo mês, fica o nome sem ``copy`` e, empatando, o
+    mais curto.
 
     Args:
-        year: Ano da página, a partir de 2013.
+        year: Ano da página.
         layout: Recorte.
         session: Sessão HTTP; sem ela, abre uma nova.
 
@@ -1009,13 +1044,7 @@ def extract_breakdown_links(
         if link is None:
             continue
         absolute, filename = link
-        normalized = normalize(filename)
-        if not any(
-            re.search(rf"(?:^|_){re.escape(t)}(?:_|$)", normalized)
-            for t in layout.tokens
-        ):
-            continue
-        if any(bad in normalized for bad in layout.excludes):
+        if not matches_layout(filename, layout):
             continue
         month = month_from_filename(filename)
         if month is None:
@@ -1084,20 +1113,30 @@ def _spreadsheet_from_archive(path: Path) -> Path:
     return planilhas[0]
 
 
-def read_breakdown(path: str | Path, layout: Layout) -> pl.DataFrame:
+def read_breakdown(
+    path: str | Path,
+    layout: Layout,
+    continuation_min_rows: int = senatran_constants.CONTINUATION_MIN_ROWS.value,
+) -> pl.DataFrame:
     """Lê um arquivo de recorte, com as colunas já renomeadas.
 
     Aceita .xlsx/.xls ou um .zip/.rar com a planilha dentro. Lê como texto
-    todas as abas, menos o glossário e as vazias; recorta cada uma, por
-    posição, nas colunas ``nome_uf``, ``nome_denatran``, dimensões e
-    ``quantidade``, e empilha as abas.
+    as abas, menos o glossário e as vazias, recorta cada uma, por posição,
+    nas colunas ``nome_uf``, ``nome_denatran``, dimensões e ``quantidade``,
+    e empilha a primeira com as que são continuação dela. Uma aba só é
+    continuação se a aba lida antes dela tem pelo menos
+    ``continuation_min_rows`` linhas; senão, é ignorada, com um aviso no
+    log.
 
     Args:
         path: Caminho do arquivo baixado.
         layout: Recorte.
+        continuation_min_rows: Linhas que uma aba precisa ter para a aba
+            seguinte ser lida como continuação dela.
 
     Returns:
-        As linhas de todas as abas, com todas as colunas como texto.
+        As linhas da primeira aba e das continuações, com todas as colunas
+        como texto.
 
     Raises:
         ValueError: Se não há aba com dados, ou se uma aba com dados tem
@@ -1117,6 +1156,14 @@ def read_breakdown(path: str | Path, layout: Layout) -> pl.DataFrame:
     for aba in sheets:
         parte = pd.read_excel(path, sheet_name=aba, dtype=str)
         if parte.dropna(how="all").empty:
+            continue
+        if partes and len(partes[-1]) < continuation_min_rows:
+            log(
+                f"{path.name} [{aba}]: aba ignorada; a aba anterior tem "
+                f"{len(partes[-1])} linhas, menos que as "
+                f"{continuation_min_rows} de uma aba que continua na seguinte",
+                "warning",
+            )
             continue
         if parte.shape[1] < expected:
             raise ValueError(
@@ -1334,8 +1381,8 @@ def available_months(
 ) -> list[tuple[int, int, str]]:
     """Lista os meses publicados de um recorte posteriores a ``start_after``.
 
-    Lê cada página anual uma vez, do ano de ``start_after`` (ou de 2013) até
-    o ano de ``today``. Pula página mais antiga que a do ano anterior que não
+    Lê cada página anual uma vez, do ano de ``start_after`` (ou de
+    ``constants.FIRST_BREAKDOWN_YEAR``) até o ano de ``today``. Pula página mais antiga que a do ano anterior que não
     abre, e a do ano corrente com 404 em janeiro ou fevereiro.
 
     Args:
@@ -1358,7 +1405,10 @@ def available_months(
     today = today or datetime.date.today()
     encontrados: list[tuple[int, int, str]] = []
     links_por_ano: dict[int, dict[int, str]] = {}
-    for year in range(max(start_after.year, 2013), today.year + 1):
+    first_year = max(
+        start_after.year, senatran_constants.FIRST_BREAKDOWN_YEAR.value
+    )
+    for year in range(first_year, today.year + 1):
         try:
             links = extract_breakdown_links(year, layout, session=session)
         except Exception as erro:
@@ -1425,8 +1475,10 @@ def _check_recent_files(
 def download(url: str, dest_dir: str | Path, session=None) -> Path:
     """Baixa um arquivo de recorte para ``dest_dir``.
 
-    Tenta até 4 vezes. Recusa o arquivo vazio e o corpo de tamanho diferente
-    do ``Content-Length``, quando a resposta não vem comprimida.
+    Tenta até 4 vezes. Recusa o corpo de tamanho diferente do
+    ``Content-Length``, quando a resposta não vem comprimida, e o que não
+    começa com uma das assinaturas de ``constants.FILE_SIGNATURES`` (xlsx
+    ou zip, xls, rar), o que inclui o corpo vazio.
 
     Args:
         url: URL do arquivo, com o sufixo ``/@@download/file`` se houver.
@@ -1461,9 +1513,15 @@ def download(url: str, dest_dir: str | Path, session=None) -> Path:
                     f"download truncado: {len(resposta.content)} de "
                     f"{esperado} bytes"
                 )
+            if not resposta.content.startswith(
+                senatran_constants.FILE_SIGNATURES.value
+            ):
+                raise OSError(
+                    "resposta não é planilha nem pacote: começa com "
+                    f"{resposta.content[:16]!r}"
+                )
             destino.write_bytes(resposta.content)
-            if destino.stat().st_size > 0:
-                return destino
+            return destino
         except Exception as erro:
             ultimo_erro = erro
     raise RuntimeError(f"Falha ao baixar {url}: {ultimo_erro}")

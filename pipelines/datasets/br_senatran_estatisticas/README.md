@@ -27,19 +27,26 @@ A staging de todas as tabelas é parquet, com todas as colunas como texto, em pa
 
 ## A fonte
 
-De 2013 em diante, cada ano tem uma página no gov.br com as planilhas do ano, mês a mês, tanto as
-de frota por tipo quanto as dos recortes:
+De 2013 em diante, cada ano tem uma página no gov.br com os arquivos do ano, mês a mês, tanto os
+de frota por tipo quanto os dos recortes:
 
 ```text
 https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-Senatran/frota-de-veiculos-<ano>
 ```
 
-Até 2012, a frota por tipo vem de um zip anual. Os recortes só são procurados a partir de 2013.
+Até 2012, a frota por tipo vem de um zip anual:
 
 ```text
 https://www.gov.br/transportes/pt-br/assuntos/transito/arquivos-senatran/estatisticas/renavam/<ano>/frota<ano>.zip     até 2008
 https://www.gov.br/transportes/pt-br/assuntos/transito/arquivos-senatran/estatisticas/renavam/<ano>/frota_<ano>.zip    de 2009 a 2012
 ```
+
+Os recortes são procurados a partir de 2014 (`FIRST_BREAKDOWN_YEAR`, em `constants.py`), e
+`available_months` não lê as páginas anteriores. Na página de 2013, os recortes são bancos de
+dados do Microsoft Access: `.mdb` dentro de `.zip` em junho, julho e de outubro a dezembro, e
+`.accdb` dentro de `.rar` em agosto e setembro. A página de 2013 também tem um zip sem mês no
+nome para cada recorte, com um `.mdb`. O código não lê Access, e a série dos sete recortes começa
+em janeiro de 2014.
 
 ### Links com `/@@download/file`
 
@@ -60,14 +67,31 @@ URL baixa a planilha normalmente. `filename_from_url` troca o último hífen por
 nome termina em `-xlsx`, `-xls`, `-csv`, `-zip` ou `-rar` (`...-janeiro-2020.xlsx`), porque
 `file_link` só aceita nome terminado em ponto e uma extensão de `FILE_EXTENSIONS`.
 
-### Download truncado
+### Download truncado ou sem o arquivo
 
-O gov.br corta conexões longas, e o `requests` devolve o corpo truncado sem erro nenhum. O erro
-só aparece ao abrir a planilha, como `BadZipFile`.
+O gov.br corta conexões longas, e o `requests` devolve o corpo truncado sem erro nenhum. Às vezes,
+o gov.br também responde com status 200 e um corpo que não é o arquivo. Nos dois casos, o erro só
+aparece ao abrir a planilha: `BadZipFile` no corpo truncado,
+`Excel file format cannot be determined` no corpo que não é planilha.
 
-O download dos recortes (`download`) compara o tamanho recebido com o `Content-Length`, quando o
-servidor manda o cabeçalho e o corpo vem sem compressão, e tenta até 4 vezes. O da frota por tipo
-(`download_file`) faz uma tentativa só, sem conferir o tamanho.
+O download dos recortes (`download`) recusa os dois casos e tenta de novo, até 4 tentativas:
+
+- **Tamanho.** O tamanho recebido precisa bater com o `Content-Length`, quando o servidor manda o
+  cabeçalho e o corpo vem sem compressão.
+- **Assinatura.** O corpo precisa começar com a assinatura de um xlsx ou zip (`PK\x03\x04`), de um
+  xls (`D0 CF 11 E0`) ou de um rar (`Rar!\x1a\x07`), listadas em `FILE_SIGNATURES`
+  (`constants.py`). O corpo vazio também é recusado.
+
+Quando as 4 tentativas falham, o erro traz o motivo da última; na assinatura, com os primeiros 16
+bytes recebidos:
+
+```text
+RuntimeError: Falha ao baixar <url>: download truncado: <recebidos> de <esperados> bytes
+RuntimeError: Falha ao baixar <url>: resposta não é planilha nem pacote: começa com <primeiros 16 bytes>
+```
+
+O download da frota por tipo (`download_file`) faz uma tentativa só, sem conferir tamanho nem
+assinatura.
 
 ---
 
@@ -128,16 +152,18 @@ As planilhas vêm em formato largo, com uma coluna por tipo de veículo e uma `T
 |---|---|---|---|
 | `municipio_cep` | A | `cep` | 2014 |
 | `municipio_cor` | C | `cor` | 2014 |
-| `municipio_combustivel` | D | `combustivel` | 2013 |
-| `municipio_potencia` | E | `potencia` | 2013 |
-| `municipio_ano_fabricacao_modelo` | F | `ano_modelo`, `ano_fabricacao` | 2015 |
-| `municipio_tipo_especie_eixos` | G | `tipo_veiculo`, `especie`, `eixos` | 2013 |
-| `municipio_restricao` | H | `restricao` | 2013 |
+| `municipio_combustivel` | D | `combustivel` | 2014 |
+| `municipio_potencia` | E | `potencia` | 2014 |
+| `municipio_ano_fabricacao_modelo` | F | `ano_modelo`, `ano_fabricacao` | 2014 |
+| `municipio_tipo_especie_eixos` | G | `tipo_veiculo`, `especie`, `eixos` | 2014 |
+| `municipio_restricao` | H | `restricao` | 2014 |
 
-Cada recorte tem um arquivo por mês na página anual, sempre no formato
-`UF | Município | <dimensões> | quantidade`, e o mesmo código trata os sete. A configuração de
-cada um fica em `LAYOUTS`, no `constants.py`: os tokens que identificam o arquivo e as colunas de
-dimensão, na ordem da planilha.
+Antes de 2014, a fonte só tem os recortes em Access, de junho a dezembro de 2013 (ver "A fonte").
+
+Cada recorte tem um arquivo por mês na página anual, fora os meses não publicados (ver "Meses com
+problema na fonte"). O arquivo tem sempre o formato `UF | Município | <dimensões> | quantidade`, e
+o mesmo código trata os sete. A configuração de cada um fica em `LAYOUTS`, no `constants.py`: os
+tokens que identificam o arquivo e as colunas de dimensão, na ordem da planilha.
 
 Em `cep`, `potencia` e `eixos`, `0` quer dizer não informado. `ano_modelo` e `ano_fabricacao` são
 texto: além do ano, trazem "não identificado" e "sem informação".
@@ -149,9 +175,22 @@ texto: além do ano, trazem "não identificado" e "sem informação".
 trocado por `_`.
 
 - **Token delimitado.** O token precisa estar entre `_` ou nas pontas do nome: `cor` e `cep` são
-  curtos e casariam dentro de outras palavras.
+  curtos e casariam dentro de outras palavras. A exceção são os nomes emendados, comparados com os
+  `glued_tokens` só no trecho logo depois de `municipio`.
+- **Nomes emendados.** De janeiro a agosto de 2014, nos sete recortes, o nome vem colado depois de
+  `municipio`, como em `3_frotaporufmunicipiocombustivel_jan2014.xlsx` e
+  `8_frotaporufmunicipiotipoespecieeixos_jul.xls`, e o token entre `_` não casa. `matches_layout`
+  aceita também o nome em que, tirados os `_`, o trecho logo depois de `municipio` (com ou sem um
+  `e` na frente) começa com um dos `glued_tokens` do recorte em `LAYOUTS`.
 - **Mais de um token por recorte.** O gov.br muda o nome do mesmo recorte de um ano para outro, e
   um recorte pode ter vários tokens em `LAYOUTS` (`constants.py`).
+- **Ano de fabricação.** O nome do recorte muda ao longo da série: `anofabrmodelo` e
+  `anomodelofabr` (janeiro a agosto de 2014), `ano_modelo_fabr` (setembro a dezembro de 2014),
+  `ano_fabr_modelo` (2015 e 2016), `ano_de_fabricacao` (novembro de 2016 e 2017) e `ano_fab_mod`
+  (de 2018 em diante). Os arquivos por UF (`frota_por_uf_e_ano_de_fabr`, `frotaregufanofabr`) e os
+  de marca e modelo (`7_frotaufmunicipiomarcamodeloanofabr`) também falam em ano de fabricação e
+  não casam: os por UF não têm `municipio`, e nos de marca e modelo o que vem depois de
+  `municipio` é `marca`.
 - **Mês.** Sai do nome do arquivo (`month_from_filename`), que traz o mês por extenso, abreviado em
   três letras ou numa das grafias erradas de `MONTH_ALIASES`: "Maro" (março sem o "ç"), "janeito"
   no combustível de janeiro de 2019 (`..._combustivel_janeito_2019.xlsx`) e "mac" na cor de março
@@ -162,22 +201,41 @@ trocado por `_`.
 
 ### Leitura (`read_breakdown`)
 
-- **Arquivos compactados.** Os recortes de 2013, 2015 e 2016 vêm em `.zip` ou `.rar`; de 2017 em
-  diante, em `.xlsx`. O `rarfile` descompacta o `.rar` com o primeiro programa que encontrar entre
+- **Arquivos compactados.** Vêm em `.rar` todos os recortes de 2015, os de janeiro a junho de
+  2016 e quatro arquivos de 2018 (restrição de maio; eixos de junho a agosto). Os outros vêm em
+  `.xlsx`, com exceção de cinco `.xls` de 2014 (eixos de julho; cep, combustível, cor e potência
+  de agosto) e dos `.xls` de "Planilhas cortadas em 65.536 linhas" (ver "Meses com problema na
+  fonte"). Nenhum recorte vem em `.zip`. O `rarfile` descompacta o `.rar` com o primeiro programa
+  que encontrar entre
   `unrar`, `unar`, `7z`, `7zz` e `bsdtar`, nessa ordem; no worker é o `unar`, instalado pelo
   `Dockerfile`, e fora dele a máquina precisa de um desses programas (`sudo apt install unar`).
   O `7z` do `p7zip-full` não lê RAR e, quando é o único disponível, a leitura falha com
   `BadRarFile: Failed the read enough data: req=65536 got=…`, como se o arquivo estivesse truncado.
   Arquivo que não abre, ou sem planilha dentro, levanta `UnsupportedArchiveError`.
-- **Várias abas.** Recorte com mais de 999.999 linhas continua numa segunda aba: no de potência,
-  `Layout E` e `Continuação_Layout E`. O arquivo é ordenado por UF, e a segunda aba continua de
-  onde a primeira parou, às vezes no meio de uma UF. `read_breakdown` lê todas as abas, menos o
-  glossário, e empilha as linhas. O nome da aba de dados varia (`"Layout C"`, `"Layout D "` com espaço no
+- **Continuação em outra aba.** Recorte com mais de 999.999 linhas continua numa segunda aba: no
+  de potência, `Layout E` e `Continuação_Layout E`. O arquivo é ordenado por UF, e a segunda aba
+  segue de onde a primeira parou, às vezes no meio de uma UF. `read_breakdown` lê as abas, menos o
+  glossário, e empilha a primeira com as continuações. Uma aba só entra como continuação se a aba
+  empilhada antes dela tem pelo menos `CONTINUATION_MIN_ROWS` (999.999) linhas; senão, ela e as
+  seguintes ficam de fora. O nome da aba de dados varia (`"Layout C"`, `"Layout D "` com espaço no
   fim), e a escolha é por exclusão do glossário.
+- **Mês repetido em outra aba.** Alguns arquivos trazem uma segunda aba que não é continuação. Em
+  agosto de 2019, nos arquivos de cor, cep, combustível, restrição, ano de fabricação e potência, a
+  aba `Planilha1` é agosto, e a `Plan1` é outro mês: no cep, a soma bate exatamente com a de
+  julho; nos outros, fica abaixo da de julho. A cor de novembro de 2019 traz o mesmo mês em
+  `Planilha4` e `Planilha3`. Nesses arquivos, a primeira aba de dados é a do mês do arquivo: em
+  agosto de 2019, a `Planilha1` soma 105.767.252 em cor, cep, combustível, ano de fabricação e
+  potência, o mesmo total do arquivo de eixos do mês, que tem uma aba só; na restrição, a soma
+  fica entre a de julho e a de setembro. A primeira aba tem menos de 999.999 linhas, e a segunda
+  fica de fora. A `Planilha1` de agosto de 2019 tem cabeçalho genérico (`Column1`, `Column2`, …), e
+  o cabeçalho real vem na primeira linha de dados, que sai na limpeza porque `UF` não é uma UF
+  reconhecida.
 - **Abas vazias.** Os arquivos de 2014 trazem abas vazias (`Plan2` a `Plan4`), que são puladas.
   Uma aba com dados e menos colunas que o esperado é erro.
 - **Colunas por posição.** Cada aba é recortada e renomeada por posição antes de empilhar, porque o
-  cabeçalho muda de grafia entre meses (`Município`, `MUNICIPIO`).
+  cabeçalho muda de grafia entre meses (`Município`, `MUNICIPIO`). No ano de fabricação, a ordem é
+  `Ano Modelo` e depois `Ano Fabricação` em todos os arquivos conferidos, de 2014 a 2026, a mesma
+  de `dimensions` em `LAYOUTS`.
 - **Tudo como texto.** O CEP tem zeros à esquerda, e a leitura como número transformaria `069900`
   em `69900`.
 
@@ -204,6 +262,24 @@ trocado por `_`.
   ```
 
 - **Minúsculas.** O `.sql` passa as colunas de dimensão para minúsculas.
+
+### Meses com problema na fonte
+
+Nos meses abaixo, a tabela guarda o que a fonte publicou.
+
+- **Quantidades ×10.** A planilha da fonte traz todas as quantidades multiplicadas por 10: todas
+  são múltiplas de 10, e o total do mês fica cerca de dez vezes o dos meses vizinhos. São cor,
+  potência, restrição, cep e ano de fabricação de novembro de 2021; eixos de outubro e novembro de
+  2021 e de fevereiro de 2024; cep de novembro de 2019 e de março de 2025.
+- **Planilhas cortadas em 65.536 linhas.** Alguns meses só existem em `.xls`, formato do Excel
+  97-2003, que aceita no máximo 65.536 linhas por aba. A planilha tem uma aba só, que para no meio
+  de uma UF, e o mês na tabela só tem as linhas até o corte. São potência de dezembro de 2017 e de
+  outubro de 2018; ano de fabricação de agosto a novembro de 2018 e de fevereiro de 2019; cor de
+  maio de 2018; eixos de abril de 2018.
+- **Meses não publicados.** A página do ano não tem arquivo do recorte nestes meses, que ficam
+  fora da tabela: potência, julho de 2025; restrição, julho de 2014; ano de fabricação, setembro
+  de 2017 (o link do mês aponta para o arquivo por UF) e novembro de 2019; eixos, maio de 2018, de
+  setembro a dezembro de 2018 e dezembro de 2021.
 
 ---
 
