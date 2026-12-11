@@ -7,7 +7,20 @@ select
     safe_cast(id_municipio_notificacao as string) id_municipio_notificacao,
     safe_cast(id_unidade_notificacao as string) id_unidade_notificacao,
     safe_cast(id_categoria_cid10 as string) id_categoria_cid10,
-    safe_cast(id_subcategoria_cid10 as string) id_subcategoria_cid10,
+    -- No staging, id_subcategoria_cid10 saiu como cópia do id_agravo (sempre
+    -- Y09). O CID da circunstância da lesão está em circ_lesao: padroniza para o
+    -- formato do diretório de CID-10 (sem ponto, ex. Y040) e descarta valores
+    -- inválidos.
+    safe_cast(
+        case
+            when
+                regexp_contains(
+                    upper(regexp_replace(circ_lesao, r'[^0-9A-Za-z]', '')),
+                    r'^[A-Z][0-9]{2,3}$'
+                )
+            then upper(regexp_replace(circ_lesao, r'[^0-9A-Za-z]', ''))
+        end as string
+    ) id_subcategoria_cid10,
     safe_cast(id_municipio_6_notificacao as string) id_municipio_6_notificacao,
     safe_cast(id_regional_saude_notificacao as string) id_regional_saude_notificacao,
     safe_cast(data_ocorrencia as date) data_ocorrencia,
