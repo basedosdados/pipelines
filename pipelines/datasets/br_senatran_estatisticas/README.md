@@ -270,7 +270,12 @@ Nos meses abaixo, a tabela guarda o que a fonte publicou.
 - **Quantidades ×10.** A planilha da fonte traz todas as quantidades multiplicadas por 10: todas
   são múltiplas de 10, e o total do mês fica cerca de dez vezes o dos meses vizinhos. São cor,
   potência, restrição, cep e ano de fabricação de novembro de 2021; eixos de outubro e novembro de
-  2021 e de fevereiro de 2024; cep de novembro de 2019 e de março de 2025.
+  2021 e de fevereiro de 2024; cep de novembro de 2019 e de março de 2025. Na potência de junho e
+  de novembro de 2024, só as linhas da aba de continuação, que vai de São Paulo a Tocantins, vêm
+  multiplicadas; a primeira aba, com 999.999 linhas, está normal. Nessas duas continuações, todas
+  as quantidades são inteiras e múltiplas de 10, e a soma é de 197,6 milhões em junho e 223,1
+  milhões em novembro. Nas continuações de maio e de julho de 2024, 5% das quantidades são
+  múltiplas de 10, e a soma é de 18,7 milhões e 20,6 milhões.
 - **Planilhas cortadas em 65.536 linhas.** Alguns meses só existem em `.xls`, formato do Excel
   97-2003, que aceita no máximo 65.536 linhas por aba. A planilha tem uma aba só, que para no meio
   de uma UF, e o mês na tabela só tem as linhas até o corte. São potência de dezembro de 2017 e de
