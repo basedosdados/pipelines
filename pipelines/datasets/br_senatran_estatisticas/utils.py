@@ -1,11 +1,24 @@
-"""
-General purpose functions for the br_senatran_estatisticas project.
+"""Funções do br_senatran_estatisticas usadas pelas tasks de ``tasks.py``.
+
+São dois grupos:
+
+- ``uf_tipo`` e ``municipio_tipo``: extração dos links
+  (``extract_links_post_2012``, ``extraction_pre_2012``), download e
+  tratamento das planilhas de frota por tipo de veículo.
+- os 7 recortes ``municipio_*`` (fim do arquivo, de
+  ``fix_utf8_read_as_latin1`` em diante): as planilhas têm o mesmo formato,
+  ``UF | Município | <dimensões> | quantidade``, e só mudam as colunas de
+  dimensão. Todos são tratados pelo mesmo código, a partir da configuração em
+  ``constants.LAYOUTS``.
 """
 
 import datetime
 import difflib
 import os
 import re
+import time
+import unicodedata
+import urllib.parse
 from enum import Enum
 from pathlib import Path
 from zipfile import ZipFile
@@ -19,6 +32,7 @@ from dateutil import relativedelta
 from rarfile import RarFile
 from string_utils import asciify
 
+from pipelines.datasets.br_senatran_estatisticas.constants import Layout
 from pipelines.datasets.br_senatran_estatisticas.constants import (
     constants as senatran_constants,
 )
@@ -26,11 +40,22 @@ from pipelines.utils.utils import log, to_partitions
 
 
 class DenatranType(Enum):
+    """Tipo de arquivo de frota por tipo de veículo: município ou UF."""
+
     Municipio = "Municipio"
     UF = "UF"
 
 
 def update_yearmonth(year: str | int, month: str | int):
+    """Devolve o ano e o mês seguintes.
+
+    Args:
+        year: Ano.
+        month: Mês, de 1 a 12.
+
+    Returns:
+        Ano e mês do mês seguinte.
+    """
     if isinstance(year, str):
         year = int(year)
     if isinstance(month, str):
@@ -46,18 +71,23 @@ def update_yearmonth(year: str | int, month: str | int):
 def guess_header(
     df: pd.DataFrame, type_of_file: DenatranType, max_header_guess: int = 10
 ) -> int:
-    """Search for expected header in dataframe.
+    """Procura a linha de cabeçalho de uma planilha de frota por tipo.
+
+    Compara as colunas e as primeiras linhas com o cabeçalho esperado do tipo
+    de arquivo. Uma linha é cabeçalho quando ao menos 60% das colunas batem.
 
     Args:
-        df (pd.DataFrame): Dataframe whose header we don't know
-        type_of_file (str): _description_
-        max_header_guess (int, optional): _description_. Defaults to 10.
-
-    Raises:
-        ValueError: _description_
+        df: Planilha lida.
+        type_of_file: Tipo do arquivo, que define o cabeçalho esperado.
+        max_header_guess: Quantas linhas, a partir da primeira, são
+            examinadas.
 
     Returns:
-        int: _description_
+        -1 se as colunas já são o cabeçalho; senão, o índice da última linha
+        que bate, ou 0 se nenhuma bate.
+
+    Raises:
+        ValueError: Se ``type_of_file`` não é ``UF`` nem ``Municipio``.
     """
     possible_headers = []
     if type_of_file == DenatranType.UF:
@@ -84,26 +114,24 @@ def guess_header(
             for x, y in zip(expected_header, current_row, strict=False)
             if x == y
         ]
-        if (
-            len(equal_column_names) / len(expected_header) >= 0.6
-        ):  # If 60% of the columns match, this is the header.
+        if len(equal_column_names) / len(expected_header) >= 0.6:
             possible_headers.append(header_guess)
         header_guess += 1
     if possible_headers:
         return max(possible_headers)
-    return 0  # If nothing is ever found until the max, let's just assume it's the first row as per usual.
+    return 0
 
 
 def change_df_header(df: pd.DataFrame, header_row: int) -> pd.DataFrame:
-    """Change the dataframe's header to a row inside of it and returns the corrected df.
+    """Usa uma linha da planilha como cabeçalho e descarta as anteriores.
 
-    Ideally, to be used in conjunction with guess_header().
     Args:
-        df (pd.DataFrame): Dataframe whose header we want changed.
-        header_row (int): Index of the row where the header is located.
+        df: Planilha.
+        header_row: Índice da linha de cabeçalho, como devolvido por
+            ``guess_header``; -1 mantém o cabeçalho atual.
 
     Returns:
-        pd.DataFrame: Returns the same dataframe but with the corrected header
+        A planilha com o novo cabeçalho, sem a linha dele e as anteriores.
     """
     if header_row == -1:
         return df
@@ -115,31 +143,37 @@ def change_df_header(df: pd.DataFrame, header_row: int) -> pd.DataFrame:
 
 
 def is_int_row(row):
-    # convert all elements of the row to strings
+    """Diz se todos os valores da linha, menos o primeiro, são inteiros.
+
+    Args:
+        row: Linha da planilha.
+
+    Returns:
+        ``True`` se todos os valores a partir do segundo convertem para
+        ``int``.
+    """
     str_row = [str(x) for x in row[1:]]
 
-    # try to convert each element to an int, return False if it fails
     for element in str_row:
         try:
             int(element)
         except ValueError:
             return False
 
-    # if all elements can be converted to int, return True
     return True
 
 
 def get_year_month_from_filename(filename: str) -> tuple[int, int]:
-    """Extract month and year information from files named indicator_month-year.xls.
+    """Lê o ano e o mês de um nome no formato ``<nome>_<mês>-<ano>.xls[x]``.
 
     Args:
-        filename (str): Name of the file.
-
-    Raises:
-        ValueError: Errors out if nothing is found, which likely means the filename is not the correct format.
+        filename: Nome do arquivo, como gravado por ``make_file_path``.
 
     Returns:
-        tuple[int, int]: year, month.
+        Ano e mês.
+
+    Raises:
+        ValueError: Se o nome não segue o formato.
     """
     match = re.search(r"(\w+)_(\d{1,2})-(\d{4})\.(xls|xlsx)$", filename)
     if match:
@@ -153,23 +187,23 @@ def get_year_month_from_filename(filename: str) -> tuple[int, int]:
 
 # pyrefly: ignore [bad-return]
 def verify_total(df: pl.DataFrame) -> pl.DataFrame:
-    """
-    Verify that we can pivot from wide to long.
+    """Confere a coluna ``TOTAL`` contra a soma das colunas numéricas.
 
-    Essentially, gets a Wide dataframe, excludes all string columns and the TOTAL column and sums it all row wise.
-    Some historical data from Denatran seems to have a rounding error.
-    Thus, we need to verify if the calculated total column is greater or equal than the original TOTAL column.
-    If not, raises an error.
+    Se alguma linha não fecha, divide por 10 uma coluna de cada vez até a soma
+    fechar.
 
     Args:
-        df (pl.DataFrame): Wide format dataframe to verify.
+        df: Planilha em formato largo, com a coluna ``TOTAL``.
+
+    Returns:
+        A planilha; com uma coluna dividida por 10, se foi preciso.
 
     Raises:
-        ValueError: Errors out if the sum of the columns is actually different than the total.
-
+        ValueError: Se a soma não fecha com nenhuma coluna dividida por 10.
     """
 
     def calculate_total(df):
+        """Soma, por linha, as colunas numéricas menos ``TOTAL``."""
         columns_for_total = df.select(
             [col for col in df.columns if df[col].dtype != pl.Utf8]
         ).select(pl.exclude("TOTAL"))
@@ -186,7 +220,6 @@ def verify_total(df: pl.DataFrame) -> pl.DataFrame:
     mask = df["TOTAL"] != calculated_total
 
     if mask.sum() != 0:
-        # In some cases, one of the columsn in the data is multiplied by 10, and this will correct it before you
         columns_to_try = df.select(
             [col for col in df.columns if df[col].dtype != pl.Utf8]
         ).select(pl.exclude("TOTAL"))
@@ -208,14 +241,14 @@ def verify_total(df: pl.DataFrame) -> pl.DataFrame:
 def clean_dirty_data(
     df: pl.DataFrame, column_name: str = "QUADRICICLO"
 ) -> pl.DataFrame:
-    """
-    Divide the column_name column by 10 when the data is dirty.
+    """Divide uma coluna por 10 e a converte para inteiro.
 
     Args:
-        df (pl.DataFrame): Denatran data to be cleaned
+        df: Planilha em formato largo.
+        column_name: Coluna a dividir.
 
     Returns:
-        pl.DataFrame: Cleaned Denatran data with the column_name column altered.
+        A planilha com a coluna dividida.
     """
     old_column = df[column_name]
     new_column = old_column / 10
@@ -223,20 +256,18 @@ def clean_dirty_data(
 
 
 def fix_suggested_nome_ibge(row: tuple[str, ...]) -> str:
-    """
-    Get a row from a dataframe and applies the SUBSTITUTIONS constant ruleset where applicable.
-
-    This fixes the dataframe to have the names of municipalities according to IBGE.
-    The fixes are necessary because match_ibge() will fail where the DENATRAN data has typos in city names.
+    """Aplica ``constants.SUBSTITUTIONS`` ao nome sugerido do diretório.
 
     Args:
-        row (tuple[str, ...]): Row from the full DENATRAN dataframe we want to apply the IBGE substitutions to.
-
-    Raises:
-        ValueError: Errors out if the desired parts of the row do not conform to the expected format.
+        row: Linha com ``sigla_uf`` e ``nome_denatran`` nas duas primeiras
+            posições e o nome sugerido na última.
 
     Returns:
-        str: Returns the suggested IBGE name, either the pre existing or the one in the ruleset for substitutions.
+        O nome de ``SUBSTITUTIONS`` para o par (UF, nome do Senatran), se
+        houver; senão, o nome sugerido.
+
+    Raises:
+        ValueError: Se a UF ou o nome do Senatran não é texto.
     """
     key = (row[0], row[1])
     if (not isinstance(row[0], str)) or (not isinstance(row[1], str)):
@@ -250,19 +281,19 @@ def fix_suggested_nome_ibge(row: tuple[str, ...]) -> str:
 def verify_match_ibge(
     denatran_uf: pl.DataFrame, ibge_uf: pl.DataFrame
 ) -> None:
-    """
-    Take a dataframe of the Denatran data and an IBGE dataframe of municipalities.
+    """Junta os municípios do Senatran aos do diretório pelo nome sugerido.
 
-    Joins them using the IBGE name of both. The IBGE name of denatran_uf is ideally filled via get_city_name().
-    This verifies if there are any municipalities in denatran_uf that have no corresponding municipality in the IBGE database.
-    These must be manually fixed via the constants file and the fix_suggested_nome function.
-    Will error out if there are municipalities that have no correspondence whatsover.
+    Registra no log, como erro, os municípios que ficaram sem
+    ``id_municipio``.
+
     Args:
-        denatran_uf (pl.DataFrame): Dataframe with the DENATRAN data, filtered by state (UF).
-        ibge_uf (pl.DataFrame): Dataframe with the IBGE municipalities data, filtered by state (UF).
+        denatran_uf: Municípios do Senatran de uma UF, com
+            ``suggested_nome_ibge``.
+        ibge_uf: Municípios do diretório na mesma UF.
 
-    Raises:
-        ValueError: Errors if there are municipalities that have not match and outputs them all with the state to enable manual fix.
+    Returns:
+        A junção (left join), com ``id_municipio`` nulo nos municípios sem
+        par.
     """
     joined_df = denatran_uf.join(
         ibge_uf,
@@ -281,18 +312,15 @@ def verify_match_ibge(
 
 
 def get_city_name_ibge(denatran_name: str, ibge_uf: pl.DataFrame) -> str:
-    """
-    Get the closest match to the denatran name of the municipality in the IBGE dataframe of the same state.
-
-    This ibge_uf dataframe is pulled directly from Base dos Dados to ensure correctness.
-    Returns either the match or an empty string in case no match is found.
-
+    """Acha o nome do diretório mais parecido com o nome do Senatran.
 
     Args:
-        denatran_name (str): The name of the municipality according to DENATRAN data.
-        ibge_uf (pl.DataFrame): Dataframe with the information from municipalities for a certain state (UF).
+        denatran_name: Nome do município no arquivo do Senatran.
+        ibge_uf: Municípios do diretório na mesma UF, com a coluna ``nome``.
+
     Returns:
-        str: Closest match to the denatran name or an empty string if no such match is found.
+        O nome mais parecido (``difflib.get_close_matches``), em minúsculas,
+        ou string vazia se nenhum é parecido o bastante.
     """
     matches = difflib.get_close_matches(
         denatran_name.lower(), ibge_uf["nome"].str.to_lowercase(), n=1
@@ -300,26 +328,28 @@ def get_city_name_ibge(denatran_name: str, ibge_uf: pl.DataFrame) -> str:
     if matches:
         return matches[0]
     else:
-        return ""  # I don't want this to error out directly, because then I can get all municipalities.
+        # sem erro aqui, para o verify_match_ibge listar de uma vez todos os
+        # municípios sem par
+        return ""
 
 
 def download_file(url: str, filename: str) -> None:
-    """
-    Download a file from a url using a simple open + get request.
+    """Baixa um arquivo e o grava em disco.
 
-    Only necessary because some problematic URLs report a 404 despite the files being there.
+    Troca ``arquivos-denatran`` por ``arquivos-senatran`` na URL antes de
+    baixar.
 
     Args:
-        url (str): URL where the desired file is located.
-        filename (str): Filename to write the contents of the HTTP request to.
-    """
-    # Send a GET request to the URL
+        url: Endereço do arquivo.
+        filename: Caminho onde gravar.
 
+    Raises:
+        requests.HTTPError: Se a resposta não é de sucesso.
+    """
     new_url = url.replace("arquivos-denatran", "arquivos-senatran")
     log(new_url)
     response = requests.get(new_url, headers=senatran_constants.HEADERS.value)
     response.raise_for_status()
-    # Save the contents of the response to a file
     with open(filename, "wb") as f:
         f.write(response.content)
 
@@ -329,15 +359,17 @@ def download_file(url: str, filename: str) -> None:
 def verify_file(
     url: str,
 ) -> bool:
-    """
-    Task to verify if a file from a url exists.
+    """Diz se uma URL responde com status 200.
 
-    Only necessary because some problematic URLs report a 404 despite the files being there.
+    Troca ``arquivos-denatran`` por ``arquivos-senatran`` na URL antes de
+    consultar.
 
     Args:
-        url (str): URL where the desired file is located.
+        url: Endereço do arquivo.
+
+    Returns:
+        ``True`` se o GET devolve 200.
     """
-    # Send a GET request to the URL
     log(f"Verify {url}")
     new_url = url.replace("arquivos-denatran", "arquivos-senatran")
     log(new_url)
@@ -346,14 +378,16 @@ def verify_file(
 
 
 def generic_extractor(dest_path_file: str):
-    """
-    Extracts the desired DENATRAN compressed files from .rar or .zip file.
+    """Extrai de um .zip ou .rar os arquivos de UF e de município.
+
+    Cada arquivo do pacote cujo nome contém ``UF`` ou ``munic`` é extraído na
+    pasta do pacote e renomeado com o nome do pacote e a própria extensão.
 
     Args:
-        dest_path_file (str): Filepath of the compressed file whose contents should be extracted.
+        dest_path_file: Caminho do .zip ou .rar.
 
     Raises:
-        ValueError: If the passed argument is not a .rar or .zip file.
+        ValueError: Se o arquivo não é .zip nem .rar.
     """
     extension = dest_path_file.split(".")[-1]
     if extension == "rar":
@@ -384,23 +418,30 @@ def generic_extractor(dest_path_file: str):
 
 # pyrefly: ignore [bad-return]
 def make_file_path(file_info: dict, ext: bool = True) -> str:
-    """Create the filename using the sent dictionary.
+    """Monta o caminho local de um arquivo de frota por tipo.
+
+    A partir de 2013, o nome sai do texto do link, sem números nem hífens. Até
+    2012, sai do nome-base do tipo de arquivo, com o mês lido do nome
+    original. Nos dois casos termina em ``_<mês>-<ano>``.
 
     Args:
-        file_info (dict): Dictionary with all the file's info.
-        ext (bool, optional): Specifies if the generated file name needs the file
-            extension at the end. Defaults to True.
+        file_info: Dados do arquivo (``ano``, ``mes``, ``raw_file_name``,
+            ``file_extension``, ``type_of_file``, ``destination_dir``).
+        ext: Se acrescenta a extensão ao caminho; só vale a partir de 2013.
 
     Returns:
-        str: The full filename.
+        O caminho. Até 2012, ``None`` quando o nome original não tem mês ou
+        tem outro mês que não ``mes``.
+
+    Raises:
+        ValueError: Até 2012, se ``type_of_file`` não é ``UF`` nem
+            ``Municipio``.
     """
     if "ano" in file_info:
         year = int(file_info["ano"])
-        ## Make file path post 2012
         if year > 2012:
             raw_file_name = asciify(file_info["raw_file_name"])
             if year == 2013:
-                # Need to treat this specific difference because name is misleading. This should solve
                 raw_file_name = raw_file_name.replace(
                     "tipo", "uf e tipo"
                 ).replace("Municipio", "municipio e tipo")
@@ -423,7 +464,6 @@ def make_file_path(file_info: dict, ext: bool = True) -> str:
             log(f"FILEPATH:{file_path}")
             return file_path
 
-        ## Make file path pre 2012
         else:
             if file_info["type_of_file"] == DenatranType.UF:
                 raw_filename = senatran_constants.UF_TIPO_BASIC_FILENAME.value
@@ -472,11 +512,11 @@ def make_file_path(file_info: dict, ext: bool = True) -> str:
 
 
 def call_downloader(file_info: dict):
-    """
-    Call other download functions in the correct order according to file extension.
+    """Baixa um arquivo de frota por tipo e, se for compactado, o extrai.
 
     Args:
-        file_info (dict): Dictionary with the file's information.
+        file_info: Dados do arquivo, como em ``make_file_path``, com
+            ``file_url``.
     """
     file_path = make_file_path(file_info)
     log(f"File path: {file_path}")
@@ -493,18 +533,31 @@ def call_downloader(file_info: dict):
 def extract_links_post_2012(
     month: int, year: int, directory: str | Path
 ) -> list[dict]:
-    """Extract links of the Denatran files post 2012.
+    """Lista os arquivos de frota por UF e por município de um mês.
+
+    Lê a página anual ``frota-de-veiculos-<ano>`` e procura os links pelo
+    texto deles e dos títulos dos blocos, que trazem o mês e o ano entre
+    parênteses.
 
     Args:
-        year (int): A year starting from 2013 onwards.
-        month (int): A month from 1 to 12.
+        month: Mês, de 1 a 12.
+        year: Ano, a partir de 2013.
+        directory: Pasta onde os arquivos serão gravados.
+
+    Returns:
+        Um dicionário por arquivo, com as chaves de ``make_file_path`` e
+        ``file_url``. Lista vazia se a página não tem link de arquivo de frota
+        e é mais antiga que a do ano anterior, ou é a do ano corrente em
+        janeiro ou fevereiro.
+
+    Raises:
+        ValueError: Se a página do ano anterior, ou a do ano corrente fora de
+            janeiro e fevereiro, não tem nenhum link de arquivo de frota.
     """
     url = f"{senatran_constants.BASE_URL_POST_2012.value}/frota-de-veiculos-{year}"
     response = requests.get(url, headers=senatran_constants.HEADERS.value)
     soup = BeautifulSoup(response.text, "html.parser")
 
-    ## First level of html elements
-    # Searching for html elements with text 'frota'
     tags = soup.find_all(
         lambda tag: (
             (tag.name == "div" and "pageBreak" in tag.get("class", []))
@@ -541,6 +594,26 @@ def extract_links_post_2012(
             )
         )
     ]
+    # Página recente sem nenhum link de arquivo de frota quer dizer que o
+    # formato dos links mudou, e não que o mês ainda não saiu. Páginas mais
+    # antigas são puladas para não travar uma carga histórica, e a do ano
+    # corrente pode estar vazia ou nem existir em janeiro e fevereiro.
+    today = datetime.date.today()
+    has_files = any(
+        file_link(str(anchor.get("href") or ""))
+        for tag in tags_of_interest
+        for anchor in tag.select("a")
+    )
+    if not has_files:
+        recent_page = year >= today.year - 1
+        if recent_page and not (year == today.year and today.month <= 2):
+            raise ValueError(
+                f"Nenhum link de arquivo de frota em {url} "
+                f"(HTTP {response.status_code}). O formato da página pode ter mudado."
+            )
+        # sem arquivos não há o que procurar nos títulos, que podem nem ter data
+        return []
+
     tags_of_interest.reverse()
     valid_links = []
     matched_year = None
@@ -555,18 +628,15 @@ def extract_links_post_2012(
             title_index if title_index < len(tags_of_interest) else i
         ].get_text(" ", strip=True)
 
-        # Parent node text contains month and year info
         parent_match = re.search(
             r"(?i)\(\s*([\w]+)(?:\s\w*\s*)(\d{4})\s*\)", parent_txt
         )
 
-        # Try again for subsection title
         if not parent_match and i < len(tags_of_interest) + 2:
             title_index += 1
             parent_txt = tags_of_interest[title_index].get_text(
                 " ", strip=True
             )
-            # Parent node text contains month and year info
             parent_match = re.search(
                 r"(?i)\(\s*([\w]+)(?:\s\w*\s*)(\d{4})\s*\)", parent_txt
             )
@@ -585,20 +655,15 @@ def extract_links_post_2012(
             )
 
         if current_tag.find("a"):
-            ## Second level of html elements
             for child_node in current_tag.select("a"):
                 txt = child_node.text
                 if "quantidade" not in txt.lower():
-                    file_url = child_node.get("href")
-                    match = re.search(
-                        r"(?i)([\w\-\d\/]+)\.(xls|xlsx|rar|zip)$",
-                        file_url,
-                    )
-                    # 'Municipio' type of file contains 'município' in its html element's text
+                    link = file_link(str(child_node.get("href") or ""))
+                    file_url, file_name = link or ("", "")
+                    match = re.search(r"(?i)\.(xls|xlsx|rar|zip)$", file_name)
                     search_municipio = re.search(
                         "município", txt, flags=re.IGNORECASE
                     )
-                    # 'UF' type of file contains 'UF' or 'tipo' in its html element's text
                     search_uf = re.search("tipo|uf", txt, flags=re.IGNORECASE)
                     if (
                         match
@@ -609,13 +674,12 @@ def extract_links_post_2012(
                         == int(month)  # pyrefly: ignore [unnecessary-type-conversion]
                         and matched_year == str(year)
                     ):
-                        # All file metadata aggregated at the info dict
                         info = {
                             "raw_file_name": txt,
                             "file_url": file_url,
                             "mes": month,
                             "ano": year,
-                            "file_extension": match.group(2).lower(),
+                            "file_extension": match.group(1).lower(),
                             "type_of_file": DenatranType.Municipio
                             if search_municipio
                             else DenatranType.UF,
@@ -630,14 +694,18 @@ def extract_links_post_2012(
 def extraction_pre_2012(
     month: int, year: int, year_dir_name: str, zip_file: str
 ):
-    """
+    """Extrai de um zip anual, até 2012, os arquivos de um mês.
+
+    Classifica cada arquivo do zip como de UF ou de município pelo nome e
+    grava na pasta do ano, com o nome de ``make_file_path``, só os do mês
+    pedido. Ignora arquivo que não é .zip.
+
     Args:
-        month (int): _description_
-        year (int): _description_
-        year_dir_name (str): _description_
-        zip_file (str): _description_
+        month: Mês, de 1 a 12.
+        year: Ano, até 2012.
+        year_dir_name: Pasta do ano, onde os arquivos são gravados.
+        zip_file: Caminho do zip.
     """
-    # Aí depois eu preciso andar pelo zip:
     if not zip_file.endswith(".zip"):
         return
     with ZipFile(zip_file, "r") as g:
@@ -680,18 +748,22 @@ def extraction_pre_2012(
 def treat_uf(
     denatran_df: pl.DataFrame, ibge_df: pl.DataFrame, uf: str
 ) -> None:
-    """Take the DENATRAN data at municipality level and compare it to the IBGE data.
+    """Casa os municípios do Senatran de uma UF com os do diretório.
 
-    This will filter by the uf argument and do all comparisons to ensure consistency.
+    Sugere para cada município o nome mais parecido do diretório, aplica
+    ``SUBSTITUTIONS`` e junta pelo nome. Registra no log, como aviso, nomes
+    sugeridos repetidos e nomes que não estão no diretório.
 
     Args:
-        denatran_df (pl.DataFrame): Dataframe with the DENATRAN data at municipality level.
-        ibge_df (pl.DataFrame): Dataframe with the IBGE data of municipalities.
-        uf (str): Desired municipality to filter the DF for.
+        denatran_df: Frota por município, com ``sigla_uf`` e
+            ``nome_denatran``.
+        ibge_df: Municípios do diretório (``nome``, ``id_municipio``,
+            ``sigla_uf``).
+        uf: Sigla da UF.
 
-    Raises:
-        ValueError: If there are somehow municipalities in the DENATRAN data that do not exist in the IBGE data. Very unlikely.
-        ValueError: If there are two municipalities in the DENATRAN data with the same IBGE name in the same state.
+    Returns:
+        Os municípios da UF com ``id_municipio``, como em
+        ``verify_match_ibge``.
     """
     denatran_uf = denatran_df.filter(pl.col("sigla_uf") == uf)
     ibge_uf = ibge_df.filter(pl.col("sigla_uf") == uf)
@@ -734,13 +806,17 @@ def output_file_to_parquet(
     table_id: str,
     output_dir: str | Path,
 ) -> Path:
-    """Task to save .parquet uf_tipo and municipio_tipo files
+    """Grava a tabela em parquet particionado por ``ano`` e ``mes``.
+
+    Todas as colunas são gravadas como texto.
 
     Args:
-        df (pl.DataFrame): Polars DataFrame to be saved
+        df: Tabela tratada.
+        table_id: Tabela, usada como nome da subpasta.
+        output_dir: Pasta de saída.
 
     Returns:
-        _type_: None
+        A pasta da tabela, ``<output_dir>/<table_id>``.
     """
 
     pd_df = df.to_pandas()
@@ -758,15 +834,17 @@ def output_file_to_parquet(
 
 # pyrefly: ignore [bad-return]
 def get_data_from_prod(dataset_id: str, table_id: str) -> list:
-    """Get data from a table from basedosdados.
+    """Lê os CSV da staging de uma tabela no bucket ``basedosdados-dev``.
+
+    Lê os arquivos em ``staging/<dataset_id>/<table_id>/`` e acrescenta as
+    colunas de partição a partir do caminho.
 
     Args:
-        dataset_id (str): Name of the dataset.
-        table_id (str): _description_
-        columns (list): _description_
+        dataset_id: Conjunto.
+        table_id: Tabela.
 
     Returns:
-        list: _description_
+        Os arquivos concatenados, ou ``None`` se não há nenhum.
     """
 
     storage = bd.Storage(dataset_id=dataset_id, table_id=table_id)
@@ -794,3 +872,668 @@ def get_data_from_prod(dataset_id: str, table_id: str) -> list:
 
         # pyrefly: ignore [bad-return]
         return df
+
+
+def fix_utf8_read_as_latin1(text: str | None) -> str | None:
+    """Desfaz texto UTF-8 lido como Latin-1 (``NÃ£o`` volta a ``Não``).
+
+    Args:
+        text: Texto da célula.
+
+    Returns:
+        O texto reparado; o original, se não tem ``Ã`` nem ``Â`` ou se não
+        reverte sem erro.
+    """
+    if text is None or ("Ã" not in text and "Â" not in text):
+        return text
+    for encoding in ("latin-1", "cp1252"):
+        try:
+            return text.encode(encoding).decode("utf-8")
+        except UnicodeError:
+            continue
+    return text
+
+
+def normalize(text: str) -> str:
+    """Normaliza um nome de arquivo ou cabeçalho para comparação.
+
+    Decodifica escapes de URL, remove acentos, passa para minúsculas e troca
+    cada sequência de caracteres não alfanuméricos por ``_``.
+
+    Args:
+        text: Texto a normalizar.
+
+    Returns:
+        O texto normalizado, sem ``_`` nas pontas.
+    """
+    text = urllib.parse.unquote(text)
+    text = unicodedata.normalize("NFKD", text)
+    text = text.encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+
+
+def filename_from_url(url: str) -> str:
+    """Extrai o nome do arquivo de um link do gov.br.
+
+    Tira o sufixo ``/@@download/file``, se houver, e decodifica o último
+    trecho do caminho. Um trecho que termina em hífen e extensão, sem ponto
+    (``...-janeiro-2020-xlsx``), ganha o ponto (``...-janeiro-2020.xlsx``).
+
+    Args:
+        url: Link absoluto ou relativo.
+
+    Returns:
+        O nome do arquivo, como ``frota_cor_outubro_2026.xlsx``.
+    """
+    path = urllib.parse.urlsplit(url).path
+    path = re.sub(r"/@@download/file/?$", "", path)
+    filename = urllib.parse.unquote(path.rstrip("/").rsplit("/", 1)[-1])
+    extensions = "|".join(senatran_constants.FILE_EXTENSIONS.value)
+    return re.sub(rf"-({extensions})$", r".\1", filename, flags=re.I)
+
+
+def file_link(href: str) -> tuple[str, str] | None:
+    """Devolve a URL absoluta e o nome de um link de planilha ou pacote.
+
+    Args:
+        href: ``href`` do link na página.
+
+    Returns:
+        ``(url absoluta, nome do arquivo)``, com a URL mantendo o sufixo
+        ``/@@download/file``; ``None`` se o nome não termina numa extensão de
+        ``constants.FILE_EXTENSIONS`` ou se contém ``/`` ou ``\\`` depois de
+        decodificado.
+    """
+    filename = filename_from_url(href)
+    if "/" in filename or "\\" in filename:
+        return None
+    extensions = "|".join(senatran_constants.FILE_EXTENSIONS.value)
+    if not re.search(rf"\.({extensions})$", filename, re.I):
+        return None
+    return urllib.parse.urljoin("https://www.gov.br", href), filename
+
+
+def month_from_filename(filename: str) -> int | None:
+    """Lê o mês do nome de um arquivo de recorte.
+
+    Procura no nome normalizado, como palavra, um dos nomes de
+    ``constants.MONTH_ALIASES``, dos mais longos aos mais curtos.
+
+    Args:
+        filename: Nome do arquivo.
+
+    Returns:
+        O mês, de 1 a 12, ou ``None`` se o nome não tem mês.
+    """
+    normalized = normalize(filename)
+    aliases = senatran_constants.MONTH_ALIASES.value
+    for name in sorted(aliases, key=len, reverse=True):
+        if re.search(rf"(?:^|_){name}(?:_|$|\d)", normalized):
+            return aliases[name]
+    return None
+
+
+def matches_layout(filename: str, layout: Layout) -> bool:
+    """Diz se um arquivo é do recorte, pelo nome.
+
+    O nome normalizado casa se tem, como palavra, um dos ``layout.tokens``,
+    ou se, sem os ``_``, o trecho logo depois de ``municipio`` (com ou sem
+    ``e``) começa com um dos ``layout.glued_tokens``, como em
+    ``3_frotaporufmunicipiocombustivel_jan2014``. Nome com um dos
+    ``layout.excludes`` nunca casa.
+
+    Args:
+        filename: Nome do arquivo.
+        layout: Recorte.
+
+    Returns:
+        ``True`` se o arquivo é do recorte.
+    """
+    normalized = normalize(filename)
+    if any(bad in normalized for bad in layout.excludes):
+        return False
+    if any(
+        re.search(rf"(?:^|_){re.escape(t)}(?:_|$)", normalized)
+        for t in layout.tokens
+    ):
+        return True
+    compact = normalized.replace("_", "")
+    if "municipio" not in compact:
+        return False
+    rest = compact.split("municipio", 1)[1]
+    candidates = [rest, rest[1:]] if rest.startswith("e") else [rest]
+    return any(
+        candidate.startswith(token)
+        for candidate in candidates
+        for token in layout.glued_tokens
+    )
+
+
+def extract_breakdown_links(
+    year: int,
+    layout: Layout,
+    session: requests.Session | None = None,
+) -> dict[int, str]:
+    """Lista os arquivos de um recorte na página anual do gov.br.
+
+    Fica o arquivo cujo nome é do recorte (``matches_layout``) e tem mês.
+    Entre arquivos do mesmo mês, fica o nome sem ``copy`` e, empatando, o
+    mais curto.
+
+    Args:
+        year: Ano da página.
+        layout: Recorte.
+        session: Sessão HTTP; sem ela, abre uma nova.
+
+    Returns:
+        ``{mês: url absoluta}``.
+
+    Raises:
+        requests.HTTPError: Se a página não responde com sucesso.
+    """
+    session = session or requests.Session()
+    url = f"{senatran_constants.BASE_URL_POST_2012.value}/frota-de-veiculos-{year}"
+    response = session.get(
+        url, headers=senatran_constants.HEADERS.value, timeout=180
+    )
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+
+    candidates: dict[int, list[str]] = {}
+    for anchor in soup.find_all("a", href=True):
+        link = file_link(str(anchor["href"]))
+        if link is None:
+            continue
+        absolute, filename = link
+        if not matches_layout(filename, layout):
+            continue
+        month = month_from_filename(filename)
+        if month is None:
+            continue
+        candidates.setdefault(month, []).append(absolute)
+
+    resolved: dict[int, str] = {}
+    for month, urls in candidates.items():
+        resolved[month] = sorted(
+            urls,
+            key=lambda u: (
+                "copy" in normalize(filename_from_url(u)),
+                len(filename_from_url(u)),
+            ),
+        )[0]
+    return resolved
+
+
+class UnsupportedArchiveError(RuntimeError):
+    """O arquivo compactado não pôde ser extraído ou não tem planilha."""
+
+
+def _spreadsheet_from_archive(path: Path) -> Path:
+    """Extrai um .zip ou .rar e devolve a primeira planilha de dentro.
+
+    Extrai na pasta ``<nome>_extraido``, ao lado do pacote.
+
+    Args:
+        path: Caminho do .zip ou .rar.
+
+    Returns:
+        O caminho do primeiro .xlsx ou .xls extraído, em ordem alfabética.
+
+    Raises:
+        ValueError: Se a extensão não é .zip nem .rar.
+        UnsupportedArchiveError: Se a extração falha ou o pacote não tem
+            planilha.
+    """
+    extension = path.suffix.lower().lstrip(".")
+    if extension == "zip":
+        opener = ZipFile
+    elif extension == "rar":
+        opener = RarFile
+    else:
+        raise ValueError(f"Extensão não suportada: {extension}")
+
+    destino = path.parent / f"{path.stem}_extraido"
+    destino.mkdir(parents=True, exist_ok=True)
+    try:
+        with opener(path) as arquivo:  # type: ignore[operator]
+            arquivo.extractall(path=destino)
+    except Exception as erro:
+        raise UnsupportedArchiveError(
+            f"Não foi possível extrair {path.name}: {erro}"
+        ) from erro
+
+    planilhas = [
+        f
+        for f in sorted(destino.rglob("*"))
+        if f.suffix.lower() in {".xlsx", ".xls"}
+    ]
+    if not planilhas:
+        raise UnsupportedArchiveError(
+            f"Nenhuma planilha dentro de {path.name}"
+        )
+    return planilhas[0]
+
+
+def read_breakdown(
+    path: str | Path,
+    layout: Layout,
+    continuation_min_rows: int = senatran_constants.CONTINUATION_MIN_ROWS.value,
+) -> pl.DataFrame:
+    """Lê um arquivo de recorte, com as colunas já renomeadas.
+
+    Aceita .xlsx/.xls ou um .zip/.rar com a planilha dentro. Lê como texto
+    as abas, menos o glossário e as vazias, recorta cada uma, por posição,
+    nas colunas ``nome_uf``, ``nome_denatran``, dimensões e ``quantidade``,
+    e empilha a primeira com as que são continuação dela. Uma aba só é
+    continuação se a aba lida antes dela tem pelo menos
+    ``continuation_min_rows`` linhas; senão, é ignorada, com um aviso no
+    log.
+
+    Args:
+        path: Caminho do arquivo baixado.
+        layout: Recorte.
+        continuation_min_rows: Linhas que uma aba precisa ter para a aba
+            seguinte ser lida como continuação dela.
+
+    Returns:
+        As linhas da primeira aba e das continuações, com todas as colunas
+        como texto.
+
+    Raises:
+        ValueError: Se não há aba com dados, ou se uma aba com dados tem
+            menos colunas que o recorte pede.
+    """
+    path = Path(path)
+    if path.suffix.lower() in {".zip", ".rar"}:
+        path = _spreadsheet_from_archive(path)
+    excel = pd.ExcelFile(path)
+    sheets = [s for s in excel.sheet_names if normalize(str(s)) != "glossario"]
+    if not sheets:
+        raise ValueError(f"Nenhuma aba de dados em {path}")
+    expected = 2 + len(layout.dimensions) + 1
+    colunas = ["nome_uf", "nome_denatran", *layout.dimensions, "quantidade"]
+
+    partes = []
+    for aba in sheets:
+        parte = pd.read_excel(path, sheet_name=aba, dtype=str)
+        if parte.dropna(how="all").empty:
+            continue
+        if partes and len(partes[-1]) < continuation_min_rows:
+            log(
+                f"{path.name} [{aba}]: aba ignorada; a aba anterior tem "
+                f"{len(partes[-1])} linhas, menos que as "
+                f"{continuation_min_rows} de uma aba que continua na seguinte",
+                "warning",
+            )
+            continue
+        if parte.shape[1] < expected:
+            raise ValueError(
+                f"{path} [{aba}]: esperava >= {expected} colunas para o "
+                f"recorte {layout.table_id}, encontrou {parte.shape[1]}"
+            )
+        parte = parte.iloc[:, :expected]
+        parte.columns = colunas
+        partes.append(parte)
+
+    if not partes:
+        raise ValueError(f"Nenhuma aba com dados em {path}")
+    frame = (
+        partes[0] if len(partes) == 1 else pd.concat(partes, ignore_index=True)
+    )
+    return pl.from_pandas(frame.astype(str))
+
+
+def build_municipio_lookup(
+    nomes: pl.DataFrame, ibge: pl.DataFrame
+) -> pl.DataFrame:
+    """Monta o cruzamento ``(sigla_uf, nome_denatran) -> id_municipio``.
+
+    Trabalha sobre os nomes distintos de cada UF: sugere o nome mais parecido
+    do diretório, aplica ``SUBSTITUTIONS`` e junta pelo nome.
+
+    Args:
+        nomes: Pares ``sigla_uf`` e ``nome_denatran`` do arquivo.
+        ibge: Municípios do diretório (``nome``, ``id_municipio``,
+            ``sigla_uf``).
+
+    Returns:
+        Uma linha por ``(sigla_uf, nome_denatran)``, com ``id_municipio``
+        nulo quando o nome não tem par.
+
+    Raises:
+        ValueError: Se nenhuma UF tem município para cruzar.
+    """
+    pieces = []
+    for uf in sorted(nomes["sigla_uf"].unique().to_list()):
+        nomes_uf = nomes.filter(pl.col("sigla_uf") == uf).unique(
+            subset=["nome_denatran"]
+        )
+        ibge_uf = ibge.filter(pl.col("sigla_uf") == uf).with_columns(
+            pl.col("nome")
+            .apply(
+                lambda n: normalize(n).replace("_", " "),
+                return_dtype=pl.Utf8,
+            )
+            .alias("nome")
+        )
+        if ibge_uf.is_empty() or nomes_uf.is_empty():
+            continue
+        # ibge_uf ligado como default: sem isso o lambda captura a variável
+        # do laço por referência (ruff B023)
+        sugerido = nomes_uf["nome_denatran"].apply(
+            lambda x, _ibge=ibge_uf: get_city_name_ibge(x, _ibge),
+            return_dtype=pl.Utf8,
+        )
+        nomes_uf = nomes_uf.with_columns(sugerido.alias("suggested_nome_ibge"))
+        nomes_uf = nomes_uf.with_columns(
+            nomes_uf.apply(fix_suggested_nome_ibge)["map"].alias(
+                "suggested_nome_ibge"
+            )
+        )
+        pieces.append(
+            nomes_uf.join(
+                ibge_uf.select(["nome", "sigla_uf", "id_municipio"]),
+                left_on=["suggested_nome_ibge", "sigla_uf"],
+                right_on=["nome", "sigla_uf"],
+                how="left",
+            ).select(["sigla_uf", "nome_denatran", "id_municipio"])
+        )
+    if not pieces:
+        raise ValueError("Nenhum município pôde ser cruzado com o IBGE")
+    return pl.concat(pieces)
+
+
+def clean_breakdown(
+    frame: pl.DataFrame,
+    layout: Layout,
+    year: int,
+    month: int,
+    ibge: pl.DataFrame,
+) -> tuple[pl.DataFrame, int]:
+    """Transforma um recorte bruto no formato final da tabela.
+
+    Troca o nome da UF pela sigla, descarta as linhas sem UF reconhecida e as
+    de "município não informado", acrescenta ``id_municipio``, ``ano`` e
+    ``mes``, converte a quantidade em inteiro (``"58.0"`` vira 58 e
+    ``"1.000"`` vira 1000), repara o texto das dimensões e soma as linhas que
+    ficam com a mesma chave depois de tirar os espaços das pontas.
+
+    Args:
+        frame: Saída de ``read_breakdown``.
+        layout: Recorte.
+        year: Ano do arquivo.
+        month: Mês do arquivo.
+        ibge: Municípios do diretório (``nome``, ``id_municipio``,
+            ``sigla_uf``).
+
+    Returns:
+        A tabela final e o número de linhas descartadas.
+    """
+    reverse_ufs = {
+        normalize(nome): sigla
+        for sigla, nome in senatran_constants.DICT_UFS.value.items()
+    }
+
+    frame = frame.with_columns(
+        pl.col("nome_uf")
+        .apply(lambda x: reverse_ufs.get(normalize(x)), return_dtype=pl.Utf8)
+        .alias("sigla_uf"),
+        pl.col("nome_denatran")
+        .apply(asciify, return_dtype=pl.Utf8)
+        .str.to_lowercase()
+        .alias("nome_denatran"),
+    )
+
+    descartadas = frame.filter(
+        pl.col("sigla_uf").is_null()
+        | (pl.col("nome_denatran") == "municipio nao informado")
+    )
+    frame = frame.filter(
+        pl.col("sigla_uf").is_not_null()
+        & (pl.col("nome_denatran") != "municipio nao informado")
+    )
+
+    lookup = build_municipio_lookup(
+        frame.select(["sigla_uf", "nome_denatran"]), ibge
+    )
+    frame = frame.join(lookup, on=["sigla_uf", "nome_denatran"], how="left")
+
+    frame = frame.with_columns(
+        pl.lit(year, dtype=pl.Int64).alias("ano"),
+        pl.lit(month, dtype=pl.Int64).alias("mes"),
+        pl.col("id_municipio").cast(pl.Utf8).alias("id_municipio"),
+        pl.col("quantidade")
+        .str.strip_chars()
+        .str.replace(r"\.0$", "")
+        .str.replace_all(r"[^0-9-]", "")
+        .cast(pl.Int64, strict=False)
+        .alias("quantidade"),
+    )
+
+    final = frame.select(
+        [
+            "ano",
+            "mes",
+            "sigla_uf",
+            "id_municipio",
+            *layout.dimensions,
+            "quantidade",
+        ]
+    )
+    final = final.with_columns(
+        [
+            pl.col(dim)
+            .apply(fix_utf8_read_as_latin1, return_dtype=pl.Utf8)
+            .str.strip_chars()
+            .alias(dim)
+            for dim in layout.dimensions
+        ]
+    )
+
+    chave = ["ano", "mes", "sigla_uf", "id_municipio", *layout.dimensions]
+    final = final.group_by(chave, maintain_order=True).agg(
+        pl.when(pl.col("quantidade").is_null().all())
+        .then(None)
+        .otherwise(pl.col("quantidade").sum())
+        .alias("quantidade")
+    )
+
+    return final, len(descartadas)
+
+
+class NoFilesOnPageError(RuntimeError):
+    """Nem a página do ano corrente nem a do anterior têm o recorte."""
+
+
+def _page_not_found(erro: Exception) -> bool:
+    """Diz se o erro é uma resposta HTTP 404.
+
+    Args:
+        erro: Exceção levantada ao ler a página.
+
+    Returns:
+        ``True`` se ``erro`` é um ``requests.HTTPError`` com status 404.
+    """
+    return (
+        isinstance(erro, requests.HTTPError)
+        and erro.response is not None
+        and erro.response.status_code == 404
+    )
+
+
+def reference_date(year: int, month: int) -> datetime.date:
+    """Devolve o primeiro dia do mês.
+
+    Args:
+        year: Ano.
+        month: Mês, de 1 a 12.
+
+    Returns:
+        A data ``<year>-<month>-01``.
+    """
+    return datetime.date(year, month, 1)
+
+
+def available_months(
+    layout: Layout,
+    start_after: datetime.date,
+    today: datetime.date | None = None,
+    session: requests.Session | None = None,
+) -> list[tuple[int, int, str]]:
+    """Lista os meses publicados de um recorte posteriores a ``start_after``.
+
+    Lê cada página anual uma vez, do ano de ``start_after`` (ou de
+    ``constants.FIRST_BREAKDOWN_YEAR``) até o ano de ``today``. Pula página mais antiga que a do ano anterior que não
+    abre, e a do ano corrente com 404 em janeiro ou fevereiro.
+
+    Args:
+        layout: Recorte.
+        start_after: Último mês já carregado; entram só os meses depois dele.
+        today: Data de referência; sem ela, hoje.
+        session: Sessão HTTP; sem ela, abre uma nova.
+
+    Returns:
+        ``[(ano, mês, url), …]`` em ordem cronológica, até ``today``.
+
+    Raises:
+        requests.RequestException: Se a página do ano corrente ou a do
+            anterior não abre, fora o 404 do ano corrente em janeiro e
+            fevereiro.
+        NoFilesOnPageError: Se nem a página do ano corrente nem a do anterior
+            têm arquivo do recorte.
+    """
+    session = session or requests.Session()
+    today = today or datetime.date.today()
+    encontrados: list[tuple[int, int, str]] = []
+    links_por_ano: dict[int, dict[int, str]] = {}
+    first_year = max(
+        start_after.year, senatran_constants.FIRST_BREAKDOWN_YEAR.value
+    )
+    for year in range(first_year, today.year + 1):
+        try:
+            links = extract_breakdown_links(year, layout, session=session)
+        except Exception as erro:
+            # A página do ano corrente pode ainda não existir no começo do ano.
+            if (
+                year == today.year
+                and today.month <= 2
+                and _page_not_found(erro)
+            ):
+                continue
+            # As páginas dos dois últimos anos sempre existem: se uma delas não
+            # pode ser lida, o flow tem que falhar, e não dizer "0 meses".
+            if year >= today.year - 1:
+                raise
+            # uma página antiga indisponível não deve abortar o backfill inteiro
+            continue
+        links_por_ano[year] = links
+        for month, url in sorted(links.items()):
+            reference = datetime.date(year, month, 1)
+            if start_after < reference <= today:
+                encontrados.append((year, month, url))
+    _check_recent_files(layout, links_por_ano, today, session)
+    return sorted(encontrados)
+
+
+def _check_recent_files(
+    layout: Layout,
+    links_por_ano: dict[int, dict[int, str]],
+    today: datetime.date,
+    session: requests.Session,
+) -> None:
+    """Confere se a página do ano corrente ou a do anterior tem o recorte.
+
+    Lê a página do ano anterior quando ela ainda não está em
+    ``links_por_ano``.
+
+    Args:
+        layout: Recorte.
+        links_por_ano: ``{ano: {mês: url}}`` das páginas já lidas; recebe a
+            do ano anterior, se ela for lida aqui.
+        today: Data de referência.
+        session: Sessão HTTP.
+
+    Raises:
+        requests.RequestException: Se a página do ano anterior precisa ser
+            lida e não abre.
+        NoFilesOnPageError: Se nenhuma das duas páginas tem arquivo do
+            recorte.
+    """
+    if links_por_ano.get(today.year):
+        return
+    anterior = today.year - 1
+    if anterior not in links_por_ano:
+        links_por_ano[anterior] = extract_breakdown_links(
+            anterior, layout, session=session
+        )
+    if not links_por_ano[anterior]:
+        raise NoFilesOnPageError(
+            f"Nenhum arquivo de {layout.table_id} nas páginas de {anterior} "
+            f"e {today.year}. O formato dos links do gov.br pode ter mudado."
+        )
+
+
+def download(
+    url: str,
+    dest_dir: str | Path,
+    session=None,
+    retry_waits: tuple[
+        int, ...
+    ] = senatran_constants.DOWNLOAD_RETRY_WAITS.value,
+) -> Path:
+    """Baixa um arquivo de recorte para ``dest_dir``.
+
+    Tenta uma vez e, se falha, tenta de novo depois de esperar cada um dos
+    ``retry_waits``, em segundos. Recusa o corpo de tamanho diferente do
+    ``Content-Length``, quando a resposta não vem comprimida, e o que não
+    começa com uma das assinaturas de ``constants.FILE_SIGNATURES`` (xlsx
+    ou zip, xls, rar), o que inclui o corpo vazio.
+
+    Args:
+        url: URL do arquivo, com o sufixo ``/@@download/file`` se houver.
+        dest_dir: Pasta de destino.
+        session: Sessão HTTP; sem ela, abre uma nova.
+        retry_waits: Segundos de espera antes de cada nova tentativa.
+
+    Returns:
+        O caminho do arquivo, com o nome de ``filename_from_url``.
+
+    Raises:
+        RuntimeError: Se todas as tentativas falham.
+    """
+    session = session or requests.Session()
+    dest_dir = Path(dest_dir)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    destino = dest_dir / filename_from_url(url)
+    ultimo_erro: Exception | None = None
+    for tentativa in range(len(retry_waits) + 1):
+        if tentativa:
+            time.sleep(retry_waits[tentativa - 1])
+        try:
+            resposta = session.get(
+                url, headers=senatran_constants.HEADERS.value, timeout=600
+            )
+            resposta.raise_for_status()
+            esperado = resposta.headers.get("Content-Length")
+            comprimido = resposta.headers.get("Content-Encoding", "identity")
+            if (
+                esperado is not None
+                and comprimido == "identity"
+                and len(resposta.content) != int(esperado)
+            ):
+                raise OSError(
+                    f"download truncado: {len(resposta.content)} de "
+                    f"{esperado} bytes"
+                )
+            if not resposta.content.startswith(
+                senatran_constants.FILE_SIGNATURES.value
+            ):
+                raise OSError(
+                    "resposta não é planilha nem pacote: começa com "
+                    f"{resposta.content[:16]!r}"
+                )
+            destino.write_bytes(resposta.content)
+            return destino
+        except Exception as erro:
+            ultimo_erro = erro
+    raise RuntimeError(f"Falha ao baixar {url}: {ultimo_erro}")
