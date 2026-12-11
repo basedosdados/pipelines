@@ -25,17 +25,33 @@ models:
               to: ref('br_bd_diretorios_data_tempo__ano')
               field: ano.ano
       - name: id_emenda
-        description: Identificador da emenda parlamentar.
+        description: >-
+          Identificador da emenda parlamentar, composto por 12 dígitos: 4 do ano da
+          emenda + 4 do código do autor + 4 do número da emenda do autor
       - name: numero_emenda
-        description: Número da emenda parlamentar.
+        description: >-
+          Número da emenda parlamentar, conforme registrado no Sistema de Administração
+          Financeira do Governo Federal - SIAFI
       - name: tipo_emenda
-        description: Tipo da emenda parlamentar.
+        description: >-
+          Descreve o tipo de emenda parlamentar
       - name: id_autor_emenda
-        description: Código do autor da emenda parlamentar.
+        description: >-
+          Código do autor da emenda parlamentar, conforme registrado no Sistema de
+          Administração Financeira do Governo Federal - SIAFI
       - name: nome_autor_emenda
-        description: Nome do autor da emenda parlamentar.
+        description: >-
+          Nome do autor da emenda parlamentar, conforme registrado no Sistema de
+          Administração Financeira do Governo Federal - SIAFI
+      - name: possui_apoiador_solicitante
+        description: >-
+          Indica se a emenda parlamentar possui apoiador ou solicitante (Sim, Não
+          ou Não se aplica). A fonte não oferece descrição oficial desta coluna
       - name: localidade
-        description: Locadidade de aplicação de destinação do recurso.
+        description: >-
+          Atributo do Plano de Trabalho que indica, durante a execução da despesa,
+          a
+          região onde a despesa ocorre
       - name: sigla_uf_gasto
         description: Sigla da Unidade da Federação de destinação do recurso. Este
           campo poderá estar em branco, a depender da localidade de aplicação.
@@ -52,38 +68,89 @@ models:
               field: id_municipio
               ignore_values: [Sem informação]
       - name: id_funcao
-        description: Código da Função em que foi classificada a despesa associada
-          à emenda parlamentar.
+        description: >-
+          Código da Função em que foi classificada a despesa associada à emenda
+          parlamentar. Função - Representa o maior nível de agregação das diversas
+          áreas
+          de atuação do setor público. Reflete a competência institucional do órgão,
+          como, por exemplo, cultura, educação, saúde, defesa, que guarda relação
+          com os
+          respectivos Ministérios. Fonte: Manual Técnico do Orçamento
       - name: nome_funcao
         description: Nome da Função em que foi classificada a despesa associada à
           emenda parlamentar.
       - name: id_subfuncao
-        description: Código da Subfunção em que foi classificada a despesa associada
-          à emenda parlamentar.
+        description: >-
+          Código da Subfunção em que foi classificada a despesa associada à emenda
+          parlamentar. Subfunção - representa um nível de agregação imediatamente
+          inferior à função e deve evidenciar a natureza da atuação governamental.
+          De
+          acordo com a Portaria no 42, de 14 de abril de 1999, é possível combinar
+          as
+          subfunções a funções diferentes daquelas a elas diretamente relacionadas,
+          o
+          que se denomina matricialidade. Fonte: Manual Técnico do Orçamento
       - name: nome_subfuncao
         description: Nome da subfunção em que foi classificada a despesa associada
           à emenda parlamentar.
       - name: id_programa
-        description: Código do Programa em que foi classificada a despesa.
+        description: >-
+          Código do Programa em que foi classificada a despesa. Toda ação do Governo
+          está estruturada em programas orientados para a realização dos objetivos
+          estratégicos definidos para o período do PPA, ou seja, quatro anos. Programa
+          Temático: aquele que expressa e orienta a ação governamental para a entrega
+          de
+          bens e serviços à sociedade. Programa de Gestão, Manutenção e Serviços ao
+          Estado: aquele que expressa e orienta as ações destinadas ao apoio, à gestão
+          e
+          à manutenção da atuação governamental. Fonte: Manual Técnico do Orçamento
       - name: nome_programa
-        description: Nome do Programa em que foi classificada a despesa.
+        description: >-
+          Nome do Programa em que foi classificada a despesa. Fonte: Manual Técnico
+          do
+          Orçamento
       - name: id_acao
-        description: Código da Ação Orçamentária em que foi classificada a despesa.
+        description: >-
+          Código da Ação Orçamentária em que foi classificada a despesa. Ação
+          Orçamentária: Operação da qual resultam produtos (bens ou serviços) que
+          contribuem para atender ao objetivo de um programa. Incluem-se também no
+          conceito de ação as transferências obrigatórias ou voluntárias a outros
+          entes
+          da Federação e a pessoas físicas e jurídicas, na forma de subsídios,
+          subvenções, auxílios, contribuições, entre outros, e os financiamentos.
+          Fonte:
+          Manual Técnico do Orçamento
       - name: nome_acao
         description: Nome da ação orçamentária em que foi classificada a despesa.
       - name: id_plano_orcamentario
-        description: Código do Plano Orçamentário.
+        description: >-
+          Código do Plano Orçamentário (PO). O PO é uma identificação orçamentária,
+          de
+          caráter gerencial (não constante da LOA), vinculada à ação orçamentária,
+          que
+          tem por finalidade permitir que, tanto a elaboração do orçamento quanto
+          o
+          acompanhamento físico e financeiro da execução, ocorram num nível mais
+          detalhado do que o do subtítulo/localizador de gasto. Fonte: Manual Técnico
+          do
+          Orçamento
       - name: nome_plano_orcamentario
         description: Descrição do Plano Orçamentário.
       - name: valor_empenhado
-        description: Valor empenhado para a emenda, no ano.
+        description: >-
+          Valor empenhado para a emenda
       - name: valor_liquidado
-        description: Valor liquidado para a emenda, no ano.
+        description: >-
+          Valor liquidado para a emenda
       - name: valor_pago
-        description: Valor pago para a emenda, no ano.
+        description: >-
+          Valor pago para a emenda
       - name: valor_resto_pagar_inscrito
-        description: Valor inscrito em restos a pagar para a emenda, no ano.
+        description: >-
+          Valor inscrito em restos a pagar para a emenda
       - name: valor_resto_pagar_cancelado
-        description: Valor cancelado das inscrições em restos a pagar, no ano.
+        description: >-
+          Valor cancelado das inscrições em restos a pagar para a emenda
       - name: valor_resto_pagar_pagos
-        description: Valor pago das inscrições em restos a pagar, no ano.
+        description: >-
+          Valor pago em restos a pagar para a emenda
