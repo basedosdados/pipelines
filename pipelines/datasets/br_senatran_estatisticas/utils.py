@@ -810,7 +810,7 @@ def output_file_to_parquet(
 ) -> Path:
     """Grava a tabela em parquet particionado por ``ano`` e ``mes``.
 
-    Todas as colunas são gravadas como texto.
+    Todas as colunas são gravadas como texto, e o nulo continua nulo.
 
     Args:
         df: Tabela tratada.
@@ -821,8 +821,7 @@ def output_file_to_parquet(
         A pasta da tabela, ``<output_dir>/<table_id>``.
     """
 
-    pd_df = df.to_pandas()
-    pd_df = pd_df.astype(str)
+    pd_df = df.with_columns(pl.all().cast(pl.Utf8)).to_pandas()
     savepath = Path(output_dir) / table_id
 
     to_partitions(
@@ -1203,7 +1202,7 @@ def read_breakdown(
 
     Returns:
         As linhas da primeira aba e das continuações, com todas as colunas
-        como texto.
+        como texto e as células vazias como nulo.
 
     Raises:
         ValueError: Se não há aba com dados, ou se uma aba com dados tem
@@ -1255,7 +1254,7 @@ def read_breakdown(
     frame = (
         partes[0] if len(partes) == 1 else pd.concat(partes, ignore_index=True)
     )
-    return pl.from_pandas(frame.astype(str))
+    return pl.from_pandas(frame.astype("string"))
 
 
 def build_municipio_lookup(
@@ -1331,7 +1330,8 @@ def clean_breakdown(
     de "município não informado", acrescenta ``id_municipio``, ``ano`` e
     ``mes``, converte a quantidade em inteiro (``"58.0"`` vira 58 e
     ``"1.000"`` vira 1000), repara o texto das dimensões e soma as linhas que
-    ficam com a mesma chave depois de tirar os espaços das pontas.
+    ficam com a mesma chave depois de tirar os espaços das pontas. Dimensão
+    nula continua nula; município sem nome fica sem ``id_municipio``.
 
     Args:
         frame: Saída de ``read_breakdown``.
@@ -1356,6 +1356,7 @@ def clean_breakdown(
         pl.col("nome_denatran")
         .apply(asciify, return_dtype=pl.Utf8)
         .str.to_lowercase()
+        .fill_null("")
         .alias("nome_denatran"),
     )
 

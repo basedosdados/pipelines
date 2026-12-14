@@ -120,6 +120,23 @@ def test_tabela_de_erros_de_importacao_e_ignorada(tmp_path, monkeypatch):
     assert frame.row(0) == ("ACRE", "ACRELANDIA", "2010", "2009", "31")
 
 
+def test_celula_vazia_vira_nulo(tmp_path, monkeypatch):
+    banco = tmp_path / "Quantidade de Veiculos Por UF Municipio e Ano.mdb"
+    banco.write_bytes(b"\x00")
+    csv = (
+        "UF,MUNICIPIO,ANO MODELO,ANO FABRICAÇAO,QT DE VEICULOS\n"
+        '"ACRE","ACRELANDIA",,,"2"\n'
+    )
+    monkeypatch.setattr(utils.subprocess, "run", _mdbtools("Tabela\n", csv))
+
+    frame = utils.read_breakdown(
+        banco,
+        senatran_constants.LAYOUTS.value["municipio_ano_fabricacao_modelo"],
+    )
+
+    assert frame.row(0) == ("ACRE", "ACRELANDIA", None, None, "2")
+
+
 def test_sem_mdbtools_o_erro_diz_o_que_falta(tmp_path, monkeypatch):
     banco = tmp_path / "frota.accdb"
     banco.write_bytes(b"\x00")

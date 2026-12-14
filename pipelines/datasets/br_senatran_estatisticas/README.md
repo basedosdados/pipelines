@@ -20,8 +20,9 @@ começo do arquivo até `get_data_from_prod`, e o dos recortes vai de `fix_utf8_
 o fim.
 
 A staging de todas as tabelas é parquet, com todas as colunas como texto, em pastas
-`ano=<ano>/mes=<mes>/`. No BigQuery, as tabelas são particionadas por `ano` e clusterizadas por
-`mes`, menos a `uf_tipo`, que não tem partição nem cluster.
+`ano=<ano>/mes=<mes>/` (`output_file_to_parquet`). O nulo é gravado como nulo, e a quantidade
+inteira, sem casa decimal (`58`). No BigQuery, as tabelas são particionadas por `ano` e
+clusterizadas por `mes`, menos a `uf_tipo`, que não tem partição nem cluster.
 
 ---
 
@@ -41,13 +42,11 @@ https://www.gov.br/transportes/pt-br/assuntos/transito/arquivos-senatran/estatis
 https://www.gov.br/transportes/pt-br/assuntos/transito/arquivos-senatran/estatisticas/renavam/<ano>/frota_<ano>.zip    de 2009 a 2012
 ```
 
-Os recortes são procurados a partir de 2014 (`FIRST_BREAKDOWN_YEAR`, em `constants.py`), e
+Os recortes são procurados a partir de 2013 (`FIRST_BREAKDOWN_YEAR`, em `constants.py`), e
 `available_months` não lê as páginas anteriores. Na página de 2013, os recortes são bancos de
 dados do Microsoft Access: `.mdb` dentro de `.zip` em junho, julho e de outubro a dezembro, e
-`.accdb` dentro de `.rar` em agosto e setembro. A página de 2013 também tem um zip sem mês no
-nome para cada recorte, com um `.mdb`. Os recortes de 2013 ficam fora da série, que começa em
-janeiro de 2014. O `.mdb` do combustível de junho de 2013 tem as colunas em outra ordem, com a
-quantidade primeiro, e não tem a coluna `Identificação` (ver "Banco Access", em "Leitura").
+`.accdb` dentro de `.rar` em agosto e setembro (ver "Banco Access", em "Leitura"). A série começa
+em junho de 2013, menos na restrição, que começa em julho: a página não tem restrição de junho.
 
 ### Links com `/@@download/file`
 
@@ -156,16 +155,13 @@ As planilhas vêm em formato largo, com uma coluna por tipo de veículo e uma `T
 
 | Tabela | Recorte na fonte | Colunas de dimensão | Desde |
 |---|---|---|---|
-| `municipio_cep` | A | `cep` | 2014 |
-| `municipio_cor` | C | `cor` | 2014 |
-| `municipio_combustivel` | D | `combustivel` | 2014 |
-| `municipio_potencia` | E | `potencia` | 2014 |
-| `municipio_ano_fabricacao_modelo` | F | `ano_modelo`, `ano_fabricacao` | 2014 |
-| `municipio_tipo_especie_eixos` | G | `tipo_veiculo`, `especie`, `eixos` | 2014 |
-| `municipio_restricao` | H | `restricao` | 2014 |
-
-Os recortes de 2013, publicados em Access de junho a dezembro, ficam fora da série (ver "A
-fonte").
+| `municipio_cep` | A | `cep` | jun/2013 |
+| `municipio_cor` | C | `cor` | jun/2013 |
+| `municipio_combustivel` | D | `combustivel` | jun/2013 |
+| `municipio_potencia` | E | `potencia` | jun/2013 |
+| `municipio_ano_fabricacao_modelo` | F | `ano_modelo`, `ano_fabricacao` | jun/2013 |
+| `municipio_tipo_especie_eixos` | G | `tipo_veiculo`, `especie`, `eixos` | jun/2013 |
+| `municipio_restricao` | H | `restricao` | jul/2013 |
 
 Cada recorte tem um arquivo por mês na página anual, fora os meses não publicados (ver "Meses com
 problema na fonte"). O arquivo tem sempre o formato `UF | Município | <dimensões> | quantidade`, e
@@ -173,7 +169,9 @@ o mesmo código trata os sete. A configuração de cada um fica em `LAYOUTS`, no
 tokens que identificam o arquivo e as colunas de dimensão, na ordem da planilha.
 
 Em `cep`, `potencia` e `eixos`, `0` quer dizer não informado. `ano_modelo` e `ano_fabricacao` são
-texto: além do ano, trazem "não identificado" e "sem informação".
+texto: além do ano, trazem "não identificado" e "sem informação". Em junho e outubro de 2013, as
+duas colunas também têm nulos, nas linhas em que a fonte deixa a célula vazia (ver "Célula vazia",
+em "Limpeza").
 
 ### Links dos recortes
 
@@ -184,51 +182,89 @@ trocado por `_`.
 - **Token delimitado.** O token precisa estar entre `_` ou nas pontas do nome: `cor` e `cep` são
   curtos e casariam dentro de outras palavras. A exceção são os nomes emendados, comparados com os
   `glued_tokens` só no trecho logo depois de `municipio`.
-- **Nomes emendados.** De janeiro a agosto de 2014, nos sete recortes, o nome vem colado depois de
-  `municipio`, como em `3_frotaporufmunicipiocombustivel_jan2014.xlsx` e
-  `8_frotaporufmunicipiotipoespecieeixos_jul.xls`, e o token entre `_` não casa. `matches_layout`
-  aceita também o nome em que, tirados os `_`, o trecho logo depois de `municipio` (com ou sem um
-  `e` na frente) começa com um dos `glued_tokens` do recorte em `LAYOUTS`.
+- **Nomes emendados.** De junho de 2013 a agosto de 2014, nos sete recortes, o nome vem colado
+  depois de `municipio`, e o token entre `_` não casa:
+
+  - `3quantidadeveiculosufmunicipiocombustivel_jun_2013.zip`
+  - `4quantidadeveiculosporufmunicipioecor_out_2013.zip`, com `e` antes do recorte
+  - `1_quantidadedeveiculosporufmunicipioeanodefabrmodelo_ago2013.rar`
+  - `3_frotaporufmunicipiocombustivel_jan2014.xlsx`
+  - `8_frotaporufmunicipiotipoespecieeixos_jul.xls`
+
+  `matches_layout` aceita também o nome em que, tirados os `_`, o trecho logo depois de
+  `municipio` (com ou sem um `e` na frente) começa com um dos `glued_tokens` do recorte em
+  `LAYOUTS`.
 - **Mais de um token por recorte.** O gov.br muda o nome do mesmo recorte de um ano para outro, e
   um recorte pode ter vários tokens em `LAYOUTS` (`constants.py`).
-- **Ano de fabricação.** O nome do recorte muda ao longo da série: `anofabrmodelo` e
-  `anomodelofabr` (janeiro a agosto de 2014), `ano_modelo_fabr` (setembro a dezembro de 2014),
-  `ano_fabr_modelo` (2015 e 2016), `ano_de_fabricacao` (novembro de 2016 e 2017) e `ano_fab_mod`
-  (de 2018 em diante). Os arquivos por UF (`frota_por_uf_e_ano_de_fabr`, `frotaregufanofabr`) e os
-  de marca e modelo (`7_frotaufmunicipiomarcamodeloanofabr`) também falam em ano de fabricação e
-  não casam: os por UF não têm `municipio`, e nos de marca e modelo o que vem depois de
+- **Ano de fabricação.** O nome do recorte muda ao longo da série: `anofabr_modelo` (junho, julho e
+  de outubro a dezembro de 2013), `eanodefabrmodelo` (agosto de 2013), `anofabrmodelo` (setembro
+  de 2013 e de janeiro a agosto de 2014), `anomodelofabr` (janeiro a agosto de 2014),
+  `ano_modelo_fabr` (setembro a dezembro de 2014), `ano_fabr_modelo` (2015 e 2016),
+  `ano_de_fabricacao` (novembro de 2016 e 2017) e `ano_fab_mod` (de 2018 em diante). Os arquivos
+  por UF (`frota_por_uf_e_ano_de_fabr`, `frotaregufanofabr`, `frotaregufanodefabr2013_agosto`) e
+  os de marca e modelo (`7_frotaufmunicipiomarcamodeloanofabr`) também falam em ano de fabricação
+  e não casam: os por UF não têm `municipio`, e nos de marca e modelo o que vem depois de
   `municipio` é `marca`.
+- **Restrição.** Em 2013, o nome do recorte é `tiporestricao` em julho, `restricao` em agosto e
+  setembro e `tipo_de_restricao` de outubro a dezembro. Sem os `_`, os três começam com um dos
+  `glued_tokens` da restrição (`restricao`, `tiporestricao`, `tipoderestricao`).
 - **Mês.** Sai do nome do arquivo (`month_from_filename`), que traz o mês por extenso, abreviado em
   três letras ou numa das grafias erradas de `MONTH_ALIASES`: "Maro" (março sem o "ç"), "janeito"
   no combustível de janeiro de 2019 (`..._combustivel_janeito_2019.xlsx`) e "mac" na cor de março
   de 2018 (`frota_por_uf_municipio_cor_mac_18.xlsx`). Os nomes mais longos são testados primeiro,
   para "marco" casar antes de "mar".
+- **Pacotes sem mês.** A página de 2013 tem, para cada recorte, um pacote sem mês no nome, com um
+  `.mdb` (`3quantidadeveiculosufmunicipiocombustivel.zip`,
+  `6quantidadeveiculosufmunicipiotiporestricao.zip` etc.). `month_from_filename` não acha mês
+  nesses nomes, e os pacotes ficam de fora. Nos de combustível e de restrição, a soma não bate com
+  a de nenhum mês de 2013, e o de combustível traz uma quantidade que não é número (`Ã§Ã£`).
 - **Duplicatas.** A página repete arquivos com prefixo `copy_of_` ou `copy2_of_`. Fica o nome sem
   prefixo de cópia e, no empate, o mais curto.
 
 ### Leitura (`read_breakdown`)
 
-- **Arquivos compactados.** Vêm em `.rar` todos os recortes de 2015, os de janeiro a junho de
-  2016 e quatro arquivos de 2018 (restrição de maio; eixos de junho a agosto), que trazem um banco
-  Access (ver "Banco Access"). Os outros vêm em `.xlsx`, com exceção de cinco `.xls` de 2014
-  (eixos de julho; cep, combustível, cor e potência de agosto) e dos `.xls` de "Planilhas cortadas
-  em 65.536 linhas" (ver "Meses com problema na fonte"). Nenhum recorte vem em `.zip`. O `rarfile`
-  descompacta o `.rar` com o primeiro programa que encontrar entre `unrar`, `unar`, `7z`, `7zz` e
-  `bsdtar`, nessa ordem; no worker é o `unar`, instalado pelo `Dockerfile`, e fora dele a máquina
-  precisa de um desses programas (`sudo apt install unar`). O `7z` do `p7zip-full` não lê RAR e,
-  quando é o único disponível, a leitura falha com
+- **Formato dos arquivos.** O formato dos recortes muda com o ano:
+
+  - 2013: `.zip` com um `.mdb` em junho, julho e de outubro a dezembro, e `.rar` com um `.accdb`
+    em agosto e setembro;
+  - 2014: `.xlsx`, fora os `.xls` de eixos de julho e de cep, combustível, cor e potência de
+    agosto;
+  - 2015: `.rar` com a planilha;
+  - 2016: `.rar` com a planilha, de janeiro a junho, e `.xlsx`, de julho em diante;
+  - de 2017 em diante: `.xlsx`, fora os `.rar` de 2018 com um `.accdb` (restrição de maio;
+    eixos de junho a agosto) e os `.xls` de "Planilhas cortadas em 65.536 linhas" (ver "Meses com
+    problema na fonte").
+
+  O `rarfile` descompacta o `.rar` com o primeiro programa que encontrar entre `unrar`, `unar`,
+  `7z`, `7zz` e `bsdtar`, nessa ordem; no worker é o `unar`, instalado pelo `Dockerfile`, e fora
+  dele a máquina precisa de um desses programas (`sudo apt install unar`). O `7z` do `p7zip-full`
+  não lê RAR e, quando é o único disponível, a leitura falha com
   `BadRarFile: Failed the read enough data: req=65536 got=…`, como se o arquivo estivesse truncado.
   Pacote que não abre, ou sem planilha nem banco Access dentro, levanta `UnsupportedArchiveError`.
 - **Banco Access.** `_spreadsheet_from_archive` devolve a planilha do pacote ou, se não houver, o
-  `.mdb` ou `.accdb` (`ACCESS_SUFFIXES`); a planilha tem preferência. Os quatro `.rar` de 2018
-  trazem um `.accdb` com uma tabela só (`Layout H` na restrição, `Layout G` nos eixos), com as
-  colunas `Identificação`, o número de linha do Access, e `Campo1`, `Campo2`… O cabeçalho real vem
-  na primeira linha de dados, na mesma ordem da planilha, e as quantidades vêm como texto
-  (`"900.0"`). `_read_access` lê a tabela com o `mdb-tables` e o `mdb-export`, do `mdbtools`, e
-  tira a coluna `Identificação`. Daí em diante, o caminho é o mesmo da planilha: recorte por
-  posição, e a linha de cabeçalho sai na limpeza porque `UF` não é uma UF reconhecida. Banco com
-  mais de uma tabela é erro. No worker, o `mdbtools` vem do `Dockerfile`; fora dele, a máquina
-  precisa do programa (`sudo apt install mdbtools`), e sem ele a leitura falha com
+  `.mdb` ou `.accdb` (`ACCESS_SUFFIXES`); a planilha tem preferência. `_read_access` lê o banco
+  com o `mdb-tables` e o `mdb-export`, do `mdbtools`, e tira a coluna `Identificação`, o número de
+  linha que o Access acrescenta, quando ela é a primeira. `_read_access` lê a única tabela de
+  dados do banco, qualquer que seja o nome; banco com mais de uma tabela de dados é erro. Daí em
+  diante, o caminho é o mesmo da planilha: recorte por posição.
+
+  - **2013.** O cabeçalho real vem nos nomes das colunas, com grafia que muda entre meses
+    (`QTD DE VEÍCULOS`, `QT DE VEICULOS`, `Qtd Veículos`), e a quantidade é sempre a última
+    coluna. O nome da tabela também muda de mês para mês. O banco de eixos de agosto tem a coluna
+    `Identificação`. O ano de fabricação de outubro a dezembro traz uma segunda tabela,
+    `Layout F_ImportErrors`, em que o Access registrou as células de `Ano Modelo` que não
+    conseguiu importar, com "Falha na conversão de tipos".
+    `_read_access` ignora as tabelas cujo nome, em minúsculas, termina em `_importerrors`
+    (`ACCESS_IMPORT_ERRORS_SUFFIX`). Os `.accdb` de agosto e setembro trazem acentos quebrados nos
+    nomes das colunas e em alguns valores (`MunicÃ­pio`, `Sem InformaÃ§Ã£o`); nos valores das
+    dimensões, o reparo de "UTF-8 lido como Latin-1", na limpeza, desfaz a troca.
+  - **2018.** Os `.rar` trazem um `.accdb` com uma tabela só (`Layout H` na restrição,
+    `Layout G` nos eixos), com as colunas `Identificação` e `Campo1`, `Campo2`… O cabeçalho real
+    vem na primeira linha de dados, na mesma ordem da planilha, e sai na limpeza porque `UF` não é
+    uma UF reconhecida. As quantidades vêm como texto (`"900.0"`).
+
+  No worker, o `mdbtools` vem do `Dockerfile`; fora dele, a máquina precisa do programa
+  (`sudo apt install mdbtools`), e sem ele a leitura falha com
   `UnsupportedArchiveError: <banco>: o mdbtools não está instalado (mdb-tables)`.
 - **Continuação em outra aba.** Recorte com mais de 999.999 linhas continua numa segunda aba: no
   de potência, `Layout E` e `Continuação_Layout E`. O arquivo é ordenado por UF, e a segunda aba
@@ -242,9 +278,9 @@ trocado por `_`.
   aba `Planilha1` é agosto, e a `Plan1` é outro mês: no cep, a soma bate exatamente com a de
   julho; nos outros, fica abaixo da de julho. A cor de novembro de 2019 traz o mesmo mês em
   `Planilha4` e `Planilha3`. Nesses arquivos, a primeira aba de dados é a do mês do arquivo: em
-  agosto de 2019, a `Planilha1` soma 105.767.252 em cor, cep, combustível, ano de fabricação e
-  potência, o mesmo total do arquivo de eixos do mês, que tem uma aba só; na restrição, a soma
-  fica entre a de julho e a de setembro. A primeira aba tem menos de 999.999 linhas, e a segunda
+  agosto de 2019, a `Planilha1` de cor, cep, combustível, ano de fabricação e potência soma o
+  mesmo total que o arquivo de eixos do mês, que tem uma aba só; na restrição, a soma fica entre a
+  de julho e a de setembro. A primeira aba tem menos de 999.999 linhas, e a segunda
   fica de fora. A `Planilha1` de agosto de 2019 tem cabeçalho genérico (`Column1`, `Column2`, …), e
   o cabeçalho real vem na primeira linha de dados, que sai na limpeza porque `UF` não é uma UF
   reconhecida.
@@ -252,7 +288,7 @@ trocado por `_`.
   Uma aba com dados e menos colunas que o esperado é erro.
 - **Colunas por posição.** Cada aba é recortada e renomeada por posição antes de empilhar, porque o
   cabeçalho muda de grafia entre meses (`Município`, `MUNICIPIO`). No ano de fabricação, a ordem é
-  `Ano Modelo` e depois `Ano Fabricação` em todos os arquivos conferidos, de 2014 a 2026, a mesma
+  `Ano Modelo` e depois `Ano Fabricação` em todos os arquivos conferidos, de 2013 a 2026, a mesma
   de `dimensions` em `LAYOUTS`.
 - **Tudo como texto.** O CEP tem zeros à esquerda, e a leitura como número transformaria `069900`
   em `69900`.
@@ -261,17 +297,20 @@ trocado por `_`.
 
 - **UF.** A UF vem por extenso e vira sigla por `DICT_UFS`. As linhas sem UF reconhecida e as de
   "município não informado", que vêm em todo mês, saem.
-- **UTF-8 lido como Latin-1.** Entre 2014 e 2019, as células trazem os acentos quebrados
+- **UTF-8 lido como Latin-1.** Entre 2013 e 2019, as células trazem os acentos quebrados
   (`NÃ£o Identificado`, `AlienaÃ§Ã£o FiduciÃ¡ria`), às vezes no mesmo mês que a grafia certa.
   `fix_utf8_read_as_latin1` repara as colunas de dimensão antes da soma; o texto que não volta
   limpo fica como está.
 - **Rótulos que diferem só por espaço.** A fonte repete o mesmo rótulo com variantes só de espaço:
   `'0'` e `'0    '` no CEP, `'GASOLINA'` e `'GASOLINA '` no combustível. Depois do `strip`, as
   variantes viram a mesma chave, e as quantidades são somadas. Um grupo com todas as quantidades
-  nulas continua nulo, e não vira zero.
+  nulas continua nulo.
 - **Quantidade.** Perde os espaços das pontas e um `.0` no fim, fica só com dígitos e `-` e vira
   inteiro; o que não converte vira nulo. A planilha é lida como texto, e célula numérica do Excel
   pode chegar como `58.0`: `" 58.0"` vira 58, e `"1.000"`, com ponto de milhar, vira 1000.
+- **Célula vazia.** `read_breakdown` lê a célula vazia como nulo, em qualquer coluna. A dimensão
+  nula continua nula na tabela. O município sem nome fica sem `id_municipio`, e o tratamento do mês
+  falha, como no item seguinte.
 - **Município.** Toda linha precisa de `id_municipio` (ver "Município" abaixo). Se alguma linha do
   mês fica sem, o tratamento do mês falha:
 
@@ -290,15 +329,20 @@ Nos meses abaixo, a tabela guarda o que a fonte publicou.
   potência, restrição, cep e ano de fabricação de novembro de 2021; eixos de outubro e novembro de
   2021 e de fevereiro de 2024; cep de novembro de 2019 e de março de 2025. Na potência de junho e
   de novembro de 2024, só as linhas da aba de continuação, que vai de São Paulo a Tocantins, vêm
-  multiplicadas; a primeira aba, com 999.999 linhas, está normal. Nessas duas continuações, todas
-  as quantidades são inteiras e múltiplas de 10, e a soma é de 197,6 milhões em junho e 223,1
-  milhões em novembro. Nas continuações de maio e de julho de 2024, 5% das quantidades são
-  múltiplas de 10, e a soma é de 18,7 milhões e 20,6 milhões.
+  multiplicadas; a primeira aba está normal. Nessas duas continuações, todas as quantidades são
+  inteiras e múltiplas de 10, e a soma fica cerca de dez vezes a das continuações dos meses
+  vizinhos.
 - **Planilhas cortadas em 65.536 linhas.** Alguns meses só existem em `.xls`, formato do Excel
   97-2003, que aceita no máximo 65.536 linhas por aba. A planilha tem uma aba só, que para no meio
   de uma UF, e o mês na tabela só tem as linhas até o corte. São potência de dezembro de 2017 e de
   outubro de 2018; ano de fabricação de agosto a novembro de 2018 e de fevereiro de 2019; cor de
   maio de 2018; eixos de abril de 2018.
+- **CEP com menos linhas.** O cep de outubro a dezembro de 2013 tem menos linhas por mês que o de
+  junho a setembro, por ter menos CEPs distintos. O total de veículos é o mesmo dos outros
+  recortes no mês.
+- **Grafias do benefício tributário.** Na restrição de 2013, o rótulo do benefício tributário muda
+  de grafia entre meses (`Restrição Beneficiário Tributário`, `Restrição BeneficioTributário`,
+  `Restrição Beneficio Tributário`), e a tabela guarda as três grafias.
 - **Meses não publicados.** A página do ano não tem arquivo do recorte nestes meses, que ficam
   fora da tabela: potência, julho de 2025; restrição, julho de 2014; ano de fabricação, setembro
   de 2017 (o link do mês aponta para o arquivo por UF) e novembro de 2019; eixos, maio de 2018, de
