@@ -14,8 +14,10 @@ São dois grupos:
 
 import datetime
 import difflib
+import io
 import os
 import re
+import subprocess
 import time
 import unicodedata
 import urllib.parse
@@ -1069,20 +1071,22 @@ class UnsupportedArchiveError(RuntimeError):
 
 
 def _spreadsheet_from_archive(path: Path) -> Path:
-    """Extrai um .zip ou .rar e devolve a primeira planilha de dentro.
+    """Extrai um .zip ou .rar e devolve a planilha ou o banco Access de dentro.
 
-    Extrai na pasta ``<nome>_extraido``, ao lado do pacote.
+    Extrai na pasta ``<nome>_extraido``, ao lado do pacote. Uma planilha tem
+    preferência sobre um banco Access.
 
     Args:
         path: Caminho do .zip ou .rar.
 
     Returns:
-        O caminho do primeiro .xlsx ou .xls extraído, em ordem alfabética.
+        O caminho do primeiro .xlsx ou .xls extraído, em ordem alfabética, ou,
+        se não há planilha, o do primeiro .mdb ou .accdb.
 
     Raises:
         ValueError: Se a extensão não é .zip nem .rar.
         UnsupportedArchiveError: Se a extração falha ou o pacote não tem
-            planilha.
+            planilha nem banco Access.
     """
     extension = path.suffix.lower().lstrip(".")
     if extension == "zip":
@@ -1102,16 +1106,77 @@ def _spreadsheet_from_archive(path: Path) -> Path:
             f"Não foi possível extrair {path.name}: {erro}"
         ) from erro
 
-    planilhas = [
+    extraidos = sorted(destino.rglob("*"))
+    planilhas = [f for f in extraidos if f.suffix.lower() in {".xlsx", ".xls"}]
+    if planilhas:
+        return planilhas[0]
+    bancos = [
         f
-        for f in sorted(destino.rglob("*"))
-        if f.suffix.lower() in {".xlsx", ".xls"}
+        for f in extraidos
+        if f.suffix.lower() in senatran_constants.ACCESS_SUFFIXES.value
     ]
-    if not planilhas:
+    if bancos:
+        return bancos[0]
+    raise UnsupportedArchiveError(
+        f"Nenhuma planilha nem banco Access dentro de {path.name}"
+    )
+
+
+def _read_access(path: Path) -> pd.DataFrame:
+    """Lê a tabela de um banco Access (.mdb ou .accdb) com o ``mdbtools``.
+
+    O banco precisa ter uma tabela de dados só. As tabelas
+    ``<tabela>_ImportErrors``, em que o Access registra as células que não
+    conseguiu importar, são ignoradas. A coluna ``Identificação``, número de
+    linha que o Access acrescenta, sai.
+
+    Args:
+        path: Caminho do banco.
+
+    Returns:
+        A tabela, com todas as colunas como texto.
+
+    Raises:
+        UnsupportedArchiveError: Se o ``mdbtools`` não está instalado, se a
+            leitura falha ou se o banco não tem exatamente uma tabela de
+            dados.
+    """
+    erros_de_importacao = senatran_constants.ACCESS_IMPORT_ERRORS_SUFFIX.value
+    try:
+        tabelas = subprocess.run(
+            ["mdb-tables", "-1", str(path)],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.splitlines()
+        tabelas = [
+            tabela
+            for tabela in tabelas
+            if tabela.strip()
+            and not tabela.lower().endswith(erros_de_importacao)
+        ]
+        if len(tabelas) != 1:
+            raise UnsupportedArchiveError(
+                f"{path.name}: esperava uma tabela, encontrou {tabelas}"
+            )
+        csv = subprocess.run(
+            ["mdb-export", str(path), tabelas[0]],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    except FileNotFoundError as erro:
         raise UnsupportedArchiveError(
-            f"Nenhuma planilha dentro de {path.name}"
-        )
-    return planilhas[0]
+            f"{path.name}: o mdbtools não está instalado ({erro.filename})"
+        ) from erro
+    except subprocess.CalledProcessError as erro:
+        raise UnsupportedArchiveError(
+            f"Não foi possível ler {path.name}: {erro.stderr.strip()}"
+        ) from erro
+    frame = pd.read_csv(io.StringIO(csv), dtype=str)
+    if normalize(frame.columns[0]) == "identificacao":
+        frame = frame.iloc[:, 1:]
+    return frame
 
 
 def read_breakdown(
@@ -1121,8 +1186,9 @@ def read_breakdown(
 ) -> pl.DataFrame:
     """Lê um arquivo de recorte, com as colunas já renomeadas.
 
-    Aceita .xlsx/.xls ou um .zip/.rar com a planilha dentro. Lê como texto
-    as abas, menos o glossário e as vazias, recorta cada uma, por posição,
+    Aceita .xlsx/.xls ou um .zip/.rar com a planilha, ou um banco Access
+    (``_read_access``), dentro. Lê como texto as abas, menos o glossário e
+    as vazias, recorta cada uma, por posição,
     nas colunas ``nome_uf``, ``nome_denatran``, dimensões e ``quantidade``,
     e empilha a primeira com as que são continuação dela. Uma aba só é
     continuação se a aba lida antes dela tem pelo menos
@@ -1146,8 +1212,14 @@ def read_breakdown(
     path = Path(path)
     if path.suffix.lower() in {".zip", ".rar"}:
         path = _spreadsheet_from_archive(path)
-    excel = pd.ExcelFile(path)
-    sheets = [s for s in excel.sheet_names if normalize(str(s)) != "glossario"]
+    access = path.suffix.lower() in senatran_constants.ACCESS_SUFFIXES.value
+    if access:
+        sheets = [path.name]
+    else:
+        excel = pd.ExcelFile(path)
+        sheets = [
+            s for s in excel.sheet_names if normalize(str(s)) != "glossario"
+        ]
     if not sheets:
         raise ValueError(f"Nenhuma aba de dados em {path}")
     expected = 2 + len(layout.dimensions) + 1
@@ -1155,7 +1227,10 @@ def read_breakdown(
 
     partes = []
     for aba in sheets:
-        parte = pd.read_excel(path, sheet_name=aba, dtype=str)
+        if access:
+            parte = _read_access(path)
+        else:
+            parte = pd.read_excel(path, sheet_name=aba, dtype=str)
         if parte.dropna(how="all").empty:
             continue
         if partes and len(partes[-1]) < continuation_min_rows:

@@ -45,8 +45,9 @@ Os recortes são procurados a partir de 2014 (`FIRST_BREAKDOWN_YEAR`, em `consta
 `available_months` não lê as páginas anteriores. Na página de 2013, os recortes são bancos de
 dados do Microsoft Access: `.mdb` dentro de `.zip` em junho, julho e de outubro a dezembro, e
 `.accdb` dentro de `.rar` em agosto e setembro. A página de 2013 também tem um zip sem mês no
-nome para cada recorte, com um `.mdb`. O código não lê Access, e a série dos sete recortes começa
-em janeiro de 2014.
+nome para cada recorte, com um `.mdb`. Os recortes de 2013 ficam fora da série, que começa em
+janeiro de 2014. O `.mdb` do combustível de junho de 2013 tem as colunas em outra ordem, com a
+quantidade primeiro, e não tem a coluna `Identificação` (ver "Banco Access", em "Leitura").
 
 ### Links com `/@@download/file`
 
@@ -163,7 +164,8 @@ As planilhas vêm em formato largo, com uma coluna por tipo de veículo e uma `T
 | `municipio_tipo_especie_eixos` | G | `tipo_veiculo`, `especie`, `eixos` | 2014 |
 | `municipio_restricao` | H | `restricao` | 2014 |
 
-Antes de 2014, a fonte só tem os recortes em Access, de junho a dezembro de 2013 (ver "A fonte").
+Os recortes de 2013, publicados em Access de junho a dezembro, ficam fora da série (ver "A
+fonte").
 
 Cada recorte tem um arquivo por mês na página anual, fora os meses não publicados (ver "Meses com
 problema na fonte"). O arquivo tem sempre o formato `UF | Município | <dimensões> | quantidade`, e
@@ -207,16 +209,27 @@ trocado por `_`.
 ### Leitura (`read_breakdown`)
 
 - **Arquivos compactados.** Vêm em `.rar` todos os recortes de 2015, os de janeiro a junho de
-  2016 e quatro arquivos de 2018 (restrição de maio; eixos de junho a agosto). Os outros vêm em
-  `.xlsx`, com exceção de cinco `.xls` de 2014 (eixos de julho; cep, combustível, cor e potência
-  de agosto) e dos `.xls` de "Planilhas cortadas em 65.536 linhas" (ver "Meses com problema na
-  fonte"). Nenhum recorte vem em `.zip`. O `rarfile` descompacta o `.rar` com o primeiro programa
-  que encontrar entre
-  `unrar`, `unar`, `7z`, `7zz` e `bsdtar`, nessa ordem; no worker é o `unar`, instalado pelo
-  `Dockerfile`, e fora dele a máquina precisa de um desses programas (`sudo apt install unar`).
-  O `7z` do `p7zip-full` não lê RAR e, quando é o único disponível, a leitura falha com
+  2016 e quatro arquivos de 2018 (restrição de maio; eixos de junho a agosto), que trazem um banco
+  Access (ver "Banco Access"). Os outros vêm em `.xlsx`, com exceção de cinco `.xls` de 2014
+  (eixos de julho; cep, combustível, cor e potência de agosto) e dos `.xls` de "Planilhas cortadas
+  em 65.536 linhas" (ver "Meses com problema na fonte"). Nenhum recorte vem em `.zip`. O `rarfile`
+  descompacta o `.rar` com o primeiro programa que encontrar entre `unrar`, `unar`, `7z`, `7zz` e
+  `bsdtar`, nessa ordem; no worker é o `unar`, instalado pelo `Dockerfile`, e fora dele a máquina
+  precisa de um desses programas (`sudo apt install unar`). O `7z` do `p7zip-full` não lê RAR e,
+  quando é o único disponível, a leitura falha com
   `BadRarFile: Failed the read enough data: req=65536 got=…`, como se o arquivo estivesse truncado.
-  Arquivo que não abre, ou sem planilha dentro, levanta `UnsupportedArchiveError`.
+  Pacote que não abre, ou sem planilha nem banco Access dentro, levanta `UnsupportedArchiveError`.
+- **Banco Access.** `_spreadsheet_from_archive` devolve a planilha do pacote ou, se não houver, o
+  `.mdb` ou `.accdb` (`ACCESS_SUFFIXES`); a planilha tem preferência. Os quatro `.rar` de 2018
+  trazem um `.accdb` com uma tabela só (`Layout H` na restrição, `Layout G` nos eixos), com as
+  colunas `Identificação`, o número de linha do Access, e `Campo1`, `Campo2`… O cabeçalho real vem
+  na primeira linha de dados, na mesma ordem da planilha, e as quantidades vêm como texto
+  (`"900.0"`). `_read_access` lê a tabela com o `mdb-tables` e o `mdb-export`, do `mdbtools`, e
+  tira a coluna `Identificação`. Daí em diante, o caminho é o mesmo da planilha: recorte por
+  posição, e a linha de cabeçalho sai na limpeza porque `UF` não é uma UF reconhecida. Banco com
+  mais de uma tabela é erro. No worker, o `mdbtools` vem do `Dockerfile`; fora dele, a máquina
+  precisa do programa (`sudo apt install mdbtools`), e sem ele a leitura falha com
+  `UnsupportedArchiveError: <banco>: o mdbtools não está instalado (mdb-tables)`.
 - **Continuação em outra aba.** Recorte com mais de 999.999 linhas continua numa segunda aba: no
   de potência, `Layout E` e `Continuação_Layout E`. O arquivo é ordenado por UF, e a segunda aba
   segue de onde a primeira parou, às vezes no meio de uma UF. `read_breakdown` lê as abas, menos o
