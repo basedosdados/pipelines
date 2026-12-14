@@ -73,12 +73,11 @@ def extract_links_and_dates(url) -> pd.DataFrame:
 
 
 @task
-def get_file_max_date(df):
-    lista = df[
-        df["ultima_atualizacao"] == max(df["ultima_atualizacao"])
-    ].arquivo.to_list()
-    data = datetime.strptime(lista[-1], "%Y%m")
-    return data.strftime("%Y-%m")
+def get_latest_folders(df: pd.DataFrame) -> tuple[date, list[str]]:
+    """data de atualização mais recente da listagem e as pastas publicadas nela."""
+    last_update = df["ultima_atualizacao"].max()
+    folders = df.loc[df["ultima_atualizacao"] == last_update, "arquivo"]
+    return date.fromisoformat(last_update), folders.tolist()
 
 
 @task
@@ -147,9 +146,12 @@ def crawler_ans(files):
 
 def br_ans_beneficiario_get_latest_update() -> SourceInspection:
     links_and_dates = extract_links_and_dates(url=INFORMACAO_CONSOLIDADA_URL)
-    file_last_date = get_file_max_date(df=links_and_dates)  # "YYYY-MM"
-    reference_date = date.fromisoformat(f"{file_last_date}-01")
-    return SourceInspection(reference_date=reference_date)
+    last_update, folders = get_latest_folders(df=links_and_dates)
+    return SourceInspection(
+        reference_date=last_update,
+        extra_download_params={"arquivos": folders},
+        compare_against="table_update",
+    )
 
 
 def br_ans_beneficiario_download(download_params: dict) -> ExtractAndLoad:
