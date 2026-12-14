@@ -88,7 +88,9 @@ def convert_str_to_float(
 ) -> Path:
     """Converte as colunas de valor para float e salva o CSV de microdados.
 
-    Troca a vírgula decimal por ponto nas colunas de `constants.VALUES_FLOAT` e grava
+    Tira os espaços das pontas dos nomes das colunas, renomeia
+    `Possui Apoiador/Solicitante?` para `Possui Apoiador Solicitante`, troca a
+    vírgula decimal por ponto nas colunas de `constants.VALUES_FLOAT` e grava
     `microdados.csv`com UTF-8.
 
     Args:
@@ -104,6 +106,10 @@ def convert_str_to_float(
         input_dir / "EmendasParlamentares.csv",
         sep=";",
         encoding="latin1",
+    )
+    df.columns = df.columns.str.strip()
+    df = df.rename(
+        columns={"Possui Apoiador/Solicitante?": "Possui Apoiador Solicitante"}
     )
     log("Convertendo valores para float")
 
