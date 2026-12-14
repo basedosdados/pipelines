@@ -472,6 +472,18 @@ def get_breakdown_months_task(
 
 
 @task
+def read_municipios_task() -> pl.DataFrame:
+    """Lê os municípios do diretório (``nome``, ``id_municipio``, ``sigla_uf``)."""
+    return pl.from_pandas(
+        bd.read_sql(
+            "select nome, id_municipio, sigla_uf "
+            "from `basedosdados.br_bd_diretorios_brasil.municipio`",
+            from_file=True,
+        )
+    )
+
+
+@task
 def treat_breakdown_task(
     url: str,
     year: int,
@@ -479,19 +491,15 @@ def treat_breakdown_task(
     layout_key: str,
     input_dir: str | Path,
     output_dir: str | Path,
+    municipios: pl.DataFrame,
 ) -> Path:
-    """Baixa, limpa e grava um mês de um recorte como parquet particionado."""
+    """Baixa, limpa e grava um mês de um recorte como parquet particionado.
+
+    ``municipios`` é a saída de ``read_municipios_task``.
+    """
     layout = senatran_constants.LAYOUTS.value[layout_key]
     arquivo = download(url, input_dir)
     log(f"------- Baixado {arquivo.name}")
-
-    municipios = pl.from_pandas(
-        bd.read_sql(
-            "select nome, id_municipio, sigla_uf "
-            "from `basedosdados.br_bd_diretorios_brasil.municipio`",
-            from_file=True,
-        )
-    )
 
     bruto = read_breakdown(arquivo, layout)
     final, descartadas = clean_breakdown(

@@ -15,6 +15,7 @@ from pipelines.datasets.br_senatran_estatisticas.tasks import (
     get_breakdown_months_task,
     get_desired_file_task,
     get_latest_date_task,
+    read_municipios_task,
     treat_breakdown_task,
     treat_municipio_tipo_task,
     treat_uf_tipo_task,
@@ -272,6 +273,8 @@ def _run_breakdown(
         materialize_after_dump=materialize_after_dump,
     )
 
+    municipios = read_municipios_task()
+
     filepath: Path | None = None
     for data, url in zip(datas, urls, strict=True):
         filepath = treat_breakdown_task(
@@ -281,6 +284,7 @@ def _run_breakdown(
             layout_key=layout_key,
             input_dir=input_dir,
             output_dir=output_dir,
+            municipios=municipios,
         )
 
     if filepath is None:
