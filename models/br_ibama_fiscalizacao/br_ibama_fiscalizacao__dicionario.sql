@@ -35,6 +35,11 @@ with
             'area_embargada', 'indicador_desembargado', indicador_desembargado
         from {{ ref("br_ibama_fiscalizacao__area_embargada") }}
         where indicador_desembargado is not null
+
+        union all
+        select distinct 'area_embargada', 'indicador_cancelado', indicador_cancelado
+        from {{ ref("br_ibama_fiscalizacao__area_embargada") }}
+        where indicador_cancelado is not null
     ),
     rotulos as (
         select *
