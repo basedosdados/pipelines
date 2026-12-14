@@ -3,11 +3,6 @@
         schema="br_ibama_fiscalizacao",
         alias="auto_infracao",
         materialized="table",
-        partition_by={
-            "field": "ano",
-            "data_type": "int64",
-            "range": {"start": 1970, "end": 2031, "interval": 1},
-        },
     )
 }}
 
@@ -15,13 +10,19 @@
 with
     staging as (
         select
-            safe_cast(ano as int64) ano,
             safe_cast(sigla_uf as string) sigla_uf,
             safe_cast(id_municipio as string) id_municipio,
             safe_cast(id_auto as string) id_auto,
             safe_cast(numero_auto_infracao as string) numero_auto_infracao,
             safe_cast(serie_auto_infracao as string) serie_auto_infracao,
-            safe_cast(data_auto as date) data_auto,
+            -- An act dated after its own extraction is a typo. None occur today,
+            -- but one would push the BD Pro window, computed from max(data_auto),
+            -- past every row.
+            if(
+                safe_cast(data_auto as date) > safe_cast(data_extracao as date),
+                null,
+                safe_cast(data_auto as date)
+            ) data_auto,
             safe_cast(tipo_auto as string) tipo_auto,
             safe_cast(tipo_infracao as string) tipo_infracao,
             safe_cast(gravidade as string) gravidade,
@@ -29,6 +30,7 @@ with
             safe_cast(moeda as string) moeda,
             safe_cast(situacao_debito as string) situacao_debito,
             safe_cast(situacao_auto as string) situacao_auto,
+            safe_cast(situacao_auto_aie as string) situacao_auto_aie,
             safe_cast(indicador_cancelado as string) indicador_cancelado,
             safe_cast(tipo_pessoa_infrator as string) tipo_pessoa_infrator,
             safe_cast(cpf_cnpj_infrator as string) cpf_cnpj_infrator,
@@ -48,7 +50,8 @@ with
         select id_municipio, geometria from `basedosdados.br_geobr_mapas.municipio`
     )
 select
-    s.ano,
+    -- nulo quando a data é nula ou foi anulada
+    extract(year from s.data_auto) ano,
     s.sigla_uf,
     s.id_municipio,
     s.id_auto,
@@ -62,6 +65,7 @@ select
     s.moeda,
     s.situacao_debito,
     s.situacao_auto,
+    s.situacao_auto_aie,
     s.indicador_cancelado,
     s.tipo_pessoa_infrator,
     s.cpf_cnpj_infrator,

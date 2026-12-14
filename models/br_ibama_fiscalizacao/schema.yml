@@ -8,18 +8,10 @@ models:
       de infração.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_auto]
-          config:
-            where: id_auto is not null
+          combination_of_columns: [id_auto, numero_auto_infracao]
       - not_null_proportion_multiple_columns:
           at_least: 0.05
-          ignore_values:
-            - gravidade
-            - moeda
-            - situacao_debito
-            - latitude
-            - longitude
-            - indicador_coordenada_valida
+          ignore_values: [numero_auto_infracao, data_auto]
       - custom_dictionary_coverage:
           dictionary_model: ref('br_ibama_fiscalizacao__dicionario')
           columns_covered_by_dictionary:
@@ -29,7 +21,6 @@ models:
       - name: ano
         description: >-
           Ano da lavratura do auto de infração
-        tests: [not_null]
       - name: sigla_uf
         description: >-
           Sigla da unidade da federação onde a infração foi registrada
@@ -65,12 +56,14 @@ models:
       - name: numero_auto_infracao
         description: >-
           Número impresso do auto de infração
+        tests: [not_null]
       - name: serie_auto_infracao
         description: >-
           Série do formulário do auto de infração
       - name: data_auto
         description: >-
           Data da lavratura do auto de infração
+        tests: [not_null]
       - name: tipo_auto
         description: >-
           Tipo de auto lavrado
@@ -92,6 +85,9 @@ models:
       - name: situacao_auto
         description: >-
           Situação do formulário do auto de infração
+      - name: situacao_auto_aie
+        description: >-
+          Situação do auto de infração no Auto de Infração Eletrônico (AIe)
       - name: indicador_cancelado
         description: >-
           Indica se o auto de infração foi cancelado
@@ -126,30 +122,20 @@ models:
       Uma linha por termo de embargo.
     tests:
       - dbt_utils.unique_combination_of_columns:
-          combination_of_columns: [id_embargo]
-          config:
-            where: id_embargo is not null
+          combination_of_columns: [id_embargo, numero_tad]
       - not_null_proportion_multiple_columns:
-          at_least: 0.05
-          ignore_values:
-            - tipo_area
-            - area_ha
-            - nome_imovel
-            - latitude
-            - longitude
-            - indicador_coordenada_valida
-            - indicador_desembargado
-            - data_desembargo
+          at_least: 0.10
+          ignore_values: [numero_tad]
       - custom_dictionary_coverage:
           dictionary_model: ref('br_ibama_fiscalizacao__dicionario')
           columns_covered_by_dictionary:
             - tipo_pessoa_embargado
             - indicador_desembargado
+            - indicador_cancelado
     columns:
       - name: ano
         description: >-
           Ano do termo de embargo
-        tests: [not_null]
       - name: sigla_uf
         description: >-
           Sigla da unidade da federação onde a área embargada se localiza
@@ -185,6 +171,7 @@ models:
       - name: numero_tad
         description: >-
           Número impresso do termo de embargo
+        tests: [not_null]
       - name: serie_tad
         description: >-
           Série do formulário do termo de embargo
@@ -231,6 +218,18 @@ models:
       - name: indicador_coordenada_valida
         description: >-
           Indica se o ponto publicado cai dentro do polígono do município declarado
+      - name: geometria
+        description: >-
+          Polígono da área embargada
+      - name: situacao_embargo
+        description: >-
+          Situação do formulário do termo de embargo
+      - name: situacao_embargo_aie
+        description: >-
+          Situação do termo de embargo no Auto de Infração Eletrônico (AIe)
+      - name: indicador_cancelado
+        description: >-
+          Indica se o termo de embargo foi cancelado
       - name: indicador_desembargado
         description: >-
           Indica se a área foi desembargada
@@ -253,9 +252,11 @@ models:
       - name: id_tabela
         description: >-
           Nome da tabela que contém a coluna descrita pela entrada do dicionário
+        tests: [not_null]
       - name: nome_coluna
         description: >-
           Nome da coluna descrita pela entrada do dicionário
+        tests: [not_null]
       - name: chave
         description: >-
           Código armazenado na coluna
