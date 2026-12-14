@@ -18,6 +18,9 @@ with
                 replace(`Código do Autor da Emenda`, "S/I", "Sem informação") as string
             ) id_autor_emenda,
             safe_cast(`Nome do Autor da Emenda` as string) as nome_autor_emenda,
+            safe_cast(
+                `Possui Apoiador Solicitante` as string
+            ) as possui_apoiador_solicitante,
             case
                 when
                     `Localidade de aplicação do recurso` in (
@@ -72,6 +75,7 @@ with
             microdados.tipo_emenda,
             microdados.id_autor_emenda,
             microdados.nome_autor_emenda,
+            microdados.possui_apoiador_solicitante,
             microdados.localidade,
             sigla_uf_diretorio.sigla as sigla_uf_gasto,
             microdados.id_municipio_gasto,
