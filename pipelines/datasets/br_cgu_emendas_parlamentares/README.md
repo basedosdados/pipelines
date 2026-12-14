@@ -80,3 +80,23 @@ Na fonte, `UF` é o nome do estado em maiúsculas, como `SÃO PAULO`, ou `Sem in
 `sigla_uf_gasto` sai do cruzamento com `basedosdados.br_bd_diretorios_brasil.uf`, que compara esse
 valor com o nome do estado do diretório em maiúsculas. O que não tem par no diretório, como
 `Sem informação`, fica nulo.
+
+---
+
+## Operação
+
+- **Nome das colunas:** o `tasks.py` limpa o nome de toda coluna da fonte. Troca por espaço o que
+  não é letra, dígito, `_` ou espaço, junta espaços seguidos e tira os espaços das pontas. Acento e
+  espaço ficam: `Possui Apoiador/Solicitante?` seguido de um espaço vira
+  `Possui Apoiador Solicitante`, o nome que o `.sql` lê.
+- **Ordem das colunas:** a staging `br_cgu_emendas_parlamentares_staging.microdados` é uma tabela
+  externa sobre CSV e lê as colunas pela posição. O `.sql` lê as colunas da staging pelo nome. A
+  cada carga, o `tasks.py` lê no BigQuery as colunas da staging e grava o CSV nessa ordem. As
+  colunas que a staging não tem vão para o fim, na ordem da fonte.
+- **Coluna nova na fonte, em qualquer posição:** a carga segue com um aviso de schema
+  (`SchemaWarning`), e a coluna entra no fim da staging. Ela só chega à tabela `microdados` depois
+  de incluída no `.sql`, no `schema.yml`, na arquitetura e nos metadados.
+- **Coluna que some ou muda de nome na fonte:** a carga para com erro de schema
+  (`SchemaMismatchError`) antes de alterar a staging. Isso acontece com qualquer coluna da staging,
+  inclusive as que o `.sql` não lê (`Município`, `Código UF IBGE`, `Região`). Mudança de nome conta
+  como uma coluna que some e uma nova.

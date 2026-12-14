@@ -13,6 +13,7 @@ duplicado aceito.
 """
 
 import os
+import re
 import time
 import zipfile
 from datetime import date, datetime
@@ -21,13 +22,17 @@ from pathlib import Path
 import basedosdados as bd
 import pandas as pd
 import requests
+from google.api_core.exceptions import NotFound
 from prefect import task
 
 from pipelines.datasets.br_cgu_emendas_parlamentares.constants import (
+    DATASET_ID,
+    MICRODADOS_TABLE_ID,
     constants,
 )
+from pipelines.utils.schema_check import StagingSchema
 from pipelines.utils.stage_dispatch import ExtractAndLoad, SourceInspection
-from pipelines.utils.utils import log
+from pipelines.utils.utils import bq_safe_column_name, log
 
 INPUT = Path("/tmp/input/")
 OUTPUT = Path("/tmp/output/")
@@ -82,21 +87,98 @@ def download_unzip_file(
             time.sleep(2**attempt)
 
 
+def clean_column_name(name: str) -> str:
+    """Limpa um nome de coluna da fonte.
+
+    Troca por espaço todo caractere que não é letra, dígito, `_` ou
+    espaço, junta os espaços seguidos e tira os das pontas. Acento e espaço
+    ficam: `Possui Apoiador/Solicitante? ` vira `Possui Apoiador Solicitante`.
+
+    Args:
+        name: Nome da coluna como vem no CSV da fonte.
+
+    Returns:
+        O nome limpo.
+    """
+    without_symbols = re.sub(r"[^\w\s]", " ", name)
+    return " ".join(without_symbols.split())
+
+
+def get_staging_columns() -> list[str] | None:
+    """Lê as colunas da staging de `microdados`, na ordem da tabela.
+
+    A tabela lida é a mesma que o `upload_to_gcs` compara no `schema_check`:
+    a do `bd.Table` com o bucket `basedosdados-dev`.
+
+    Returns:
+        Os nomes normalizados por `bq_safe_column_name`, na ordem da staging,
+        ou `None` se a staging ainda não existe.
+    """
+    tb = bd.Table(
+        dataset_id=DATASET_ID,
+        table_id=MICRODADOS_TABLE_ID,
+        bucket_name="basedosdados-dev",
+        billing_project_id="basedosdados-dev",
+    )
+    try:
+        table = tb.client["bigquery_staging"].get_table(
+            tb.table_full_name["staging"]
+        )
+    except NotFound:
+        return None
+    return [column.name for column in StagingSchema.from_table(table).columns]
+
+
+def order_like_staging(
+    df: pd.DataFrame, staging_columns: list[str] | None
+) -> pd.DataFrame:
+    """Põe as colunas de `df` na ordem da staging, com as novas no fim.
+
+    As colunas são casadas pelo nome normalizado por `bq_safe_column_name`.
+    Coluna da staging ausente em `df` fica de fora; coluna de `df` ausente na
+    staging vai para o fim, na ordem da fonte.
+
+    Args:
+        df: Microdados com os nomes de coluna da fonte.
+        staging_columns: Saída de `get_staging_columns`. `None` mantém a
+            ordem da fonte.
+
+    Returns:
+        `df` com as colunas reordenadas.
+    """
+    if staging_columns is None:
+        return df
+    source_by_safe_name = {
+        bq_safe_column_name(name): name for name in df.columns
+    }
+    known = [
+        source_by_safe_name[name]
+        for name in staging_columns
+        if name in source_by_safe_name
+    ]
+    new = [name for name in df.columns if name not in known]
+    return df[known + new]
+
+
 @task
 def convert_str_to_float(
-    input_dir: Path | str = INPUT, output_dir: Path | str = OUTPUT
+    input_dir: Path | str = INPUT,
+    output_dir: Path | str = OUTPUT,
+    staging_columns: list[str] | None = None,
 ) -> Path:
     """Converte as colunas de valor para float e salva o CSV de microdados.
 
-    Tira os espaços das pontas dos nomes das colunas, renomeia
-    `Possui Apoiador/Solicitante?` para `Possui Apoiador Solicitante`, troca a
-    vírgula decimal por ponto nas colunas de `constants.VALUES_FLOAT` e grava
-    `microdados.csv`com UTF-8.
+    Limpa os nomes das colunas com `clean_column_name`, troca a vírgula
+    decimal por ponto nas colunas de `constants.VALUES_FLOAT`, põe as colunas
+    na ordem da staging com `order_like_staging` e grava `microdados.csv` com
+    UTF-8.
 
     Args:
         input_dir: Diretório com o `EmendasParlamentares.csv` extraído.
         output_dir: Diretório de saída do `microdados.csv`. Criado se não
             existir.
+        staging_columns: Saída de `get_staging_columns`. `None` mantém a
+            ordem da fonte.
 
     Returns:
         O diretório de saída, pronto para ser passado a `upload_to_gcs`.
@@ -107,15 +189,13 @@ def convert_str_to_float(
         sep=";",
         encoding="latin1",
     )
-    df.columns = df.columns.str.strip()
-    df = df.rename(
-        columns={"Possui Apoiador/Solicitante?": "Possui Apoiador Solicitante"}
-    )
+    df = df.rename(columns=clean_column_name)
     log("Convertendo valores para float")
 
     for _ in constants.VALUES_FLOAT.value:
         df[_] = df[_].str.replace(",", ".").astype(float)
 
+    df = order_like_staging(df, staging_columns)
     output_dir = Path(output_dir)
     output_dir.mkdir(exist_ok=True, parents=True)
     output = output_dir / "microdados.csv"
@@ -193,7 +273,7 @@ def extract_load_data(download_params: dict) -> ExtractAndLoad:
         `ExtractAndLoad` com o diretório de `microdados.csv`.
     """
     download_unzip_file(INPUT)
-    output_dir = convert_str_to_float()
+    output_dir = convert_str_to_float(staging_columns=get_staging_columns())
 
     return ExtractAndLoad(
         data_path=str(output_dir),
