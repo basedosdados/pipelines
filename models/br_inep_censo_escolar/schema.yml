@@ -11,27 +11,171 @@ models:
     tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [ano, id_escola]
+          config:
+            where: __most_recent_year__
+      - not_null_proportion_multiple_columns:
+          at_least: 0.0005
+          ignore_values:
+            - ano
+            - id_escola
+            - agua_filtrada
+            - banheiro_dentro_predio
+            - banheiro_fora_predio
+            - bercario
+            - conveniada_poder_publico
+            - data_ano_letivo_inicio
+            - data_ano_letivo_termino
+            - dependencia_pne
+            - diurno
+            - ead
+            - educacao_basica
+            - energia_gerador
+            - energia_outros
+            - equipamento_fax
+            - equipamento_foto
+            - equipamento_retroprojetor
+            - equipamento_videocassete
+            - etapa_ensino_creche_comum
+            - etapa_ensino_creche_especial_exclusiva
+            - etapa_ensino_eja_fundamental
+            - etapa_ensino_eja_fundamental_comum
+            - etapa_ensino_eja_fundamental_especial_exclusiva
+            - etapa_ensino_eja_medio
+            - etapa_ensino_eja_medio_comum
+            - etapa_ensino_eja_medio_especial_exclusiva
+            - etapa_ensino_eja_profissional_comum
+            - etapa_ensino_especial
+            - etapa_ensino_especial_comum
+            - etapa_ensino_especial_exclusiva
+            - etapa_ensino_fundamental
+            - etapa_ensino_fundamental_anos_finais_comum
+            - etapa_ensino_fundamental_anos_finais_especial_exclusiva
+            - etapa_ensino_fundamental_anos_iniciais_comum
+            - etapa_ensino_fundamental_anos_iniciais_especial_exclusiva
+            - etapa_ensino_infantil
+            - etapa_ensino_medio_comum
+            - etapa_ensino_medio_especial_exclusiva
+            - etapa_ensino_medio_integrado_comum
+            - etapa_ensino_medio_integrado_especial_exclusiva
+            - etapa_ensino_medio_normal_comum
+            - etapa_ensino_medio_normal_especial_exclusiva
+            - etapa_ensino_pre_escola_comum
+            - etapa_ensino_pre_escola_especial_exclusiva
+            - etapa_ensino_profissional_comum
+            - etapa_ensino_profissional_especial_exclusiva
+            - etapa_ensino_profissional_tecnica
+            - final_semana
+            - lavanderia
+            - lixo_joga_outra_area
+            - lixo_outros
+            - lixo_reciclagem
+            - local_funcionamento_casa_professor
+            - local_funcionamento_sala_empresa
+            - local_funcionamento_templo_igreja
+            - material_especifico_indigena
+            - material_especifico_nao_utiliza
+            - material_especifico_quilombola
+            - noturno
+            - organizacao_alternancia
+            - organizacao_fundamental_ciclo
+            - organizacao_grupo_nao_seriado
+            - organizacao_modulo
+            - organizacao_semestre
+            - organizacao_serie_ano
+            - profissional_administrativo
+            - profissional_alimentacao
+            - profissional_assistente_social
+            - profissional_bibliotecario
+            - profissional_coordenador
+            - profissional_fonaudiologo
+            - profissional_gestao
+            - profissional_monitor
+            - profissional_nutricionista
+            - profissional_pedagogia
+            - profissional_psicologo
+            - profissional_saude
+            - profissional_secretario
+            - profissional_seguranca
+            - profissional_servico_geral
+            - profissional_tradutor_libras
+            - programa_brasil_alfabetizado
+            - quantidade_computador
+            - quantidade_computador_administrativo
+            - quantidade_computador_aluno
+            - quantidade_equipamento_copiadora
+            - quantidade_equipamento_fax
+            - quantidade_equipamento_foto
+            - quantidade_equipamento_impressora
+            - quantidade_equipamento_impressora_multifuncional
+            - quantidade_equipamento_parabolica
+            - quantidade_equipamento_retroprojetor
+            - quantidade_equipamento_videocassete
+            - quantidade_funcionario
+            - quantidade_matricula_medio_tecnico
+            - quantidade_matricula_medio_tecnico_1_ano
+            - quantidade_matricula_medio_tecnico_2_ano
+            - quantidade_matricula_medio_tecnico_3_ano
+            - quantidade_matricula_medio_tecnico_4_ano
+            - quantidade_matricula_medio_tecnico_nao_seriado
+            - quantidade_sala_existente
+            - tipo_atendimento_aee
+            - tipo_atendimento_atividade_complementar
+            - tipo_atendimento_escolarizacao
+            - tipo_convenio_poder_publico
+          config:
+            where: __most_recent_year__
+      - custom_dictionary_coverage:
+          columns_covered_by_dictionary:
+            - rede
+            - tipo_aee
+            - tipo_atividade_complementar
+            - tipo_categoria_escola_privada
+            - tipo_convenio_poder_publico
+            - tipo_lingua_indigena
+            - tipo_local_funcionamento_galpao
+            - tipo_local_funcionamento_predio_escolar
+            - tipo_localizacao
+            - tipo_localizacao_diferenciada
+            - tipo_proposta_pedagogica
+            - tipo_rede_local
+            - tipo_regulamentacao
+            - tipo_responsavel_regulamentacao
+            - tipo_situacao_funcionamento
+          dictionary_model: ref('br_inep_censo_escolar__dicionario')
+          config:
+            where: __most_recent_year__
     columns:
       - name: ano
         description: Ano
         tests:
+          - not_null
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__ano')
               field: ano.ano
+              config:
+                where: __most_recent_year__
       - name: sigla_uf
         description: Sigla da Unidade da Federação
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
+              config:
+                where: __most_recent_year__
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
+              config:
+                where: __most_recent_year__
       - name: id_escola
         description: ID Escola - Inep
+        tests:
+          - not_null:
+              config:
+                where: __most_recent_year__
       - name: rede
         description: Rede Escolar
       - name: tipo_categoria_escola_privada
@@ -50,12 +194,16 @@ models:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__data')
               field: data.data
+              config:
+                where: __most_recent_year__
       - name: data_ano_letivo_termino
         description: Data do fim do ano letivo da escola
         tests:
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__data')
               field: data.data
+              config:
+                where: __most_recent_year__
       - name: vinculo_secretaria_educacao
         description: A escola pública está vinculada à Secretaria de Educação/Ministério
           da Educação
@@ -182,7 +330,7 @@ models:
           - custom_relationships:
               to: ref('br_bd_diretorios_brasil__instituicao_ensino_superior')
               field: id_ies
-              ignore_values:  # 6 ocorrências unicas de incompatibilidade
+              ignore_values:
                 - '21869'
                 - '21869'
                 - '21869'
@@ -192,6 +340,8 @@ models:
                 - '23890'
                 - '24378'
                 - '23890'
+              config:
+                where: __most_recent_year__
       - name: local_funcionamento_predio_escolar
         description: O local de funcionamento da escola é um prédio escolar
       - name: tipo_local_funcionamento_predio_escolar
@@ -1161,34 +1311,90 @@ models:
       se a turma passa por atividades complementares, em quais dias da semana ela
       é ativa e se a turma conta com medidas de inclusão como aulas em libras e em
       braille.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [ano, id_turma]
+          config:
+            where: __most_recent_year__
+      - not_null_proportion_multiple_columns:
+          at_least: 0.0005
+          ignore_values:
+            - ano
+            - id_turma
+            - autonomia_escolar
+            - braille
+            - comunicacao_alt_aument
+            - conveniada_poder_publico
+            - disciplina_atendimento_especiais
+            - disciplina_diver_socio_cultural
+            - educacao_indigena
+            - enriquecimento_curricular
+            - hora_inicial
+            - informatica_acessivel
+            - minuto_inicial
+            - orientacao_mobilidade
+            - port_escrita
+            - processos_mentais
+            - recursos_baixa_visao
+            - sinais
+            - soroban
+            - tipo_convenio_poder_publico
+            - tipo_turma
+          config:
+            where: __most_recent_year__
+      - custom_dictionary_coverage:
+          columns_covered_by_dictionary:
+            - etapa_ensino
+            - tipo_categoria_escola_privada
+            - tipo_convenio_poder_publico
+            - tipo_localizacao
+            - tipo_localizacao_diferenciada
+            - tipo_regulamentacao
+            - tipo_turma
+          dictionary_model: ref('br_inep_censo_escolar__dicionario')
+          config:
+            where: __most_recent_year__
     columns:
       - name: ano
         description: Ano do Censo
         tests:
+          - not_null
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__ano')
               field: ano.ano
+              config:
+                where: __most_recent_year__
       - name: sigla_uf
         description: Código da UF da escola
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__uf')
               field: sigla
+              config:
+                where: __most_recent_year__
       - name: id_municipio
         description: Código do Município da escola
         tests:
           - relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
+              config:
+                where: __most_recent_year__
       - name: rede
         description: Rede Escolar
         tests:
           - accepted_values:
               values: [municipal, estadual, federal, privada]
+              config:
+                where: __most_recent_year__
       - name: id_escola
         description: Código da Escola
       - name: id_turma
         description: Código único da Turma
+        tests:
+          - not_null:
+              config:
+                where: __most_recent_year__
       - name: etapa_ensino
         description: Etapa de ensino da turma
       - name: tipo_turma
@@ -1369,14 +1575,19 @@ models:
             - cobertura_temporal
       - not_null_proportion_multiple_columns:
           at_least: 0.05
+          ignore_values: [id_tabela, nome_coluna, chave, cobertura_temporal]
     columns:
       - name: id_tabela
         description: ID Tabela
+        tests: [not_null]
       - name: nome_coluna
         description: Nome da coluna
+        tests: [not_null]
       - name: chave
         description: Chave
+        tests: [not_null]
       - name: cobertura_temporal
         description: Cobertura Temporal
+        tests: [not_null]
       - name: valor
         description: Valor

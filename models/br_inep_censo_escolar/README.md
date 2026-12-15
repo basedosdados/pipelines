@@ -21,6 +21,7 @@ onde antes havia um único arquivo largo (`microdados_ed_basica_2024.csv`, com
 | `code/utils.py` | Funções do tratamento, em cinco seções: fonte, arquitetura, leitura, montagem e saída |
 | `code/run_local.py` | Orquestrador para execução local |
 | `code/upload.py` | Carga do que está em `output/` para o staging de `basedosdados-dev` |
+| `code/dicionario_staging.py` | Correção do CSV do `dicionario` na staging de `basedosdados-dev` |
 | `code/turma_2024.py` | Tratamento da `turma`, edição 2024 |
 | `code/main.py` | Tratamento da `turma` de 2021 a 2023, a partir do bucket |
 
@@ -120,3 +121,86 @@ arquitetura, porque o staging é CSV e a tabela externa casa coluna por posiçã
 — acrescentar uma coluna quebraria a leitura das partições de 2007 a 2024, que
 já estão no bucket com o layout antigo. Publicar `id_distrito` exige recarregar
 todos os anos.
+
+## Testes
+
+Os testes da `escola` (7 GB) e da `turma` (13,5 GB) leem só o ano mais recente
+(`where: __most_recent_year__`), porque as duas tabelas passam de 5 GB. A
+exceção é o `not_null` de `ano`, que roda sem filtro: com o filtro, uma linha
+com `ano` nulo nunca seria lida. O `dicionario`, com 375 linhas, é testado
+inteiro.
+
+| Tabela | Chave única e `not_null` | Teste do dicionário |
+|---|---|---|
+| `escola` | `ano`, `id_escola` | 15 colunas |
+| `turma` | `ano`, `id_turma` | 7 colunas |
+| `dicionario` | `id_tabela`, `nome_coluna`, `chave`, `cobertura_temporal` | — |
+
+O custo de cada teste se mede pelo tamanho da partição. A partição de 2025 da
+`escola` tem 0,44 GB; a de 2024 da `turma` tinha 0,69 GB, e a de 2025 não foi
+medida. O teste de preenchimento lê a partição inteira; os outros leem poucas
+colunas. O `not_null` de `ano` e a consulta que acha o ano mais recente, feita
+uma vez por teste, leem a coluna `ano` da tabela inteira.
+
+### Preenchimento
+
+O teste de preenchimento serve para pegar coluna que chega vazia. O `at_least`
+é `0.0005` nas duas tabelas, abaixo da coluna menos preenchida de 2025:
+`id_lingua_indigena_3` na `escola`, com 0,059% das escolas, e
+`disciplina_pedagogicas` na `turma`, com 0,060% das turmas.
+
+Ficam fora do teste (`ignore_values`) as colunas da chave, que já têm
+`not_null`, e as colunas vazias em 2025:
+
+- **`escola`, 104 colunas:** as 102 de "Colunas preenchidas com nulo", mais
+  `data_ano_letivo_inicio` e `data_ano_letivo_termino`. Essas duas têm
+  cobertura temporal corrente na arquitetura e vêm vazias em 2025, sem causa
+  conhecida.
+- **`turma`, 19 colunas:**
+  - 15 de série encerrada: `tipo_turma`, as 11 de atendimento educacional
+    especializado (`braille`, `sinais`, `soroban`…),
+    `disciplina_atendimento_especiais` e `disciplina_diver_socio_cultural`
+    terminam em 2018, e `educacao_indigena` termina em 2020;
+  - `conveniada_poder_publico` e `tipo_convenio_poder_publico`: em 2022 o INEP
+    trocou essas variáveis por `IN_PODER_PUBLICO_PARCERIA` e
+    `TP_PODER_PUBLICO_PARCERIA`, que a tabela não traz;
+  - `hora_inicial` e `minuto_inicial`: vêm vazias na carga de 2025; em 2024
+    estavam preenchidas em 99% das turmas.
+
+### Dicionário
+
+O teste do dicionário cobre todas as colunas que o `dicionario` descreve: as 15
+da `escola` e, na `turma`, todas menos `rede`. A `rede` da `turma` é gravada
+como rótulo (`municipal`, `estadual`…), enquanto o `dicionario` tem o código, e
+por isso é testada por `accepted_values`.
+
+O `dicionario` não tem código no repositório: a staging é um CSV, corrigido por
+`code/dicionario_staging.py`. O script tira o espaço do fim de `nome_coluna`,
+que deixava sete colunas da `escola` sem casar com o teste, e grava as chaves
+de `tipo_localizacao_diferenciada` com os rótulos do dicionário de dados do
+INEP (`dicionário_dados_educação_básica.xlsx`, microdados de 2024, aba
+`microdados_unidade_coleta`):
+
+| Chave | Cobertura | Rótulo |
+|---|---|---|
+| 0 | (1) | A escola não está em área de localização diferenciada |
+| 1 | (1) | Área de assentamento |
+| 2 | (1) | Terra indígena |
+| 3 | (1) | Área onde se localiza comunidade remanescente de quilombos |
+| 4 | 2012(1)2018 | Unidade de uso sustentável |
+| 5 | 2012(1)2018 | Unidade de uso sustentável em terra indígena |
+| 6 | 2012(1)2018 | Unidade de uso sustentável em área remanescente de quilombos |
+| 8 | 2023(1) | Área onde se localizam povos e comunidades tradicionais |
+
+Na `escola`, os rótulos de 0 a 3 estavam cada um uma chave acima (o de 0 na
+chave 1, e assim por diante). Os dados seguem o código do INEP em toda a série:
+4, 5 e 6 só aparecem de 2012 a 2018, e 8 a partir de 2023, como nas notas do
+dicionário do INEP. Na `turma`, a coluna já tinha as chaves de 0 a 6 e ganhou a
+8. O INEP criou a categoria 8 em 2023; ela aparece em 766 escolas em 2023, 1.069
+em 2024 e 1.503 em 2025, e em 6.477 turmas em 2024 e 10.385 em 2025.
+
+### Diretórios
+
+Na `escola`, o `custom_relationships` de `id_ies_ofertante` ignora
+(`ignore_values`) os códigos de IES `18210`, `19333`, `21869`, `23890` e
+`24378`, que não estão no diretório de instituições de ensino superior.
