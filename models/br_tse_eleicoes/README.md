@@ -111,6 +111,7 @@ Com o CSV de 2026, o pico de memória fica em 3,11 GiB. Lendo todas as colunas e
 | --- | --- |
 | `receitas_candidato` | As linhas se repetem com o mesmo sequencial na própria fonte do TSE, inclusive linhas 100% idênticas. Não há chave natural. |
 | `despesas_candidato` | O mesmo caso de `receitas_candidato`. |
+| `receitas_candidato_doador_originario` | Não há chave natural. Há linhas 100% idênticas, em todas as colunas, já no staging, e nenhuma combinação de colunas as separa. Medição de 15/12/2026 em `basedosdados-dev`, linhas repetidas por ano: 2018 (1.409 de 127.628), 2020 (1.085 de 145.148), 2022 (2.288 de 174.124) e 2024 (1.115 de 94.066), de 0,7% a 1,3%. |
 | `bens_candidato` | Sem chave por enquanto. O CSV do TSE traz `NR_ORDEM_BEM_CANDIDATO` e `SQ_CANDIDATO` + ordem não se repete em 2024 nem em 2026, mas a coluna não está na tabela. Os itens "idênticos" só ficam iguais porque a construção descarta a ordem do bem. Ver #2356. |
 | `receitas_comite` | Sem chave por enquanto. Nenhuma combinação de colunas foi validada contra os dados. |
 | `receitas_orgao_partidario` | Sem chave por enquanto, pelo mesmo motivo de `receitas_comite`. |
@@ -121,12 +122,17 @@ Nas tabelas `resultados_candidato*`, a chave usa `numero_candidato`. Em 2026,
 `sequencial_candidato` se repete em 216 casos, que são pares de candidatos com
 números diferentes e o mesmo sequencial. O número é um identificador mais confiável.
 
-### Testes de unicidade só de 2016 em diante
+### Escopo dos testes: ano mais recente
 
-Os testes de unicidade de `candidatos`, `resultados_candidato_municipio`,
-`resultados_candidato_municipio_zona` e `vagas` usam `where: ano >= 2016`. Nas
-tabelas inteiras, as chaves repetem em anos antigos (medição de 24/11/2026 em
-`basedosdados-dev`, grupos repetidos por ano):
+Os testes das tabelas particionadas por `ano` usam `where:
+__most_recent_year__`, para rodar só na carga mais recente. As exceções são o
+`not_null` de `ano` (o filtro já descarta as linhas com `ano` nulo, então o teste
+não verificaria nada), o `not_null_proportion_multiple_columns` (ver "Testes de
+preenchimento") e o `dicionario`, que não tem `ano`.
+
+O padrão é testar só o ano mais recente. Antes de padronizar, os testes foram
+rodados nas tabelas inteiras, para mapear problemas nos anos antigos. Esse
+mapeamento só mostrou duplicatas em quatro tabelas, `candidatos`:
 
 | Tabela | Anos com grupos repetidos |
 | --- | --- |
@@ -136,15 +142,20 @@ tabelas inteiras, as chaves repetem em anos antigos (medição de 24/11/2026 em
 | `vagas` | 2008 (162) e 2012 (262), todos com `id_eleicao` nulo |
 
 De 2016 em diante, nenhuma das quatro chaves repete. As duplicatas são do dado
-histórico do TSE e não foram tratadas nesta etapa.
+histórico do TSE e não foram tratadas nesta etapa. Como o teste cobre só o ano mais
+recente, elas não são verificadas. Nas demais tabelas, o mapeamento na tabela inteira
+não encontrou chaves repetidas.
 
 ### Municípios do exterior e voto em trânsito
 
 Os testes `custom_relationships` de `id_municipio_tse` ignoram as linhas com
-`sigla_uf` igual a `ZZ` (exterior) ou `VT`, com `where` no próprio teste. Nessas
-linhas, o código TSE não existe em `br_bd_diretorios_brasil.municipio`: são 294
+`sigla_uf` igual a `ZZ` (exterior) ou `VT`. O `where` desses testes combina esse
+filtro com `__most_recent_year__`. Nessas linhas, o código TSE não existe em
+`br_bd_diretorios_brasil.municipio`. Na medição da tabela inteira, são 294
 códigos `ZZ` em `perfil_eleitorado_municipio_zona` e 276 `ZZ` mais 27 `VT` (todos
-de 2010) em `resultados_candidato_municipio`. O código `73709` (Boa Esperança do
+de 2010) em `resultados_candidato_municipio`. Como o teste roda só no ano mais
+recente, os `VT` de 2010 ficam fora da partição testada e o filtro de `VT` hoje não
+tem efeito. O código `73709` (Boa Esperança do
 Norte, MT) segue no `ignore_values`. O código `91065`, de `MT` e só de 2002, também
 não existe no diretório. Ele está no `ignore_values` de `perfil_eleitorado_municipio_zona`
 e dos 6 modelos `resultados_*` com `id_municipio_tse` (de 48 a 179 linhas por tabela).
@@ -165,18 +176,24 @@ para as colunas que precisam estar sempre preenchidas e outro para as demais.
 - as colunas centrais das tabelas sem chave, também com `where:
   __most_recent_year__`: `valor_item` em `bens_candidato`, `valor_despesa` em
   `despesas_candidato` e `valor_receita` em `receitas_candidato`,
-  `receitas_comite` e `receitas_orgao_partidario`.
+  `receitas_comite`, `receitas_orgao_partidario` e
+  `receitas_candidato_doador_originario` (que também tem `not_null` nas colunas essenciais).
 
 O `dicionario` testa `not_null` sem `where` nas colunas da chave, porque não tem
-`ano`. Em `pesquisa_eleitoral*`, os `not_null` de `ano` e `id_pesquisa` já
-existiam e também não têm `where`.
+`ano`. Em `pesquisa_eleitoral*`, o `not_null` de `id_pesquisa` tem `where:
+__most_recent_year__`, como os demais, e o de `ano` fica sem.
 
 **`not_null_proportion_multiple_columns`** vai em todas as tabelas, com `at_least:
-0.10`. Ele só garante que nenhuma coluna está quase vazia.
+0.10` (`0.02` em `candidatos`, `partidos`, `receitas_candidato` e
+`receitas_orgao_partidario`, e `0.05` em `receitas_candidato_doador_originario`), sem `where`, ou seja, na tabela inteira. É a única exceção ao escopo do ano
+mais recente: há anos em que colunas ficam totalmente vazias (por exemplo,
+`id_municipio` em ano de eleição federal), e testar um ano só obrigaria a ajustar o
+limiar ou o `ignore_values` a cada carga. Na tabela inteira, o limiar é mais
+universal. Ele só garante que nenhuma coluna está quase vazia.
 
 O `ignore_values` desse teste lista as colunas que já têm `not_null`, para não
-repetir a checagem, e as colunas totalmente vazias na partição testada, descritas
-em "Colunas totalmente vazias" abaixo.
+repetir a checagem, e as colunas totalmente vazias na tabela, descritas em "Colunas
+totalmente vazias" abaixo.
 
 Uma coluna central que a fonte entregue com nulos perde o `not_null` e volta para
 o teste de proporção. Quando isso acontecer, registrar aqui a coluna e o motivo.
@@ -266,5 +283,5 @@ O pipeline cria estas colunas vazias (`VAZIOS_DESPESA` e `VAZIOS_RECEITA`, em
   ano, como vêm do Pindograma.
 
 ### Pontos a ajustar
-- Investigar coluna da seção "Vazias sem razão conhecida" e "Com possível erro de processamento";
-- Avaliar chave única de `receitas_candidato_doador_originario`, que manteve a severidade de `warn`, mas os demais testes foram padronizados.
+- Investigar coluna da seção "Vazias sem razão conhecida" e "Com possível erro de processamento".
+- Investigar tabelas sem chave única (causas e alternativas).
