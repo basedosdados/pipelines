@@ -68,7 +68,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -199,14 +198,6 @@ def _materialize(
                 target=target,
             )
 
-        if materialize_to_prod and update_metadata:
-            for table in coverage_tables:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         # Covers both early returns (no new data) and any exception. The annual
         # corpus is 3.6 GB of archives plus several more of extracted CSV and

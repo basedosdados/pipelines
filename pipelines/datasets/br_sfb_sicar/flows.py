@@ -410,11 +410,15 @@ def br_sfb_sicar_flow(
             if materialize_to_prod and (
                 fresh_prod or not _bq_table_exists(prod_bucket, table)
             ):
+                # O registro da materialização fica no fim do flow, com a
+                # cobertura calculada à mão (`coverage_for`), por isso o
+                # `run_dbt` não registra aqui.
                 run_dbt(
                     dataset_id=DATASET_ID,
                     table_id=table,
                     dbt_command="run",
                     target="prod",
+                    register_materialization=False,
                 )
 
         if skipped:

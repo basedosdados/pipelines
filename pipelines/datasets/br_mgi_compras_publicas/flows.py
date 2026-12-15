@@ -40,7 +40,6 @@ import datetime as dt
 from prefect.schedules import Cron
 
 from pipelines.datasets.br_mgi_compras_publicas.constants import (
-    COVERAGE,
     DAILY_TABLES,
     DERIVED_TABLES,
     WEEKLY_TABLES,
@@ -52,9 +51,6 @@ from pipelines.datasets.br_mgi_compras_publicas.tasks import (
     refresh_table,
 )
 from pipelines.utils.flow import flow
-from pipelines.utils.metadata.tasks import (
-    register_table_materialization_task,
-)
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
     run_dbt,
@@ -127,16 +123,6 @@ def _run(
                 dbt_command="test",
                 target=target,
             )
-
-    if update_metadata and materialize_to_prod:
-        for table in tables:
-            if table in COVERAGE:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
 
 
 @flow(name="br_mgi_compras_publicas.diario")

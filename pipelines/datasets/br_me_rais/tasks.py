@@ -17,7 +17,6 @@ from pipelines.constants import constants as utils_constants
 from pipelines.datasets.br_me_rais.constants import constants as rais_constants
 from pipelines.datasets.br_me_rais.utils import download_rais_file
 from pipelines.utils.data_tests.rows import check_rows_written
-from pipelines.utils.metadata.tasks import register_table_materialization_task
 from pipelines.utils.metadata.utils import get_api_most_recent_date
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -621,11 +620,3 @@ def _run_rais(
         dbt_command="run/test",
         target=target,
     )
-
-    if update_metadata:
-        register_table_materialization_task(
-            dataset_id=dataset_id,
-            table_id=effective_table_id,
-            env="prod",
-            bq_project="basedosdados",
-        )

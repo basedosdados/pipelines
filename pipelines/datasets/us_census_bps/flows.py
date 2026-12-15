@@ -30,7 +30,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -164,14 +163,6 @@ def us_census_bps_flow(
 
         _materialize(result, "basedosdados", "prod")
 
-        if update_metadata:
-            for table in _COVERAGE_TABLES:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         # Covers both early returns and any exception. The download is about
         # 700 MB; a process worker reuses its filesystem between runs.

@@ -39,9 +39,9 @@ que ``br_bcb_ifdata``/``au_rba_statistical_tables``).
    exatamente a lógica do antigo flow monolítico, preservada aqui, só
    reparticionada para depois do poll de ``check_update`` em vez de antes dele.
 
-``register_table_materialization_task`` (atualização de cobertura/Update no
-backend) também continua chamada diretamente dentro de ``extract_and_load``, não
-via um ``build_and_promote`` genérico, pelo mesmo motivo.
+O registro da materialização (cobertura/Update no backend) acontece dentro do
+``run_dbt`` em prod, logo depois do ``run``, aqui dentro de ``extract_and_load``
+e não via um ``build_and_promote`` genérico, pelo mesmo motivo.
 
 Coverage tier: ``observation`` é a tabela de alta frequência (séries
 diárias/semanais), então carrega a janela rolante do BD Pro: os 6 meses mais
@@ -65,7 +65,6 @@ from prefect.schedules import Cron
 from pipelines.datasets.us_fed_fred.constants import constants
 from pipelines.datasets.us_fed_fred.tasks import clean_fred, download_fred
 from pipelines.utils.flow import flow
-from pipelines.utils.metadata.tasks import register_table_materialization_task
 from pipelines.utils.stage_dispatch import (
     Etapa,
     check_update_and_dispatch,
@@ -232,14 +231,6 @@ def us_fed_fred_extract_and_load(
 
         _materialize("prod", "basedosdados", result)
 
-        if update_metadata:
-            for table in ALL_TABLES:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         # Covers both early returns (dev-only) and any exception.
         shutil.rmtree(work_dir, ignore_errors=True)

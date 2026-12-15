@@ -37,7 +37,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -141,13 +140,6 @@ def fr_meteofrance_synop_flow(
 
         _materialize(tables, bucket="basedosdados", target="prod")
 
-        if update_metadata:
-            register_table_materialization_task(
-                dataset_id=DATASET_ID,
-                table_id="synop",
-                env="prod",
-                bq_project="basedosdados",
-            )
     finally:
         # Covers both early returns and any exception. The k8s work pool gives
         # each run a fresh pod, but a process worker reuses its filesystem.
@@ -230,14 +222,6 @@ def fr_meteofrance_climatologie_flow(
 
         _materialize(tables, bucket="basedosdados", target="prod")
 
-        if update_metadata:
-            for table in _CLIMATOLOGIE_TABLES:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
 
@@ -316,14 +300,6 @@ def fr_meteofrance_climatologie_base_flow(
 
         _materialize(ordered, bucket="basedosdados", target="prod")
 
-        if update_metadata:
-            for table in _CLIMATOLOGIE_BASE_TABLES:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
 

@@ -72,7 +72,6 @@ from pipelines.datasets.br_mgi_pncp.tasks import (
     max_publication_date,
 )
 from pipelines.utils.flow import flow
-from pipelines.utils.metadata.tasks import register_table_materialization_task
 from pipelines.utils.stage_dispatch import (
     Etapa,
     check_update_and_dispatch,
@@ -304,14 +303,6 @@ def br_mgi_pncp_extract_and_load(
 
         _materialize("prod", "basedosdados", summaries, dbt_vars)
 
-        if update_metadata:
-            for table in constants.FACT_TABLES.value:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         # Covers both the dev-only early return and any exception. The k8s
         # work pool gives each run a fresh pod, but a process worker reuses

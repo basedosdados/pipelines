@@ -31,7 +31,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import rename_flow_run_dataset_table, run_dbt
 
@@ -121,13 +120,6 @@ def fr_colibre_decp_flow(
         if not update_metadata:
             return
 
-        for table in TABLES:
-            register_table_materialization_task(
-                dataset_id=DATASET_ID,
-                table_id=table,
-                env="prod",
-                bq_project="basedosdados",
-            )
         # Last, and only after production succeeded.
         commit_source_update_task(
             dataset_id=DATASET_ID,

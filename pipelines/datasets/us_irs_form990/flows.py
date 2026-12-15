@@ -44,7 +44,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -53,14 +52,6 @@ from pipelines.utils.tasks import (
 )
 
 DATASET_ID = constants.DATASET_ID.value
-
-# dicionario has no date column, so it takes no coverage spec.
-TABLES_WITH_COVERAGE = [
-    "organization",
-    "return_financial",
-    "compensation",
-    "revocation",
-]
 
 # dbt order matters: compensation refs return_financial, and the dictionary
 # coverage tests ref dicionario.
@@ -189,14 +180,6 @@ def us_irs_form990_flow(
         _materialize(outputs, "basedosdados", "prod", dump_modes)
 
         if update_metadata:
-            for table in TABLES_WITH_COVERAGE:
-                if table in outputs:
-                    register_table_materialization_task(
-                        dataset_id=DATASET_ID,
-                        table_id=table,
-                        env="prod",
-                        bq_project="basedosdados",
-                    )
             if todo:
                 commit_source_update_task(
                     dataset_id=DATASET_ID,

@@ -32,7 +32,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -136,13 +135,6 @@ def us_congress_legislators_flow(
         if not (materialize_to_prod and update_metadata):
             return
 
-        for dataset_id, table_id, _path in tables:
-            register_table_materialization_task(
-                dataset_id=dataset_id,
-                table_id=table_id,
-                env="prod",
-                bq_project="basedosdados",
-            )
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
 

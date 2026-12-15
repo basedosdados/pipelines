@@ -18,7 +18,6 @@ from pipelines.shared.datasus.tasks import (
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -118,14 +117,6 @@ def _run_cnes(
         target=target,
     )
 
-    if update_metadata:
-        register_table_materialization_task(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            env="prod",
-            bq_project="basedosdados",
-        )
-
 
 def _run_dbf_to_parquet(
     dataset_id: str,
@@ -216,14 +207,6 @@ def _run_dbf_to_parquet(
         dbt_command="run/test",
         target="prod",
     )
-
-    if update_metadata:
-        register_table_materialization_task(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            env="prod",
-            bq_project="basedosdados",
-        )
 
 
 def _run_siasus(**kwargs) -> None:
@@ -317,11 +300,3 @@ def _run_sinan(
         dbt_command="run/test",
         target=target,
     )
-
-    if update_metadata:
-        register_table_materialization_task(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            env="prod",
-            bq_project="basedosdados",
-        )

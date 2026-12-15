@@ -26,7 +26,6 @@ from pipelines.utils.metadata.constants import constants as metadata_constants
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -445,7 +444,8 @@ def promote_primary_and_derived_tables(
     verdade.
 
     A coverage de cada tabela (mãe e filhas) é buscada do backend, uma vez
-    por tabela, dentro de `register_table_materialization_task` — nem
+    por tabela, dentro de `register_table_materialization_task` (chamada
+    pelo `run_dbt` em prod) — nem
     `table_id` nem `derived_table_ids` precisam vir com uma coverage já
     montada.
 
@@ -456,13 +456,11 @@ def promote_primary_and_derived_tables(
             `table_id` (mesmo valor que iria em `ExtractAndLoad.data_path`).
         derived_table_ids: tabelas filhas, sem download próprio — só
             `dbt run/test` lendo da mãe.
-        env: backend de destino.
-        prefect_mode: resolve o projeto de billing/BigQuery
-            (`MODE_PROJECT`) e é repassado a
-            `register_table_materialization_task`.
+        env: mantido por compatibilidade; o registro em prod, feito pelo
+            `run_dbt`, usa sempre o backend de prod.
+        prefect_mode: mantido por compatibilidade, pelo mesmo motivo.
         dump_mode: modo de escrita no BigQuery pro upload da mãe em prod.
     """
-    bq_project = metadata_constants.MODE_PROJECT.value[prefect_mode]
     all_table_ids = [table_id, *derived_table_ids]
 
     for t in all_table_ids:
@@ -484,28 +482,14 @@ def promote_primary_and_derived_tables(
         dump_mode=dump_mode,
     )
 
+    # O `run_dbt` em prod registra a materialização de cada tabela logo
+    # depois do `run`, antes do `test`.
     for t in all_table_ids:
         run_dbt(
             dataset_id=dataset_id,
             table_id=t,
             dbt_command="run/test",
             target="prod",
-        )
-
-    register_table_materialization_task(
-        dataset_id=dataset_id,
-        table_id=table_id,
-        env=env,
-        bq_project=bq_project,
-        prefect_mode=prefect_mode,
-    )
-    for t in derived_table_ids:
-        register_table_materialization_task(
-            dataset_id=dataset_id,
-            table_id=t,
-            env=env,
-            bq_project=bq_project,
-            prefect_mode=prefect_mode,
         )
 
 

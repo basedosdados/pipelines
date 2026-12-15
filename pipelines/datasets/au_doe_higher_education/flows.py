@@ -50,7 +50,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -152,13 +151,6 @@ def au_doe_higher_education_flow(
     if not materialize_to_prod or not update_metadata:
         return
 
-    for table in TABLES:
-        register_table_materialization_task(
-            dataset_id=DATASET_ID,
-            table_id=table,
-            env="prod",
-            bq_project="basedosdados",
-        )
     commit_source_update_task(
         dataset_id=DATASET_ID,
         table_id=POLL_TABLE,

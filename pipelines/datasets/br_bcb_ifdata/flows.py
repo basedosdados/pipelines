@@ -28,9 +28,9 @@ building block genérico não resolve sozinho.
    monolítico, preservada aqui, só reparticionada para depois do poll de
    `check_update` em vez de antes dele.
 
-`register_table_materialization_task` (atualização de cobertura/Update no
-backend) também continua chamada diretamente dentro de `extract_and_load`, não
-via um `build_and_promote` genérico, pelo mesmo motivo.
+O registro da materialização (cobertura/Update no backend) acontece dentro do
+`run_dbt` em prod, logo depois do `run`, aqui dentro de `extract_and_load`
+e não via um `build_and_promote` genérico, pelo mesmo motivo.
 """
 
 from __future__ import annotations
@@ -47,7 +47,6 @@ from pipelines.datasets.br_bcb_ifdata.tasks import (
     get_source_max_period,
 )
 from pipelines.utils.flow import flow
-from pipelines.utils.metadata.tasks import register_table_materialization_task
 from pipelines.utils.stage_dispatch import (
     Etapa,
     check_update_and_dispatch,
@@ -194,14 +193,6 @@ def br_bcb_ifdata_extract_and_load(
 
         _materialize("prod", "basedosdados", paths)
 
-        if update_metadata:
-            for table in _COVERED_TABLES:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         # Cobre a saída antecipada (dev-only) e qualquer exceção.
         shutil.rmtree(work_dir, ignore_errors=True)

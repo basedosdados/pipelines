@@ -28,7 +28,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import rename_flow_run_dataset_table, run_dbt
 
@@ -143,12 +142,6 @@ def ca_ourresearch_openalex_flow(
         for table in TABLES:
             if table == "dicionario":
                 continue
-            register_table_materialization_task(
-                dataset_id=DATASET_ID,
-                table_id=table,
-                env="prod",
-                bq_project="basedosdados",
-            )
 
 
 # Releases land on the second Wednesday of Jan/Apr/Jul/Oct (days 8 to 14). Poll

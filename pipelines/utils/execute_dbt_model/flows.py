@@ -19,9 +19,6 @@ from __future__ import annotations
 from typing import Any
 
 from pipelines.utils.flow import flow
-from pipelines.utils.metadata.tasks import (
-    register_table_materialization_task,
-)
 from pipelines.utils.tasks import run_dbt
 
 
@@ -51,36 +48,16 @@ def run_dbt_model_flow(
             `basedosdados-staging`.
         dbt_vars: variáveis do dbt (`--vars`), como dict ou JSON.
     """
-    commands: list[str] = []
-    if "run" in dbt_command:
-        commands.append("run")
-    if "test" in dbt_command:
-        commands.append("test")
-    if not commands:
-        raise ValueError(f"dbt_command inválido: {dbt_command}")
-
-    for command in commands:
-        # Em prod, com `run` e `table_id`, o `run_dbt` também exporta o CSV
-        # de download da tabela (`download_data_to_gcs`).
-        run_dbt(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            dbt_command=command,
-            target=target,
-            flags=flags if command == "run" else None,
-            _vars=dbt_vars,
-        )
-        # O registro vem logo depois do `run`, antes do `test`: a tabela de
-        # prod já mudou, e o metadado precisa acompanhar o datalake mesmo se
-        # o teste falhar.
-        if command == "run" and target == "prod" and table_id is not None:
-            register_table_materialization_task(
-                dataset_id=dataset_id,
-                table_id=table_id,
-                env="prod",
-                bq_project="basedosdados",
-                prefect_mode="prod",
-            )
+    # Em prod, com `run` e `table_id`, o `run_dbt` exporta o CSV de download
+    # e registra a materialização logo depois do `run`, antes do `test`.
+    run_dbt(
+        dataset_id=dataset_id,
+        table_id=table_id,
+        dbt_command=dbt_command,
+        target=target,
+        flags=flags,
+        _vars=dbt_vars,
+    )
 
 
 run_dbt_model_flow.deploy_schedules = []  # utilitário, disparo manual

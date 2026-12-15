@@ -34,7 +34,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -222,13 +221,6 @@ def cl_ine_ene_flow(
                 target="prod",
             )
 
-        if update_metadata:
-            register_table_materialization_task(
-                dataset_id=DATASET_ID,
-                table_id=TABLE_ID,
-                env="prod",
-                bq_project="basedosdados",
-            )
     finally:
         # Covers both early returns and any exception. A full refresh downloads
         # ~6.5 GB, which a process worker would otherwise keep on disk.

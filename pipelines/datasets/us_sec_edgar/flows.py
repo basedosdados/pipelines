@@ -34,9 +34,9 @@ confirmed by re-reading this dataset's tasks.py/utils.py before migrating:
    instead; here they do, so the fix is the opposite: batch every table's
    ``run`` first, then every table's ``test``, within a single flow run — the
    exact sequencing the old monolithic flow already used. This is why
-   ``extract_and_load`` below calls ``run_dbt``/``register_table_materialization_task``
-   directly (same tasks the generic ``build_and_promote`` composes) instead of
-   dispatching it.
+   ``extract_and_load`` below calls ``run_dbt`` directly (the same task the
+   generic ``build_and_promote`` uses, which in prod also registers the
+   materialization right after ``run``) instead of dispatching it.
 
 Both or neither were needed to migrate this dataset at all: solving only (1)
 with a generic ``build_and_promote`` dispatch per table would still trip over
@@ -66,7 +66,6 @@ from pipelines.datasets.us_sec_edgar.tasks import (
     get_latest_update,
 )
 from pipelines.utils.flow import flow
-from pipelines.utils.metadata.tasks import register_table_materialization_task
 from pipelines.utils.stage_dispatch import (
     Etapa,
     check_update_and_dispatch,
@@ -251,14 +250,6 @@ def us_sec_edgar_extract_and_load(
                     target=dbt_target,
                 )
 
-        if promote_to_prod and update_metadata:
-            for table in TABLES_WITH_COVERAGE:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         # Covers both early returns and any exception. One quarter is ~700 MB
         # of TSV plus its parquet; a process worker reuses its filesystem.

@@ -401,9 +401,22 @@ def run_dbt(
     target: str = "dev",
     flags: str | None = None,
     _vars: dict[str, Any] | str | None = None,
+    register_materialization: bool = True,
 ) -> None:
     """
     Executa um modelo dbt (run e/ou test) e sobe os artefatos ao GCS ao final.
+
+    Em prod (`target="prod"`, com `table_id`), logo depois de um `run` bem
+    sucedido e antes do `test`: exporta o CSV de download da tabela e
+    registra a materialização no backend (`register_table_materialization_task`:
+    cobertura, `Update` da tabela e regras de acesso do BD Pro). Depois do
+    `run`, a tabela de prod já mudou, e o CSV e o metadado precisam
+    acompanhar o datalake mesmo se o teste falhar. Sem `table_id` (dataset
+    inteiro), nada disso acontece: quem chama registra tabela por tabela.
+
+    register_materialization: `False` só pra quem precisa registrar com uma
+    cobertura calculada à mão (`coverage=`), como o `br_sfb_sicar`. Nesse
+    caso o chamador registra por conta própria, logo depois do `run`.
 
     dbt_command aceita: "run", "test", "run/test", "run and test"
 
@@ -500,9 +513,25 @@ def run_dbt(
                 )
             log(f"dbt {cmd} OK: {selected.as_posix()} (target={target})")
 
-        if target == "prod" and table_id is not None and "run" in dbt_command:
-            log(f"Exportando {dataset_id}.{table_id} para GCS")
-            download_data_to_gcs.fn(dataset_id=dataset_id, table_id=table_id)
+            if cmd == "run" and target == "prod" and table_id is not None:
+                log(f"Exportando {dataset_id}.{table_id} para GCS")
+                download_data_to_gcs.fn(
+                    dataset_id=dataset_id, table_id=table_id
+                )
+                if register_materialization:
+                    # Import tardio: metadata.tasks é pesado e não é usado
+                    # em dev.
+                    from pipelines.utils.metadata.tasks import (
+                        register_table_materialization_task,
+                    )
+
+                    register_table_materialization_task.fn(
+                        dataset_id=dataset_id,
+                        table_id=table_id,
+                        env="prod",
+                        bq_project="basedosdados",
+                        prefect_mode="prod",
+                    )
     finally:
         try:
             DBTArtifactUploader(

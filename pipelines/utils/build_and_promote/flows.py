@@ -117,37 +117,17 @@ def build_and_promote(
             recreate=partition_folders is None,
         )
 
-        # Chamadas diretas (síncronas e bloqueantes): garantem a ordem
-        # cópia → dbt run → registro → dbt test e propagam falhas para o
-        # flow run. Usar .submit() aqui faria o flow retornar antes das
-        # tasks terminarem e o task runner cancelaria as pendentes.
-        #
-        # O registro vem logo depois do `run`, antes do `test`: depois do
-        # `run`, a tabela de prod já mudou, e o metadado (cobertura, Update,
-        # regras do BD Pro) precisa acompanhar o datalake mesmo se o teste
-        # falhar. O CSV de download também é exportado no `run`.
+        # Chamada direta (síncrona e bloqueante): garante a ordem cópia →
+        # dbt e propaga falhas para o flow run. O `run_dbt` em prod exporta
+        # o CSV de download e registra a materialização logo depois do
+        # `run`, antes do `test`, pra que o metadado acompanhe o datalake
+        # mesmo se o teste falhar.
         run_dbt(
             dataset_id=dataset_id,
             table_id=table_id,
-            dbt_command="run",
+            dbt_command="run/test",
             target="prod",
             flags=flags,
-        )
-        # coverage não é passada: a task busca do backend sozinha
-        # (`dataset_id`/`table_id` já bastam) — ver
-        # `pipelines.utils.metadata.coverage`.
-        register_table_materialization_task(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            env=env,
-            bq_project=bq_project,
-            prefect_mode=prefect_mode,
-        )
-        run_dbt(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            dbt_command="test",
-            target="prod",
         )
     elif update_metadata:
         register_table_materialization_task(

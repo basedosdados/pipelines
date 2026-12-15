@@ -6,9 +6,6 @@ from prefect.schedules import Cron
 
 from pipelines.datasets.br_poder360_pesquisas.tasks import crawler
 from pipelines.utils.flow import flow
-from pipelines.utils.metadata.tasks import (
-    register_table_materialization_task,
-)
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
     run_dbt,
@@ -66,14 +63,6 @@ def br_poder360_pesquisas__microdados(
         dbt_command="run/test",
         target=target,
     )
-
-    if update_metadata:
-        register_table_materialization_task(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            env="prod",
-            bq_project="basedosdados",
-        )
 
 
 br_poder360_pesquisas__microdados.deploy_schedules = [

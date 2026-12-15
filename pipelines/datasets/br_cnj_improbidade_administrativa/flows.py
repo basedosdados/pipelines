@@ -11,9 +11,6 @@ from pipelines.datasets.br_cnj_improbidade_administrativa.tasks import (
     write_csv_file,
 )
 from pipelines.utils.flow import flow
-from pipelines.utils.metadata.tasks import (
-    register_table_materialization_task,
-)
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
     run_dbt,
@@ -77,14 +74,6 @@ def br_cnj_improbidade_administrativa__condenacao(
         dbt_command="run/test",
         target=target,
     )
-
-    if update_metadata:
-        register_table_materialization_task(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            env="prod",
-            bq_project="basedosdados",
-        )
 
 
 br_cnj_improbidade_administrativa__condenacao.deploy_schedules = [

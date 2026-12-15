@@ -39,7 +39,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -165,14 +164,6 @@ def us_dot_fars_flow(
                 target="prod",
             )
 
-        if update_metadata:
-            for table in constants.DATA_TABLES.value:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         # Covers both early returns (no new data, dev-only) and any exception.
         # The corpus is ~620 MB of CSV zips plus ~500 MB of SAS zips for the

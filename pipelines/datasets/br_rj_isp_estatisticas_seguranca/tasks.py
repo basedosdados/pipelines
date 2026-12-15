@@ -16,7 +16,6 @@ from pipelines.datasets.br_rj_isp_estatisticas_seguranca.utils import (
     create_columns_order,
     download_files,
 )
-from pipelines.utils.metadata.tasks import register_table_materialization_task
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
     run_dbt,
@@ -179,11 +178,3 @@ def _run_isp(
         dbt_command="run/test",
         target=target,
     )
-
-    if update_metadata:
-        register_table_materialization_task(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            env="prod",
-            bq_project="basedosdados",
-        )

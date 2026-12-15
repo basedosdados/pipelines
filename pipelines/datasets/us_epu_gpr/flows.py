@@ -29,7 +29,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -135,14 +134,6 @@ def us_epu_gpr_flow(
                 target="prod",
             )
 
-        if update_metadata:
-            for table in _COVERAGE_TABLES:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
 

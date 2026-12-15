@@ -40,9 +40,9 @@ pipeline em todo o repo (check_update -> extract_and_load, mesmo quando o
 check precisa baixar dado) — a variante "check_and_download" que reaproveitaria
 o zip já baixado foi cancelada.
 
-`register_table_materialization_task` também continua chamada diretamente
-dentro de `extract_and_load`, não via um `build_and_promote` genérico, pelo
-mesmo motivo do item 2.
+O registro da materialização (cobertura/Update no backend) acontece dentro do
+`run_dbt` em prod, logo depois do `run`, aqui dentro de `extract_and_load`
+e não via um `build_and_promote` genérico, pelo mesmo motivo do item 2.
 
 WDI é CC BY 4.0 e totalmente aberto, então toda tabela é AllFree — sem paywall
 BD Pro (o paywall de janela móvel só se aplica a tabelas mensais ou mais
@@ -67,7 +67,6 @@ from pipelines.datasets.world_wb_wdi.tasks import (
     get_latest_update,
 )
 from pipelines.utils.flow import flow
-from pipelines.utils.metadata.tasks import register_table_materialization_task
 from pipelines.utils.stage_dispatch import (
     Etapa,
     check_update_and_dispatch,
@@ -213,14 +212,6 @@ def world_wb_wdi_extract_and_load(
 
         _materialize("prod", "basedosdados", result)
 
-        if update_metadata:
-            for table in ALL_TABLES:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         # Covers both the dev-only early return and any exception. The k8s
         # work pool gives each run a fresh pod, but a process/local worker

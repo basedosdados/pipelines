@@ -49,9 +49,9 @@ fonte ambígua (2+) a menos que a URL exata seja informada. Por isso este flow
 chama ``poll_source_for_update_task``/``commit_source_update_task`` diretamente
 em vez de ``check_update_and_dispatch`` (que não expõe ``raw_source_url``).
 
-``register_table_materialization_task`` também continua chamada diretamente
-dentro de ``extract_and_load``, não via um ``build_and_promote`` genérico, pelo
-mesmo motivo do item 2.
+O registro da materialização (cobertura/Update no backend) acontece dentro do
+``run_dbt`` em prod, logo depois do ``run``, aqui dentro de ``extract_and_load``
+e não via um ``build_and_promote`` genérico, pelo mesmo motivo do item 2.
 
 Deploy: ``.github/workflows/scripts/deploy_flows.py`` auto-discovers both flows
 below; the dev pool ignores the check_update schedule, the prod pool activates
@@ -74,7 +74,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.stage_dispatch import Etapa, deploy_tags, deployment_name
 from pipelines.utils.tasks import (
@@ -253,14 +252,6 @@ def world_cricsheet_extract_and_load(
 
         _materialize("prod", "basedosdados", result)
 
-        if update_metadata:
-            for table in TABLES_WITH_COVERAGE:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
     finally:
         # Covers both the dev-only early return and any exception. A k8s work
         # pool gives each run a fresh pod, but a process/local worker reuses

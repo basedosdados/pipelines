@@ -31,7 +31,6 @@ from pipelines.utils.flow import flow
 from pipelines.utils.metadata.tasks import (
     commit_source_update_task,
     poll_source_for_update_task,
-    register_table_materialization_task,
 )
 from pipelines.utils.tasks import (
     rename_flow_run_dataset_table,
@@ -151,13 +150,6 @@ def us_hhs_nppes_flow(
             )
 
         if update_metadata:
-            for table in TABLES_WITH_COVERAGE:
-                register_table_materialization_task(
-                    dataset_id=DATASET_ID,
-                    table_id=table,
-                    env="prod",
-                    bq_project="basedosdados",
-                )
             # Record the source Update: its max coverage date is the snapshot's
             # own reference date, not today.
             commit_source_update_task(

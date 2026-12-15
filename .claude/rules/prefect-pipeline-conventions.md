@@ -305,10 +305,10 @@ flag them.
 | `run_dbt_model_flow` (`utils.execute_dbt_model.flows`) | `dataset_id, table_id, dbt_command, target, flags, dbt_vars` | Manual only: re-runs a model on the data already in the target's staging. On `target="prod"` with `run` it exports the download CSV and registers the materialization. Never copies dev staging to prod — that is only `build_and_promote`, after the dev tests |
 | `rename_flow_run_dataset_table` (`utils.tasks`) | `prefix, dataset_id, table_id` | Names the run in the UI (done for you by the pipeline class) |
 | `upload_to_gcs` (`utils.tasks`) | `data_path, dataset_id, table_id, bucket_name, dump_mode="append", source_format="csv"` | Upload a file/partitioned dir to `<bucket>/staging/<ds>/<table>` + create staging BQ table (done for you; don't call from `extract_load_data`) |
-| `run_dbt` (`utils.tasks`) | `dataset_id, table_id=None, dbt_alias=True, dbt_command="run", target="dev", flags=None, _vars=None` | dbt run and/or test, then upload artifacts (done for you in `build_and_promote`) |
+| `run_dbt` (`utils.tasks`) | `dataset_id, table_id=None, dbt_alias=True, dbt_command="run", target="dev", flags=None, _vars=None` | dbt run and/or test, then upload artifacts. On prod with `table_id`, right after `run` and before `test`: exports the download CSV and calls `register_table_materialization_task` (`register_materialization=False` only to register by hand with `coverage=`) |
 | `poll_source_for_update_task` (`utils.metadata.tasks`) | `dataset_id, table_id, source_max_date, env, date_format, compare_against` → `bool` | Record a Poll; is source newer? |
 | `commit_source_update_task` (`utils.metadata.tasks`) | `dataset_id, table_id, source_max_date, env, date_format` | Write source `Update.latest` |
-| `register_table_materialization_task` (`utils.metadata.tasks`) | `dataset_id, table_id, env, bq_project, prefect_mode` (`coverage=` only as a manual override) | Read the `CoverageSpec` from the backend, update coverage `DateTimeRange` + table update from BQ |
+| `register_table_materialization_task` (`utils.metadata.tasks`) | `dataset_id, table_id, env, bq_project, prefect_mode` (`coverage=` only as a manual override) | Read the `CoverageSpec` from the backend, update coverage `DateTimeRange` + table update from BQ. **Called by `run_dbt` on prod — do not call it after `run_dbt`** |
 | `coverage_from_backend` (`utils.metadata.coverage`) | `client, dataset_id, table_id` → `CoverageSpec` | Fetch `tier`/`date_column_kind`/`coverage_columns` from the `coverageSpec` query (called for you) |
 
 A dataset's own code normally only touches the first three rows; the rest are
@@ -447,7 +447,7 @@ is no tier to set in code. Reference: `us_bls_cpi` — `monthly` is `part_bdpro`
 
 ### It is already built — do not hand-roll it
 
-`register_table_materialization_task` (called by `build_and_promote`) does the whole thing on every promoted run:
+`register_table_materialization_task` (called by `run_dbt` right after every prod `run` with a `table_id`) does the whole thing on every promoted run:
 
 1. `source_end = bq.read_max_date(...)`, on the columns marked with `coverage_entity`
 2. `free_end = source_end - PART_BDPRO_FREE_LAG` (6 months)
@@ -831,10 +831,9 @@ if not has_new and not force_run: return
 for table in tables:  upload_to_gcs(bucket="basedosdados-dev") ; run_dbt(command="run", target="dev")
 for table in tables:  run_dbt(command="test", target="dev")
 if not materialize_to_prod: return
-for table in tables:  upload_to_gcs(bucket="basedosdados") ; run_dbt(command="run", target="prod")
+for table in tables:  upload_to_gcs(bucket="basedosdados") ; run_dbt(command="run", target="prod")   # registers each table
 for table in tables:  run_dbt(command="test", target="prod")
 if update_metadata:
-    register_table_materialization_task(...)
     commit_source_update_task(...)   # ONLY at the very end
 ```
 
