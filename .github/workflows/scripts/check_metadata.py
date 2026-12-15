@@ -124,10 +124,17 @@ def get_datasets_tables_from_modified_files(
     # dbt_project.yml); a `.sql` under tests-dbt/, macros/, or analysis/ is a
     # generic test or macro, not a table, so deriving (dataset, table) from its
     # path points at a dataset that does not exist and 404s. Restrict to models.
+    # A published table is exactly `models/<dataset_id>/<model>.sql` — anything
+    # deeper (e.g. `models/world_wb_mides/states/*.sql`) is an intermediate
+    # model with no table of its own; `file.parent.name` would yield the
+    # subdirectory as a bogus dataset_id (mirrors the filter in
+    # prefect_run_dbt.py).
     sql_files: list[Path] = [
         file
         for file in modified_files_paths
-        if file.suffix == ".sql" and file.parts and file.parts[0] == "models"
+        if file.suffix == ".sql"
+        and len(file.parts) == 3
+        and file.parts[0] == "models"
     ]
 
     datasets_tables: list[tuple[str, str, bool, bool]] = [
