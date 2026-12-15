@@ -131,7 +131,7 @@ de um bimestre fechado. Bimestre revisado reescreve linha já publicada.
 
 ## O catálogo de indicadores
 
-São 68 códigos distintos e 95 pares esfera/indicador — 46 no Estadual, 49 no
+São 70 códigos distintos e 99 pares esfera/indicador — 48 no Estadual, 51 no
 Municipal.
 
 ### `COD_INDI` não identifica o indicador sozinho
@@ -153,7 +153,7 @@ não é monótona (`COD_INDI` 5 é o item 1.5; 40 é o 1.1).
 
 ### Os nomes mudam de ano para ano
 
-Nove dos 95 pares esfera/indicador têm mais de um nome na série; os outros 86
+Nove dos 99 pares esfera/indicador têm mais de um nome na série; os outros 90
 mantêm o mesmo texto em todos os anos. As mudanças são de redação — citação da
 Portaria Conjunta MGI/MF/CGU 33/2023, espaçamento, referência cruzada a outro
 indicador — e nenhuma altera o que é medido.
@@ -182,7 +182,7 @@ valor, e não numa coluna da tabela de fato.
 
 ### O `dicionario` é fixo
 
-As 112 linhas estão em `constants.DICTIONARY_ROWS` e são mantidas à mão, como em
+As 116 linhas estão em `constants.DICTIONARY_ROWS` e são mantidas à mão, como em
 `us_bls_qcew`, `us_fec_campaign_finance` e `br_sfb_sicar`. A tabela não é
 particionada, então derivá-la de um produto só apagaria as linhas do outro.
 
@@ -193,9 +193,17 @@ com o par indicador/nome que não consta dela.
 
 ### O que 2026 acrescenta
 
-Um indicador novo: o 1.9, "Percentual de aplicação FUNDEB vinculadas à Fomento
-ETI (mínimo de 4%)", art. 212-A, XV da CF — `COD_INDI` 99 no Estadual, 95 no
-Municipal. Nenhum indicador de 2024 desapareceu.
+Três indicadores novos, nenhum de 2024 desapareceu:
+
+| Indicador | Unidade | Estadual | Municipal |
+|---|---|---|---|
+| 1.9, "Percentual de aplicação FUNDEB vinculadas à Fomento ETI (mínimo de 4%)", art. 212-A, XV da CF | percentual | 99 | 95 |
+| 2.15, "Investimento do FUNDEB em ações de educação para pessoas privadas de liberdade" | reais | 100 | 96 |
+| 2.16, "Percentual dos recursos do FUNDEB aplicados em ações de educação para pessoas privadas de liberdade" | percentual | 101 | 97 |
+
+O 2.15 e o 2.16 entraram no produto 54 entre 26/10 e 02/11/2026 (o `extract_and_load` passou a
+falhar com `KeyError` em `INDICATOR_UNITS` a partir de 02/11). Na extração de 07/12/2026 eles
+têm 1 linha cada no Estadual (PB) e 128 linhas cada no Municipal.
 
 ## Tabelas
 
