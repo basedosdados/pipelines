@@ -8,7 +8,8 @@ import io
 import re
 import time
 import zipfile
-from datetime import date, datetime
+from datetime import date
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import basedosdados as bd
@@ -20,7 +21,6 @@ from pipelines.constants import constants
 from pipelines.datasets.br_cgu_emendas_parlamentares.constants import (
     DATASET_ID,
     MICRODADOS_TABLE_ID,
-    QUERY,
     SOURCE_CSV,
     URL,
     VALUES_FLOAT,
@@ -185,38 +185,40 @@ def build_microdados_csv(
     return output_dir
 
 
-def get_last_modified_time(input_dir: Path | str) -> date:
-    """Baixa a fonte e estima a data da última atualização dos dados, por meio
-    da comparação do número de linhas do arquivo recém-baixado com o da tabela
-    `basedosdados.br_cgu_emendas_parlamentares.microdados`.
+def get_last_modified_time(timeout: int = 60, retries: int = 2) -> date:
+    """Lê a data de publicação do .zip da fonte, sem baixar o arquivo.
+
+    Faz um `HEAD` em `URL`, segue o redirecionamento até o .zip e lê o
+    cabeçalho `Last-Modified`. Em caso de falha na requisição, tenta de novo
+    com espera exponencial.
 
     Args:
-        input_dir: Diretório onde a fonte é baixada e extraída.
+        timeout: Tempo máximo, em segundos, de cada requisição.
+        retries: Número de novas tentativas após a primeira falha.
 
     Returns:
-        A data de hoje se houver linhas novas; senão, o `creation_time` da
-        tabela em prod, como `datetime.date`.
+        A data do `Last-Modified`, em GMT.
+
+    Raises:
+        RuntimeError: Se todas as tentativas falharem.
+        KeyError: Se a resposta não trouxer o `Last-Modified`.
     """
-    input_dir = Path(input_dir)
-    download_unzip_file(input_dir)
-    emendas = pd.read_csv(
-        input_dir / SOURCE_CSV,
-        sep=";",
-        encoding="latin1",
-    )
-
-    data = bd.read_sql(
-        QUERY,
-        billing_project_id=constants.MODE_TO_PROJECT_DICT.value["prod"],
-        from_file=True,
-    )
-
-    row = data.iloc[0].to_numpy()
-    prod_rows, prod_last_modified = row[0], row[1]
-    log("Data da última atualização: " + str(prod_last_modified))
-    log("Quantidade de linhas na tabela: " + str(prod_rows))
-    log("Quantidade de linhas no arquivo: " + str(emendas.shape[0]))
-    if emendas.shape[0] > prod_rows:
-        return datetime.today().date()
-
-    return prod_last_modified.date()
+    last_error: requests.RequestException | None = None
+    for attempt in range(retries + 1):
+        try:
+            r = requests.head(
+                url=URL,
+                headers={"User-Agent": "Mozilla/5.0"},
+                timeout=timeout,
+                allow_redirects=True,
+            )
+            r.raise_for_status()
+            last_modified = r.headers["Last-Modified"]
+            log(f"Last-Modified da fonte: {last_modified}")
+            return parsedate_to_datetime(last_modified).date()
+        except requests.RequestException as e:
+            last_error = e
+            time.sleep(2**attempt)
+    raise RuntimeError(
+        f"Falha ao consultar {URL}: {last_error}"
+    ) from last_error

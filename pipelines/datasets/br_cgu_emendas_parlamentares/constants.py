@@ -21,10 +21,3 @@ VALUES_FLOAT = [
     "Valor Restos A Pagar Cancelados",
     "Valor Restos A Pagar Pagos",
 ]
-
-QUERY = """SELECT
-    (SELECT count(*) as total FROM `basedosdados.br_cgu_emendas_parlamentares.microdados`) AS total,
-    (SELECT TIMESTAMP_MILLIS(creation_time) as last_modified_time
-    FROM `basedosdados.br_cgu_emendas_parlamentares.__TABLES_SUMMARY__`
-    WHERE table_id = 'microdados') AS last_modified_time;
-    """

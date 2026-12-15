@@ -1,15 +1,10 @@
 """
 Tasks for br_cgu_emendas_parlamentares.
 
-A fonte (Portal da Transparência) não expõe nenhuma data de última
-atualização — o único sinal real de dado novo é comparar o número de linhas
-do CSV baixado com o da tabela `microdados` já materializada em prod. Por
-isso `get_latest_update` precisa baixar o .zip inteiro só pra descobrir se
-há novidade (a variante "check_and_download" que trataria esse caso à parte
-foi cancelada — decisão: todo dataset usa check_update -> extract_and_load,
-mesmo quando o check precisa baixar dado pra descobrir a data).
-`extract_load_data` baixa a fonte de novo, de forma independente — custo
-duplicado aceito.
+`get_latest_update` lê a data de publicação do .zip no cabeçalho
+`Last-Modified`, com um `HEAD`, e o check a compara com a última atualização
+da tabela. `extract_load_data` baixa o .zip, que traz a base inteira, e gera o
+`microdados.csv`.
 """
 
 from pipelines.datasets.br_cgu_emendas_parlamentares.constants import (
@@ -26,25 +21,21 @@ from pipelines.utils.stage_dispatch import ExtractAndLoad, SourceInspection
 
 
 def get_latest_update() -> SourceInspection:
-    """Descobre se há dado novo baixando a fonte inteira (ver banner do módulo).
+    """Descobre a data de publicação do arquivo da fonte.
 
     Returns:
-        `SourceInspection` com a data resolvida por `get_last_modified_time`.
-        `compare_against="table_update"`: o sinal não é uma competência (a
-        fonte não tem coluna de data), e sim um timestamp de quando a
-        mudança foi detectada — compatível com `Table.Update.latest`, não
-        com `Coverage.DateTimeRange` (que é `ano_emenda`, granularidade
-        anual).
+        `SourceInspection` com a data lida por `get_last_modified_time` e
+        `compare_against="table_update"`: a data de publicação é comparada
+        com `Table.Update.latest`.
     """
-    reference_date = get_last_modified_time(INPUT_DIR)
     return SourceInspection(
-        reference_date=reference_date,
+        reference_date=get_last_modified_time(),
         compare_against="table_update",
     )
 
 
 def extract_load_data(download_params: dict) -> ExtractAndLoad:
-    """Baixa a fonte de novo (independente do check) e gera o `microdados.csv`.
+    """Baixa a fonte e gera o `microdados.csv`.
 
     Args:
         download_params: `{"reference_date": "<...>"}` — não usado: a fonte

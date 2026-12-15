@@ -7,10 +7,8 @@ check_update -> extract_and_load -> build_and_promote. Uma única tabela
 `utils.py`, constantes em `constants.py` — aqui só a fiação
 (`CheckThenExtractLoadPipeline` + `@flow`).
 
-A fonte não expõe nenhuma data de última atualização — `get_latest_update`
-precisa baixar o .zip inteiro e comparar nº de linhas com a tabela em prod
-pra decidir se há dado novo (ver banner de `tasks.py`); `extract_and_load`
-baixa de novo, de forma independente.
+O `check_update` compara a data de publicação do .zip (`Last-Modified`) com a
+última atualização da tabela; só o `extract_and_load` baixa o arquivo.
 """
 
 from prefect.schedules import Cron
