@@ -59,6 +59,9 @@ class constants(Enum):
               </d:propfind>
               """
 
+    # Timeout (s) da consulta ao Last-Modified: a Receita chega a levar mais
+    # de 30 s para responder (falhas de 14 e 15/12/2026)
+    REQUEST_TIMEOUT = 120
     HEADERS = {
         "Depth": "1",
         "Content-Type": "application/xml",
