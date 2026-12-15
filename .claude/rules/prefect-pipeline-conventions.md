@@ -48,7 +48,7 @@ each its own Prefect deployment in its own pod:
 - **Handoff**: `check_update → extract_and_load` passes `download_params`
   (always `reference_date`, plus `SourceInspection.extra_download_params`).
   `extract_and_load → build_and_promote` passes `dataset_id, table_id,
-  partition_folders, dump_mode, prefect_mode, …`. No coverage travels in the
+  partition_folders, prefect_mode, …`. No coverage travels in the
   handoff — `build_and_promote` reads it from the backend (see
   "Coverage comes from the backend" below).
 - **`promote_to_prod` is not set by the dataset.** It is `not _dev_prefix()`: true
@@ -183,8 +183,9 @@ class ExtractAndLoad:
 - **The file format is not declared.** Since #2278 `ExtractAndLoad` has no
   `source_format`: `dump_header` (`pipelines/utils/gcs.py`) takes it from the
   extension of the first `.csv` or `.parquet` it finds in `data_path`. Keep a
-  single format per `data_path`. `dump_mode` travels in `ExtractAndLoad` so the
-  dev upload and the prod promotion use the same value.
+  single format per `data_path`. `dump_mode` applies to the dev upload (and to
+  the prod upload of `promote_primary_and_derived_tables`); `build_and_promote`
+  ignores it: without `partition_folders` it replaces the whole prod staging.
 - **Partitioned tables**: `data_path` must be a directory **already in the final
   Hive layout** (`data_path/ano=2026/mes=09/arquivo.csv`) holding **only the
   partitions that changed in this run**. `partition_folders` is discovered by
@@ -301,7 +302,7 @@ flag them.
 | `check_update_and_dispatch` (`utils.stage_dispatch`) | `prefect_dataset_id, dataset_id, table_id, reference_date, …, compare_against` | poll → commit source `Update` → `run_deployment` next stage (internal to the pipeline class) |
 | `dispatch_build_and_promote` (`utils.stage_dispatch`) | `dataset_id, table_id, result: ExtractAndLoad, env` | Triggers the generic `build_and_promote`; derives `promote_to_prod` |
 | `deploy_tags` (`utils.stage_dispatch`) | `dataset_id, etapa, table_id=None` | Tags for finding deployments (`staged-pipeline`, stage, dataset, `<ds>__<table>`) |
-| `build_and_promote` (`utils.metadata.flows`) | `dataset_id, table_id, env, bq_project, prefect_mode, promote_to_prod, partition_folders, dump_mode, …` | The shared flow; do not define one per dataset |
+| `build_and_promote` (`utils.metadata.flows`) | `dataset_id, table_id, env, bq_project, prefect_mode, promote_to_prod, partition_folders, …` | The shared flow; do not define one per dataset |
 | `rename_flow_run_dataset_table` (`utils.tasks`) | `prefix, dataset_id, table_id` | Names the run in the UI (done for you by the pipeline class) |
 | `upload_to_gcs` (`utils.tasks`) | `data_path, dataset_id, table_id, bucket_name, dump_mode="append"` | Upload a file/partitioned dir to `<bucket>/staging/<ds>/<table>` + create staging BQ table; the format comes from the file extension (done for you; don't call from `extract_load_data`) |
 | `run_dbt` (`utils.tasks`) | `dataset_id, table_id=None, dbt_alias=True, dbt_command="run", target="dev", flags=None, _vars=None` | dbt run and/or test, then upload artifacts (done for you in `build_and_promote`) |
