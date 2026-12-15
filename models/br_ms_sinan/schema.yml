@@ -517,6 +517,8 @@ models:
         description: Valor
   - name: br_ms_sinan__microdados_violencia
     description: Insert table description here
+    meta:
+      non_historical: true
     tests:
       - not_null_proportion_multiple_columns:
           at_least: 0.001
