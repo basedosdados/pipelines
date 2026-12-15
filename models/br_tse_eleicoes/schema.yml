@@ -47,10 +47,7 @@ models:
         description: Tipo do item
       - name: valor_item
         description: Valor do item
-        tests:
-          - not_null:
-              config:
-                where: __most_recent_year__
+        tests: [not_null]
   - name: br_tse_eleicoes__candidatos
     description: Dados de candidatos em eleições brasileiras.
     tests:
