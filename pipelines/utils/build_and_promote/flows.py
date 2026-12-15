@@ -4,12 +4,19 @@ Deployment único, compartilhado por todos os datasets/tabelas que o
 disparam (via `dispatch_build_and_promote`, em
 `pipelines/utils/stage_dispatch.py`): materializa e testa em dev e, se
 permitido, promove pra prod: copia o staging pra prod
-(`transfer_files_to_prod_flow`), roda o dbt em prod e registra a
-materialização.
+(`copy_staging_to_prod` + `sync_prod_staging_table`, em `tasks.py`), roda o
+dbt em prod e registra a materialização.
+
+É o único caminho que leva dados do staging de dev pra prod, e só depois do
+`dbt run/test` em dev. Pra rodar de novo um modelo com os dados que já estão
+em prod, use `run_dbt_model_flow` (`pipelines/utils/execute_dbt_model/`).
 """
 
+from pipelines.utils.build_and_promote.tasks import (
+    copy_staging_to_prod,
+    sync_prod_staging_table,
+)
 from pipelines.utils.flow import flow
-from pipelines.utils.materialize_prod.flows import transfer_files_to_prod_flow
 from pipelines.utils.metadata.constants import BUILD_AND_PROMOTE_JOB_VARIABLES
 from pipelines.utils.metadata.tasks import (
     register_table_materialization_task,
@@ -42,19 +49,19 @@ def build_and_promote(
         prefect_mode: resolve o projeto de billing (`MODE_PROJECT`),
             repassado até `register_table_materialization_task`.
         promote_to_prod: se `True`, promove pra prod: copia o staging
-            (`transfer_files_to_prod_flow`), roda `dbt run/test` em prod e
+            (`copy_staging_to_prod`), roda `dbt run/test` em prod e
             registra a materialização. Quem despacha este flow
             (`dispatch_build_and_promote`) já decide esse valor sozinho, a
             partir de onde ele mesmo está rodando — não é algo que o
             dataset configura.
         partition_folders: pastas de partição estilo Hive (ex.
             `ano=2026/mes=08`) atualizadas nesta execução — repassadas pra
-            `transfer_files_to_prod_flow`, pra copiar só a fatia nova,
+            `copy_staging_to_prod`, pra copiar só a fatia nova,
             não o staging inteiro. `None` (default) pra tabela sem
             partição.
         download_billing_project: projeto cobrado pelo download
             requester-pays do staging de dev, dentro de
-            `transfer_files_to_prod_flow`.
+            `copy_staging_to_prod`.
         update_metadata: só tem efeito quando `promote_to_prod` é
             `False` — nesse caso não há promoção, e é ela que normalmente
             registra a materialização. `True` registra mesmo assim, direto
@@ -92,12 +99,22 @@ def build_and_promote(
     )
 
     if promote_to_prod:
-        transfer_files_to_prod_flow(
+        sample_path = copy_staging_to_prod(
             dataset_id=dataset_id,
             table_id=table_id,
             folders=partition_folders,
             source_bucket="basedosdados-dev",
-            download_billing_project=download_billing_project,
+            billing_project=download_billing_project,
+        )
+        # Sem partition_folders: promoção completa (backup + recriação da
+        # tabela de staging de prod). Com partition_folders: promoção parcial
+        # (só sincroniza colunas novas ao schema existente).
+        sync_prod_staging_table(
+            dataset_id=dataset_id,
+            table_id=table_id,
+            sample_path=sample_path,
+            bucket_name="basedosdados",
+            recreate=partition_folders is None,
         )
 
         # Chamadas diretas (síncronas e bloqueantes): garantem a ordem

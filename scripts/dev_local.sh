@@ -74,7 +74,6 @@ ALWAYS_DEPLOY_FILES=(
     pipelines/utils/metadata/flows.py
     pipelines/utils/build_and_promote/flows.py
     pipelines/utils/execute_dbt_model/flows.py
-    pipelines/utils/materialize_prod/flows.py
 )
 
 mkdir -p "$PID_DIR"

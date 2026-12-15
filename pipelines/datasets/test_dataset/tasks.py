@@ -114,7 +114,7 @@ def event_pipeline_partitioned_download(
     preserva essa estrutura a partir de `data_path`. `ExtractAndLoad.partition_folders`
     (descoberto automaticamente a partir de `data_path`) é o que faz o
     `build_and_promote` promover só essa fatia pra prod
-    (`transfer_files_to_prod_flow`), não o staging inteiro.
+    (`copy_staging_to_prod`), não o staging inteiro.
     """
     reference_date = download_params["reference_date"]
 

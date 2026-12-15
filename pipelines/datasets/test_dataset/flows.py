@@ -178,7 +178,7 @@ _event_pipeline.extract_load_deployment = (
 # particionados (ano=/mes=) de ponta a ponta — o event_pipeline usa um
 # único arquivo sem partição, então nunca exercitou
 # ExtractAndLoad.partition_folders nem o caminho de
-# transfer_files_to_prod_flow que promove só a fatia particionada, não o
+# copy_staging_to_prod que promove só a fatia particionada, não o
 # staging inteiro.
 # ──────────────────────────────────────────────────────────────────────────────
 

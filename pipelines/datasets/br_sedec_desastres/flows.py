@@ -32,7 +32,7 @@ O guarda do poll compara a `data_extracao` do retrato contra o fim da
 `SourceInspection`): um retrato novo passa, um segundo run no mesmo dia não —
 é o que evita duplicar o retrato do dia.
 
-A promoção pra prod (`build_and_promote` -> `transfer_files_to_prod_flow`)
+A promoção pra prod (`build_and_promote` -> `copy_staging_to_prod`)
 promove só a(s) pasta(s) de partição novas desta run
 (`ExtractAndLoad.partition_folders`, preenchido automaticamente pela cápsula a
 partir de `discover_partition_folders`), não o prefixo de staging inteiro —

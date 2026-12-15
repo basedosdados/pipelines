@@ -238,7 +238,7 @@ data lands to make an error disappear.
 
 ```
 UnfinishedRun: Run is in PENDING state, its result is not available.
-  (flow "BD template: Executa DBT model")
+  (flow "Executa modelo dbt")
 ```
 
 **Cause.** A subflow or task never left `PENDING` — worker capacity, a pod

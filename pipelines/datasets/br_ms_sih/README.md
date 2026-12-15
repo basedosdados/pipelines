@@ -167,6 +167,6 @@ pedidas, de todas as UFs, com a mesma limpeza da staging de dev, e depois o
 2. **Competência antiga.** O `build_and_promote` roda o dbt sem `--vars`, então uma
    competência anterior à que fica 10 meses antes da mais recente da tabela não chega a
    ela. Depois do backfill, rode o
-   dbt em prod pelo deployment `run_dbt_model_flow` (flow "BD template: Executa DBT model")
+   dbt em prod pelo deployment `run_dbt_model_flow` (flow "Executa modelo dbt")
    com `--vars '{"br_ms_sih_most_recent_competencia": "AAAA-MM"}'` em `flags`, usando a
    competência mais antiga do backfill.

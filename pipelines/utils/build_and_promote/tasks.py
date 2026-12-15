@@ -1,5 +1,5 @@
 """
-Tasks for transfer_files_to_prod
+Tasks de cópia do staging de dev pra prod, usadas pelo `build_and_promote`.
 """
 
 import pathlib

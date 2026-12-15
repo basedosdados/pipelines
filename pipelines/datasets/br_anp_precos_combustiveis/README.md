@@ -159,16 +159,13 @@ Ficam em `models/br_anp_precos_combustiveis/schema.yml`, rodam só no ano mais r
      script reaproveita os arquivos já baixados, e a ANP regrava os semestrais com o
      mesmo nome;
   2. rodar `dbt run --full-refresh` e `dbt test` em dev;
-  3. levar só as pastas novas para produção com `transfer_files_to_prod_flow`
-     (`folders`). Se as datas são a partir de 1º de janeiro do ano de
-     `max(data_coleta) - 35 dias`, o próximo run já as inclui; se são anteriores, rodar o
-     deployment "BD template: Executa DBT model" com `target="prod"` e
-     `flags="--full-refresh"` e, logo depois, o passo abaixo.
-- **`--full-refresh` em produção** remove as regras de acesso do BD Pro, e esse
-  deployment não registra a materialização (#2368). Para recriá-las, rodar em seguida o
-  `transfer_files_to_prod_flow` com `folders` só da data mais recente e
-  `dbt_command="test"`: ele copia um arquivo, roda os testes e registra a
-  materialização. O `--full-refresh` lê cerca de 4,8 GiB; o run de cada semana, cerca
-  de 0,7 GiB.
+  3. levar só as pastas novas para produção com o deployment `build_and_promote`, com
+     `partition_folders` igual às pastas novas. Se as datas são a partir de 1º de janeiro
+     do ano de `max(data_coleta) - 35 dias`, o run incremental já as inclui; se são
+     anteriores, passar também `flags="--full-refresh"`.
+- **`--full-refresh` em produção** remove as regras de acesso do BD Pro. O
+  `build_and_promote` e o `run_dbt_model_flow` registram a materialização logo depois
+  do dbt em prod, o que recalcula a cobertura e recria as regras. O `--full-refresh`
+  lê cerca de 4,8 GiB; o run de cada semana, cerca de 0,7 GiB.
 - **Semestrais × arquivos de 4 semanas:** postos, produtos e preços são os mesmos, mas o
   cadastro do posto (nome, endereço, CEP) pode vir atualizado no semestral.

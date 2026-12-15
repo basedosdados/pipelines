@@ -160,7 +160,7 @@ def _sync_staging_schema(
         table = client.get_table(tb.table_full_name["staging"])
 
     if incoming is None:
-        # Sem a checagem (ex.: promoção parcial em `materialize_prod`): as
+        # Sem a checagem (ex.: promoção parcial em `build_and_promote`): as
         # colunas novas saem do header, comparadas com a staging.
         if data_sample_path is None or source_format is None:
             raise ValueError(

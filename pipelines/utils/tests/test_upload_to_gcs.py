@@ -282,7 +282,7 @@ def test_dump_mode_invalido_nao_tem_efeito_colateral(gcp, tmp_path):
     assert not (tmp_path / "data").exists()
 
 
-# _sync_staging_schema sem `incoming` (caminho do `materialize_prod`)
+# _sync_staging_schema sem `incoming` (caminho do `copy_staging_to_prod`)
 def test_sync_sem_incoming_acrescenta_so_colunas_novas_do_header(gcp):
     table = staging_table(["a"])
     gcp.client.get_table.return_value = table
