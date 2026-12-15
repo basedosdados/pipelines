@@ -261,27 +261,21 @@ monthly paywalled table: `tier="part_bdpro"`, `dateColumnKind="year_month"`,
 ### CI enforces it (`check-metadata` label)
 
 `.github/workflows/scripts/check_metadata.py` runs this query for every model the PR
-touches. A table passes only if one of these holds:
+touches. Everything it decides comes from the backend; nothing is declared in the repo.
+A table is **temporal** when any of its Coverages has a `DateTimeRange`:
 
-- it has column(s) marked with `coverage_entity` **and** a `Coverage` registered;
-- it is a `dicionario`/`dictionary` table;
-- it declares `non_historical: true` in its `schema.yml`.
+| Backend state | Result |
+|---|---|
+| column(s) marked with `coverage_entity` and a `Coverage` registered | passes |
+| column(s) marked, no `Coverage` | **fails** |
+| nothing marked, `DateTimeRange` registered | **fails** — it has temporal coverage but nothing keeps it up to date |
+| nothing marked, no `DateTimeRange` (dictionary, atemporal directory) | passes |
 
-Anything else **fails** — including a table with no obviously temporal column name,
-since a temporal column can be called anything (`data_carga`, `ano_competencia`…).
-The check never guesses which column to mark: that is the call of whoever knows the
-table (a table may have `semestre` and still not have it in its coverage).
-
-A table with genuinely no time dimension (an atemporal directory such as
-`br_bd_diretorios_brasil.municipio`, or `br_bd_diretorios_data_tempo.ano`, a directory
-*of* years) declares the exception under `meta` or `config.meta`:
-
-```yaml
-models:
-  - name: br_bd_diretorios_data_tempo__ano
-    meta:
-      non_historical: true
-```
+The check does not look at column names (a temporal column can be called anything:
+`data_carga`, `ano_competencia`…) and never suggests which column to mark — that is the
+call of whoever knows the table (a table may have `semestre` and still not have it in
+its coverage). A table with no time dimension should have no `DateTimeRange`; if one was
+registered by mistake, remove it instead of marking a column.
 
 ## `create_update_cloud_table` fields
 
