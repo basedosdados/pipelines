@@ -114,12 +114,14 @@ que seja a posição dela no arquivo. Para ela chegar à `microdados`, inclua a 
 
 ### Coluna que some ou muda de nome
 
-A carga falha com `SchemaMismatchError`, antes de alterar a staging. Isso acontece com qualquer
-coluna da staging, inclusive as que o `.sql` não lê. Uma coluna que muda de nome conta como uma que
-some e uma nova. Para voltar a carregar:
+A carga falha antes de alterar a staging. Isso acontece com qualquer coluna da staging, inclusive as
+que o `.sql` não lê. O erro é `SchemaMismatchError`, ou `KeyError` quando falta uma das seis colunas
+de valor, que o `utils.py` converte antes da checagem de schema. Uma coluna que muda de nome conta
+como uma que some e uma nova. Para voltar a carregar:
 
-1. Ajuste o `.sql`, se ele lê a coluna.
-2. Apague a staging de dev, que é recriada na carga seguinte com as colunas da fonte:
+1. Se for uma coluna de valor, ajuste a lista `VALUES_FLOAT`, no `constants.py`.
+2. Ajuste o `.sql`, se ele lê a coluna.
+3. Apague a staging de dev, que é recriada na carga seguinte com as colunas da fonte:
 
    ```bash
    bq rm -t basedosdados-dev:br_cgu_emendas_parlamentares_staging.microdados
@@ -127,7 +129,7 @@ some e uma nova. Para voltar a carregar:
      gs://basedosdados-dev/staging/br_cgu_emendas_parlamentares/microdados/
    ```
 
-3. Dispare o `extract_and_load`.
+4. Dispare o `extract_and_load`.
 
 ### Testar uma mudança em dev
 
