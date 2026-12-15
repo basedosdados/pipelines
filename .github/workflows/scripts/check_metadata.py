@@ -500,6 +500,25 @@ def colored_char_diff(lhs: str, rhs: str) -> tuple[str, str]:
     return "".join(out_lhs), "".join(out_rhs)
 
 
+def print_summary(results: list[TableResult]) -> None:
+    """
+    Print one line per validated table, so passing tables show up too and the
+    coverage verdict is not buried under column discrepancies.
+    """
+    print("\nSummary:")
+    for result in results:
+        problems: list[str] = []
+        if result.coverage_error is not None:
+            problems.append("coverage column not marked or no Coverage")
+        n_columns = sum(1 for col in result.columns if col.errors)
+        if n_columns:
+            problems.append(f"{n_columns} column(s) with discrepancies")
+        status = "❌" if problems else "✅"
+        detail = f" — {'; '.join(problems)}" if problems else ""
+        print(f"  {status} {result.dataset}.{result.table_name}{detail}")
+    print()
+
+
 def raise_if_metadata_errors(results: list[TableResult]):
     """
     Check validation results and raise an Exception with detailed info if errors exist.
@@ -532,6 +551,8 @@ def raise_if_metadata_errors(results: list[TableResult]):
                             case TypeError(lhs, rhs):
                                 print(f"     BQ Datatype: `{lhs}`")
                                 print(f"    API Datatype: `{rhs}`\n")
+
+    print_summary(results)
 
     if error_exists:
         print("⚠️ Metadata discrepancies found. See the output")
