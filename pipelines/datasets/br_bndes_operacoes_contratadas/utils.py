@@ -629,6 +629,11 @@ def _split_setor_subsetor(
     `setores_conhecidos`, do rotulo mais longo para o mais curto, e o resto e
     o subsetor.
 
+    Valor que nao comeca por um setor conhecido (a fonte criou um setor novo,
+    como `SEM RAMO`) e separado na primeira "/" e registrado no log, sem parar
+    a carga. Se o setor novo tambem tiver "/" no nome, ele precisa entrar em
+    `setores_conhecidos`.
+
     Cada tabela passa a sua lista: bens e servicos publicam grafias diferentes
     do mesmo agrupamento (`COMERCIO/SERVICOS` e `COMERCIO E SERVICOS`).
 
@@ -639,22 +644,26 @@ def _split_setor_subsetor(
 
     Returns:
         pd.DataFrame: colunas `setor_bndes` e `subsetor_bndes`.
-
-    Raises:
-        ValueError: quando algum valor nao comeca por um setor conhecido.
     """
     setores = sorted(setores_conhecidos, key=len, reverse=True)
     padrao = "|".join(re.escape(setor) for setor in setores)
 
     partes = setor_subsetor.str.extract(rf"^({padrao})(?:/(.+))?$")
 
-    desconhecidos = setor_subsetor[partes[0].isna()].unique()
+    sem_setor_conhecido = partes[0].isna() & setor_subsetor.notna()
+    desconhecidos = setor_subsetor[sem_setor_conhecido].unique()
     if len(desconhecidos):
-        raise ValueError(
+        log(
             f"{len(desconhecidos)} valor(es) de setor_subsetor_de_atividade "
-            f"fora dos setores conhecidos {setores}: "
-            f"{sorted(desconhecidos)[:5]}. A fonte mudou os rotulos e o clean "
-            "precisa ser revisto."
+            f"fora dos setores conhecidos {setores}, separados na primeira "
+            f"'/': {sorted(desconhecidos)[:5]}. Se o setor novo tiver '/' no "
+            "nome, inclua-o em SETORES no constants.py."
+        )
+        partes.loc[sem_setor_conhecido, [0, 1]] = (
+            setor_subsetor[sem_setor_conhecido]
+            .str.split("/", n=1, expand=True)
+            .reindex(columns=[0, 1])
+            .to_numpy()
         )
 
     partes = partes.astype("string")
