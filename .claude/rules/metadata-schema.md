@@ -261,13 +261,20 @@ monthly paywalled table: `tier="part_bdpro"`, `dateColumnKind="year_month"`,
 ### CI enforces it (`check-metadata` label)
 
 `.github/workflows/scripts/check_metadata.py` runs this query for every model the PR
-touches and **fails** when a table has a temporal column (`ano`, `mes`, `trimestre`,
-`bimestre`, `semestre`, `data`, or the English `year`/`month`/`quarter`/`bimester`/
-`semester`/`date`) but no column marked, or has columns marked but no `Coverage`.
-It passes for `dicionario`/`dictionary` tables and for tables with none of those
-columns. A table that has such a column but genuinely no time dimension (e.g.
-`br_bd_diretorios_data_tempo.ano`, a directory *of* years) declares the exception
-in its `schema.yml`, under `meta` or `config.meta`:
+touches. A table passes only if one of these holds:
+
+- it has column(s) marked with `coverage_entity` **and** a `Coverage` registered;
+- it is a `dicionario`/`dictionary` table;
+- it declares `non_historical: true` in its `schema.yml`.
+
+Anything else **fails** — including a table with no obviously temporal column name,
+since a temporal column can be called anything (`data_carga`, `ano_competencia`…).
+The check never guesses which column to mark: that is the call of whoever knows the
+table (a table may have `semestre` and still not have it in its coverage).
+
+A table with genuinely no time dimension (an atemporal directory such as
+`br_bd_diretorios_brasil.municipio`, or `br_bd_diretorios_data_tempo.ano`, a directory
+*of* years) declares the exception under `meta` or `config.meta`:
 
 ```yaml
 models:

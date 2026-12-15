@@ -24,32 +24,14 @@ _PAGE_SIZE = 100
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
-# Column names that carry a table's temporal grain. A table with any of them is
-# expected to have its temporal column(s) marked with `coverage_entity` in the
-# backend; otherwise `coverageSpec` reports `non_historical` and the table's
-# coverage and update date are never recomputed on materialization.
-_TEMPORAL_COLUMN_NAMES = frozenset(
-    {
-        "ano",
-        "mes",
-        "trimestre",
-        "bimestre",
-        "semestre",
-        "data",
-        "year",
-        "month",
-        "quarter",
-        "bimester",
-        "semester",
-        "date",
-    }
-)
-
 # Dictionary tables have no time dimension by definition.
 _DICTIONARY_TABLE_IDS = frozenset({"dicionario", "dictionary"})
 
-# Key a model declares in its schema.yml `meta` (or `config.meta`) to opt out of
-# the coverage check because it genuinely has no time dimension, e.g.:
+# Every other table must have its coverage column(s) marked with
+# `coverage_entity` in the backend; otherwise `coverageSpec` reports
+# `non_historical` and the table's coverage and update date are never
+# recomputed on materialization. A table that genuinely has no time dimension
+# opts out by declaring this key in its schema.yml `meta` (or `config.meta`):
 #
 #   models:
 #     - name: br_bd_diretorios_data_tempo__ano
@@ -123,17 +105,17 @@ def is_declared_non_historical(
 
 
 def check_coverage_entity(
-    dataset_id: str,
-    table_id: str,
-    alias: bool,
-    column_names: list[str],
+    dataset_id: str, table_id: str, alias: bool
 ) -> str | None:
     """
-    Check that a temporal table has its coverage column(s) marked.
+    Check that the table has its coverage column(s) marked in the backend.
 
     Returns a message describing the problem, or None if the table is fine:
-    its temporal columns are marked (and it has a Coverage), it is a dictionary,
-    it declares `non_historical: true`, or it has no temporal column at all.
+    it has columns marked with `coverage_entity` (and a Coverage), it is a
+    dictionary, or it declares `non_historical: true` in its schema.yml.
+
+    Which columns define the coverage is a decision of whoever knows the
+    table, so the message says how to mark them, never which ones.
     """
     if table_id in _DICTIONARY_TABLE_IDS:
         return None
@@ -161,29 +143,17 @@ def check_coverage_entity(
     if is_declared_non_historical(dataset_id, table_id, alias):
         return None
 
-    temporal_columns = sorted(
-        {
-            name
-            for name in column_names
-            if name.lower() in _TEMPORAL_COLUMN_NAMES
-        }
-    )
-    if not temporal_columns:
-        return None
-
     model_name = f"{dataset_id}__{table_id}" if alias else table_id
-    found = ", ".join(f"`{name}`" for name in temporal_columns)
     return (
-        f"The table has temporal column(s) {found}, but none is marked with "
-        f"coverage_entity in the backend (coverageSpec.tier = "
-        f"`{spec['tier']}`). Without it the coverage and update date are "
-        "never recomputed on materialization.\n"
-        "      Fix: mark the column(s) in the prod backend (Django admin, field "
-        "'Coverage entity', or the CreateUpdateColumn mutation with "
-        "coverageEntity): `ano`/`year` -> year, then `mes` -> month / "
-        "`trimestre` -> quarter / `bimestre` -> bimester; or `data`/`date` "
-        "-> date. Mark year before month/quarter/bimester.\n"
-        "      If the table really has no time dimension, declare it in "
+        "No column is marked with coverage_entity in the backend "
+        f"(coverageSpec.tier = `{spec['tier']}`). Without it the coverage "
+        "and update date are never recomputed on materialization.\n"
+        "      Fix: mark the column(s) that define the table's temporal "
+        "coverage in the prod backend, through the Django admin (field "
+        "'Coverage entity') or the CreateUpdateColumn mutation "
+        "(coverageEntity). Valid combinations are date alone, year alone, "
+        "or year plus month/quarter/bimester; mark year first.\n"
+        "      If the table has no time dimension, declare it in "
         f"models/{dataset_id}/schema.yml:\n"
         f"        - name: {model_name}\n"
         "          meta:\n"
@@ -483,15 +453,7 @@ def validate_table_metadata(
     except MissingCloudTableError as error:
         return TableResult(dataset, table_name, [], None, str(error))
     results = [get_column_errors(row) for _, row in df_merged.iterrows()]
-
-    column_names = [
-        str(name)
-        for name in pd.concat([df_merged["column_name"], df_merged["name"]])
-        if pd.notna(name)
-    ]
-    coverage_error = check_coverage_entity(
-        dataset, table_name, alias, column_names
-    )
+    coverage_error = check_coverage_entity(dataset, table_name, alias)
 
     return TableResult(dataset, table_name, results, coverage_error)
 
@@ -532,7 +494,7 @@ def print_summary(results: list[TableResult]) -> None:
         if result.cloud_table_error is not None:
             problems.append("no cloud table registered in the backend")
         if result.coverage_error is not None:
-            problems.append("coverage column not marked or no Coverage")
+            problems.append("no coverage column marked, or no Coverage")
         n_columns = sum(1 for col in result.columns if col.errors)
         if n_columns:
             problems.append(f"{n_columns} column(s) with discrepancies")
