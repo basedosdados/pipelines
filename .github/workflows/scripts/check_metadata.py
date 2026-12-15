@@ -36,7 +36,13 @@ def _graphql(query: str, variables: dict[str, Any]) -> dict[str, Any]:
 
 
 class MissingCloudTableError(RuntimeError):
-    """The backend has no cloud table for a dataset/table pair."""
+    """
+    Raised when the backend has no cloud table for a dataset/table pair.
+
+    Without a cloud table neither the columns nor the coverage of the table can
+    be looked up, so `validate_table_metadata` reports it as an error of that
+    table and goes on with the others.
+    """
 
 
 def get_coverage_state(
@@ -45,8 +51,23 @@ def get_coverage_state(
     """
     Fetch the table's coverage spec and its registered DateTimeRanges.
 
-    The spec comes from the `coverageSpec` query (None when the backend has no
-    cloud table for it); the ranges are those of every Coverage of the table.
+    Both come from one GraphQL query to the prod backend: `coverageSpec` and
+    the DateTimeRanges of every Coverage of the table's cloud table.
+
+    Args:
+        dataset_id (str): GCP dataset id, e.g. `br_ms_sinan`.
+        table_id (str): GCP table id, e.g. `microdados_violencia`.
+
+    Returns:
+        tuple[dict[str, Any] | None, list[dict[str, Any]]]: The coverage spec
+        (`tier`, `dateColumnKind` and `coverageColumns`), or None when the
+        backend has no cloud table for the pair; and the list of registered
+        DateTimeRanges, each with `startYear` and `endYear`, empty when the
+        table has none.
+
+    Raises:
+        RuntimeError: If the backend answers with a GraphQL error.
+        requests.HTTPError: If the backend answers with an HTTP error.
     """
     query = """
     query($datasetId: String!, $tableId: String!) {
@@ -83,9 +104,27 @@ def check_coverage_entity(dataset_id: str, table_id: str) -> str | None:
     A table with no DateTimeRange (a dictionary, an atemporal directory) has
     no temporal coverage to keep up to date, so it passes unmarked.
 
-    Returns a message describing the problem, or None if the table is fine.
+    The outcome, by backend state:
+
+    - column(s) marked and a Coverage registered: passes;
+    - column(s) marked and no Coverage (`tier` empty): fails;
+    - nothing marked and a DateTimeRange registered: fails;
+    - nothing marked and no DateTimeRange: passes (atemporal).
+
     Which columns define the coverage is a decision of whoever knows the
     table, so the message says how to mark them, never which ones.
+
+    Args:
+        dataset_id (str): GCP dataset id, e.g. `br_ms_sinan`.
+        table_id (str): GCP table id, e.g. `microdados_violencia`.
+
+    Returns:
+        str | None: A message describing the problem and how to fix it, or
+        None if the table is fine.
+
+    Raises:
+        RuntimeError: If the backend answers with a GraphQL error.
+        requests.HTTPError: If the backend answers with an HTTP error.
     """
     spec, ranges = get_coverage_state(dataset_id, table_id)
     if spec is None:
@@ -135,8 +174,21 @@ def get_architecture_table_from_api(
     """
     Fetch every column of a table from the backend API.
 
-    Returns a DataFrame with `name`, `bigquery_type` and `description`, ordered
-    by the column order registered in the backend.
+    Columns are fetched in pages of `_PAGE_SIZE`, following the cursor until
+    the last page, because the backend truncates connections silently.
+
+    Args:
+        dataset_id (str): GCP dataset id, e.g. `br_ms_sinan`.
+        table_id (str): GCP table id, e.g. `microdados_violencia`.
+
+    Returns:
+        pd.DataFrame: One row per column, with `name`, `bigquery_type` and
+        `description`, ordered by the column order registered in the backend.
+
+    Raises:
+        MissingCloudTableError: If the backend has no cloud table for the
+            dataset/table pair.
+        RuntimeError: If the backend answers with a GraphQL error.
     """
     table_query = """
     query($gcpDatasetId: String!, $gcpTableId: String!) {
@@ -400,6 +452,20 @@ def merge_metadata(dataset: str, table_name: str) -> pd.DataFrame:
 
 @dataclass
 class TableResult:
+    """
+    Outcome of validating one table.
+
+    Attributes:
+        dataset (str): GCP dataset id.
+        table_name (str): GCP table id.
+        columns (list[ColumnResult]): Comparison of each column between
+            BigQuery and the backend; empty when the cloud table is missing.
+        coverage_error (str | None): Message from `check_coverage_entity`, or
+            None when the coverage check passed or could not run.
+        cloud_table_error (str | None): Message when the backend has no cloud
+            table for the table, in which case no other check ran.
+    """
+
     dataset: str
     table_name: str
     columns: list[ColumnResult]
@@ -411,8 +477,18 @@ def validate_table_metadata(dataset: str, table_name: str) -> TableResult:
     """
     Validate metadata of a single table.
 
-    A table missing its cloud table in the backend is reported as an error of
-    that table, without stopping the validation of the others.
+    Compares its columns between BigQuery and the backend, then checks its
+    coverage column(s). A table missing its cloud table in the backend is
+    reported as an error of that table, without stopping the validation of
+    the others.
+
+    Args:
+        dataset (str): GCP dataset id, e.g. `br_ms_sinan`.
+        table_name (str): GCP table id, e.g. `microdados_violencia`.
+
+    Returns:
+        TableResult: The column comparison and the coverage and cloud table
+        errors of the table.
     """
     try:
         df_merged = merge_metadata(dataset, table_name)
@@ -451,8 +527,13 @@ def colored_char_diff(lhs: str, rhs: str) -> tuple[str, str]:
 
 def print_summary(results: list[TableResult]) -> None:
     """
-    Print one line per validated table, so passing tables show up too and the
-    coverage verdict is not buried under column discrepancies.
+    Print one line per validated table, with its status and its problems.
+
+    Passing tables show up too, and the coverage verdict is not buried under
+    column discrepancies.
+
+    Args:
+        results (list[TableResult]): The validation result of every table.
     """
     print("\nSummary:")
     for result in results:
@@ -474,7 +555,18 @@ def print_summary(results: list[TableResult]) -> None:
 
 def raise_if_metadata_errors(results: list[TableResult]):
     """
-    Check validation results and raise an Exception with detailed info if errors exist.
+    Print the errors of every table and the summary, then exit.
+
+    Prints, per table, the cloud table error, the coverage error and the
+    column discrepancies (with a character diff of the descriptions), followed
+    by the summary from `print_summary`.
+
+    Args:
+        results (list[TableResult]): The validation result of every table.
+
+    Raises:
+        SystemExit: Always: with code 1 if any table has an error, so the CI
+            job fails, or with code 0 otherwise.
     """
 
     error_exists = False
@@ -523,7 +615,16 @@ def check_all_metadata_errors(
     tables_to_validate: list[tuple[str, str, bool]],
 ):
     """
-    Validate all tables and raise exception with detailed errors if any.
+    Validate every table and report the result.
+
+    Args:
+        tables_to_validate (list[tuple[str, str, bool]]): Tuples of
+            `(dataset_id, table_id, alias)`, as returned by
+            `get_datasets_and_tables_for_modified_files`; `alias` is unused.
+
+    Raises:
+        SystemExit: From `raise_if_metadata_errors`: code 1 if any table has
+            an error, 0 otherwise.
     """
 
     all_results = [
