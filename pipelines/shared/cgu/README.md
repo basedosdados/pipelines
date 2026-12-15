@@ -81,9 +81,9 @@ Não existe ingestão parcial de mês. O portal publica os subsistemas em datas 
 - `retries=DOWNLOAD_RETRIES` (5), ou seja, até **6 tentativas**;
 - espera exponencial `15 * 2**n` s entre elas (`DOWNLOAD_RETRY_BACKOFF_SECONDS=15`): **15, 30, 60, 120 e 240 s**, somando 465 s (~8 min);
 - jitter de 25% (`DOWNLOAD_RETRY_JITTER`), que desloca cada espera para mais ou para menos;
-- `retry_condition_fn=_retry_if_transient`, que repete **só erro transitório** (`is_transient_download_error`): `HTTPError` 5xx, `URLError`, timeout, `ConnectionError` e `zipfile.BadZipFile` (ZIP truncado ou resposta 202 com corpo que não é ZIP). Qualquer outro erro falha na hora, sem gastar as esperas.
+- `retry_condition_fn=_retry_if_transient`, que repete **só erro transitório** (`is_transient_download_error`): `HTTPError` 5xx ou com código em `_TEMPORARY_STATUS_CODES` (202, 405 e 429), `URLError`, timeout, `ConnectionError` e `zipfile.BadZipFile` (ZIP truncado ou resposta 202 com corpo que não é ZIP). Qualquer outro erro falha na hora, sem gastar as esperas.
 
-> **Atenção:** `HTTPError` com código abaixo de 500 (por exemplo 404, 405 e 429 no momento do download) **não** é repetido: `is_transient_download_error` só olha `code >= 500`. Isso difere do `check_update`, em que 405 e 429 são repetidos. A docstring de `is_transient_download_error` cita 405/429 como transitórios, o que não bate com o código. Se isso for mudado, atualize os dois.
+> **Atenção:** `HTTPError` com código abaixo de 500 que **não** esteja em `_TEMPORARY_STATUS_CODES` (por exemplo 404 no momento do download) **não** é repetido e falha na hora. 202, 405 e 429 são repetidos, igual ao que `_month_status` e o `check_update` já fazem.
 
 ### Quanto tempo o retry pode somar à task
 
