@@ -258,6 +258,24 @@ monthly paywalled table: `tier="part_bdpro"`, `dateColumnKind="year_month"`,
 `coverageColumns=[{ano, year}, {mes, month}]`. A temporal table returning
 `non_historical` has not been marked.
 
+### CI enforces it (`check-metadata` label)
+
+`.github/workflows/scripts/check_metadata.py` runs this query for every model the PR
+touches and **fails** when a table has a temporal column (`ano`, `mes`, `trimestre`,
+`bimestre`, `semestre`, `data`, or the English `year`/`month`/`quarter`/`bimester`/
+`semester`/`date`) but no column marked, or has columns marked but no `Coverage`.
+It passes for `dicionario`/`dictionary` tables and for tables with none of those
+columns. A table that has such a column but genuinely no time dimension (e.g.
+`br_bd_diretorios_data_tempo.ano`, a directory *of* years) declares the exception
+in its `schema.yml`, under `meta` or `config.meta`:
+
+```yaml
+models:
+  - name: br_bd_diretorios_data_tempo__ano
+    meta:
+      non_historical: true
+```
+
 ## `create_update_cloud_table` fields
 
 | Field | Notes |

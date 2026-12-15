@@ -7,6 +7,7 @@ from typing import Any
 import basedosdados as bd
 import pandas as pd
 import requests
+import yaml
 
 _TYPE_ALIASES: dict[str, str] = {
     "boolean": "bool",
@@ -21,6 +22,41 @@ API_URL = "https://backend.basedosdados.org/api/v1/graphql"
 # `first` is omitted, so columns must be fetched in pages of at most 100.
 _PAGE_SIZE = 100
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+# Column names that carry a table's temporal grain. A table with any of them is
+# expected to have its temporal column(s) marked with `coverage_entity` in the
+# backend; otherwise `coverageSpec` reports `non_historical` and the table's
+# coverage and update date are never recomputed on materialization.
+_TEMPORAL_COLUMN_NAMES = frozenset(
+    {
+        "ano",
+        "mes",
+        "trimestre",
+        "bimestre",
+        "semestre",
+        "data",
+        "year",
+        "month",
+        "quarter",
+        "bimester",
+        "semester",
+        "date",
+    }
+)
+
+# Dictionary tables have no time dimension by definition.
+_DICTIONARY_TABLE_IDS = frozenset({"dicionario", "dictionary"})
+
+# Key a model declares in its schema.yml `meta` (or `config.meta`) to opt out of
+# the coverage check because it genuinely has no time dimension, e.g.:
+#
+#   models:
+#     - name: br_bd_diretorios_data_tempo__ano
+#       meta:
+#         non_historical: true
+NON_HISTORICAL_META_KEY = "non_historical"
+
 
 def _graphql(query: str, variables: dict[str, Any]) -> dict[str, Any]:
     response = requests.post(
@@ -33,6 +69,122 @@ def _graphql(query: str, variables: dict[str, Any]) -> dict[str, Any]:
     if "errors" in payload:
         raise RuntimeError(f"GraphQL error: {payload['errors']}")
     return payload["data"]
+
+
+def get_coverage_spec(dataset_id: str, table_id: str) -> dict[str, Any] | None:
+    """
+    Fetch the table's coverage spec from the backend (`coverageSpec` query).
+
+    Returns None when the backend has no cloud table for it.
+    """
+    query = """
+    query($datasetId: String!, $tableId: String!) {
+        coverageSpec(datasetId: $datasetId, tableId: $tableId) {
+            tier
+            dateColumnKind
+            coverageColumns { name entity }
+        }
+    }
+    """
+    return _graphql(query, {"datasetId": dataset_id, "tableId": table_id})[
+        "coverageSpec"
+    ]
+
+
+def is_declared_non_historical(
+    dataset_id: str, table_id: str, alias: bool
+) -> bool:
+    """
+    Whether the dbt model declares `non_historical: true` in its `meta`.
+
+    Looks for the model in every YAML file of `models/<dataset_id>/`, under
+    either `meta` or `config.meta`.
+    """
+    model_name = f"{dataset_id}__{table_id}" if alias else table_id
+    model_dir = REPO_ROOT / "models" / dataset_id
+    yaml_files = sorted([*model_dir.glob("*.yml"), *model_dir.glob("*.yaml")])
+    for path in yaml_files:
+        document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        if not isinstance(document, dict):
+            continue
+        for model in document.get("models") or []:
+            if not isinstance(model, dict) or model.get("name") != model_name:
+                continue
+            meta = {
+                **(model.get("meta") or {}),
+                **((model.get("config") or {}).get("meta") or {}),
+            }
+            return meta.get(NON_HISTORICAL_META_KEY) is True
+    return False
+
+
+def check_coverage_entity(
+    dataset_id: str,
+    table_id: str,
+    alias: bool,
+    column_names: list[str],
+) -> str | None:
+    """
+    Check that a temporal table has its coverage column(s) marked.
+
+    Returns a message describing the problem, or None if the table is fine:
+    its temporal columns are marked (and it has a Coverage), it is a dictionary,
+    it declares `non_historical: true`, or it has no temporal column at all.
+    """
+    if table_id in _DICTIONARY_TABLE_IDS:
+        return None
+
+    spec = get_coverage_spec(dataset_id, table_id)
+    if spec is None:
+        return (
+            f"The backend has no coverageSpec for {dataset_id}.{table_id}: "
+            "register its cloud table (gcp_dataset_id/gcp_table_id) first."
+        )
+
+    if spec["coverageColumns"]:
+        if not spec["tier"]:
+            marked = ", ".join(
+                f"`{c['name']}` ({c['entity']})"
+                for c in spec["coverageColumns"]
+            )
+            return (
+                f"{marked} marked with coverage_entity, but the table has no "
+                "Coverage registered. Create its free Coverage (and the pro "
+                "one, with is_closed=True, if the table is paywalled)."
+            )
+        return None
+
+    if is_declared_non_historical(dataset_id, table_id, alias):
+        return None
+
+    temporal_columns = sorted(
+        {
+            name
+            for name in column_names
+            if name.lower() in _TEMPORAL_COLUMN_NAMES
+        }
+    )
+    if not temporal_columns:
+        return None
+
+    model_name = f"{dataset_id}__{table_id}" if alias else table_id
+    found = ", ".join(f"`{name}`" for name in temporal_columns)
+    return (
+        f"The table has temporal column(s) {found}, but none is marked with "
+        f"coverage_entity in the backend (coverageSpec.tier = "
+        f"`{spec['tier']}`). Without it the coverage and update date are "
+        "never recomputed on materialization.\n"
+        "      Fix: mark the column(s) in the prod backend (Django admin, field "
+        "'Coverage entity', or the CreateUpdateColumn mutation with "
+        "coverageEntity): `ano`/`year` -> year, then `mes` -> month / "
+        "`trimestre` -> quarter / `bimestre` -> bimester; or `data`/`date` "
+        "-> date. Mark year before month/quarter/bimester.\n"
+        "      If the table really has no time dimension, declare it in "
+        f"models/{dataset_id}/schema.yml:\n"
+        f"        - name: {model_name}\n"
+        "          meta:\n"
+        f"            {NON_HISTORICAL_META_KEY}: true"
+    )
 
 
 def get_architecture_table_from_api(
@@ -294,16 +446,33 @@ def merge_metadata(dataset: str, table_name: str) -> pd.DataFrame:
     return df_merged
 
 
+@dataclass
+class TableResult:
+    dataset: str
+    table_name: str
+    columns: list[ColumnResult]
+    coverage_error: str | None
+
+
 def validate_table_metadata(
-    dataset: str, table_name: str
-) -> tuple[str, str, list[ColumnResult]]:
+    dataset: str, table_name: str, alias: bool
+) -> TableResult:
     """
     Validate metadata of a single table.
     """
     df_merged = merge_metadata(dataset, table_name)
     results = [get_column_errors(row) for _, row in df_merged.iterrows()]
 
-    return (dataset, table_name, results)
+    column_names = [
+        str(name)
+        for name in pd.concat([df_merged["column_name"], df_merged["name"]])
+        if pd.notna(name)
+    ]
+    coverage_error = check_coverage_entity(
+        dataset, table_name, alias, column_names
+    )
+
+    return TableResult(dataset, table_name, results, coverage_error)
 
 
 def colored_char_diff(lhs: str, rhs: str) -> tuple[str, str]:
@@ -331,16 +500,20 @@ def colored_char_diff(lhs: str, rhs: str) -> tuple[str, str]:
     return "".join(out_lhs), "".join(out_rhs)
 
 
-def raise_if_metadata_errors(
-    results: list[tuple[str, str, list[ColumnResult]]],
-):
+def raise_if_metadata_errors(results: list[TableResult]):
     """
     Check validation results and raise an Exception with detailed info if errors exist.
     """
 
     error_exists = False
 
-    for dataset, table_name, evaluated_columns in results:
+    for result in results:
+        dataset, table_name = result.dataset, result.table_name
+        evaluated_columns = result.columns
+        if result.coverage_error is not None:
+            error_exists = True
+            print(f"Coverage error for {dataset}.{table_name}")
+            print(f"  {result.coverage_error}\n")
         has_erros = any(i for i in evaluated_columns if len(i.errors) > 0)
         if has_erros:
             error_exists = True
@@ -368,14 +541,16 @@ def raise_if_metadata_errors(
         exit(0)
 
 
-def check_all_metadata_errors(tables_to_validate: list[tuple[str, str, Any]]):
+def check_all_metadata_errors(
+    tables_to_validate: list[tuple[str, str, bool]],
+):
     """
     Validate all tables and raise exception with detailed errors if any.
     """
 
     all_results = [
-        validate_table_metadata(dataset_id, table_id)
-        for dataset_id, table_id, _ in tables_to_validate
+        validate_table_metadata(dataset_id, table_id, alias)
+        for dataset_id, table_id, alias in tables_to_validate
     ]
 
     raise_if_metadata_errors(all_results)
