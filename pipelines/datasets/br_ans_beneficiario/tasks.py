@@ -81,25 +81,6 @@ def get_latest_folders(df: pd.DataFrame) -> tuple[date, list[str]]:
 
 
 @task
-def files_to_download(df: pd.DataFrame, year: str | None) -> list[str]:
-    if year is not None:
-        log("Arquivos na fila para o download -->")
-        df = df[df["arquivo"].str.contains(year)]
-        log(df["arquivo"].unique().tolist())
-
-        return df["arquivo"].unique().tolist()
-
-    log(
-        df[
-            df["ultima_atualizacao"] == max(df["ultima_atualizacao"])
-        ].arquivo.to_list()
-    )
-    return df[
-        df["ultima_atualizacao"] == max(df["ultima_atualizacao"])
-    ].arquivo.to_list()
-
-
-@task
 def crawler_ans(files):
     for file in tqdm(files):
         urls, _ = get_url_from_template(file)
@@ -155,10 +136,7 @@ def br_ans_beneficiario_get_latest_update() -> SourceInspection:
 
 
 def br_ans_beneficiario_download(download_params: dict) -> ExtractAndLoad:
-    links_and_dates = extract_links_and_dates(url=INFORMACAO_CONSOLIDADA_URL)
-    files = files_to_download(df=links_and_dates, year=None)
-
-    output_filepath = crawler_ans(files=files)
+    output_filepath = crawler_ans(files=download_params["arquivos"])
 
     return ExtractAndLoad(
         data_path=output_filepath,
