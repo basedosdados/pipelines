@@ -6,13 +6,6 @@ on:
     types: [labeled, opened, synchronize, reopened]
   push:
     branches: [main]
-  # TEMPORARY (#2440): manual trigger to test check_metadata.py. Remove before merge.
-  workflow_dispatch:
-    inputs:
-      modified_files:
-        description: Space-separated model paths (models/<ds>/<ds>__<table>.sql)
-        required: true
-        type: string
 jobs:
   lint-dockerfile:
     name: Lint dockerfile
@@ -81,9 +74,7 @@ jobs:
           CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
   check-metadata:
     name: Metadata validation (BigQuery vs API)
-    if: >-
-      contains(github.event.pull_request.labels.*.name, 'check-metadata')
-      || github.event_name == 'workflow_dispatch'
+    if: contains(github.event.pull_request.labels.*.name, 'check-metadata')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -105,4 +96,4 @@ jobs:
           BASEDOSDADOS_CONFIG: ${{ secrets.BASEDOSDADOS_CONFIG }}
           BASEDOSDADOS_CREDENTIALS_PROD: ${{ secrets.BASEDOSDADOS_CREDENTIALS_PROD }}
           BASEDOSDADOS_CREDENTIALS_STAGING: ${{ secrets.BASEDOSDADOS_CREDENTIALS_STAGING }}
-          MODIFIED_FILES: ${{ inputs.modified_files || steps.changed-files.outputs.all_modified_files }}
+          MODIFIED_FILES: ${{ steps.changed-files.outputs.all_modified_files }}
