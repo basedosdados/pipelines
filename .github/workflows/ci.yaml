@@ -3,6 +3,12 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # Sem "unlabeled" de propósito -- tirar uma label (ex. test-dev-model
+    # adicionada sem querer) não dispara run novo. O github.event.pull_request
+    # usado nos "if:" dos jobs abaixo é o payload congelado de quando a run
+    # atual foi disparada, então só "Re-run jobs" na mesma run continua vendo
+    # a label antiga. Pra destravar: tirar a label e dar push de um commit
+    # novo (mesmo vazio, synchronize), ou fechar/reabrir o PR (reopened).
     types: [labeled, opened, synchronize, reopened]
   push:
     branches: [main]
@@ -42,7 +48,13 @@ jobs:
         run: uv run pyrefly check
   test-dev-model:
     name: Test DBT dev model
-    if: contains(github.event.pull_request.labels.*.name, 'test-dev-model')
+    # PRs que promovem a tabela pelo próprio pipeline (não table-approve, ex.
+    # PRs 2411/2382), ou tabelas que não podem receber table-approve (ex.
+    # reconhecimentos_vigentes), continuam rodando via label própria.
+    # table-approve segue obrigando este check também, como a issue 2306 pede.
+    if: |-
+      contains(github.event.pull_request.labels.*.name, 'test-dev-model') ||
+      contains(github.event.pull_request.labels.*.name, 'table-approve')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -74,7 +86,10 @@ jobs:
           CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
   check-metadata:
     name: Metadata validation (BigQuery vs API)
-    if: contains(github.event.pull_request.labels.*.name, 'check-metadata')
+    # Mesma lógica de test-dev-model acima: label própria OU table-approve.
+    if: |-
+      contains(github.event.pull_request.labels.*.name, 'check-metadata') ||
+      contains(github.event.pull_request.labels.*.name, 'table-approve')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -97,3 +112,19 @@ jobs:
           BASEDOSDADOS_CREDENTIALS_PROD: ${{ secrets.BASEDOSDADOS_CREDENTIALS_PROD }}
           BASEDOSDADOS_CREDENTIALS_STAGING: ${{ secrets.BASEDOSDADOS_CREDENTIALS_STAGING }}
           MODIFIED_FILES: ${{ steps.changed-files.outputs.all_modified_files }}
+  table-approve-checks:
+    name: table-approve checks
+    # Gate pra marcar como required status check no branch protection: sempre
+    # roda (mesmo quando test-dev-model/check-metadata são pulados por falta
+    # do label table-approve), então nunca fica "ausente" travando o PR.
+    needs: [test-dev-model, check-metadata]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confere resultado dos checks
+        run: |-
+          for result in "${{ needs.test-dev-model.result }}" "${{ needs.check-metadata.result }}"; do
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              exit 1
+            fi
+          done
