@@ -72,25 +72,28 @@ _microdados_pipeline = CheckThenExtractLoadPipeline(
 
 
 @flow(name=_microdados_pipeline.check_update_flow_name, log_prints=True)
-def check_update() -> None:
+def br_ibge_pnadc_microdados_check_update() -> None:
     _microdados_pipeline.run_check_update()
 
 
-check_update.deploy_tags = deploy_tags(
+br_ibge_pnadc_microdados_check_update.deploy_tags = deploy_tags(
     DATASET_ID, Etapa.CHECK_UPDATE, MICRODADOS_TABLE_ID
 )
-check_update.deploy_schedules = [
+br_ibge_pnadc_microdados_check_update.deploy_schedules = [
     Cron("5 5 * * *", timezone="America/Sao_Paulo")
 ]
 
 
 @flow(name=_microdados_pipeline.extract_and_load_flow_name, log_prints=True)
-def extract_and_load(download_params: dict) -> None:
+def br_ibge_pnadc_microdados_download(download_params: dict) -> None:
     _microdados_pipeline.run_extract_and_load(download_params)
 
 
-extract_and_load.deploy_tags = deploy_tags(
+br_ibge_pnadc_microdados_download.deploy_tags = deploy_tags(
     DATASET_ID, Etapa.EXTRACT_AND_LOAD, MICRODADOS_TABLE_ID
+)
+_microdados_pipeline.extract_load_deployment = (
+    br_ibge_pnadc_microdados_download.fn.__name__
 )
 
 
