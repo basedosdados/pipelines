@@ -71,6 +71,10 @@ def _graphql(query: str, variables: dict[str, Any]) -> dict[str, Any]:
     return payload["data"]
 
 
+class MissingCloudTableError(RuntimeError):
+    """The backend has no cloud table for a dataset/table pair."""
+
+
 def get_coverage_spec(dataset_id: str, table_id: str) -> dict[str, Any] | None:
     """
     Fetch the table's coverage spec from the backend (`coverageSpec` query).
@@ -207,9 +211,12 @@ def get_architecture_table_from_api(
         table_query, {"gcpDatasetId": dataset_id, "gcpTableId": table_id}
     )["allCloudtable"]["edges"]
     if not edges:
-        raise RuntimeError(
-            f"No cloud table {dataset_id}.{table_id} registered in {API_URL}. "
-            "Register the table metadata in the backend before merging."
+        raise MissingCloudTableError(
+            f"No cloud table {dataset_id}.{table_id} registered in {API_URL}, "
+            "so neither its columns nor its coverage can be checked. Register "
+            "the table in the prod backend and create its cloud table "
+            f"(gcp_dataset_id={dataset_id}, gcp_table_id={table_id}) before "
+            "merging."
         )
     backend_table_id = edges[0]["node"]["table"]["_id"]
 
@@ -452,6 +459,7 @@ class TableResult:
     table_name: str
     columns: list[ColumnResult]
     coverage_error: str | None
+    cloud_table_error: str | None = None
 
 
 def validate_table_metadata(
@@ -459,8 +467,14 @@ def validate_table_metadata(
 ) -> TableResult:
     """
     Validate metadata of a single table.
+
+    A table missing its cloud table in the backend is reported as an error of
+    that table, without stopping the validation of the others.
     """
-    df_merged = merge_metadata(dataset, table_name)
+    try:
+        df_merged = merge_metadata(dataset, table_name)
+    except MissingCloudTableError as error:
+        return TableResult(dataset, table_name, [], None, str(error))
     results = [get_column_errors(row) for _, row in df_merged.iterrows()]
 
     column_names = [
@@ -508,6 +522,8 @@ def print_summary(results: list[TableResult]) -> None:
     print("\nSummary:")
     for result in results:
         problems: list[str] = []
+        if result.cloud_table_error is not None:
+            problems.append("no cloud table registered in the backend")
         if result.coverage_error is not None:
             problems.append("coverage column not marked or no Coverage")
         n_columns = sum(1 for col in result.columns if col.errors)
@@ -529,6 +545,10 @@ def raise_if_metadata_errors(results: list[TableResult]):
     for result in results:
         dataset, table_name = result.dataset, result.table_name
         evaluated_columns = result.columns
+        if result.cloud_table_error is not None:
+            error_exists = True
+            print(f"Cloud table error for {dataset}.{table_name}")
+            print(f"  {result.cloud_table_error}\n")
         if result.coverage_error is not None:
             error_exists = True
             print(f"Coverage error for {dataset}.{table_name}")
