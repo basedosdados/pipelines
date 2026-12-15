@@ -82,7 +82,7 @@ def check_need_for_update(dataset_id: str, url: str | None = None) -> date:
             response = httpx.head(
                 url,
                 headers=br_rf_constants.HEADERS.value,
-                timeout=30,
+                timeout=br_rf_constants.REQUEST_TIMEOUT.value,
                 follow_redirects=True,
                 proxy=brasil_proxy_url(),
             )
