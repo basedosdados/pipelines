@@ -9,7 +9,9 @@ depois do `dbt run/test` em dev.
 Uso típico: refletir em prod uma mudança de modelo (SQL, teste, descrição) já
 mergeada na `main`. Com `target="prod"` e `run`, o `run_dbt` exporta o CSV de
 download da tabela, e o flow registra a materialização no backend (cobertura,
-`Update` da tabela e Row Access Policies, quando a tabela é BD Pro).
+`Update` da tabela e Row Access Policies, quando a tabela é BD Pro) logo depois
+do `run` e antes do `test`, pra que o metadado acompanhe o datalake mesmo se o
+teste falhar.
 """
 
 from __future__ import annotations
@@ -49,25 +51,36 @@ def run_dbt_model_flow(
             `basedosdados-staging`.
         dbt_vars: variáveis do dbt (`--vars`), como dict ou JSON.
     """
-    # Em prod, com `run` e `table_id`, o `run_dbt` também exporta o CSV de
-    # download da tabela (`download_data_to_gcs`).
-    run_dbt(
-        dataset_id=dataset_id,
-        table_id=table_id,
-        dbt_command=dbt_command,
-        target=target,
-        flags=flags,
-        _vars=dbt_vars,
-    )
+    commands: list[str] = []
+    if "run" in dbt_command:
+        commands.append("run")
+    if "test" in dbt_command:
+        commands.append("test")
+    if not commands:
+        raise ValueError(f"dbt_command inválido: {dbt_command}")
 
-    if target == "prod" and table_id is not None and "run" in dbt_command:
-        register_table_materialization_task(
+    for command in commands:
+        # Em prod, com `run` e `table_id`, o `run_dbt` também exporta o CSV
+        # de download da tabela (`download_data_to_gcs`).
+        run_dbt(
             dataset_id=dataset_id,
             table_id=table_id,
-            env="prod",
-            bq_project="basedosdados",
-            prefect_mode="prod",
+            dbt_command=command,
+            target=target,
+            flags=flags if command == "run" else None,
+            _vars=dbt_vars,
         )
+        # O registro vem logo depois do `run`, antes do `test`: a tabela de
+        # prod já mudou, e o metadado precisa acompanhar o datalake mesmo se
+        # o teste falhar.
+        if command == "run" and target == "prod" and table_id is not None:
+            register_table_materialization_task(
+                dataset_id=dataset_id,
+                table_id=table_id,
+                env="prod",
+                bq_project="basedosdados",
+                prefect_mode="prod",
+            )
 
 
 run_dbt_model_flow.deploy_schedules = []  # utilitário, disparo manual

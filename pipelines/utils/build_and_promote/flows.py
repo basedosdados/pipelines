@@ -49,8 +49,8 @@ def build_and_promote(
         prefect_mode: resolve o projeto de billing (`MODE_PROJECT`),
             repassado até `register_table_materialization_task`.
         promote_to_prod: se `True`, promove pra prod: copia o staging
-            (`copy_staging_to_prod`), roda `dbt run/test` em prod e
-            registra a materialização. Quem despacha este flow
+            (`copy_staging_to_prod`), roda `dbt run` em prod, registra a
+            materialização e roda `dbt test` em prod. Quem despacha este flow
             (`dispatch_build_and_promote`) já decide esse valor sozinho, a
             partir de onde ele mesmo está rodando — não é algo que o
             dataset configura.
@@ -118,21 +118,38 @@ def build_and_promote(
         )
 
         # Chamadas diretas (síncronas e bloqueantes): garantem a ordem
-        # transferência → dbt → register e propagam falhas para o flow run.
-        # Usar .submit() aqui faria o flow retornar antes das tasks
-        # terminarem e o task runner cancelaria as pendentes.
+        # cópia → dbt run → registro → dbt test e propagam falhas para o
+        # flow run. Usar .submit() aqui faria o flow retornar antes das
+        # tasks terminarem e o task runner cancelaria as pendentes.
+        #
+        # O registro vem logo depois do `run`, antes do `test`: depois do
+        # `run`, a tabela de prod já mudou, e o metadado (cobertura, Update,
+        # regras do BD Pro) precisa acompanhar o datalake mesmo se o teste
+        # falhar. O CSV de download também é exportado no `run`.
         run_dbt(
             dataset_id=dataset_id,
             table_id=table_id,
-            dbt_command="run/test",
+            dbt_command="run",
             target="prod",
             flags=flags,
         )
-
-    if promote_to_prod or update_metadata:
         # coverage não é passada: a task busca do backend sozinha
         # (`dataset_id`/`table_id` já bastam) — ver
         # `pipelines.utils.metadata.coverage`.
+        register_table_materialization_task(
+            dataset_id=dataset_id,
+            table_id=table_id,
+            env=env,
+            bq_project=bq_project,
+            prefect_mode=prefect_mode,
+        )
+        run_dbt(
+            dataset_id=dataset_id,
+            table_id=table_id,
+            dbt_command="test",
+            target="prod",
+        )
+    elif update_metadata:
         register_table_materialization_task(
             dataset_id=dataset_id,
             table_id=table_id,

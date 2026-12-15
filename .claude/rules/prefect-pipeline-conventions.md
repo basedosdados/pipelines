@@ -41,7 +41,7 @@ each its own Prefect deployment in its own pod:
 |---|---|---|
 | `check_update` | Asks the source for its latest date, compares to the backend; if newer, commits the source `Update` and dispatches the next stage | one per dataset (per table if multi-table); **carries the cron** |
 | `extract_and_load` | Downloads/cleans the data, uploads to dev staging, dispatches `build_and_promote` | one per dataset/table; **no schedule** — only triggered by the check |
-| `build_and_promote` | `dbt run/test` in dev → (if allowed) transfer to prod → `dbt run/test` in prod → register materialization/coverage | **one generic deployment shared by every dataset** (`pipelines/utils/build_and_promote/flows.py`) — never defined in a dataset's `flows.py` |
+| `build_and_promote` | `dbt run/test` in dev → (if allowed) copy staging to prod → `dbt run` in prod (exports the download CSV) → register materialization/coverage → `dbt test` in prod. Registering comes before the prod test so the metadata matches the datalake even if the test fails | **one generic deployment shared by every dataset** (`pipelines/utils/build_and_promote/flows.py`) — never defined in a dataset's `flows.py` |
 
 - **Chaining** is `run_deployment(timeout=0, as_subflow=True)`, called by the
   pipeline class — the dataset code never dispatches by hand.
@@ -782,7 +782,7 @@ dataset's three stages.
 ### 4. What is NOT verifiable before arming
 
 The prod promotion inside `build_and_promote` (`copy_staging_to_prod`, then
-`dbt run/test` on prod and `register_table_materialization_task`) needs
+`dbt run` on prod, `register_table_materialization_task` and `dbt test` on prod) needs
 the prod pool's rights and runs for the first time on the first armed run. So does
 `apply_row_access_policies` — but **only if a table is `part_bdpro`**; an all-free
 pipeline never issues them, so there is nothing unexercised on that front. Say which
