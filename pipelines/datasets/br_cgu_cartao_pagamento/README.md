@@ -48,4 +48,4 @@ Trecho da resposta do órgão ao pedido de protocolo `00106.028186/2026-21`, sob
 >
 > A transação "ESTORNO DE PAGAMENTO - LIQUID.ANT.SAQUE" é um "ESTORNO DE PAGAMENTO - LIQUIDACAO ANTECIPADA DE SAQUE", referente a um estorno de liquidação antecipada de saque, lançada como débito.
 >
-> Por sua vez, a transação "COMPRA A/V - R$ - REVRS APRES" é uma "COMPRA A VISTA - REVERSAO DA APRESENTACAO EM REAL", referente a uma reversão de compra não efetivada (quando a compra
+> Por sua vez, a transação "COMPRA A/V - R$ - REVRS APRES" é uma "COMPRA A VISTA - REVERSAO DA APRESENTACAO EM REAL", referente a uma reversão de compra não efetivada (quando a compra é efetivada, o caso é de estorno), lançada como crédito.
