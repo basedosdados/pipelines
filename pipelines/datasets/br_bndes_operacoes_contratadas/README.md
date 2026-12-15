@@ -92,7 +92,7 @@ Conjunto CKAN `operacoes-exportacao`, recurso `0cfe4594-44bf-48a8-a79a-686fc2d0d
 
 ### Corte de `setor_subsetor_de_atividade`
 
-Nenhum separador serve de corte fixo: `COMERCIO/SERVICOS` tem barra no próprio nome e aparece tanto sozinho quanto seguido de subsetor. O `clean` casa o início do valor contra os setores conhecidos (`constants_exportacao_bens.SETORES`, do rótulo mais longo para o mais curto) e trata o resto como subsetor; valor que não comece por um setor conhecido levanta exceção, porque significa que a fonte mudou os rótulos.
+Nenhum separador serve de corte fixo: `COMERCIO/SERVICOS` tem barra no próprio nome e aparece tanto sozinho quanto seguido de subsetor. O `clean` casa o início do valor contra os setores conhecidos (`constants_exportacao_bens.SETORES`, do rótulo mais longo para o mais curto) e trata o resto como subsetor; valor que não comece por um setor conhecido (a fonte criou um setor novo, como `SEM RAMO` em dez/2026) é separado na primeira `/` e registrado no log, sem parar a carga. Se o setor novo tiver `/` no próprio nome, ele precisa entrar em `SETORES`.
 
 Amostra do arquivo de 2026-06, uma linha de cada forma do campo (2.202, 106, 4 e 9 linhas, nessa ordem).
 
