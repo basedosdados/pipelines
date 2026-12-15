@@ -221,7 +221,11 @@ def update_date_from_bq_metadata(
         timestamp = (
             t["last_modified_time"][0] / 1000
         )  # Convert to seconds by dividing by 1000
-        last_date = datetime.datetime.fromtimestamp(timestamp)
+        # Com fuso explícito (UTC): sem ele, o backend lê o horário como de
+        # Brasília e grava 3 horas a mais. Uma carga depois das 18h ficava
+        # registrada com a data do dia seguinte, e o `check_update` com
+        # `compare_against="table_update"` perdia a publicação desse dia.
+        last_date = datetime.datetime.fromtimestamp(timestamp, tz=datetime.UTC)
         log(f"Última data: {last_date}")
         # pyrefly: ignore [bad-return]
         return last_date
