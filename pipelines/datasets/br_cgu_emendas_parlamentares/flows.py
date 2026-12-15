@@ -3,9 +3,9 @@ Flows para br_cgu_emendas_parlamentares — Prefect 3.
 
 Migrado por completo pro pipeline em estágios (staged pipeline):
 check_update -> extract_and_load -> build_and_promote. Uma única tabela
-(`microdados`). Lógica específica do dataset mora em `tasks.py`, constantes
-em `constants.py` — aqui só a fiação (`CheckThenExtractLoadPipeline` +
-`@flow`).
+(`microdados`). Lógica específica do dataset mora em `tasks.py` e
+`utils.py`, constantes em `constants.py` — aqui só a fiação
+(`CheckThenExtractLoadPipeline` + `@flow`).
 
 A fonte não expõe nenhuma data de última atualização — `get_latest_update`
 precisa baixar o .zip inteiro e comparar nº de linhas com a tabela em prod

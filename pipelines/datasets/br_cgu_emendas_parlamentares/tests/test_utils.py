@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from pipelines.datasets.br_cgu_emendas_parlamentares.tasks import (
-    convert_str_to_float,
+from pipelines.datasets.br_cgu_emendas_parlamentares.utils import (
+    build_microdados_csv,
 )
 from pipelines.utils.schema_check import (
     Column,
@@ -44,7 +44,7 @@ NEW_COLUMN = "Data da Publicação"
 
 
 def convert_source(tmp_path: Path, source_columns: list[str]) -> Path:
-    """Grava uma fonte de uma linha e a passa pelo `convert_str_to_float`.
+    """Grava uma fonte de uma linha e a passa pelo `build_microdados_csv`.
 
     Args:
         tmp_path: Diretório temporário do teste.
@@ -64,7 +64,7 @@ def convert_source(tmp_path: Path, source_columns: list[str]) -> Path:
         content.encode("latin1")
     )
     staging_columns = [bq_safe_column_name(name) for name in STAGING_COLUMNS]
-    return convert_str_to_float.fn(
+    return build_microdados_csv(
         input_dir=input_dir,
         output_dir=tmp_path / "output",
         staging_columns=staging_columns,

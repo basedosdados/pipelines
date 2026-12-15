@@ -56,7 +56,7 @@ linhas. Uma revisão da fonte que mude valores sem acrescentar linhas não é de
 | `Localidade de aplicação do recurso` | `localidade` | ver "Localidade" abaixo |
 | `UF` | `sigla_uf_gasto` | ver "UF" abaixo |
 | `Código Município IBGE` | `id_municipio_gasto` | nenhum |
-| as seis colunas de valor | `valor_*` | vírgula decimal trocada por ponto no `tasks.py`, FLOAT64 no `.sql` |
+| as seis colunas de valor | `valor_*` | vírgula decimal trocada por ponto no `utils.py`, FLOAT64 no `.sql` |
 
 As colunas `Município`, `Código UF IBGE` e `Região` da fonte ficam de fora da tabela.
 
@@ -85,13 +85,13 @@ valor com o nome do estado do diretório em maiúsculas. O que não tem par no d
 
 ## Operação
 
-- **Nome das colunas:** o `tasks.py` limpa o nome de toda coluna da fonte. Troca por espaço o que
+- **Nome das colunas:** o `utils.py` limpa o nome de toda coluna da fonte. Troca por espaço o que
   não é letra, dígito, `_` ou espaço, junta espaços seguidos e tira os espaços das pontas. Acento e
   espaço ficam: `Possui Apoiador/Solicitante?` seguido de um espaço vira
   `Possui Apoiador Solicitante`, o nome que o `.sql` lê.
 - **Ordem das colunas:** a staging `br_cgu_emendas_parlamentares_staging.microdados` é uma tabela
   externa sobre CSV e lê as colunas pela posição. O `.sql` lê as colunas da staging pelo nome. A
-  cada carga, o `tasks.py` lê no BigQuery as colunas da staging e grava o CSV nessa ordem. As
+  cada carga, o `utils.py` lê no BigQuery as colunas da staging e grava o CSV nessa ordem. As
   colunas que a staging não tem vão para o fim, na ordem da fonte.
 - **Coluna nova na fonte, em qualquer posição:** a carga segue com um aviso de schema
   (`SchemaWarning`), e a coluna entra no fim da staging. Ela só chega à tabela `microdados` depois
