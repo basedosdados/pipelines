@@ -4,7 +4,7 @@ fonte, preparo do `microdados.csv` e detecção de dado novo. As tasks que o
 pipeline chama ficam em `tasks.py`.
 """
 
-import os
+import io
 import re
 import time
 import zipfile
@@ -16,15 +16,13 @@ import pandas as pd
 import requests
 from google.api_core.exceptions import NotFound
 
+from pipelines.constants import constants
 from pipelines.datasets.br_cgu_emendas_parlamentares.constants import (
     DATASET_ID,
     MICRODADOS_TABLE_ID,
-    OUTPUT_CSV,
     PROD_PROJECT,
     QUERY,
     SOURCE_CSV,
-    SOURCE_ZIP,
-    STAGING_PROJECT,
     URL,
     VALUES_FLOAT,
 )
@@ -60,15 +58,9 @@ def download_unzip_file(
                 verify=False,
             )
             r.raise_for_status()
-            with open(  # nosec
-                input_dir / SOURCE_ZIP, "wb"
-            ) as code:
-                code.write(r.content)
-
-            with zipfile.ZipFile(input_dir / SOURCE_ZIP, "r") as zp:
+            with zipfile.ZipFile(io.BytesIO(r.content)) as zp:
                 zp.extractall(input_dir)
 
-            os.remove(input_dir / SOURCE_ZIP)
             log("Arquivo baixado e descompactado com sucesso", level="info")
             return
         except requests.RequestException as e:
@@ -98,7 +90,7 @@ def get_staging_columns() -> list[str] | None:
     """Lê as colunas da staging de `microdados`, na ordem da tabela.
 
     A tabela lida é a mesma que o `upload_to_gcs` compara no `schema_check`:
-    a do `bd.Table` com o bucket `STAGING_PROJECT`.
+    a do `bd.Table` com o bucket de dev.
 
     Returns:
         Os nomes normalizados por `bq_safe_column_name`, na ordem da staging,
@@ -107,8 +99,8 @@ def get_staging_columns() -> list[str] | None:
     tb = bd.Table(
         dataset_id=DATASET_ID,
         table_id=MICRODADOS_TABLE_ID,
-        bucket_name=STAGING_PROJECT,
-        billing_project_id=STAGING_PROJECT,
+        bucket_name=constants.MODE_TO_PROJECT_DICT.value["dev"],
+        billing_project_id=constants.MODE_TO_PROJECT_DICT.value["dev"],
     )
     try:
         table = tb.client["bigquery_staging"].get_table(
@@ -164,7 +156,7 @@ def build_microdados_csv(
 
     Args:
         input_dir: Diretório com o CSV extraído da fonte (`SOURCE_CSV`).
-        output_dir: Diretório de saída do `OUTPUT_CSV`. Criado se não
+        output_dir: Diretório de saída do `microdados.csv`. Criado se não
             existir.
         staging_columns: Saída de `get_staging_columns`. `None` mantém a
             ordem da fonte.
@@ -187,7 +179,7 @@ def build_microdados_csv(
     df = order_like_staging(df, staging_columns)
     output_dir = Path(output_dir)
     output_dir.mkdir(exist_ok=True, parents=True)
-    output = output_dir / OUTPUT_CSV
+    output = output_dir / f"{MICRODADOS_TABLE_ID}.csv"
 
     df.to_csv(output, sep=",", encoding="utf-8", index=False)
     log("---------------- Tabela salva -------------------")

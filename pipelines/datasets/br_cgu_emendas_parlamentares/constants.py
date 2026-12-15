@@ -10,13 +10,9 @@ URL = "https://portaldatransparencia.gov.br/download-de-dados/emendas-parlamenta
 INPUT_DIR = Path("/tmp/input/")
 OUTPUT_DIR = Path("/tmp/output/")
 
-# Arquivos: o .zip baixado, o CSV que ele traz e o CSV que vai para a staging
-SOURCE_ZIP = "emendas_parlamentares.zip"
+# CSV que vem dentro do .zip da fonte
 SOURCE_CSV = "EmendasParlamentares.csv"
-OUTPUT_CSV = "microdados.csv"
 
-# Projeto da staging lida pelo `upload_to_gcs` (o upload sempre vai para dev)
-STAGING_PROJECT = "basedosdados-dev"
 # Projeto da tabela de prod usada para detectar dado novo
 PROD_PROJECT = "basedosdados"
 
