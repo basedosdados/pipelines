@@ -20,7 +20,6 @@ from pipelines.constants import constants
 from pipelines.datasets.br_cgu_emendas_parlamentares.constants import (
     DATASET_ID,
     MICRODADOS_TABLE_ID,
-    PROD_PROJECT,
     QUERY,
     SOURCE_CSV,
     URL,
@@ -208,7 +207,7 @@ def get_last_modified_time(input_dir: Path | str) -> date:
 
     data = bd.read_sql(
         QUERY,
-        billing_project_id=PROD_PROJECT,
+        billing_project_id=constants.MODE_TO_PROJECT_DICT.value["prod"],
         from_file=True,
     )
 

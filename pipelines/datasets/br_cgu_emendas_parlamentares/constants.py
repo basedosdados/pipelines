@@ -13,9 +13,6 @@ OUTPUT_DIR = Path("/tmp/output/")
 # CSV que vem dentro do .zip da fonte
 SOURCE_CSV = "EmendasParlamentares.csv"
 
-# Projeto da tabela de prod usada para detectar dado novo
-PROD_PROJECT = "basedosdados"
-
 VALUES_FLOAT = [
     "Valor Empenhado",
     "Valor Liquidado",
