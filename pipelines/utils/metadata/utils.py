@@ -114,7 +114,6 @@ def extract_last_date_from_bq(
             billing_project_id=billing_project_id,
             project_id=project_id,
         )
-        # pyrefly: ignore [bad-argument-type]
         last_date = datetime.datetime.strftime(last_date_dt, date_format)
 
         return last_date
@@ -203,7 +202,7 @@ def update_date_from_bq_metadata(
     table_id: str,
     billing_project_id: str,
     project_id: str,
-) -> str:
+) -> datetime.datetime:
     try:
         query_bd = f"""
         SELECT
@@ -227,7 +226,6 @@ def update_date_from_bq_metadata(
         # `compare_against="table_update"` perdia a publicação desse dia.
         last_date = datetime.datetime.fromtimestamp(timestamp, tz=datetime.UTC)
         log(f"Última data: {last_date}")
-        # pyrefly: ignore [bad-return]
         return last_date
     except Exception as e:
         log(f"An error occurred while extracting the last update date: {e!s}")

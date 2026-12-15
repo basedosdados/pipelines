@@ -114,5 +114,4 @@ def test_update_date_from_bq_metadata_is_utc_aware():
         last = update_date_from_bq_metadata("ds", "tb", "billing", "proj")
 
     assert last == datetime.datetime(2026, 12, 14, 22, 40, tzinfo=datetime.UTC)
-    # pyrefly: ignore [missing-attribute]
     assert last.isoformat() == "2026-12-14T22:40:00+00:00"
