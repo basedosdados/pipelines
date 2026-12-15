@@ -771,7 +771,7 @@ models:
             - numero
       - not_null_proportion_multiple_columns:
           at_least: 0.02
-          ignore_values: [ano, cargo, id_eleicao, numero, sigla_uf, turno]
+          ignore_values: [ano, cargo, id_eleicao, numero, turno]
     columns:
       - name: ano
         description: Ano
@@ -1047,9 +1047,8 @@ models:
               field: sigla
               ignore_values: [ZZ]
       - name: situacao_biometria
-        description: >
-          Situação da biometria do município. O TSE deixou de publicar esta
-          informação a partir de 2024; nula desde então
+        description: Situação da biometria do município. O TSE deixou de publicar
+          esta informação a partir de 2024; nula desde então
       - name: zona
         description: Zona eleitoral
         tests:
@@ -1189,6 +1188,12 @@ models:
       - not_null_proportion_multiple_columns:
           at_least: 0.05
           ignore_values:
+            - ano
+            - sequencial_prestador_contas
+            - sequencial_receita
+            - cpf_cnpj_doador_orig
+            - data_receita
+            - valor_receita
             - cnae_2_doador_orig
             - descricao_cnae_2_doador_orig
             - id_municipio
@@ -1197,6 +1202,7 @@ models:
       - name: ano
         description: Ano
         tests:
+          - not_null
           - relationships:
               to: ref('br_bd_diretorios_data_tempo__ano')
               field: ano.ano
@@ -1232,17 +1238,22 @@ models:
         description: Data de prestação de contas
       - name: sequencial_prestador_contas
         description: Sequencial do prestador de contas
+        tests: [not_null]
       - name: sequencial_receita
         description: Sequencial da receita em receitas_candidato
+        tests: [not_null]
       - name: data_receita
         description: Data da receita
+        tests: [not_null]
       - name: origem_receita
         description: Origem da receita em receitas_candidato (financiamento coletivo,
           partido político, outros candidatos)
       - name: valor_receita
         description: Valor doado pelo doador originário
+        tests: [not_null]
       - name: cpf_cnpj_doador_orig
         description: CPF ou CNPJ do doador originário
+        tests: [not_null]
       - name: nome_doador_orig
         description: Nome do doador originário
       - name: nome_doador_orig_rf

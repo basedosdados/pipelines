@@ -60,6 +60,7 @@ O `read_csv` do pipeline usa a engine C.
   vem do diretório de municípios (`br_bd_diretorios_brasil.municipio`), casando
   `SG_UE`, sem zeros à esquerda, com `id_municipio_tse`. Em eleições estaduais e
   federais, `SG_UE` traz a sigla da UF, e a linha fica sem `id_municipio`.
+- Nas duas tabelas `perfil_eleitorado_*`, aplica-se um `nullif` à coluna `situacao_biometria`, substituindo string vazia por nulo.
 
 ### `candidatos`
 
@@ -189,6 +190,7 @@ continua única, porque o teste agrupa as linhas com valor nulo.
 | Tabela | Coluna | Motivo |
 | --- | --- | --- |
 | `partidos` | `id_municipio_tse` | Tem linhas nulas na partição testada. Causa a confirmar. |
+| `partidos` | `sigla_uf` | Tem linhas nulas nos anos de 2014, 2018, 2022 e 2026, anos de eleição federal. |
 | `resultados_candidato` | `id_municipio_tse` | Eleição geral não tem município: cerca de 8% das linhas. |
 | `resultados_candidato` | `sigla_uf` | Tem linhas nulas na partição testada. Causa a confirmar. |
 | `vagas` | `id_municipio_tse` | Tem linhas nulas na partição testada. Causa a confirmar. |
@@ -262,3 +264,7 @@ O pipeline cria estas colunas vazias (`VAZIOS_DESPESA` e `VAZIOS_RECEITA`, em
   no CSV do TSE, e a tabela confere.
 - `local_secao`: `google_centro_geometrico` e `ibge_povoados`, entre 0,1% e 1% por
   ano, como vêm do Pindograma.
+
+### Pontos a ajustar
+- Investigar coluna da seção "Vazias sem razão conhecida" e "Com possível erro de processamento";
+- Avaliar chave única de `receitas_candidato_doador_originario`, que manteve a severidade de `warn`, mas os demais testes foram padronizados.
