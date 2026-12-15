@@ -30,9 +30,14 @@ models:
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
-          - relationships:
+          - custom_relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
+              # 4300001 (Área Operacional Lagoa Mirim) e 4300002 (Área
+              # Operacional Lagoa dos Patos), no RS, têm código do IBGE, mas
+              # não são municípios e por isso não estão no diretório. Ficam
+              # na tabela e saem só deste teste. Ver o README do conjunto.
+              ignore_values: ['4300001', '4300002']
       - name: cnpj
         description: Cadastro Nacional de Pessoa Jurídica
       - name: empresa
@@ -131,8 +136,13 @@ models:
       - name: id_municipio
         description: ID Município - IBGE 7 Dígitos
         tests:
-          - relationships:
+          - custom_relationships:
               to: ref('br_bd_diretorios_brasil__municipio')
               field: id_municipio
+              # 4300001 (Área Operacional Lagoa Mirim) e 4300002 (Área
+              # Operacional Lagoa dos Patos), no RS, têm código do IBGE, mas
+              # não são municípios e por isso não estão no diretório. Ficam
+              # na tabela e saem só deste teste. Ver o README do conjunto.
+              ignore_values: ['4300001', '4300002']
       - name: densidade
         description: Densidade de acessos por 100 domicílios
