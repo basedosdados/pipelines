@@ -107,7 +107,10 @@ def _build_cpi_table_flows(table_id: str, schedule: list):
     extract_and_load.deploy_tags = deploy_tags(
         DATASET_ID, Etapa.EXTRACT_AND_LOAD, table_id
     )
-    pipeline.extract_load_deployment = extract_and_load.fn.__name__
+    # O deploy nomeia o deployment pela variável do módulo que recebe o flow
+    # (`au_abs_prices_inflation_<tabela>_download`), não pelo nome da função
+    # interna (`extract_and_load`). O dispatch precisa do nome do deployment.
+    pipeline.extract_load_deployment = f"{DATASET_ID}_{table_id}_download"
 
     return check_update, extract_and_load
 
@@ -134,7 +137,10 @@ def _build_release_flows(release: str):
     extract_and_load.deploy_tags = deploy_tags(
         DATASET_ID, Etapa.EXTRACT_AND_LOAD, release
     )
-    pipeline.extract_load_deployment = extract_and_load.fn.__name__
+    # O deploy nomeia o deployment pela variável do módulo que recebe o flow
+    # (`au_abs_prices_inflation_<tabela>_download`), não pelo nome da função
+    # interna (`extract_and_load`). O dispatch precisa do nome do deployment.
+    pipeline.extract_load_deployment = f"{DATASET_ID}_{release}_download"
 
     return check_update, extract_and_load
 
