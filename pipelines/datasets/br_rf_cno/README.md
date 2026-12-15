@@ -55,7 +55,7 @@ uma consequência importante — ver *Causa raiz* abaixo.
 **Parâmetros default:** `chunksize=100000`, `materialize_after_dump=True`, `dbt_alias=True`,
 `update_metadata=True`, `target="prod"`, `force_run=False`.
 
-**Schedules (cron, `America/Sao_Paulo`, dias úteis):** `microdados` 04:05 · `vinculos` 04:15 ·
+**Schedules (cron, `America/Sao_Paulo`, todos os dias):** `microdados` 04:05 · `vinculos` 04:15 ·
 `areas` 04:25 · `cnaes` 04:35.
 
 ## Tabelas e Particularidades
