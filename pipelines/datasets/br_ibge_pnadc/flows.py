@@ -17,7 +17,7 @@ desta migração.
 A tabela `microdados` referencia `dicionario` via `dictionary_model:
 ref('br_ibge_pnadc__dicionario')` no teste `custom_dictionary_coverage`
 (`models/br_ibge_pnadc/schema.yml`) — mas as duas NÃO compartilham download
-(fontes e formatos totalmente diferentes) nem cron (trimestral vs.
+(fontes e formatos totalmente diferentes) nem cron (diário vs.
 biquinzenal), e já rodavam como dois flows independentes antes desta
 migração. Diferente de `br_bcb_ifdata`/`au_rba_statistical_tables` (onde um
 único download não decomponível gera várias tabelas que por isso precisam
@@ -72,27 +72,28 @@ _microdados_pipeline = CheckThenExtractLoadPipeline(
 
 
 @flow(name=_microdados_pipeline.check_update_flow_name, log_prints=True)
-def check_update() -> None:
+def br_ibge_pnadc_microdados_check_update() -> None:
     _microdados_pipeline.run_check_update()
 
 
-check_update.deploy_tags = deploy_tags(
+br_ibge_pnadc_microdados_check_update.deploy_tags = deploy_tags(
     DATASET_ID, Etapa.CHECK_UPDATE, MICRODADOS_TABLE_ID
 )
-# Mesmo cron do flow monolítico antigo (main) — janela de publicação
-# trimestral do IBGE (fevereiro/maio/agosto/novembro, dia 15 em diante).
-check_update.deploy_schedules = [
-    Cron("0 5 15-31 2,5,8,11 *", timezone="America/Sao_Paulo")
+br_ibge_pnadc_microdados_check_update.deploy_schedules = [
+    Cron("5 5 * * *", timezone="America/Sao_Paulo")
 ]
 
 
 @flow(name=_microdados_pipeline.extract_and_load_flow_name, log_prints=True)
-def extract_and_load(download_params: dict) -> None:
+def br_ibge_pnadc_microdados_download(download_params: dict) -> None:
     _microdados_pipeline.run_extract_and_load(download_params)
 
 
-extract_and_load.deploy_tags = deploy_tags(
+br_ibge_pnadc_microdados_download.deploy_tags = deploy_tags(
     DATASET_ID, Etapa.EXTRACT_AND_LOAD, MICRODADOS_TABLE_ID
+)
+_microdados_pipeline.extract_load_deployment = (
+    br_ibge_pnadc_microdados_download.fn.__name__
 )
 
 

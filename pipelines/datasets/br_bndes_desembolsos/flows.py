@@ -2,10 +2,14 @@
 Flows de br_bndes_desembolsos — Prefect 3.
 """
 
+from collections.abc import Callable
+from pathlib import Path
+
 from prefect.schedules import Cron
 
+from pipelines.datasets.br_bndes_desembolsos.constants import constants
 from pipelines.datasets.br_bndes_desembolsos.tasks import (
-    clean_table,
+    clean_mensal,
     download_table,
     get_source_last_modified,
 )
@@ -23,23 +27,35 @@ from pipelines.utils.tasks import (
 )
 
 
-@flow(
-    name="br_bndes_desembolsos__mensal",
-    log_prints=True,
-)
-def br_bndes_desembolsos__mensal(
-    dataset_id: str = "br_bndes_desembolsos",
-    table_id: str = "mensal",
-    materialize_after_dump: bool = True,
-    update_metadata: bool = True,
-    force_run: bool = False,
+def _run_br_bndes_desembolsos(
+    dataset_id: str,
+    table_id: str,
+    resource_id: str,
+    path: str,
+    csv_filename: str,
+    clean: Callable[[Path], Path],
+    materialize_after_dump: bool,
+    update_metadata: bool,
+    force_run: bool,
 ) -> None:
-    """Atualiza a mensal quando o BNDES republica o recurso."""
+    """Atualiza uma tabela do conjunto quando o BNDES republica o recurso.
+
+    Args:
+        dataset_id: Id do conjunto.
+        table_id: Id da tabela.
+        resource_id: Id do recurso da tabela no CKAN.
+        path: Diretório de trabalho da tabela.
+        csv_filename: Nome com que o CSV é gravado em `input/`.
+        clean: Task que limpa o CSV e devolve o diretório para o upload.
+        materialize_after_dump: Se sobe a tabela para prod depois de dev.
+        update_metadata: Se registra a materialização no backend.
+        force_run: Se carrega mesmo sem republicação na fonte.
+    """
     rename_flow_run_dataset_table(
         prefix="Dump: ", dataset_id=dataset_id, table_id=table_id
     )
 
-    source_max_date = get_source_last_modified()
+    source_max_date = get_source_last_modified(resource_id=resource_id)
 
     if not force_run:
         has_new_data = poll_source_for_update_task(
@@ -64,8 +80,10 @@ def br_bndes_desembolsos__mensal(
         materialize_after_dump=materialize_after_dump,
     )
 
-    csv_path = download_table()
-    filepath = clean_table(csv_path=csv_path)
+    csv_path = download_table(
+        resource_id=resource_id, path=path, filename=csv_filename
+    )
+    filepath = clean(csv_path)
 
     upload_to_gcs(
         data_path=filepath,
@@ -107,6 +125,31 @@ def br_bndes_desembolsos__mensal(
             env="prod",
             bq_project="basedosdados",
         )
+
+
+@flow(
+    name="br_bndes_desembolsos__mensal",
+    log_prints=True,
+)
+def br_bndes_desembolsos__mensal(
+    dataset_id: str = "br_bndes_desembolsos",
+    table_id: str = "mensal",
+    materialize_after_dump: bool = True,
+    update_metadata: bool = True,
+    force_run: bool = False,
+) -> None:
+    """Atualiza a mensal quando o BNDES republica o recurso."""
+    _run_br_bndes_desembolsos(
+        dataset_id=dataset_id,
+        table_id=table_id,
+        resource_id=constants.MENSAL_CKAN_RESOURCE_ID.value,
+        path=constants.MENSAL_PATH.value,
+        csv_filename=constants.MENSAL_CSV_FILENAME.value,
+        clean=clean_mensal,
+        materialize_after_dump=materialize_after_dump,
+        update_metadata=update_metadata,
+        force_run=force_run,
+    )
 
 
 br_bndes_desembolsos__mensal.deploy_schedules = [

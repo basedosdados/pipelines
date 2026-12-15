@@ -213,6 +213,37 @@ class constants(Enum):
         "entrega_conjunto": "entrega_conjunto",
     }
 
+    # Receitas Candidato — Doador Originário. Mesma ordem do staging
+    # (models/br_tse_eleicoes/code/python/normalization_partition.py), sem `ano`
+    ORDER_RECEITA_DOADOR_ORIGINARIO = {
+        "turno": "ST_TURNO",
+        "id_eleicao": "CD_ELEICAO",
+        "tipo_eleicao": "DS_ELEICAO",
+        "data_eleicao": "DT_ELEICAO",
+        "sigla_uf": "SG_UF",
+        "id_municipio": "id_municipio",
+        "id_municipio_tse": "SG_UE",
+        "titulo_eleitoral_candidato": "titulo_eleitoral_candidato",
+        "sequencial_candidato": "SQ_CANDIDATO",
+        "numero_candidato": "NR_CANDIDATO",
+        "numero_partido": "NR_PARTIDO",
+        "sigla_partido": "SG_PARTIDO",
+        "cargo": "DS_CARGO",
+        "tipo_prestacao_contas": "TP_PRESTACAO_CONTAS",
+        "data_prestacao_contas": "DT_PRESTACAO_CONTAS",
+        "sequencial_prestador_contas": "SQ_PRESTADOR_CONTAS",
+        "sequencial_receita": "SQ_RECEITA",
+        "data_receita": "DT_RECEITA",
+        "origem_receita": "DS_RECEITA",
+        "valor_receita": "VR_RECEITA",
+        "cpf_cnpj_doador_orig": "NR_CPF_CNPJ_DOADOR_ORIGINARIO",
+        "nome_doador_orig": "NM_DOADOR_ORIGINARIO",
+        "nome_doador_orig_rf": "NM_DOADOR_ORIGINARIO_RFB",
+        "tipo_doador_orig": "TP_DOADOR_ORIGINARIO",
+        "cnae_2_doador_orig": "CD_CNAE_DOADOR_ORIGINARIO",
+        "descricao_cnae_2_doador_orig": "DS_CNAE_DOADOR_ORIGINARIO",
+    }
+
     VAZIOS_RECEITA = [
         "cnpj_candidato",
         "titulo_eleitoral_candidato",

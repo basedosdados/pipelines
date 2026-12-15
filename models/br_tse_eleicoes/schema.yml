@@ -912,6 +912,90 @@ models:
         description: Situação da biometria
       - name: zona
         description: Zona eleitoral
+  - name: br_tse_eleicoes__receitas_candidato_doador_originario
+    description: Doadores originários das receitas de candidatos (financiamento coletivo,
+      repasses de partidos e de outros candidatos), a partir de 2018. Liga-se a receitas_candidato
+      por ano, sequencial_prestador_contas e sequencial_receita.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - ano
+            - sequencial_prestador_contas
+            - sequencial_receita
+            - cpf_cnpj_doador_orig
+            - data_receita
+            - valor_receita
+          config:
+            severity: warn
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+          ignore_values:
+            - cnae_2_doador_orig
+            - descricao_cnae_2_doador_orig
+            - id_municipio
+            - id_municipio_tse
+    columns:
+      - name: ano
+        description: Ano
+        tests:
+          - relationships:
+              to: ref('br_bd_diretorios_data_tempo__ano')
+              field: ano.ano
+      - name: turno
+        description: Turno
+      - name: id_eleicao
+        description: ID da eleição
+      - name: tipo_eleicao
+        description: Tipo de eleição
+      - name: data_eleicao
+        description: Data da eleição
+      - name: sigla_uf
+        description: Sigla da unidade da federação
+      - name: id_municipio
+        description: ID do município - IBGE 7 dígitos
+      - name: id_municipio_tse
+        description: ID do município - TSE
+      - name: titulo_eleitoral_candidato
+        description: Título eleitoral do candidato
+      - name: sequencial_candidato
+        description: Sequencial do candidato
+      - name: numero_candidato
+        description: Número do candidato
+      - name: numero_partido
+        description: Número do partido
+      - name: sigla_partido
+        description: Sigla do partido
+      - name: cargo
+        description: Cargo
+      - name: tipo_prestacao_contas
+        description: Tipo de prestação de contas
+      - name: data_prestacao_contas
+        description: Data de prestação de contas
+      - name: sequencial_prestador_contas
+        description: Sequencial do prestador de contas
+      - name: sequencial_receita
+        description: Sequencial da receita em receitas_candidato
+      - name: data_receita
+        description: Data da receita
+      - name: origem_receita
+        description: Origem da receita em receitas_candidato (financiamento coletivo,
+          partido político, outros candidatos)
+      - name: valor_receita
+        description: Valor doado pelo doador originário
+      - name: cpf_cnpj_doador_orig
+        description: CPF ou CNPJ do doador originário
+      - name: nome_doador_orig
+        description: Nome do doador originário
+      - name: nome_doador_orig_rf
+        description: Nome do doador originário - Receita Federal
+      - name: tipo_doador_orig
+        description: Tipo do doador originário (F pessoa física, J pessoa jurídica)
+      - name: cnae_2_doador_orig
+        description: Classificação Nacional de Atividades Econômicas 2.0 do doador
+          originário
+      - name: descricao_cnae_2_doador_orig
+        description: Descrição da Classificação Nacional de Atividades Econômicas
+          2.0 do doador originário
   - name: br_tse_eleicoes__receitas_candidato
     description: Dados de financiamento de campanha de receita para candidatos.
     tests:

@@ -106,7 +106,10 @@ datasets, and do not touch framework code.
    someone else to file one.
 
    Apply the label that matches what changed: `deploy-flow` for `flows.py`,
-   `test-dev-model` for `models/**/*.sql`.
+   `table-approve` for `models/**/*.sql`. Check the dataset's README first —
+   some tables (e.g. `br_sedec_desastres__reconhecimentos_vigentes`)
+   document that `table-approve` must not be applied to them, because it
+   mirrors dev staging into prod staging and would delete prod-only data.
 
 ## Hard limits
 

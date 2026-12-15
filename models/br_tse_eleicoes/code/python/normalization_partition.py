@@ -962,6 +962,35 @@ _FINANCE_COLS = {
         "cnpj_prestador_contas",
         "entrega_conjunto",
     ],
+    "receitas_candidato_doador_originario": [
+        "ano",
+        "turno",
+        "id_eleicao",
+        "tipo_eleicao",
+        "data_eleicao",
+        "sigla_uf",
+        "id_municipio",
+        "id_municipio_tse",
+        "titulo_eleitoral_candidato",
+        "sequencial_candidato",
+        "numero_candidato",
+        "numero_partido",
+        "sigla_partido",
+        "cargo",
+        "tipo_prestacao_contas",
+        "data_prestacao_contas",
+        "sequencial_prestador_contas",
+        "sequencial_receita",
+        "data_receita",
+        "origem_receita",
+        "valor_receita",
+        "cpf_cnpj_doador_orig",
+        "nome_doador_orig",
+        "nome_doador_orig_rf",
+        "tipo_doador_orig",
+        "cnae_2_doador_orig",
+        "descricao_cnae_2_doador_orig",
+    ],
 }
 
 
@@ -1137,6 +1166,11 @@ def build_all():
         )
         _partition_finance(
             "despesas_candidato", norm_cand, range(2002, 2025, 2)
+        )
+        _partition_finance(
+            "receitas_candidato_doador_originario",
+            norm_cand,
+            range(2018, 2025, 2),
         )
 
     print("  normalization & partitioning complete.")

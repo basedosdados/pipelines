@@ -70,6 +70,11 @@ def flows_catalog(year: int | str) -> dict:
             "urls": [tse_constants.DESPESAS_RECEITAS.value],
             "source": f"receitas_candidatos_{year}_BRASIL.csv",
         },
+        "receitas_candidato_doador_originario": {
+            "flow": ReceitasCandidatoDoadorOriginario,
+            "urls": [tse_constants.DESPESAS_RECEITAS.value],
+            "source": f"receitas_candidatos_doador_originario_{year}_BRASIL.csv",
+        },
     }
 
     return catalog
@@ -77,6 +82,11 @@ def flows_catalog(year: int | str) -> dict:
 
 # Class Principal
 class BrTseEleicoes:
+    # Receitas e despesas têm linhas idênticas legítimas: itens estimáveis
+    # repetidos dentro de uma mesma receita/despesa (2026: 985 linhas,
+    # R$0,79 mi em receitas). Essas classes desligam a deduplicação.
+    drop_duplicate_rows = True
+
     def __init__(
         self,
         urls: list,
@@ -228,11 +238,12 @@ class BrTseEleicoes:
 
     def formatar(self) -> None:
         self.read_source_data()
-        base = self.form_df_base()
+        # pyrefly: ignore [bad-assignment]
+        base: pd.DataFrame = self.form_df_base()
         # Etapa de salvar a base
 
-        # pyrefly: ignore [missing-attribute]
-        base = base.drop_duplicates()
+        if self.drop_duplicate_rows:
+            base = base.drop_duplicates()
         path_output = self.path_output / f"ano={self.year}"
         file_path = path_output / f"{self.table_id}.csv"
         path_output.mkdir(parents=True, exist_ok=True)
@@ -243,6 +254,35 @@ class BrTseEleicoes:
 
     def form_df_base(self) -> None:
         pass
+
+    def fill_titulo(self, base: pd.DataFrame) -> pd.DataFrame:
+        """Preenche `titulo_eleitoral_candidato` a partir de `candidatos`.
+
+        Os arquivos de prestação de contas e de bens não trazem o título
+        eleitoral; `candidatos` do mesmo ano traz, e `sequencial` é único por
+        ano desde 2010. Candidatos ausentes de `candidatos` ficam vazios.
+        """
+        titulos = bd.read_sql(
+            tse_constants.QUERY_TITUTLO.value.format(
+                mode=self.billing_project_id, year=self.year
+            ),
+            from_file=True,
+            billing_project_id=self.billing_project_id,
+        )
+        titulos = titulos.dropna().drop_duplicates("sequencial")
+        titulo_by_sequencial = dict(
+            zip(
+                titulos["sequencial"], titulos["titulo_eleitoral"], strict=True
+            )
+        )
+        base["titulo_eleitoral_candidato"] = (
+            base["sequencial_candidato"].map(titulo_by_sequencial).fillna("")
+        )
+        n_missing = (base["titulo_eleitoral_candidato"] == "").sum()
+        print(
+            f"{self.table_id}: {n_missing} de {len(base)} linhas sem título eleitoral"
+        )
+        return base
 
     def source_columns(self) -> list[str] | None:
         """Colunas do CSV principal que a tabela usa.
@@ -349,10 +389,12 @@ class BensCandidato(BrTseEleicoes):
         base["data_eleicao"] = base["data_eleicao"].apply(conv_data)
         base["tipo_eleicao"] = base["tipo_eleicao"].apply(slugify)
 
-        return base
+        return self.fill_titulo(base)
 
 
 class DespesasCandidato(BrTseEleicoes):
+    drop_duplicate_rows = False
+
     def source_columns(self) -> list[str]:
         """Colunas do CSV de despesas que a tabela usa.
 
@@ -447,10 +489,12 @@ class DespesasCandidato(BrTseEleicoes):
         )
         base["valor_despesa"] = base["valor_despesa"].str.replace(",", ".")
 
-        return base
+        return self.fill_titulo(base)
 
 
 class ReceitasCandidato(BrTseEleicoes):
+    drop_duplicate_rows = False
+
     # pyrefly: ignore [bad-override]
     def form_df_base(self) -> pd.DataFrame:
         municipios = bd.read_sql(
@@ -522,4 +566,123 @@ class ReceitasCandidato(BrTseEleicoes):
         )
         base["valor_receita"] = base["valor_receita"].str.replace(",", ".")
 
-        return base
+        return self.fill_titulo(base)
+
+
+class ReceitasCandidatoDoadorOriginario(BrTseEleicoes):
+    """Doadores originários das receitas de candidatos (financiamento
+    coletivo, repasses de partidos e de outros candidatos).
+
+    Lê `receitas_candidatos_doador_originario_{ano}_BRASIL.csv` e copia a
+    identificação do candidato do arquivo de receitas do mesmo ZIP, pela conta
+    (`SQ_PRESTADOR_CONTAS`). Liga-se a `receitas_candidato` por
+    (`ano`, `sequencial_prestador_contas`, `sequencial_receita`): as duas
+    tabelas precisam vir da mesma versão do TSE, que renumera `SQ_RECEITA`.
+    """
+
+    drop_duplicate_rows = False
+
+    def _is_placeholder(self, df: pd.DataFrame) -> pd.Series:
+        # O TSE grava uma linha vazia por conta sem doador originário
+        # (SQ_RECEITA -1, sem doador, valor 0).
+        nulls = ["-1", "#NULO", "#NULO#", ""]
+        return df["SQ_RECEITA"].fillna("").isin(nulls) & df[
+            "NR_CPF_CNPJ_DOADOR_ORIGINARIO"
+        ].fillna("").isin(nulls)
+
+    def count_source_rows(self, chunk_size: int = 1024 * 1024) -> int:
+        """Conta as linhas do arquivo fonte sem as linhas vazias do TSE."""
+        with zipfile.ZipFile(self.path_zips[0]) as z, z.open(self.source) as f:
+            # pyrefly: ignore [no-matching-overload]
+            df = pd.read_csv(
+                f,
+                sep=";",
+                encoding="ISO-8859-1",
+                dtype=str,
+                usecols=["SQ_RECEITA", "NR_CPF_CNPJ_DOADOR_ORIGINARIO"],
+            )
+        return (~self._is_placeholder(df)).sum()
+
+    # pyrefly: ignore [bad-override]
+    def form_df_base(self) -> pd.DataFrame:
+        # pyrefly: ignore [bad-assignment]
+        source: pd.DataFrame = self.df_main
+        self.df_main = None
+        n_raw = len(source)
+        source = source.loc[~self._is_placeholder(source)].copy()
+        print(
+            f"{self.table_id}: {n_raw - len(source)} linhas vazias removidas, "
+            f"{len(source)} restantes"
+        )
+
+        # Identificação do candidato, do arquivo de receitas do mesmo ZIP
+        # pyrefly: ignore [no-matching-overload]
+        receitas = pd.read_csv(
+            self.path_input / f"receitas_candidatos_{self.year}_BRASIL.csv",
+            sep=";",
+            encoding="ISO-8859-1",
+            dtype=str,
+            usecols=[
+                "SQ_PRESTADOR_CONTAS",
+                "SG_UE",
+                "SQ_CANDIDATO",
+                "NR_CANDIDATO",
+                "NR_PARTIDO",
+                "SG_PARTIDO",
+                "DS_CARGO",
+            ],
+        ).drop_duplicates("SQ_PRESTADOR_CONTAS")
+        n_rows = len(source)
+        source = source.merge(receitas, on="SQ_PRESTADOR_CONTAS", how="left")
+        assert len(source) == n_rows
+
+        municipios = bd.read_sql(
+            tse_constants.QUERY_MUNICIPIOS.value,
+            from_file=True,
+            billing_project_id=self.billing_project_id,
+        )
+        source["SG_UE"] = source["SG_UE"].str.lstrip("0")
+        source.loc[~source["SG_UE"].astype(str).str.isdigit(), "SG_UE"] = None
+        source = source.merge(
+            municipios,
+            left_on="SG_UE",
+            right_on="id_municipio_tse",
+            how="left",
+        )
+        source["titulo_eleitoral_candidato"] = ""
+
+        order = tse_constants.ORDER_RECEITA_DOADOR_ORIGINARIO.value
+        base = source.loc[:, order.values()].fillna("")
+        base.columns = list(order.keys())
+        base = base.replace(self.remove, regex=False)
+
+        slug_columns = [
+            "tipo_eleicao",
+            "cargo",
+            "origem_receita",
+            "tipo_prestacao_contas",
+            "descricao_cnae_2_doador_orig",
+        ]
+        base[slug_columns] = base[slug_columns].map(slugify)
+        # 2026: o TSE rotula a importação de financiamento coletivo como
+        # "Importação FCC - <CNPJ da plataforma>"; a receita-mãe é
+        # "Recursos de Financiamento Coletivo".
+        fcc = base["origem_receita"].str.contains(
+            r"^importacao fcc|financiamento coletivo", regex=True
+        )
+        base.loc[fcc, "origem_receita"] = "recursos de financiamento coletivo"
+
+        date_columns = [
+            "data_eleicao",
+            "data_receita",
+            "data_prestacao_contas",
+        ]
+        base[date_columns] = base[date_columns].map(conv_data)
+        base["tipo_eleicao"] = base["tipo_eleicao"].str.replace(
+            rf"eleicoes municipais {self.year}(?!\s-\s)",
+            "eleicao ordinaria",
+            regex=True,
+        )
+        base["valor_receita"] = base["valor_receita"].str.replace(",", ".")
+
+        return self.fill_titulo(base)
