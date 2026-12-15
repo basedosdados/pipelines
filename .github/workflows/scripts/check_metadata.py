@@ -141,8 +141,10 @@ def check_coverage_entity(dataset_id: str, table_id: str) -> str | None:
             )
             return (
                 f"{marked} marked with coverage_entity, but the table has no "
-                "Coverage registered. Create its free Coverage (and the pro "
-                "one, with is_closed=True, if the table is paywalled)."
+                "Coverage registered. Create its Coverage(s): free only for "
+                "open data (all_free), free plus pro (is_closed=True) for a "
+                "paywalled rolling window (part_bdpro), or pro only "
+                "(is_closed=True) for fully paywalled data (all_bdpro)."
             )
         return None
 
