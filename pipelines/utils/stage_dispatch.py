@@ -595,17 +595,27 @@ class CheckThenExtractLoadPipeline:
         )
 
         @flow(name=_pipeline.check_update_flow_name, log_prints=True)
-        def check_update() -> None:
+        def meu_conjunto_minha_tabela_check_update() -> None:
             _pipeline.run_check_update()
-        check_update.deploy_tags = deploy_tags(DATASET_ID, Etapa.CHECK_UPDATE)
+        meu_conjunto_minha_tabela_check_update.deploy_tags = deploy_tags(
+            DATASET_ID, Etapa.CHECK_UPDATE
+        )
 
         @flow(name=_pipeline.extract_and_load_flow_name, log_prints=True)
-        def extract_and_load(download_params: dict) -> None:
+        def meu_conjunto_minha_tabela_download(download_params: dict) -> None:
             _pipeline.run_extract_and_load(download_params)
-        extract_and_load.deploy_tags = deploy_tags(
+        meu_conjunto_minha_tabela_download.deploy_tags = deploy_tags(
             DATASET_ID, Etapa.EXTRACT_AND_LOAD
         )
-        _pipeline.extract_load_deployment = extract_and_load.fn.__name__
+        _pipeline.extract_load_deployment = (
+            meu_conjunto_minha_tabela_download.fn.__name__
+        )
+
+    O nome da função vira o nome do deployment, e o admin do backend identifica
+    cada deployment só por esse nome. Por isso a função leva o conjunto e a
+    tabela no nome (`<conjunto>_<tabela>_check_update` e
+    `<conjunto>_<tabela>_download`): nomes genéricos como `check_update`
+    repetem entre conjuntos e somem do admin.
     """
 
     def __init__(
