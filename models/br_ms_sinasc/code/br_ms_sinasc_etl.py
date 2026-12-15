@@ -9,7 +9,7 @@ A carga da tabela passou para o flow do Prefect em
 inteira. Este arquivo fica como registro de como os anos anteriores foram
 processados — em particular os de 2021 a 2024, que ele produziu. Duas
 diferenças de comportamento em relação ao flow estão documentadas em
-``pipelines/datasets/br_ms_sinasc/README.md``.
+``models/br_ms_sinasc/README.md``.
 
 Processamento dos microdados do Sistema de Informações sobre Nascidos Vivos
 (SINASC/DATASUS).

@@ -1,241 +1,186 @@
-# br_ms_sinasc — microdados
+# br_ms_sinasc — Sistema de Informações sobre Nascidos Vivos (Ministério da Saúde / DATASUS)
 
-Documentação sobre tratamento de dados nulos e decisões de qualidade aplicadas ao modelo `br_ms_sinasc__microdados`.
+Microdados de nascidos vivos do SINASC, uma linha por Declaração de Nascido Vivo (DN), de 1994 em
+diante. A DN é preenchida em papel e digitada nos estabelecimentos de saúde, o que explica boa
+parte das inconsistências descritas abaixo. O DATASUS publica cada ano primeiro como preliminar e
+depois como definitivo, e revisa anos já fechados.
 
----
-
-## Contexto
-
-Os microdados do SINASC (Sistema de Informações sobre Nascidos Vivos) são coletados em papel (Declaração de Nascido Vivo) e digitados localmente nos estabelecimentos de saúde. Esse processo manual é a principal fonte de inconsistências: campos obrigatórios preenchidos com valores genéricos, códigos inválidos, ou dados simplesmente ausentes.
-
-A política adotada neste modelo é **preservar o dado original quando ele é válido e nulificar quando representa claramente uma falha de imputação** — nunca imputar valores sintéticos que poderiam distorcer análises epidemiológicas.
-
----
-
-## Anomalia: código de estado mascarado como município
-
-### Descrição do problema
-
-Foi identificado um padrão recorrente de preenchimento incorreto nos campos de identificação geográfica de município. Em vez de informar o código IBGE de 7 dígitos de um município válido, o sistema (ou o digitador) registrava o **código da Unidade Federativa concatenado com cinco zeros**:
-
-```
-[2 dígitos do código da UF] + [00000]
-```
-
-Exemplos:
-
-| Valor registrado | Interpretação incorreta | UF de origem |
-|---|---|---|
-| `3500000` | "município de SP" | São Paulo (35) |
-| `2200000` | "município do PI" | Piauí (22) |
-| `1100000` | "município de RO" | Rondônia (11) |
-| `3300000` | "município do RJ" | Rio de Janeiro (33) |
-
-Nenhum desses valores possui correspondência na tabela de municípios do IBGE (`br_bd_diretorios_brasil.municipio`). Quando usados em joins geoespaciais ou agregações por município, simplesmente não retornam resultado — ou pior, quando não há verificação de integridade, passam silenciosamente como se fossem dados válidos.
-
-### Campos afetados
-
-O padrão foi identificado como possível em todos os campos de código de município presentes no modelo:
-
-- `id_municipio_nascimento` — município onde ocorreu o nascimento
-- `id_municipio_mae` — município de origem da mãe
-- `id_municipio_residencia` — município de residência da mãe
-
-### Causa provável
-
-A hipótese mais plausível é uma **falha no sistema de digitação ou validação do SINASC**: quando o operador não sabe (ou não encontra) o código do município, seleciona apenas o estado, e o sistema complementa os dígitos restantes com zeros para satisfazer a máscara do campo. O resultado é um valor sintaticamente válido (7 dígitos, prefixo de UF reconhecível), mas semanticamente inválido.
-
----
-
-## Decisão de tratamento
-
-### Critério de nulificação
-
-Um valor de município é **substituído por `null`** quando satisfaz ao menos uma das condições abaixo:
-
-**Condição A — código de estado mascarado** (três critérios simultâneos):
-
-1. **Comprimento igual a 7 dígitos** — formato esperado para `id_municipio` no padrão IBGE
-2. **Últimos 5 dígitos são zeros** — `right(valor, 5) = '00000'`
-3. **Primeiros 2 dígitos correspondem a um código de UF válido** — conforme `basedosdados.br_bd_diretorios_brasil.uf`
-
-A terceira condição é essencial para evitar falsos positivos: ela garante que apenas valores que reproduzem exatamente o padrão de "código de UF + zeros" sejam nulificados.
-
-**Condição B — código sem correspondência no diretório atual**:
-
-Valores que não seguem o padrão `XX00000` mas também não possuem correspondência em `basedosdados.br_bd_diretorios_brasil.municipio` são igualmente nulificados. Esses casos representam códigos malformados ou fictícios que não podem ser vinculados a nenhum município.
-
-### Por que não imputar o estado como substituto?
-
-Embora o prefixo do código inválido informe a UF de origem, **não é possível determinar o município correto** a partir dessa informação. Imputar o estado seria introduzir um dado de granularidade diferente em um campo que exige município — o que comprometeria análises de cobertura assistencial, distância ao serviço de saúde, e outras métricas geoespaciais. O `null` é a representação honesta da ausência de informação.
-
-### Caso especial: `id_municipio_mae` com 6 dígitos
-
-O campo `id_municipio_mae` pode vir com 6 dígitos (formato legado) no dado bruto de staging. Nesses casos, a resolução para 7 dígitos é feita via join com o diretório de municípios (`br_bd_diretorios_brasil.municipio`). A verificação de anomalia é aplicada **antes da resolução** (no valor de 6 dígitos) e **após** (no valor resolvido de 7 dígitos), garantindo que nenhuma variante do padrão escape.
-
----
-
-## Municípios históricos extintos — exceção à nulificação
-
-### Descrição
-
-Durante a execução dos testes de integridade referencial (`relationships`) em `id_municipio_residencia`, foram identificados **32.593 registros** com códigos de município que não possuem correspondência no diretório atual (`br_bd_diretorios_brasil.municipio`), mas que **não foram nulificados** pelo modelo.
-
-Os valores predominantes pertencem à faixa `3345XXX` (prefixo `33` = Rio de Janeiro), com um caso isolado de `5306006` (Goiás):
-
-| Faixa de códigos | Volume aproximado | Situação |
-|---|---|---|
-| `3345XXX` (RJ) | ~32.400 registros | Municípios extintos/incorporados após fusões |
-| `5306006` (GO) | ~184 registros | Município extinto |
-
-Esses códigos correspondem a **municípios que existiam à época do registro** — décadas de 1990 e 2000 — mas foram posteriormente extintos, incorporados ou desmembrados, deixando de constar no diretório de municípios vigente.
-
-### Decisão
-
-Esses registros **não são nulificados**. Nulificá-los seria apagar informação geográfica historicamente correta: o nascimento ou a residência da mãe estava de fato naquele município no momento do registro. A ausência do código no diretório atual é uma limitação do diretório, não um erro no dado.
-
-### Reflexo nos testes dbt
-
-O teste de `relationships` em `id_municipio_residencia` foi configurado com `severity: warn` em vez de `error`, com thresholds:
-
-- **`warn_if: >= 1`** — mantém visibilidade sobre qualquer valor fora do diretório
-- **`error_if: >= 1000000`** — quebra o pipeline apenas se o volume indicar um problema novo e sistêmico, não os municípios históricos já conhecidos
-
----
-
-## Referência dos códigos de UF (IBGE)
-
-| Código | UF | | Código | UF |
-|---|---|---|---|---|
-| 11 | Rondônia | | 31 | Minas Gerais |
-| 12 | Acre | | 32 | Espírito Santo |
-| 13 | Amazonas | | 33 | Rio de Janeiro |
-| 14 | Roraima | | 35 | São Paulo |
-| 15 | Pará | | 41 | Paraná |
-| 16 | Amapá | | 42 | Santa Catarina |
-| 17 | Tocantins | | 43 | Rio Grande do Sul |
-| 21 | Maranhão | | 50 | Mato Grosso do Sul |
-| 22 | Piauí | | 51 | Mato Grosso |
-| 23 | Ceará | | 52 | Goiás |
-| 24 | Rio Grande do Norte | | 53 | Distrito Federal |
-| 25 | Paraíba | | | |
-| 26 | Pernambuco | | | |
-| 27 | Alagoas | | | |
-| 28 | Sergipe | | | |
-| 29 | Bahia | | | |
-
-Fonte: [IBGE — Códigos dos Municípios](https://www.ibge.gov.br/explica/codigos-dos-municipios.php)
-
----
-
-## Outros campos com nulos esperados
-
-Além da anomalia de município descrita acima, alguns campos naturalmente apresentam nulos por razões estruturais ou de coleta:
-
-| Campo | Motivo esperado de nulo |
+| | |
 |---|---|
-| `hora_nascimento` | Campo não obrigatório em versões antigas da DN |
-| `apgar1`, `apgar5` | Não aplicável em partos domiciliares ou óbitos precoces |
-| `codigo_anomalia` | Preenchido apenas quando `id_anomalia = '1'` (anomalia presente) |
-| `semana_gestacao` | Calculado a partir de `data_ultima_menstruacao`; nulo quando esta é ausente |
-| `data_nascimento_mae` | Campo introduzido em versões mais recentes da DN |
-| `data_ultima_menstruacao` | Frequentemente desconhecida pela mãe ou não registrada |
-| `cartorio`, `registro_cartorio`, `data_registro_cartorio` | Preenchidos apenas após registro em cartório |
-| `serie_escolar_mae` | Descontinuado na versão 2010 do formulário |
-| `idade_pai` | Campo não obrigatório; alta taxa de não preenchimento |
+| Fonte | [FTP do DATASUS — SINASC/1996_/Dados/DNRES](ftp://ftp.datasus.gov.br/dissemin/publicos/SINASC/1996_/Dados/DNRES/) (definitivo) e [SINASC/PRELIM/DNRES](ftp://ftp.datasus.gov.br/dissemin/publicos/SINASC/PRELIM/DNRES/) (preliminar) |
+| Publicação | anual, sem data fixa |
+| Revisa dados já publicados? | sim, inclusive anos já fechados |
+| Atualização na BD | flow sem cron, disparado à mão (ver [Agendamento](#agendamento)) |
+| BD Pro | não |
+| Código | `pipelines/datasets/br_ms_sinasc/`, `models/br_ms_sinasc/` |
 
----
+## Tabelas *
 
-## Linhas sem município de residência
+| Tabela | Uma linha é | Chave única | Partição | Desde | Atualização |
+|---|---|---|---|---|---|
+| `microdados` | uma Declaração de Nascido Vivo | não há (ver [Testes](#testes)) | `ano` (cluster `sigla_uf`) | 1994 | flow (1994–1995: carga antiga, ver [Operação](#1994-e-1995)) |
+| `dicionario` | um código de uma coluna | `(id_tabela, nome_coluna, chave, cobertura_temporal)` | — | — | manual, staging própria |
 
-As partições carregadas antes de 2024 não incluem as linhas com `id_municipio_residencia` nulo. A limpeza atual (`pipelines/datasets/br_ms_sinasc/utils.py`) as inclui, com o campo nulo.
+## Fonte *
 
-Contagens de 2018/RJ:
+- Um arquivo `.dbc` por UF e ano no diretório `DNRES` (nascimentos por residência da mãe).
+- O mesmo ano pode existir nos dois diretórios. `resolve_year_source` segue a ordem de
+  `constants.SOURCES`, com precedência do definitivo; `dado_preliminar` marca a origem.
+- 1994 e 1995 estão num terceiro diretório (`SINASC/1994_1995/Dados/DNRES/`, arquivos
+  `DNR<UF><ANO>`) que o flow não lê.
+- Dado novo: `get_source_max_year` lista os diretórios do FTP e devolve o maior ano.
+- Documentação: estrutura do SINASC e tabelas `.CNV` (`NATURAL.CNV`, `PAISES.CNV`, `PAIS.CNV`) no
+  FTP do DATASUS; manual de preenchimento da DN.
 
-```sql
-select
-  count(*) total,
-  countif(id_municipio_residencia is null) res_nulo,
-  countif(id_municipio_nascimento is null) nasc_nulo,
-  countif(id_municipio_mae is null) mae_nulo
-from basedosdados.br_ms_sinasc.microdados
-where ano = 2018 and sigla_uf = 'RJ'
-```
+## Como o pipeline funciona *
 
-| origem | total | res_nulo | nasc_nulo | mae_nulo |
-|---|---|---|---|---|
-| produção | 220.481 | 0 | 3 | 41.542 |
-| limpeza atual sobre o `.dbc` da fonte | 220.499 | 18 | 3 | 41.554 |
+- `check_update`: lê o maior ano no FTP do DATASUS (contando os dois diretórios, o que na prática é
+  o preliminar) e compara com o fim da cobertura no backend.
 
-As 18 linhas de diferença são as de `id_municipio_residencia` nulo; 12 delas também têm `id_municipio_mae` nulo.
+### Agendamento
 
-Contagens de 2024, partição carregada pelo ETL local, que inclui essas linhas:
+Sem cron. O DATASUS não tem calendário fixo e revisa anos já fechados, o que o poll por ano não
+detecta (ver [Operação](#reprocessar-um-ano)).
 
-```sql
-select ano, sigla_uf, count(*)
-from basedosdados.br_ms_sinasc.microdados
-where ano = 2024 and sigla_uf in ('AC', 'RJ')
-group by 1, 2
-```
+## Tratamento *
 
-| sigla_uf | produção | limpeza atual |
-|---|---|---|
-| AC | 13.101 | 13.101 |
-| RJ | 163.722 | 163.722 |
+### `microdados`
 
-Cada ano reprocessado pelo flow passa a incluir as linhas ausentes daquele ano; os demais seguem sem elas.
+| O que | Onde | Por quê | Tipo |
+|---|---|---|---|
+| `id_municipio_mae` de 6 para 7 dígitos, por valor (o de 7 passa intacto) | `utils.py` | padronização para cruzar bases | padronização |
+| Datas de `DDMMAAAA` para ISO, inclusive `data_registro_cartorio` | `utils.py` | o `safe_cast(... as date)` anulava o formato da fonte | correção de tipo e formato |
+| Data com ano acima de 2100 (`MAX_YEAR`) vira nula, em todas as colunas de data | `utils.py` | erros de digitação (`25069202`, ano 9202) que caem fora do diretório de tempo | exceção: anulação de valor da fonte |
+| Município no formato `<UF>00000` vira nulo em `id_municipio_nascimento`, `id_municipio_mae` e `id_municipio_residencia` | `br_ms_sinasc__microdados.sql` | a UF foi digitada no lugar do município; não identifica município nenhum | exceção: anulação de valor da fonte |
+| Município que não existe em `br_bd_diretorios_brasil.municipio` vira nulo, nas mesmas três colunas | `br_ms_sinasc__microdados.sql` | código malformado | exceção: anulação de valor da fonte; ver [Problemas conhecidos](#municípios-extintos) |
+| `id_pais_mae`: naturalidade `8` + UF válida, ou `800`, vira `800` (Brasil); `8xx` sem UF válida vira nulo; código estrangeiro mantido | `br_ms_sinasc__microdados.sql` | `NATURALMAE` mistura UF de naturalidade e país; a coluna passa a ser o país de nascimento para toda mãe (#2267) | estrutura da tabela |
+| `id_uf_mae`: mantém `CODUFNATU` válido; senão usa os dígitos 2–3 de `NATURALMAE`; senão nulo | `br_ms_sinasc__microdados.sql` | preenche com outro campo da própria fonte, sem imputação (#2267) | estrutura da tabela |
+| `dado_preliminar` nulo vira `'0'` | `br_ms_sinasc__microdados.sql` | anos carregados antes da coluna existir são todos definitivos | correção de tipo e formato |
 
----
-
-## Naturalidade da mãe: `id_pais_mae` e `id_uf_mae`
-
-Issue [#2267](https://github.com/basedosdados/pipelines/issues/2267).
-
-`id_pais_mae` vem de `NATURALMAE`, a **naturalidade da mãe** (estrutura do SINASC no FTP do DATASUS; manual de preenchimento da DN, campo 20). O campo traz:
-
-- mãe brasileira: `8` + código IBGE da UF (`835` = São Paulo; `800` = Brasil sem UF), conforme `NATURAL.CNV`;
-- mãe estrangeira: código do país, conforme `PAISES.CNV`.
-
-O modelo separa as duas informações:
-
-| Coluna | Regra |
-|---|---|
-| `id_pais_mae` | País de nascimento: `8` + UF válida ou `800` viram `800` (Brasil); código estrangeiro é mantido; `8xx` sem UF válida (`830`, `899`) vira `null` |
-| `id_uf_mae` | Mantém `CODUFNATU` quando é UF válida; senão usa os dígitos 2–3 de `NATURALMAE`; senão `null` |
-
-### Por que `800` e não `null` para mãe brasileira
-
-Consistência no conceito da coluna: `id_pais_mae` passa a ser o país de nascimento para toda mãe, e não só para a estrangeira. Fica `null` apenas o que a fonte de fato não preencheu. Não é imputação: o código `8xx` já indica, na fonte, que a mãe é brasileira.
-
-`800` é o código de Brasil em `NATURAL.CNV` e já constava no `dicionario`. O `1` não serve: em `PAISES.CNV`, a tabela dos países estrangeiros desta coluna, `1` = Abu Dabi.
-
-`id_pais_residencia` segue outra tabela do DATASUS (`PAIS.CNV`), em que `1` = Brasil. As duas colunas não usam a mesma codificação de país.
-
-### `id_uf_mae`
-
-`id_uf_mae` válido nunca é sobrescrito: em 80 linhas (2015–2019) ele diverge de `NATURALMAE`, mas concorda com `id_municipio_mae`. O preenchimento não é imputação: usa outro campo da própria fonte.
-
-### Efeito sobre a série
-
-Simulado sobre a produção em 2026-11:
+Efeito do tratamento da naturalidade da mãe, simulado sobre a produção em 2026-11:
 
 | Caso | Linhas | Anos |
 |---|---|---|
 | `id_pais_mae` `8xx` → `800` | 40.293.582 | 2011–2026 |
-| `id_pais_mae` `830`/`899` → `null` | 5 | 2020–2023 |
+| `id_pais_mae` `830`/`899` → nulo | 5 | 2020–2023 |
 | `id_uf_mae` nulo, preenchido pela naturalidade | 4.283.929 | 2011–2012 (fonte sem `CODUFNATU`) |
 | `id_uf_mae` inválido (`nu`, `85`, `81`…), preenchido pela naturalidade | 1.470 | 2019–2026 |
-| `id_uf_mae` inválido, sem naturalidade → `null` | 334 | 2018–2025 |
+| `id_uf_mae` inválido, sem naturalidade → nulo | 334 | 2018–2025 |
 
-O país estrangeiro é raro na fonte: 25 linhas em toda a série. Nos 13 `.dbc` em que ele aparece, a tabela reproduz a fonte (códigos e vazios).
+`id_uf_mae` válido nunca é sobrescrito: em 80 linhas (2015–2019) ele diverge de `NATURALMAE`, mas
+concorda com `id_municipio_mae`.
 
-No `dicionario`, das chaves `8xx` de `id_pais_mae` só fica `800` = BRASIL.
+## Dicionário
 
----
+Staging própria, não alimentada pelo flow. Das chaves `8xx` de `id_pais_mae` só fica `800` = BRASIL.
 
-## Política geral de qualidade
+## Problemas conhecidos da fonte
 
-- **Sem imputação sintética**: nenhum valor é gerado ou estimado para substituir ausências. Dados faltantes são representados como `null`.
-- **Cast seguro**: todos os campos usam `safe_cast`, que retorna `null` em vez de erro quando o valor não pode ser convertido ao tipo esperado.
-- **Preservação da rastreabilidade**: os campos de metadados (`numero_lote`, `versao_sistema`, `data_cadastro`, `data_recebimento`, `origem`) são mantidos integralmente para permitir auditoria e reprocessamento.
-- **Ausência de chave natural única**: o campo `sequencial_nascimento` é gerado por lote estadual e reinicia por município — a mesma combinação de `ano + sigla_uf + id_municipio_nascimento + sequencial_nascimento` pode aparecer múltiplas vezes devido a reprocessamentos de lotes pelo SINASC. Não existe combinação de campos disponíveis que garanta unicidade de linha, e o teste `unique_combination_of_columns` foi removido por esse motivo.
+### Município digitado como `<UF>00000`
+
+Quando o digitador não acha o município, a DN fica com o código da UF seguido de cinco zeros
+(`3500000`, `2200000`). O valor tem 7 dígitos, mas não existe no IBGE. É anulado (ver
+[Tratamento](#microdados)). Falta medir quantas linhas são afetadas.
+
+### Municípios extintos
+
+32.593 linhas de `id_municipio_residencia` com códigos que não estão no diretório atual:
+cerca de 32.400 da faixa `3345xxx` (RJ) e cerca de 184 de `5306006` (GO). São municípios
+que existiam na época do registro. O teste de relacionamento exclui uma lista fechada de 59 desses
+códigos (RJ, SP, RS e GO/DF).
+
+**Atenção: o modelo e a documentação anterior divergem.** O README anterior dizia que esses códigos
+são mantidos. O modelo atual anula todo código fora do diretório (condição B da tabela de
+Tratamento), inclusive esses, e então a exclusão no teste não tem efeito. Precisa decidir qual dos
+dois vale (ver [Pendências](#pendências)).
+
+### Linhas sem município de residência fora das partições antigas
+
+As partições carregadas antes de 2024 não têm as linhas com `id_municipio_residencia` nulo; a
+limpeza atual as inclui. Em 2018/RJ: 220.481 linhas em produção contra 220.499 na limpeza atual
+sobre o `.dbc` (18 linhas a menos). Cada ano reprocessado pelo flow passa a incluí-las.
+
+### Campos com muitos nulos por desenho da DN
+
+| Campo | Motivo |
+|---|---|
+| `hora_nascimento` | não obrigatório nas versões antigas da DN |
+| `apgar1`, `apgar5` | não se aplicam a parto domiciliar ou óbito precoce |
+| `codigo_anomalia` | só preenchido quando há anomalia |
+| `semana_gestacao` | calculado a partir de `data_ultima_menstruacao` |
+| `data_nascimento_mae` | campo das versões mais recentes da DN |
+| `cartorio`, `registro_cartorio`, `data_registro_cartorio` | só após o registro; o `DNRES` não traz o bloco de cartório em 2018 nem em 2024 |
+| `serie_escolar_mae` | descontinuado no formulário de 2010 |
+| `idade_pai` | não obrigatório |
+
+### Valores mantidos como a fonte publica
+
+Anos de três dígitos em `data_nascimento_mae` (978 por 1978) e a data sentinela 1899 em
+`data_recebimento`.
+
+## Como ler as tabelas
+
+- `id_pais_mae` e `id_pais_residencia` usam tabelas de país diferentes do DATASUS: em
+  `id_pais_mae` (`NATURAL.CNV`/`PAISES.CNV`) Brasil é `800` e `1` é Abu Dabi; em
+  `id_pais_residencia` (`PAIS.CNV`) Brasil é `1`.
+- Não há identificador único de nascimento: `sequencial_nascimento` reinicia por lote estadual e
+  se repete entre reprocessamentos. Contagens devem usar linhas, não `count(distinct ...)`.
+- `dado_preliminar = '1'` marca anos que o DATASUS ainda pode revisar.
+
+## Testes *
+
+| Tabela | Teste | Desvio do padrão | Motivo e medição |
+|---|---|---|---|
+| `microdados` | `unique_combination_of_columns` | ausente | não há combinação de colunas única: `sequencial_nascimento` se repete por lote e entre reprocessamentos |
+| `microdados` | `not_null_proportion_multiple_columns` | ausente | falta incluir (ver [Pendências](#pendências)) |
+| `microdados` | `relationships` em `id_municipio_residencia` | `where` exclui 59 códigos de municípios extintos | ver [Municípios extintos](#municípios-extintos) |
+
+## Operação *
+
+### Testar uma mudança em dev
+
+1. PR com a label `deploy-flow` e mudança em `flows.py`.
+2. Disparar o `dev-` do `check_update`, ou o `dev-` do `extract_and_load` com
+   `{"reference_date": "<ano>-01-01"}` para um ano específico.
+3. Em dev nada é promovido para prod.
+
+### Reprocessar um ano
+
+Disparar o `extract_and_load` de prod com `{"reference_date": "<ano>-01-01"}`. É o caminho para
+trazer revisões de anos fechados e para a virada preliminar → definitivo. Na staging, só os arquivos daquele ano são
+substituídos; o resto da série fica.
+
+### 1994 e 1995
+
+Esses anos vêm do `microdados.csv` gravado pela carga antiga (de 1996 em diante o arquivo é
+`data.csv`). Como `append` não apaga nada, recarregá-los sem apagar o arquivo antigo duplica o ano:
+
+```bash
+gcloud storage rm --billing-project=basedosdados-dev \
+  "gs://basedosdados-dev/staging/br_ms_sinasc/microdados/ano=1994/sigla_uf=*/microdados.csv"
+```
+
+O flow não alcança esses anos: pedir 1994 falha em `resolve_year_source`
+(`ano 1994 não está no FTP do DATASUS, nem definitivo nem preliminar`).
+
+### Carga sem Prefect
+
+```python
+from pipelines.datasets.br_ms_sinasc import utils
+
+source = utils.resolve_year_source(2024)
+utils.download_table("microdados", 2024, source)
+utils.clean_table("microdados", 2024, source)
+```
+
+`models/br_ms_sinasc/code/br_ms_sinasc_etl.py` é a carga anterior, substituída pelo flow.
+
+## Pendências
+
+- Decidir se códigos de municípios extintos são mantidos ou anulados, e alinhar o modelo e o teste
+  (ver [Municípios extintos](#municípios-extintos)). (abrir issue)
+- Medir as linhas afetadas pela anulação de `<UF>00000` e de códigos fora do diretório. (abrir issue)
+- Incluir `not_null_proportion_multiple_columns` no `microdados` e `not_null` em `ano` e
+  `sigla_uf`, no padrão novo (manual-equipe-dados#37). (abrir issue)
+- A descrição do modelo no `schema.yml` diz "Sistema de Informações sobre Mortalidade (SIM)";
+  deveria ser SINASC.

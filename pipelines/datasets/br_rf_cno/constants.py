@@ -3,7 +3,7 @@
 **CNO** (Cadastro Nacional de Obras), Receita Federal. The source publishes a
 single non-decomposable ZIP (``cno.zip``, ~306 MB) containing the CSVs for
 all 4 published tables (microdados, vinculos, areas, cnaes) in one pass —
-see ``pipelines/datasets/br_rf_cno/README.md`` for the WAF access
+see ``models/br_rf_cno/README.md`` for the WAF access
 workarounds and the per-table data quality notes. ``totais`` has a rename
 entry in the ``constants`` enum below but no flow/dbt model, and
 ``dicionario`` is a static table with no CSV in the zip — neither is part
