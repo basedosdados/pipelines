@@ -39,3 +39,13 @@ Códigos sem rótulo na fonte entram no `dicionario` com o rótulo `Código <cha
 | `microdados_defesa_civil.transacao` | `COMPRA A/V - R$ - REVRS APRES` | Código COMPRA A/V - R$ - REVRS APRES: sem significado nas fontes oficiais (nota da BD) | 2025-09 | 3 | [Dicionário de dados do CPDC](https://portaldatransparencia.gov.br/dicionario-de-dados/cpdc) | Protocolo `00106.028186/2026-21` / issue [2370](https://github.com/orgs/basedosdados/projects/17/views/13?filterQuery=assignee%3Aluizavboas&pane=issue&itemId=319580496&issue=basedosdados%7Cpipelines%7C2370) |
 
 Os três códigos aparecem só nos dados de setembro de 2025.
+
+### Resposta do pedido LAI
+
+Trecho da resposta do órgão ao pedido de protocolo `00106.028186/2026-21`, sobre o significado de cada um dos três valores e o tipo de operação financeira que representam:
+
+> A transação "PAGAMENTO DCC-LIQUIDACAO TOTAL ANTECIP", é um "PAGAMENTO DEBITO EM CONTA - LIQUIDACAO TOTAL ANTECIPADA", referente a crédito por liquidação antecipada das transações do cartão efetuadas no dia.
+>
+> A transação "ESTORNO DE PAGAMENTO - LIQUID.ANT.SAQUE" é um "ESTORNO DE PAGAMENTO - LIQUIDACAO ANTECIPADA DE SAQUE", referente a um estorno de liquidação antecipada de saque, lançada como débito.
+>
+> Por sua vez, a transação "COMPRA A/V - R$ - REVRS APRES" é uma "COMPRA A VISTA - REVERSAO DA APRESENTACAO EM REAL", referente a uma reversão de compra não efetivada (quando a compra
