@@ -55,10 +55,9 @@ def br_rf_cno_microdados_check_update() -> None:
 br_rf_cno_microdados_check_update.deploy_tags = deploy_tags(
     DATASET_ID, Etapa.CHECK_UPDATE, MICRODADOS_TABLE_ID
 )
-# Mesmo cron do antigo flow por tabela, de antes do download compartilhado
-# (ver README's *Schedules*).
+# Diário, inclusive fim de semana (ver README's *Schedules*).
 br_rf_cno_microdados_check_update.deploy_schedules = [
-    Cron("5 4 * * 1-5", timezone="America/Sao_Paulo")
+    Cron("5 4 * * *", timezone="America/Sao_Paulo")
 ]
 
 
@@ -92,10 +91,9 @@ def br_rf_cno_vinculos_check_update() -> None:
 br_rf_cno_vinculos_check_update.deploy_tags = deploy_tags(
     DATASET_ID, Etapa.CHECK_UPDATE, VINCULOS_TABLE_ID
 )
-# Mesmo cron do antigo flow por tabela, de antes do download compartilhado
-# (ver README's *Schedules*).
+# Diário, inclusive fim de semana (ver README's *Schedules*).
 br_rf_cno_vinculos_check_update.deploy_schedules = [
-    Cron("15 4 * * 1-5", timezone="America/Sao_Paulo")
+    Cron("15 4 * * *", timezone="America/Sao_Paulo")
 ]
 
 
@@ -129,10 +127,9 @@ def br_rf_cno_areas_check_update() -> None:
 br_rf_cno_areas_check_update.deploy_tags = deploy_tags(
     DATASET_ID, Etapa.CHECK_UPDATE, AREAS_TABLE_ID
 )
-# Mesmo cron do antigo flow por tabela, de antes do download compartilhado
-# (ver README's *Schedules*).
+# Diário, inclusive fim de semana (ver README's *Schedules*).
 br_rf_cno_areas_check_update.deploy_schedules = [
-    Cron("25 4 * * 1-5", timezone="America/Sao_Paulo")
+    Cron("25 4 * * *", timezone="America/Sao_Paulo")
 ]
 
 
@@ -164,10 +161,9 @@ def br_rf_cno_cnaes_check_update() -> None:
 br_rf_cno_cnaes_check_update.deploy_tags = deploy_tags(
     DATASET_ID, Etapa.CHECK_UPDATE, CNAES_TABLE_ID
 )
-# Mesmo cron do antigo flow por tabela, de antes do download compartilhado
-# (ver README's *Schedules*).
+# Diário, inclusive fim de semana (ver README's *Schedules*).
 br_rf_cno_cnaes_check_update.deploy_schedules = [
-    Cron("35 4 * * 1-5", timezone="America/Sao_Paulo")
+    Cron("35 4 * * *", timezone="America/Sao_Paulo")
 ]
 
 
