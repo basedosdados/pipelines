@@ -17,13 +17,13 @@ _UNIT_CURRENCY = "reais"
 # indicadores diferentes em cada esfera: 27 códigos aparecem nas duas, e nos 27
 # o indicador é outro.
 #
-# São 57 percentuais, 36 em reais e 2 sem unidade — os do grupo 5 (IDEB), que
+# São 59 percentuais, 38 em reais e 2 sem unidade — os do grupo 5 (IDEB), que
 # somam duas linhas na série inteira e não preenchem nenhuma das duas colunas de
 # valor. O comentário ao lado de cada entrada é o COD_EXIB.
 #
 # O mapa é fechado: indicador ausente daqui levanta KeyError em vez de cair num
-# default. A fonte cria indicadores novos ao longo do tempo (o 1.9 apareceu em
-# 2026), e um default silencioso gravaria reais na coluna de percentual.
+# default. A fonte cria indicadores novos ao longo do tempo (o 1.9, o 2.15 e o 2.16
+# apareceram em 2026), e um default silencioso gravaria reais na coluna de percentual.
 _INDICATOR_UNITS = {
     # Estadual
     ("Estadual", "5"): _UNIT_PERCENT,  # 1.5
@@ -72,6 +72,8 @@ _INDICATOR_UNITS = {
     ("Estadual", "97"): _UNIT_CURRENCY,  # 8.2
     ("Estadual", "98"): _UNIT_PERCENT,  # 1.8
     ("Estadual", "99"): _UNIT_PERCENT,  # 1.9
+    ("Estadual", "100"): _UNIT_CURRENCY,  # 2.15
+    ("Estadual", "101"): _UNIT_PERCENT,  # 2.16
     # Municipal
     ("Municipal", "24"): _UNIT_PERCENT,  # 1.1
     ("Municipal", "27"): _UNIT_PERCENT,  # 1.4
@@ -122,14 +124,16 @@ _INDICATOR_UNITS = {
     ("Municipal", "93"): _UNIT_CURRENCY,  # 8.1
     ("Municipal", "94"): _UNIT_CURRENCY,  # 8.2
     ("Municipal", "95"): _UNIT_PERCENT,  # 1.9
+    ("Municipal", "96"): _UNIT_CURRENCY,  # 2.15
+    ("Municipal", "97"): _UNIT_PERCENT,  # 2.16
 }
 
 
 # Linhas da tabela `dicionario`: (id_tabela, chave, cobertura_temporal, valor).
 # A coluna `nome_coluna` é sempre "id_indicador" e por isso não se repete aqui.
 #
-# São as 112 linhas observadas na série 2021-2024 (produto 53) mais 2026
-# (produto 54). O nome do indicador é texto livre reescrito pela fonte: 9 dos 95
+# São as 116 linhas observadas na série 2021-2024 (produto 53) mais 2026
+# (produto 54). O nome do indicador é texto livre reescrito pela fonte: 9 dos 99
 # pares esfera/indicador mudaram de nome, sempre em 2022, e em quatro deles o
 # texto de 2021 volta em 2023 — daí as coberturas partidas `(1)2021` e
 # `2023(1)`.
@@ -469,6 +473,18 @@ _DICTIONARY_ROWS = [
         "Percentual de aplicação FUNDEB vinculadas à Fomento ETI (mínimo de 4% para estados, DF e municípios), conforme previsto art.212-A, inciso XV, da CF.",
     ),
     (
+        "indicador_estadual",
+        "100",
+        "2026(1)",
+        "Investimento do FUNDEB em ações de educação para pessoas privadas de liberdade",
+    ),
+    (
+        "indicador_estadual",
+        "101",
+        "2026(1)",
+        "Percentual dos recursos do FUNDEB aplicados em ações de educação para pessoas privadas de liberdade",
+    ),
+    (
         "indicador_municipal",
         "24",
         "(1)2021",
@@ -804,6 +820,18 @@ _DICTIONARY_ROWS = [
         "95",
         "2026(1)",
         "Percentual de aplicação FUNDEB vinculadas à Fomento ETI (mínimo de 4% para estados, DF e municípios), conforme previsto art.212-A, inciso XV, da CF.",
+    ),
+    (
+        "indicador_municipal",
+        "96",
+        "2026(1)",
+        "Investimento do FUNDEB em ações de educação para pessoas privadas de liberdade",
+    ),
+    (
+        "indicador_municipal",
+        "97",
+        "2026(1)",
+        "Percentual dos recursos do FUNDEB aplicados em ações de educação para pessoas privadas de liberdade",
     ),
 ]
 
