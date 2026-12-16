@@ -66,12 +66,11 @@ def br_ans_beneficiario_informacao_consolidada_download(
 br_ans_beneficiario_informacao_consolidada_download.deploy_tags = deploy_tags(
     DATASET_ID, Etapa.EXTRACT_AND_LOAD, INFORMACAO_CONSOLIDADA_TABLE_ID
 )
-# Pico medido em produção após otimizar parquet_partition (category dtype +
-# del/gc.collect() por estado): ~1.78Gi. ~1.7x de margem sobre esse valor —
-# mesmo tier do flow antigo, já que o download pesado (crawler_ans) continua
-# acontecendo aqui.
+# pico medido de ~1,78Gi por competência; o pool só lê `memory_limit` (`memory`
+# era ignorado e o pod rodava com o padrão de 4Gi)
 br_ans_beneficiario_informacao_consolidada_download.job_variables = {
-    "memory": "3Gi"
+    "memory_limit": "4Gi",
+    "memory_request": "2Gi",
 }
 _informacao_consolidada_pipeline.extract_load_deployment = (
     br_ans_beneficiario_informacao_consolidada_download.fn.__name__
