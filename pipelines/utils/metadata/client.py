@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import datetime
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 import basedosdados as bd
 
@@ -47,6 +48,29 @@ class BackendMutationError(RuntimeError):
         super().__init__(f"{mutation_class} falhou: {errors}")
         self.mutation_class = mutation_class
         self.errors = errors
+
+
+_FUSO_BRASILIA = ZoneInfo("America/Sao_Paulo")
+
+
+def _date_in_brasilia(latest: str) -> datetime.date:
+    """Data de calendário de `Update.latest` no horário de Brasília.
+
+    O backend devolve o instante em UTC. Pegar os 10 primeiros caracteres dava
+    a data em UTC: uma carga às 22h de Brasília do dia D virava D+1, e a
+    publicação da fonte em D+1 empatava e não era carregada. As datas das
+    fontes e o calendário da equipe são de Brasília, então a data sai daqui.
+    Um valor sem fuso é lido como está.
+    """
+    try:
+        instant = datetime.datetime.fromisoformat(
+            latest.replace("Z", "+00:00")
+        )
+    except ValueError:
+        return datetime.datetime.strptime(latest[:10], "%Y-%m-%d").date()
+    if instant.tzinfo is None:
+        return instant.date()
+    return instant.astimezone(_FUSO_BRASILIA).date()
 
 
 class MetadataClient:
@@ -355,9 +379,7 @@ class MetadataClient:
         nodes = response["allUpdate"]["items"]
         if not nodes or not nodes[0].get("latest"):
             return None
-        return datetime.datetime.strptime(
-            nodes[0]["latest"][:10], "%Y-%m-%d"
-        ).date()
+        return _date_in_brasilia(nodes[0]["latest"])
 
     # ------------------------------------------------------ escrita (1 por entidade)
     def upsert_raw_source_poll(
