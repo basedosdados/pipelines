@@ -18,6 +18,10 @@ from models.br_inep_indicadores_educacionais.code.constants_escola import (
     renames_tnr,
     renames_tx,
 )
+from models.br_inep_indicadores_educacionais.code.staging import (
+    check_headers,
+    staging_columns,
+)
 
 input = os.path.join(os.getcwd(), "tmp", "escolas", "input")
 output = os.path.join(os.getcwd(), "tmp", "escolas", "output")
@@ -37,14 +41,8 @@ def escola(ano: int) -> None:
         f"https://download.inep.gov.br/informacoes_estatisticas/indicadores_educacionais/{ano}/tx_rend_escolas_{ano}.zip",
     ]
 
-    bq_cols: list[str] = (
-        bd.read_sql(
-            "select * from basedosdados-dev.br_inep_indicadores_educacionais.escola limit 0",
-            billing_project_id="basedosdados-dev",
-        )
-        .columns.drop(["ano"])
-        .to_list()
-    )
+    # Ordem da staging de dev, não da tabela final: o CSV é lido pela posição.
+    bq_cols = staging_columns("escola", drop=["ano"])
 
     os.makedirs(input, exist_ok=True)
     os.makedirs(output, exist_ok=True)
@@ -214,6 +212,7 @@ def escola(ano: int) -> None:
 
 if __name__ == "__main__":
     # escola(ano=2025)
+    check_headers(output, "escola")
     tb = bd.Table(
         dataset_id="br_inep_indicadores_educacionais", table_id="escola"
     )

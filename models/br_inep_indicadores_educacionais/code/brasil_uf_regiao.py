@@ -19,6 +19,10 @@ from models.br_inep_indicadores_educacionais.code.constants_brasil_uf_regiao imp
     renames_tnr,
     renames_tx,
 )
+from models.br_inep_indicadores_educacionais.code.staging import (
+    check_headers,
+    staging_columns,
+)
 
 input = Path("input") / "br_inep_indicadores_educacionais" / "brasil_uf_regiao"
 output = (
@@ -216,14 +220,8 @@ def brasil(ano: int, tabela: str) -> None:
     df["localizacao"] = df["localizacao"].str.lower()
     df = df.replace("--", None)
 
-    bq_cols: list[str] = (
-        bd.read_sql(
-            "select * from basedosdados-staging.br_inep_indicadores_educacionais_staging.brasil limit 0",
-            billing_project_id="basedosdados-dev",
-        )
-        .columns.drop(["ano"])
-        .to_list()
-    )
+    # Ordem da staging de dev (onde o arquivo é gravado), não da de prod.
+    bq_cols = staging_columns("brasil", drop=["ano"])
     missing_cols = [i for i in bq_cols if i not in df.columns]
 
     if len(missing_cols) > 0:
@@ -398,14 +396,8 @@ def uf(ano: int, tabela: str) -> None:
     ).drop(columns=["uf", "nome"])
     df = df.rename(columns={"sigla": "sigla_uf"})
 
-    bq_cols: list[str] = (
-        bd.read_sql(
-            "select * from basedosdados-staging.br_inep_indicadores_educacionais_staging.uf limit 0",
-            billing_project_id="basedosdados-dev",
-        )
-        .columns.drop(["ano"])
-        .to_list()
-    )
+    # Ordem da staging de dev (onde o arquivo é gravado), não da de prod.
+    bq_cols = staging_columns("uf", drop=["ano"])
     missing_cols = [i for i in bq_cols if i not in df.columns]
 
     if len(missing_cols) > 0:
@@ -578,14 +570,8 @@ def regiao(ano: int, tabela: str) -> None:
     df = df.replace("--", None)
     df = df.rename(columns={"UNIDGEO": "regiao"})
 
-    bq_cols: list[str] = (
-        bd.read_sql(
-            "select * from basedosdados-staging.br_inep_indicadores_educacionais_staging.regiao limit 0",
-            billing_project_id="basedosdados-dev",
-        )
-        .columns.drop(["ano"])
-        .to_list()
-    )
+    # Ordem da staging de dev (onde o arquivo é gravado), não da de prod.
+    bq_cols = staging_columns("regiao", drop=["ano"])
     missing_cols = [i for i in bq_cols if i not in df.columns]
 
     if len(missing_cols) > 0:
@@ -610,6 +596,7 @@ if __name__ == "__main__":
     regiao(ano=2025, tabela="regiao")
 
     for dir in output.iterdir():
+        check_headers(dir, dir.stem)
         bd.Table(
             dataset_id="br_inep_indicadores_educacionais", table_id=dir.stem
         ).create(

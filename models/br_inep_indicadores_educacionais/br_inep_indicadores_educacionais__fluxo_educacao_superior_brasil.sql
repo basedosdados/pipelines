@@ -10,6 +10,9 @@
         },
     )
 }}
+-- A staging é CSV e a tabela externa lê as colunas pela posição, não pelo
+-- nome: os arquivos têm de seguir a ordem da staging de dev (#2453, ver
+-- code/staging.py).
 select
     safe_cast(ano_inicial as int64) ano_inicial,
     safe_cast(ano_final as int64) ano_final,

@@ -18,6 +18,10 @@ from models.br_inep_indicadores_educacionais.code.constants_municipio import (
     renames_tnr,
     renames_tx,
 )
+from models.br_inep_indicadores_educacionais.code.staging import (
+    check_headers,
+    staging_columns,
+)
 
 folder = os.path.join(
     os.getcwd(),
@@ -77,14 +81,8 @@ def municipios(ano: int) -> None:
                     z.extractall(input)
                     os.remove(os.path.join(input, file))
 
-    bq_cols: list[str] = (
-        bd.read_sql(
-            "select * from basedosdados-dev.br_inep_indicadores_educacionais.municipio limit 0",
-            billing_project_id="basedosdados-dev",
-        )
-        .columns.drop(["ano"])
-        .to_list()
-    )
+    # Ordem da staging de dev, não da tabela final: o CSV é lido pela posição.
+    bq_cols = staging_columns("municipio", drop=["ano"])
     afd = pd.read_excel(
         os.path.join(
             input, f"AFD_{ano}_MUNICIPIOS", f"AFD_MUNICIPIOS_{ano}.xlsx"
@@ -215,6 +213,7 @@ def municipios(ano: int) -> None:
 
 if __name__ == "__main__":
     # municipios(2025)
+    check_headers(output, "municipio")
     tb = bd.Table(
         dataset_id="br_inep_indicadores_educacionais", table_id="municipio"
     )
