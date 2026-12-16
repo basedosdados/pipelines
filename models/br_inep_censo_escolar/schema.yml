@@ -1191,9 +1191,79 @@ models:
         description: Código único da Turma
       - name: etapa_ensino
         description: Etapa de ensino da turma
+        tests:
+          - accepted_values:
+              values:
+                - '1'
+                - '2'
+                - '3'
+                - '4'
+                - '5'
+                - '6'
+                - '7'
+                - '8'
+                - '9'
+                - '10'
+                - '11'
+                - '12'
+                - '13'
+                - '14'
+                - '15'
+                - '16'
+                - '17'
+                - '18'
+                - '19'
+                - '20'
+                - '21'
+                - '22'
+                - '23'
+                - '24'
+                - '25'
+                - '26'
+                - '27'
+                - '28'
+                - '29'
+                - '30'
+                - '31'
+                - '32'
+                - '33'
+                - '34'
+                - '35'
+                - '36'
+                - '37'
+                - '38'
+                - '39'
+                - '40'
+                - '41'
+                - '43'
+                - '44'
+                - '45'
+                - '46'
+                - '47'
+                - '48'
+                - '51'
+                - '56'
+                - '58'
+                - '60'
+                - '61'
+                - '62'
+                - '63'
+                - '64'
+                - '65'
+                - '67'
+                - '68'
+                - '69'
+                - '70'
+                - '71'
+                - '72'
+                - '73'
+                - '74'
       - name: tipo_turma
         description: Tipo de atendimento da turma (e.g. Unidade prisional, Classe
           hospitalar)
+        tests:
+          - accepted_values:
+              values: ['0', '1', '2', '3', '4', '5']
       - name: hora_inicial
         description: Hora Inicial
       - name: minuto_inicial
@@ -1291,12 +1361,21 @@ models:
         description: Áreas do conhecimento/Componentes curriculares - Outras disciplinas
       - name: tipo_localizacao
         description: Localização (Escola)
+        tests:
+          - accepted_values:
+              values: ['1', '2']
       - name: tipo_categoria_escola_privada
         description: Categoria da escola privada
+        tests:
+          - accepted_values:
+              values: ['1', '2', '3', '4']
       - name: conveniada_poder_publico
         description: Conveniada com o poder público (Escola)
       - name: tipo_convenio_poder_publico
         description: Dependência do convênio com o poder público
+        tests:
+          - accepted_values:
+              values: ['1', '2', '3']
       - name: mantenedora_privada_emp
         description: Mantenedora da escola privada - Empresa, grupo empresarial do
           setor privado ou pessoa física
@@ -1314,8 +1393,14 @@ models:
       - name: tipo_regulamentacao
         description: Regulamentação/Autorização no conselho ou órgão municipal, estadual
           ou federal de educação
+        tests:
+          - accepted_values:
+              values: ['0', '1', '2']
       - name: tipo_localizacao_diferenciada
         description: Localização diferenciada da escola
+        tests:
+          - accepted_values:
+              values: ['0', '1', '2', '3', '4', '5', '6', '8']
       - name: educacao_indigena
         description: Escola Indígena
       - name: braille
