@@ -14,7 +14,7 @@ from pipelines.datasets.br_cgu_emendas_parlamentares.constants import (
 from pipelines.datasets.br_cgu_emendas_parlamentares.utils import (
     build_microdados_csv,
     download_unzip_file,
-    get_last_modified_time,
+    get_last_modified_date,
     get_staging_columns,
 )
 from pipelines.utils.stage_dispatch import ExtractAndLoad, SourceInspection
@@ -24,12 +24,12 @@ def get_latest_update() -> SourceInspection:
     """Descobre a data de publicação do arquivo da fonte.
 
     Returns:
-        `SourceInspection` com a data lida por `get_last_modified_time` e
+        `SourceInspection` com a data lida por `get_last_modified_date` e
         `compare_against="table_update"`: a data de publicação é comparada
         com `Table.Update.latest`.
     """
     return SourceInspection(
-        reference_date=get_last_modified_time(),
+        reference_date=get_last_modified_date(),
         compare_against="table_update",
     )
 

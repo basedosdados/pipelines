@@ -185,7 +185,7 @@ def build_microdados_csv(
     return output_dir
 
 
-def get_last_modified_time(timeout: int = 60, retries: int = 2) -> date:
+def get_last_modified_date(timeout: int = 60, retries: int = 2) -> date:
     """Lê a data de publicação do .zip da fonte, sem baixar o arquivo.
 
     Faz um `HEAD` em `URL`, segue o redirecionamento até o .zip e lê o
