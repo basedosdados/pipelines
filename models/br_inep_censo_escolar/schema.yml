@@ -23,8 +23,6 @@ models:
             - banheiro_fora_predio
             - bercario
             - conveniada_poder_publico
-            - data_ano_letivo_inicio
-            - data_ano_letivo_termino
             - dependencia_pne
             - diurno
             - ead

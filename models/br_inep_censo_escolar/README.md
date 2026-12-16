@@ -68,6 +68,7 @@ desenvolvimento — ao contrário de `bd.read_sql`, que falha na máquina local.
 | Os arquivos dessa republicação ganharam sufixo `_V2`, e no Gestor Escolar o sufixo veio minúsculo (`_v2`) | `find_csv` procura pelo começo do nome, sem diferenciar caixa |
 | O zip tem 512 MB, e o download e a extração são demorados | `prepare_input` pula cada etapa que já está feita |
 | `SG_UF` vem vazio em uma escola de 2025, com o código do município preenchido | `fill_sigla_uf` completa pelos dois primeiros dígitos do código, e a escrita falha se sobrar linha sem partição |
+| As datas do ano letivo de 2024 e 2025 vêm como `05FEB2024:00:00:00`, e assim estão na staging; nos anos anteriores, a staging tem `2023-02-01` | `br_inep_censo_escolar__escola.sql` lê os dois formatos |
 
 ## A arquitetura descreve todos os anos
 
@@ -152,10 +153,7 @@ O teste de preenchimento serve para pegar coluna que chega vazia. O `at_least`
 Ficam fora do teste (`ignore_values`) as colunas da chave, que já têm
 `not_null`, e as colunas vazias em 2025:
 
-- **`escola`, 104 colunas:** as 102 de "Colunas preenchidas com nulo", mais
-  `data_ano_letivo_inicio` e `data_ano_letivo_termino`. Essas duas têm
-  cobertura temporal corrente na arquitetura e vêm vazias em 2025, sem causa
-  conhecida.
+- **`escola`, 102 colunas:** as de "Colunas preenchidas com nulo".
 - **`turma`, 19 colunas:**
   - 15 de série encerrada: `tipo_turma`, as 11 de atendimento educacional
     especializado (`braille`, `sinais`, `soroban`…),
@@ -164,7 +162,9 @@ Ficam fora do teste (`ignore_values`) as colunas da chave, que já têm
   - `conveniada_poder_publico` e `tipo_convenio_poder_publico`: em 2022 o INEP
     trocou essas variáveis por `IN_PODER_PUBLICO_PARCERIA` e
     `TP_PODER_PUBLICO_PARCERIA`, que a tabela não traz;
-  - `hora_inicial` e `minuto_inicial`: vêm vazias na carga de 2025; em 2024
+  - `hora_inicial` e `minuto_inicial`: o arquivo de turmas de 2025 do INEP,
+    incorporado na #2443, não traz mais `TX_HR_INICIAL` nem `TX_MI_INICIAL`, só
+    o horário por dia da semana (`TX_HR_MI_*`), que a tabela não leva. Em 2024
     estavam preenchidas em 99% das turmas.
 
 ### Dicionário
