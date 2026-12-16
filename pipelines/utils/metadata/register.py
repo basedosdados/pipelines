@@ -177,7 +177,7 @@ def poll_source_size_for_update(
         ValueError: se `byte_length` é menor que o último tamanho registrado.
     """
     client.upsert_raw_source_poll(
-        dataset_id, table_id, latest=datetime.datetime.today()
+        dataset_id, table_id, latest=datetime.datetime.now(datetime.UTC)
     )  # Poll: sempre
 
     dataset_data = redis.get(dataset_id) or {}
@@ -235,7 +235,7 @@ def commit_source_size_update(
         table_id: ID da tabela no GCP/BigQuery.
         byte_length: tamanho atual da fonte, em bytes, gravado no histórico.
     """
-    today = datetime.datetime.today()
+    today = datetime.datetime.now(datetime.UTC)
     today_key = today.strftime("%Y-%m-%d")
 
     dataset_data = redis.get(dataset_id) or {}
@@ -376,7 +376,7 @@ def poll_source_for_update(
     client.upsert_raw_source_poll(
         dataset_id,
         table_id,
-        latest=datetime.datetime.today(),
+        latest=datetime.datetime.now(datetime.UTC),
         url=raw_source_url,
     )
 
