@@ -9,7 +9,10 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from pipelines.utils.metadata.utils import extract_last_date_from_bq
+from pipelines.utils.metadata.utils import (
+    extract_last_date_from_bq,
+    update_date_from_bq_metadata,
+)
 
 
 def _query_for(date_column: dict, date_format: str = "%Y-%m-%d") -> str:
@@ -93,3 +96,22 @@ def test_returned_date_is_parsed_with_the_given_format():
             billing_project_id="proj",
         )
     assert out == "2026-07-31"
+
+
+def test_update_date_from_bq_metadata_is_utc_aware():
+    """O horário vai ao backend com fuso; sem ele o backend soma 3 horas.
+
+    Caso real: `br_cgu_emendas_parlamentares.microdados` modificada em
+    2026-12-14 14:25:52.384 UTC ficou com `Update.latest` 17:25:52+00:00.
+    """
+    # 2026-12-14T22:40:00Z: carga às 19:40 de Brasília, que antes virava o
+    # dia seguinte no backend.
+    millis = 1797288000000
+    with patch(
+        "pipelines.utils.metadata.utils.bd.read_sql",
+        return_value=pd.DataFrame({"last_modified_time": [millis]}),
+    ):
+        last = update_date_from_bq_metadata("ds", "tb", "billing", "proj")
+
+    assert last == datetime.datetime(2026, 12, 14, 22, 40, tzinfo=datetime.UTC)
+    assert last.isoformat() == "2026-12-14T22:40:00+00:00"
