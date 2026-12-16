@@ -68,7 +68,6 @@ class BigQueryReader:
     def last_modified(
         self, dataset_id: str, table_id: str
     ) -> datetime.datetime:
-        # pyrefly: ignore [bad-return]
         return update_date_from_bq_metadata(
             dataset_id, table_id, self.billing_project_id, self.bq_project
         )
