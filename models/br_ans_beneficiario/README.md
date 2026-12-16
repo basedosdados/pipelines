@@ -102,7 +102,7 @@ as competências republicadas está em definição no #2352.
 
 | Tabela | Teste | Desvio do padrão | Motivo e medição |
 |---|---|---|---|
-| `informacao_consolidada` | `custom_relationships` em `sigla_uf` | `ignore_values: [XX]` | a fonte publica um zip `XX` por competência, além das 27 UFs (`202610/`, dez/2026); o significado não está no dicionário da ANS |
+| `informacao_consolidada` | `custom_relationships` em `sigla_uf` | `ignore_values: [XX]` | a fonte publica um zip `XX` por competência, além das 27 UFs (`202610/`, dez/2026); o significado de `XX` não foi verificado |
 
 ## Operação *
 
