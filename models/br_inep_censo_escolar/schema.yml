@@ -328,16 +328,7 @@ models:
           - custom_relationships:
               to: ref('br_bd_diretorios_brasil__instituicao_ensino_superior')
               field: id_ies
-              ignore_values:
-                - '21869'
-                - '21869'
-                - '21869'
-                - '18210'
-                - '19333'
-                - '21869'
-                - '23890'
-                - '24378'
-                - '23890'
+              ignore_values: ['18210', '19333', '21869', '23890', '24378']
               config:
                 where: __most_recent_year__
       - name: local_funcionamento_predio_escolar
