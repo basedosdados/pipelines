@@ -2,8 +2,6 @@
 Tasks for br_me_rais
 """
 
-import contextlib
-import ftplib
 import gc
 import re
 from pathlib import Path
@@ -15,34 +13,23 @@ from prefect import task
 
 from pipelines.constants import constants as utils_constants
 from pipelines.datasets.br_me_rais.constants import constants as rais_constants
-from pipelines.datasets.br_me_rais.utils import download_rais_file
 from pipelines.utils.data_tests.rows import check_rows_written
-from pipelines.utils.metadata.tasks import register_table_materialization_task
-from pipelines.utils.metadata.utils import get_api_most_recent_date
-from pipelines.utils.tasks import (
-    rename_flow_run_dataset_table,
-    run_dbt,
-    upload_to_gcs,
+from pipelines.utils.download_rais.constants import (
+    constants as download_constants,
 )
+from pipelines.utils.download_rais.tasks import (
+    build_table_paths,
+    load_and_materialize,
+)
+from pipelines.utils.download_rais.utils import (
+    connect_ftp,
+    detect_data_files,
+    download_files_with_retry,
+    fill_absent_columns,
+)
+from pipelines.utils.metadata.utils import get_api_most_recent_date
+from pipelines.utils.tasks import rename_flow_run_dataset_table
 from pipelines.utils.utils import log, to_partitions
-
-
-@task
-def build_table_paths(
-    table_id: str,
-    parent_dir: Path = rais_constants.DATASET_DIR.value,
-) -> tuple[Path, Path]:
-    parent_dir = Path(parent_dir)
-    parent_dir.mkdir(parents=True, exist_ok=True)
-
-    table_dir = parent_dir / table_id
-    table_dir.mkdir(exist_ok=True)
-    input_dir = table_dir / "input"
-    output_dir = table_dir / "output"
-    input_dir.mkdir(exist_ok=True)
-    output_dir.mkdir(exist_ok=True)
-
-    return input_dir, output_dir
 
 
 @task
@@ -82,25 +69,18 @@ def generate_year_range(
     return years
 
 
-def _connect_ftp(ftp_host: str, year_dir: str) -> ftplib.FTP:
-    ftp = ftplib.FTP(ftp_host, timeout=rais_constants.FTP_TIMEOUT.value)
-    ftp.login()
-    ftp.encoding = "latin-1"
-    ftp.cwd(f"{rais_constants.REMOTE_DIR.value}/{year_dir}")
-    return ftp
-
-
 @task
 def crawl_rais_ftp(
     year: int,
     table_id: str,
     input_dir: Path,
-    ftp_host: str = rais_constants.FTP_HOST.value,
+    ftp_host: str = download_constants.FTP_HOST.value,
 ) -> list[dict]:
     """Download all .7z files for a given year and table from RAIS FTP."""
     year_dir = str(year)
+    remote_dir = f"{rais_constants.REMOTE_DIR.value}/{year_dir}"
 
-    ftp = _connect_ftp(ftp_host, year_dir)
+    ftp = connect_ftp(ftp_host, remote_dir)
 
     if table_id == "microdados_estabelecimentos":
         files_to_download = [rais_constants.ESTAB_FILE.value]
@@ -114,54 +94,14 @@ def crawl_rais_ftp(
 
     log(f"Files to download for {table_id} {year}: {files_to_download}")
 
-    year_input_dir = Path(input_dir) / year_dir
-    year_input_dir.mkdir(parents=True, exist_ok=True)
-
-    failed = []
-    success_count = 0
-
-    for filename in files_to_download:
-        last_err = None
-        for attempt in range(1, rais_constants.FTP_MAX_RETRIES.value + 1):
-            ok, err = download_rais_file(
-                ftp,
-                filename,
-                year_input_dir,
-                blocksize=rais_constants.FTP_BLOCKSIZE.value,
-            )
-            if ok:
-                success_count += 1
-                last_err = None
-                break
-
-            last_err = err
-            log(
-                f"Attempt {attempt}/{rais_constants.FTP_MAX_RETRIES.value} failed for {filename}: {err}"
-            )
-
-            if attempt < rais_constants.FTP_MAX_RETRIES.value:
-                with contextlib.suppress(Exception):
-                    ftp.quit()
-                ftp = _connect_ftp(ftp_host, year_dir)
-
-        if last_err is not None:
-            failed.append(last_err)
-            log(
-                f"All {rais_constants.FTP_MAX_RETRIES.value} attempts failed for {filename}"
-            )
-
-    with contextlib.suppress(Exception):
-        ftp.quit()
-
-    if success_count == 0:
-        raise RuntimeError(
-            f"No files downloaded successfully for {table_id} year {year}. Failures: {failed}"
-        )
-
-    log(
-        f"Downloaded {success_count}/{len(files_to_download)} files for year {year}"
+    return download_files_with_retry(
+        ftp=ftp,
+        ftp_host=ftp_host,
+        remote_dir=remote_dir,
+        filenames=files_to_download,
+        local_dir=Path(input_dir) / year_dir,
+        label=f"{table_id} year {year}",
     )
-    return failed
 
 
 @task
@@ -195,49 +135,6 @@ def build_partitions(
     return output_dir
 
 
-def _detect_csv_file(directory: Path) -> Path:
-    """Return the extracted data file (.comt for 2024+, .txt for earlier years)."""
-    for f in Path(directory).rglob("*"):
-        if f.is_file() and f.suffix.lower() in (".comt", ".txt"):
-            return f
-    raise FileNotFoundError(f"No .comt or .txt file found in {directory}")
-
-
-def _fill_absent_columns(
-    df: pd.DataFrame,
-    vars_list: list[str],
-    absent_in_source: tuple[str, ...],
-    csv_file: Path,
-) -> None:
-    """Emit the known-absent columns as empty and fail on any other gap.
-
-    See README §6.2 for why an unresolved column must not be filled silently.
-
-    Args:
-        df: Chunk already renamed, modified in place.
-        vars_list: Columns the output must carry.
-        absent_in_source: Columns known to be absent, emitted empty.
-        csv_file: Source file, quoted in the error message.
-
-    Raises:
-        ValueError: If a column outside `absent_in_source` is missing.
-    """
-    missing = [
-        var
-        for var in vars_list
-        if var not in df.columns and var not in absent_in_source
-    ]
-    if missing:
-        raise ValueError(
-            f"Colunas ausentes após o rename em {csv_file.name}: {missing}. "
-            f"Cabeçalhos lidos: {sorted(df.columns)}"
-        )
-
-    for var in absent_in_source:
-        if var not in df.columns:
-            df[var] = ""
-
-
 def _build_estab_partitions(
     year: int,
     input_dir: Path,
@@ -250,7 +147,7 @@ def _build_estab_partitions(
         from_file=True,
     )
 
-    csv_file = _detect_csv_file(input_dir)
+    csv_file = detect_data_files(input_dir)[0]
     log(f"Processing establishments file: {csv_file}")
 
     rename = rais_constants.ESTAB_RENAME.value
@@ -290,7 +187,7 @@ def _build_estab_partitions(
         encoding="latin1",
         sep=",",
         dtype=str,
-        chunksize=rais_constants.CHUNK_SIZE.value,
+        chunksize=download_constants.CHUNK_SIZE.value,
     ):
         df = df.rename(columns=rename)
         df["ano"] = str(year)
@@ -310,7 +207,7 @@ def _build_estab_partitions(
         df = df.rename(columns={"sigla": "sigla_uf"})
         df["sigla_uf"] = df["sigla_uf"].replace(np.nan, "IGNORADO")
 
-        _fill_absent_columns(
+        fill_absent_columns(
             df,
             vars_list,
             rais_constants.ESTAB_ABSENT_IN_SOURCE.value,
@@ -421,13 +318,7 @@ def _build_vinculos_partitions(
     ]
 
     # Process each regional file sequentially to manage 2GB+ memory
-    regional_files = sorted(
-        f
-        for f in Path(input_dir).rglob("*")
-        if f.is_file() and f.suffix.lower() in (".comt", ".txt")
-    )
-    if not regional_files:
-        raise FileNotFoundError(f"No data files found in {input_dir}")
+    regional_files = detect_data_files(input_dir)
 
     rows_read = 0
 
@@ -439,7 +330,7 @@ def _build_vinculos_partitions(
             sep=",",
             encoding="latin1",
             low_memory=False,
-            chunksize=rais_constants.CHUNK_SIZE.value,
+            chunksize=download_constants.CHUNK_SIZE.value,
             dtype=str,
         ):
             df = df.rename(columns=rename)
@@ -479,7 +370,7 @@ def _build_vinculos_partitions(
             )
             df["sigla_uf"] = df["sigla_uf"].replace([np.nan, "NI"], "IGNORADO")
 
-            _fill_absent_columns(
+            fill_absent_columns(
                 df,
                 vars_list,
                 rais_constants.VINCULOS_ABSENT_IN_SOURCE.value,
@@ -580,7 +471,9 @@ def _run_rais(
         else table_id
     )
 
-    input_dir, output_dir = build_table_paths(effective_table_id)
+    input_dir, output_dir = build_table_paths(
+        effective_table_id, rais_constants.DATASET_DIR.value
+    )
     crawl_rais_ftp(year=year, table_id=effective_table_id, input_dir=input_dir)
     build_partitions(
         table_id=effective_table_id,
@@ -589,43 +482,11 @@ def _run_rais(
         output_dir=output_dir,
     )
 
-    upload_to_gcs(
-        data_path=output_dir,
+    load_and_materialize(
         dataset_id=dataset_id,
         table_id=effective_table_id,
-        bucket_name="basedosdados-dev",
-        dump_mode="append",
-    )
-
-    run_dbt(
-        dataset_id=dataset_id,
-        table_id=effective_table_id,
-        dbt_command="run/test",
-        target="dev",
-    )
-
-    if not materialize_after_dump:
-        return
-
-    upload_to_gcs(
-        data_path=output_dir,
-        dataset_id=dataset_id,
-        table_id=effective_table_id,
-        bucket_name="basedosdados",
-        dump_mode="append",
-    )
-
-    run_dbt(
-        dataset_id=dataset_id,
-        table_id=effective_table_id,
-        dbt_command="run/test",
+        output_dir=output_dir,
+        materialize_after_dump=materialize_after_dump,
+        update_metadata=update_metadata,
         target=target,
     )
-
-    if update_metadata:
-        register_table_materialization_task(
-            dataset_id=dataset_id,
-            table_id=effective_table_id,
-            env="prod",
-            bq_project="basedosdados",
-        )

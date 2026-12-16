@@ -1,0 +1,117 @@
+---
+version: 2
+models:
+  - name: br_me_trabalho_domestico__microdados
+    description: >
+      Microdados públicos da RAIS eSocial Doméstica, do Ministério do Trabalho
+      e Emprego (MTE): vínculos de trabalho doméstico declarados pelos
+      empregadores domésticos no eSocial. Base desidentificada, isto é, sem
+      identificadores únicos de linha. Cada linha representa um vínculo, por
+      isso indicamos este como nível de observação mesmo que não conste como
+      coluna. Os códigos de sexo, raca_cor, grau_instrucao, tipo_jornada e
+      motivo_desligamento seguem o layout oficial da fonte. Os valores de
+      remuneração são nominais, em reais. A fonte deixa o município do
+      empregador em branco em parte dos vínculos.
+    tests:
+      - not_null_proportion_multiple_columns:
+          at_least: 0.05
+    columns:
+      - name: ano
+        description: Ano
+        tests:
+          - not_null:
+              config:
+                where: __most_recent_year__
+          - relationships:
+              to: ref('br_bd_diretorios_data_tempo__ano')
+              field: ano.ano
+              config:
+                where: __most_recent_year__
+      - name: id_municipio
+        description: ID Município - IBGE 7 Dígitos
+        tests:
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__municipio')
+              field: id_municipio
+              config:
+                where: __most_recent_year__
+      - name: sexo
+        description: Sexo do trabalhador (1 - Masculino, 2 - Feminino, 9 - Não identificado)
+        tests:
+          - accepted_values:
+              values: [Masculino, Feminino, Não Identificado]
+              config:
+                where: __most_recent_year__
+      - name: raca_cor
+        description: Raça/cor do trabalhador (1 - Branca, 2 - Preta, 3 - Parda, 4
+          - Amarela, 5 - Indígena, 6 - Não informado)
+        tests:
+          - accepted_values:
+              values: [Branca, Preta, Parda, Amarela, Indígena, Não informado]
+              config:
+                where: __most_recent_year__
+      - name: idade
+        description: Idade do trabalhador, em anos
+      - name: grau_instrucao
+        description: Grau de instrução do trabalhador (1 - Analfabeto até 12 - Doutorado
+          completo)
+      - name: cbo_2002
+        description: Classificação Brasileira de Ocupações (CBO) - 2002
+        tests:
+          - custom_relationships:
+              to: ref('br_bd_diretorios_brasil__cbo_2002')
+              field: cbo_2002.cbo_2002
+      - name: quantidade_horas_semanais
+        description: Quantidade de horas de trabalho contratadas por semana
+      - name: tipo_jornada
+        description: Tipo de jornada de trabalho (1 - Horário diário e folga fixos,
+          2 - Jornada 12x36, 3 - Horário diário fixo e folga variável, 4 - Folga fixa
+          no domingo, 5 - Folga fixa exceto no domingo, 6 - Folga fixa em outro dia
+          com folga adicional periódica no domingo, 7 - Turno ininterrupto de revezamento,
+          9 - Demais tipos de jornada)
+        tests:
+          - accepted_values:
+              values:
+                - Jornada com horário diário e folga fixos
+                - Jornada 12 x 36 (12 horas de trabalho seguidas de 36 horas ininterruptas
+                  de descanso)
+                - Jornada com horário diário fixo e folga variável
+                - Jornada com horário diário fixo e folga fixa (no domingo)
+                - Jornada com horário diário fixo e folga fixa (exceto no domingo)
+                - Jornada com horário diário fixo e folga fixa (em outro dia da semana),
+                  com folga adicional periódica no domingo
+                - Turno ininterrupto de revezamento
+                - Demais tipos de jornada
+              config:
+                where: __most_recent_year__
+      - name: data_admissao
+        description: Data de admissão
+      - name: data_desligamento
+        description: Data de desligamento. Vazia quando o vínculo não foi encerrado
+      - name: motivo_desligamento
+        description: Motivo do desligamento, conforme o layout da fonte. Vazio quando
+          o vínculo não foi encerrado
+      - name: indicador_vinculo_ativo_3112
+        description: Indicador de vínculo ativo em 31/12 (1 - Sim, 0 - Não)
+      - name: valor_remuneracao_dezembro
+        description: Valor da remuneração em dezembro (nominal, em reais)
+      - name: valor_remuneracao_media
+        description: Valor da remuneração média no ano (nominal, em reais)
+      - name: sexo_empregador
+        description: Sexo do empregador doméstico (1 - Masculino, 2 - Feminino, 9
+          - Não identificado)
+        tests:
+          - accepted_values:
+              values: [Masculino, Feminino, Não Identificado]
+              config:
+                where: __most_recent_year__
+      - name: idade_empregador
+        description: Idade do empregador doméstico, em anos
+      - name: id_municipio_empregador
+        description: ID Município do empregador - IBGE 7 Dígitos
+        tests:
+          - relationships:
+              to: ref('br_bd_diretorios_brasil__municipio')
+              field: id_municipio
+              config:
+                where: __most_recent_year__
