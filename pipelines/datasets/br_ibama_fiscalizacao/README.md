@@ -151,7 +151,7 @@ check_update  ──▶  extract_and_load  ──▶  build_and_promote
   linha é descartada: `check_rows_written` compara as linhas lidas da fonte com as
   gravadas e falha se forem diferentes.
 - **`build_and_promote`**: estágio comum a todos os conjuntos
-  (`pipelines/utils/metadata/flows.py`). Roda o dbt e publica em produção.
+  (`pipelines/utils/build_and_promote/flows.py`). Roda o dbt e publica em produção.
 
 Horários: `auto_infracao` às 7h29 e `area_embargada` às 7h41 de quarta.
 

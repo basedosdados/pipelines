@@ -1,5 +1,5 @@
 """
-Testes de `pipelines/utils/materialize_prod/tasks.py::copy_staging_to_prod`
+Testes de `pipelines/utils/build_and_promote/tasks.py::copy_staging_to_prod`
 e `sync_prod_staging_table`.
 
 `copy_staging_to_prod` substitui o download+upload antigo por cópia
@@ -15,7 +15,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from pipelines.utils.materialize_prod.tasks import (
+from pipelines.utils.build_and_promote.tasks import (
     copy_staging_to_prod,
     sync_prod_staging_table,
 )
@@ -72,11 +72,11 @@ def _patched_client(buckets: dict[str, _FakeBucket]):
     """
     with (
         patch(
-            "pipelines.utils.materialize_prod.tasks.storage.Client",
+            "pipelines.utils.build_and_promote.tasks.storage.Client",
             return_value=_FakeClient(buckets),
         ),
         patch(
-            "pipelines.utils.materialize_prod.tasks._prod_storage_credentials",
+            "pipelines.utils.build_and_promote.tasks._prod_storage_credentials",
             return_value=None,
         ),
     ):
@@ -184,21 +184,21 @@ def test_sync_prod_staging_table_recreate_chama_table_create_e_limpa_header():
 
     with (
         patch(
-            "pipelines.utils.materialize_prod.tasks.bd.Table",
+            "pipelines.utils.build_and_promote.tasks.bd.Table",
             return_value=fake_tb,
         ),
         patch(
-            "pipelines.utils.materialize_prod.tasks.dump_header",
+            "pipelines.utils.build_and_promote.tasks.dump_header",
             return_value=("/tmp/fake-header", "parquet"),
         ) as mock_dump_header,
         patch(
-            "pipelines.utils.materialize_prod.tasks._delete_header_blobs"
+            "pipelines.utils.build_and_promote.tasks._delete_header_blobs"
         ) as mock_delete_header,
         patch(
-            "pipelines.utils.materialize_prod.tasks._sync_staging_schema"
+            "pipelines.utils.build_and_promote.tasks._sync_staging_schema"
         ) as mock_sync_schema,
         patch(
-            "pipelines.utils.materialize_prod.tasks.bd.Dataset"
+            "pipelines.utils.build_and_promote.tasks.bd.Dataset"
         ) as mock_dataset,
     ):
         sync_prod_staging_table.fn(
@@ -223,18 +223,18 @@ def test_sync_prod_staging_table_sem_recreate_so_sincroniza_schema():
 
     with (
         patch(
-            "pipelines.utils.materialize_prod.tasks.bd.Table",
+            "pipelines.utils.build_and_promote.tasks.bd.Table",
             return_value=fake_tb,
         ),
         patch(
-            "pipelines.utils.materialize_prod.tasks._sync_staging_schema"
+            "pipelines.utils.build_and_promote.tasks._sync_staging_schema"
         ) as mock_sync_schema,
         patch(
-            "pipelines.utils.materialize_prod.tasks.dump_header",
+            "pipelines.utils.build_and_promote.tasks.dump_header",
             return_value=("/tmp/fake-header", "csv"),
         ) as mock_dump_header,
         patch(
-            "pipelines.utils.materialize_prod.tasks._delete_header_blobs"
+            "pipelines.utils.build_and_promote.tasks._delete_header_blobs"
         ) as mock_delete_header,
     ):
         sync_prod_staging_table.fn(
@@ -261,18 +261,18 @@ def test_sync_prod_staging_table_sem_recreate_mas_tabela_nao_existe_cria():
 
     with (
         patch(
-            "pipelines.utils.materialize_prod.tasks.bd.Table",
+            "pipelines.utils.build_and_promote.tasks.bd.Table",
             return_value=fake_tb,
         ),
         patch(
-            "pipelines.utils.materialize_prod.tasks.dump_header",
+            "pipelines.utils.build_and_promote.tasks.dump_header",
             return_value=("/tmp/fake-header", "csv"),
         ),
-        patch("pipelines.utils.materialize_prod.tasks._delete_header_blobs"),
+        patch("pipelines.utils.build_and_promote.tasks._delete_header_blobs"),
         patch(
-            "pipelines.utils.materialize_prod.tasks._sync_staging_schema"
+            "pipelines.utils.build_and_promote.tasks._sync_staging_schema"
         ) as mock_sync_schema,
-        patch("pipelines.utils.materialize_prod.tasks.bd.Dataset"),
+        patch("pipelines.utils.build_and_promote.tasks.bd.Dataset"),
     ):
         sync_prod_staging_table.fn(
             dataset_id="ds",

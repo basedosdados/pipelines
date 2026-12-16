@@ -49,7 +49,7 @@ check_update  ──▶  extract_and_load  ──▶  build_and_promote
 - **`extract_and_load`**: baixa e trata os três arquivos (`utils.py`) e grava
   `data_coleta=aaaa-mm-dd/data.csv` na staging.
 - **`build_and_promote`**: estágio comum a todos os conjuntos
-  (`pipelines/utils/metadata/flows.py`). Roda o dbt e publica em produção.
+  (`pipelines/utils/build_and_promote/flows.py`). Roda o dbt e publica em produção.
 
 O modelo dbt é incremental com `insert_overwrite`: cada run regrava, a partir da
 staging, as datas desde 1º de janeiro do ano de `max(data_coleta) - 35 dias` (a maior
@@ -159,16 +159,19 @@ Ficam em `models/br_anp_precos_combustiveis/schema.yml`, rodam só no ano mais r
      script reaproveita os arquivos já baixados, e a ANP regrava os semestrais com o
      mesmo nome;
   2. rodar `dbt run --full-refresh` e `dbt test` em dev;
-  3. levar só as pastas novas para produção com `transfer_files_to_prod_flow`
-     (`folders`). Se as datas são a partir de 1º de janeiro do ano de
-     `max(data_coleta) - 35 dias`, o próximo run já as inclui; se são anteriores, rodar o
-     deployment "BD template: Executa DBT model" com `target="prod"` e
-     `flags="--full-refresh"` e, logo depois, o passo abaixo.
-- **`--full-refresh` em produção** remove as regras de acesso do BD Pro, e esse
-  deployment não registra a materialização (#2368). Para recriá-las, rodar em seguida o
-  `transfer_files_to_prod_flow` com `folders` só da data mais recente e
-  `dbt_command="test"`: ele copia um arquivo, roda os testes e registra a
-  materialização. O `--full-refresh` lê cerca de 4,8 GiB; o run de cada semana, cerca
-  de 0,7 GiB.
+  3. levar só as pastas novas para produção com o deployment `build_and_promote`, com
+     `partition_folders` igual às pastas novas. Se as datas são a partir de 1º de janeiro
+     do ano de `max(data_coleta) - 35 dias`, o run incremental já as inclui; se são
+     anteriores, passar também `flags="--full-refresh"`.
+- **`--full-refresh` em produção** remove as regras de acesso do BD Pro. O
+  `build_and_promote` e o `run_dbt_model_flow` registram a materialização logo depois
+  do dbt em prod, o que recalcula a cobertura e recria as regras. O `--full-refresh`
+  lê cerca de 4,8 GiB; o run de cada semana, cerca de 0,7 GiB.
+- **Falha na exportação do CSV de download em produção:** o flow termina em `Failed`, mas
+  o registro da materialização roda mesmo assim, com a cobertura e as regras de acesso do
+  BD Pro em dia. Para refazer o CSV, dispare o deployment `run_dbt_model_flow` com
+  `dataset_id="br_anp_precos_combustiveis"`, `table_id="microdados"`, `target="prod"` e
+  `dbt_command="run/test"`: ele roda o modelo com a staging que já está em produção,
+  exporta o CSV, registra a materialização e roda os testes que a falha impediu.
 - **Semestrais × arquivos de 4 semanas:** postos, produtos e preços são os mesmos, mas o
   cadastro do posto (nome, endereço, CEP) pode vir atualizado no semestral.

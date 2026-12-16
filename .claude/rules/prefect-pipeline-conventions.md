@@ -41,7 +41,7 @@ each its own Prefect deployment in its own pod:
 |---|---|---|
 | `check_update` | Asks the source for its latest date, compares to the backend; if newer, commits the source `Update` and dispatches the next stage | one per dataset (per table if multi-table); **carries the cron** |
 | `extract_and_load` | Downloads/cleans the data, uploads to dev staging, dispatches `build_and_promote` | one per dataset/table; **no schedule** — only triggered by the check |
-| `build_and_promote` | `dbt run/test` in dev → (if allowed) transfer to prod → `dbt run/test` in prod → register materialization/coverage | **one generic deployment shared by every dataset** (`pipelines/utils/metadata/flows.py`) — never defined in a dataset's `flows.py` |
+| `build_and_promote` | `dbt run/test` in dev → (if allowed) copy staging to prod → `dbt run` in prod (exports the download CSV) → register materialization/coverage → `dbt test` in prod. Registering comes before the prod test so the metadata matches the datalake even if the test fails | **one generic deployment shared by every dataset** (`pipelines/utils/build_and_promote/flows.py`) — never defined in a dataset's `flows.py` |
 
 - **Chaining** is `run_deployment(timeout=0, as_subflow=True)`, called by the
   pipeline class — the dataset code never dispatches by hand.
@@ -302,7 +302,8 @@ flag them.
 | `check_update_and_dispatch` (`utils.stage_dispatch`) | `prefect_dataset_id, dataset_id, table_id, reference_date, …, compare_against` | poll → commit source `Update` → `run_deployment` next stage (internal to the pipeline class) |
 | `dispatch_build_and_promote` (`utils.stage_dispatch`) | `dataset_id, table_id, result: ExtractAndLoad, env` | Triggers the generic `build_and_promote`; derives `promote_to_prod` |
 | `deploy_tags` (`utils.stage_dispatch`) | `dataset_id, etapa, table_id=None` | Tags for finding deployments (`staged-pipeline`, stage, dataset, `<ds>__<table>`) |
-| `build_and_promote` (`utils.metadata.flows`) | `dataset_id, table_id, env, bq_project, prefect_mode, promote_to_prod, partition_folders, …` | The shared flow; do not define one per dataset |
+| `build_and_promote` (`utils.build_and_promote.flows`) | `dataset_id, table_id, env, bq_project, prefect_mode, promote_to_prod, partition_folders, …` | The shared flow; do not define one per dataset |
+| `run_dbt_model_flow` (`utils.execute_dbt_model.flows`) | `dataset_id, table_id, dbt_command, target, flags, dbt_vars` | Manual only: re-runs a model on the data already in the target's staging. On `target="prod"` with `run` it exports the download CSV and registers the materialization (registration runs even if dbt or the export fails; the flow still ends in `Failed`). Never copies dev staging to prod — that is only `build_and_promote`, after the dev tests |
 | `rename_flow_run_dataset_table` (`utils.tasks`) | `prefix, dataset_id, table_id` | Names the run in the UI (done for you by the pipeline class) |
 | `upload_to_gcs` (`utils.tasks`) | `data_path, dataset_id, table_id, bucket_name, dump_mode="append"` | Upload a file/partitioned dir to `<bucket>/staging/<ds>/<table>` + create staging BQ table; the format comes from the file extension (done for you; don't call from `extract_load_data`) |
 | `run_dbt` (`utils.tasks`) | `dataset_id, table_id=None, dbt_alias=True, dbt_command="run", target="dev", flags=None, _vars=None` | dbt run and/or test, then upload artifacts (done for you in `build_and_promote`) |
@@ -374,7 +375,7 @@ re-linked afterwards. Register the `RawDataSource` **before** migrating.
 ### Coverage comes from the backend (`utils.metadata.coverage`)
 
 Datasets no longer build a `CoverageSpec`. `register_table_materialization_task`
-(inside `build_and_promote` and `transfer_files_to_prod_flow`) calls
+(inside `build_and_promote`) calls
 `coverage_from_backend(client, dataset_id, table_id)`, which reads the backend's
 `coverageSpec` query and returns a flat `CoverageSpec`:
 
@@ -448,8 +449,7 @@ is no tier to set in code. Reference: `us_bls_cpi` — `monthly` is `part_bdpro`
 
 ### It is already built — do not hand-roll it
 
-`register_table_materialization_task` (reached through `build_and_promote` /
-`transfer_files_to_prod_flow`) does the whole thing on every promoted run:
+`register_table_materialization_task` (called by `build_and_promote`) does the whole thing on every promoted run:
 
 1. `source_end = bq.read_max_date(...)`, on the columns marked with `coverage_entity`
 2. `free_end = source_end - PART_BDPRO_FREE_LAG` (6 months)
@@ -526,7 +526,7 @@ rather than implying the paywall was tested end-to-end.
 
 `upload_to_gcs` sets `billing_project_id = bucket_name`. `extract_and_load` always
 uploads to `basedosdados-dev` staging; the **prod** write happens inside
-`build_and_promote`'s `transfer_files_to_prod_flow`, and only works on the
+`build_and_promote`'s `copy_staging_to_prod` step, and only works on the
 **deployed prod-pool worker** (its pod SA has access) — the local
 `~/.basedosdados/config.toml` is provisioned for `basedosdados-dev` only, so you
 **cannot exercise the prod half locally**. (dbt's own prod staging reads from
@@ -706,7 +706,7 @@ Note a paused deployment still shows its schedule as `active=True` — deploymen
 `paused` wins. Read `paused`, not the schedule flag.
 
 **Before arming, know what the first run does**: it is the first execution of the prod
-`build_and_promote` path (prod upload via `transfer_files_to_prod_flow`) and, for
+`build_and_promote` path (prod copy via `copy_staging_to_prod`) and, for
 `part_bdpro`, of `apply_row_access_policies` — i.e. the paywall goes live and the
 open-data export starts excluding the pro window. Neither is exercisable locally.
 Watch that run. Also arm the new `check_update` only **after** the old monolithic
@@ -755,7 +755,7 @@ any more: the dev deployment cannot promote (`promote_to_prod=False`, derived fr
    `extract_and_load`, which dispatches `build_and_promote`; each appears as a
    subflow of the previous one in the run tree.
 2. **Nothing is promoted from dev.** `build_and_promote` runs only `dbt run/test` on
-   dev and ends; no `transfer_files_to_prod_flow`.
+   dev and ends; no `copy_staging_to_prod`.
 3. Every task `COMPLETED`, the logs show `dbt run OK` **and** `dbt test OK`, **and**
    the clone path is your branch (`/app/pipelines-<your-branch>/`), not
    `/app/pipelines-main/`.
@@ -783,7 +783,8 @@ dataset's three stages.
 
 ### 4. What is NOT verifiable before arming
 
-The prod promotion (`transfer_files_to_prod_flow` inside `build_and_promote`) needs
+The prod promotion inside `build_and_promote` (`copy_staging_to_prod`, then
+`dbt run` on prod, `register_table_materialization_task` and `dbt test` on prod) needs
 the prod pool's rights and runs for the first time on the first armed run. So does
 `apply_row_access_policies` — but **only if a table is `part_bdpro`**; an all-free
 pipeline never issues them, so there is nothing unexercised on that front. Say which

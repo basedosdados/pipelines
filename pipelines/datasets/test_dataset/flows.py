@@ -114,7 +114,7 @@ def test_download_data_to_gcs_all_cases_flow() -> None:
 # backend pra test_dataset.test_event_pipeline. download_flow simula
 # um download (CSV pequeno) e sobe pro staging. A materialização de
 # verdade (dbt run/test em dev e prod + atualização da coverage) é feita
-# pelo build_and_promote genérico (pipelines/utils/metadata/flows.py).
+# pelo build_and_promote genérico (pipelines/utils/build_and_promote/flows.py).
 #
 # Cadeia: check_update -> (run_deployment) -> extract_and_load -> (run_deployment) -> build_and_promote.
 #
@@ -178,7 +178,7 @@ _event_pipeline.extract_load_deployment = (
 # particionados (ano=/mes=) de ponta a ponta — o event_pipeline usa um
 # único arquivo sem partição, então nunca exercitou
 # ExtractAndLoad.partition_folders nem o caminho de
-# transfer_files_to_prod_flow que promove só a fatia particionada, não o
+# copy_staging_to_prod que promove só a fatia particionada, não o
 # staging inteiro.
 # ──────────────────────────────────────────────────────────────────────────────
 

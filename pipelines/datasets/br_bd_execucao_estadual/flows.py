@@ -320,7 +320,7 @@ def br_bd_execucao_estadual_seed_frozen_prod_flow(
 
     Re-running is safe (idempotent overwrite).
 
-    PROD POOL ONLY. Like `transfer_files_to_prod_flow`, this reads the requester-pays
+    PROD POOL ONLY. Like `copy_staging_to_prod` (build_and_promote), this reads the requester-pays
     `basedosdados-dev` bucket billed to `download_billing_project`, which must be a
     project where the worker's SA holds `serviceusage.services.use`. That is
     `basedosdados` on the prod pool. The dev pool's SA lacks it, so a dev dry run 403s

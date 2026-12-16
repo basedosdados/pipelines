@@ -1,84 +1,32 @@
 """
-DBT-related flow (Prefect 3).
+Flow `run_dbt_model_flow` — Prefect 3.
+
+Roda um modelo dbt (run e/ou test) com os dados que já estão no staging do
+`target`. Não copia nada de dev pra prod: quem leva dados novos pra prod é o
+`build_and_promote` (`pipelines/utils/build_and_promote/flows.py`), sempre
+depois do `dbt run/test` em dev.
+
+Uso típico: refletir em prod uma mudança de modelo (SQL, teste, descrição) já
+mergeada na `main`. Com `target="prod"` e `run`, o `run_dbt` exporta o CSV de
+download da tabela, e o flow registra a materialização no backend (cobertura,
+`Update` da tabela e Row Access Policies, quando a tabela é BD Pro) logo depois
+do `run` e antes do `test`, pra que o metadado acompanhe o datalake mesmo se o
+teste, o dbt ou a exportação do CSV falhar.
 """
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
 from typing import Any
 
-from dbt.cli.main import dbtRunner
-from prefect import task
-
 from pipelines.utils.flow import flow
-from pipelines.utils.tasks import _resolve_dbt_model_path
-
-
-@task
-def run_dbt_task(
-    dataset_id: str,
-    table_id: str | None,
-    dbt_command: str,
-    target: str,
-    flags: str | None,
-    dbt_vars: dict[str, Any] | str | None,
-) -> None:
-    if dbt_command not in ["run", "test", "run and test", "run/test"]:
-        raise ValueError(f"Invalid dbt_command: {dbt_command}")
-
-    models_folder = Path("models") / dataset_id
-    if table_id is not None:
-        model_path = _resolve_dbt_model_path(dataset_id, table_id)
-        selected = model_path.as_posix()
-    else:
-        model_path = models_folder
-        selected = models_folder.as_posix()
-
-    if not model_path.is_dir() and not model_path.exists():
-        raise FileNotFoundError(f"Modelo dbt não encontrado: {model_path}")
-
-    variables = (
-        json.loads(dbt_vars) if isinstance(dbt_vars, str) else (dbt_vars or {})
-    )
-
-    commands: list[str] = []
-    if "run" in dbt_command:
-        commands.append("run")
-    if "test" in dbt_command:
-        commands.append("test")
-
-    runner = dbtRunner()
-    for cmd in commands:
-        cli_args = [cmd, "--select", selected, "--target", target]
-        if flags and flags.startswith("--full-refresh") and cmd == "run":
-            cli_args.insert(1, "--full-refresh")
-        elif flags:
-            cli_args.extend(flags.split())
-        cli_args.extend(["--vars", json.dumps(variables)])
-
-        print(f"dbt | executing: {' '.join(cli_args)}")
-        result = runner.invoke(cli_args)
-        if result.exception:
-            raise Exception(f"dbt {cmd} exception: {result.exception}")
-        if not result.success:
-            # pyrefly: ignore [not-iterable]
-            for event in result.result or []:
-                print(f"dbt | {getattr(event, 'message', event)}")
-            raise Exception(f"dbt {cmd} falhou para {selected}")
-
-
-@task
-def download_data_to_gcs_task(dataset_id: str, table_id: str) -> None:
-    # Lazy import to avoid Prefect 0 collateral during deploy-time imports
-    from pipelines.utils.tasks import download_data_to_gcs
-
-    fn = getattr(download_data_to_gcs, "fn", download_data_to_gcs)
-    fn(dataset_id=dataset_id, table_id=table_id)
+from pipelines.utils.metadata.tasks import (
+    register_table_materialization_task,
+)
+from pipelines.utils.tasks import run_dbt
 
 
 @flow(
-    name="BD template: Executa DBT model",
+    name="Executa modelo dbt",
     flow_run_name="DBT Model run/test: {dataset_id}.{table_id}",
     log_prints=True,
 )
@@ -89,26 +37,53 @@ def run_dbt_model_flow(
     flags: str | None = None,
     target: str = "dev",
     dbt_vars: dict[str, Any] | str | None = None,
-    download_csv_file: bool = True,
 ) -> None:
-    dbt_done = run_dbt_task.submit(
-        dataset_id=dataset_id,
-        table_id=table_id,
-        dbt_command=dbt_command,
-        target=target,
-        flags=flags,
-        dbt_vars=dbt_vars,
-    )
+    """Roda um modelo dbt e, em prod, atualiza o CSV e o metadado.
 
-    if download_csv_file and table_id is not None:
-        # pyrefly: ignore [no-matching-overload]
-        download_data_to_gcs_task.submit(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            wait_for=[dbt_done],
-        ).result()
-    else:
-        dbt_done.result()
+    Args:
+        dataset_id: ID do dataset no BigQuery.
+        table_id: ID da tabela. `None` roda todos os modelos do dataset; nesse
+            caso não há exportação de CSV nem registro de metadado, que são
+            por tabela.
+        dbt_command: `run`, `test`, `run/test` ou `run and test`.
+        flags: argumentos extras pro `dbt run` (ex. `--full-refresh`).
+        target: `dev` ou `prod`. Em `prod`, o dbt lê o staging de
+            `basedosdados-staging`.
+        dbt_vars: variáveis do dbt (`--vars`), como dict ou JSON.
+    """
+    commands: list[str] = []
+    if "run" in dbt_command:
+        commands.append("run")
+    if "test" in dbt_command:
+        commands.append("test")
+    if not commands:
+        raise ValueError(f"dbt_command inválido: {dbt_command}")
+
+    for command in commands:
+        # Em prod, com `run` e `table_id`, o `run_dbt` também exporta o CSV
+        # de download da tabela (`download_data_to_gcs`).
+        try:
+            run_dbt(
+                dataset_id=dataset_id,
+                table_id=table_id,
+                dbt_command=command,
+                target=target,
+                flags=flags if command == "run" else None,
+                _vars=dbt_vars,
+            )
+        finally:
+            # O registro vem logo depois do `run`, antes do `test`, e roda
+            # mesmo se o `run_dbt` falhar: numa falha da exportação do CSV, a
+            # tabela de prod já mudou. A exceção continua subindo, e o flow
+            # termina em `Failed` — ver `build_and_promote`.
+            if command == "run" and target == "prod" and table_id is not None:
+                register_table_materialization_task(
+                    dataset_id=dataset_id,
+                    table_id=table_id,
+                    env="prod",
+                    bq_project="basedosdados",
+                    prefect_mode="prod",
+                )
 
 
-run_dbt_model_flow.deploy_schedules = []
+run_dbt_model_flow.deploy_schedules = []  # utilitário, disparo manual

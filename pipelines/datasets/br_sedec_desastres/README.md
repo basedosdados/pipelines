@@ -163,7 +163,7 @@ Os retratos ficam no prefixo `staging/br_sedec_desastres/reconhecimentos_vigente
 Por isso a tabela não usa o `table-approve`. No merge de uma PR com esse rótulo,
 `.github/workflows/scripts/prefect_run_dbt.py` dispara o `build_and_promote` de cada tabela
 cujo `.sql` mudou, sem partições. Nesse caso, o `copy_staging_to_prod` do
-`transfer_files_to_prod_flow` espelha o prefixo de staging de `basedosdados-dev` no
+`build_and_promote` espelha o prefixo de staging de `basedosdados-dev` no
 `basedosdados`: apaga o que havia em prod, com backup em `basedosdados-backup`, e copia o que
 está em dev. Nesta tabela, o
 espelhamento apaga os retratos que só existem em prod e publica os de teste. O backup guarda

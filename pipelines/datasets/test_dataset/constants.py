@@ -11,7 +11,7 @@ DATASET_ID = "test_dataset"
 BACKEND_ENV = "prod"
 
 # Protótipo backend#1110/pipelines#2130: a coverage do event_pipeline não é
-# mais hardcoded aqui — `build_and_promote`/`transfer_files_to_prod_flow`
+# mais hardcoded aqui — `build_and_promote`/`copy_staging_to_prod`
 # buscam sozinhos do backend (`coverageSpec`, ver
 # `pipelines.utils.metadata.coverage`) a partir de DATASET_ID/table_id, que
 # já têm. Ainda não tem efeito em produção: o campo só existe no backend
@@ -50,7 +50,7 @@ EVENT_PIPELINE_JOB_VARIABLES = {
 # ──────────────────────────────────────────────────────────────────────────────
 # event_pipeline_partitioned — variante do piloto acima testando dados
 # particionados (ano=/mes=), pra exercitar ExtractAndLoad.partition_folders
-# e transfer_files_to_prod_flow(folders=...) de ponta a ponta — o piloto
+# e copy_staging_to_prod(folders=...) de ponta a ponta — o piloto
 # acima usa um único arquivo, nunca exercitou esse caminho. Mesmo
 # dataset_id (test_dataset), tabela própria.
 # ──────────────────────────────────────────────────────────────────────────────
