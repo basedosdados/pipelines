@@ -285,6 +285,34 @@ def test_update_latest_parsed_to_date(client, backend):
     )
 
 
+def _table_latest(client, backend, latest):
+    backend.set_response(
+        "allUpdate",
+        {"allUpdate": {"items": [{"id": "u:1", "latest": latest}]}},
+    )
+    return client.get_table_update_latest("br_x", "tab")
+
+
+def test_update_latest_date_is_taken_in_brasilia(client, backend):
+    # 22:40 de Brasília em 14/12 é 01:40 UTC de 15/12: a data é 14/12.
+    assert _table_latest(
+        client, backend, "2026-12-15T01:40:00+00:00"
+    ) == datetime.date(2026, 12, 14)
+
+
+def test_update_latest_daytime_keeps_the_same_date(client, backend):
+    assert _table_latest(
+        client, backend, "2026-12-14T17:25:52.384+00:00"
+    ) == datetime.date(2026, 12, 14)
+
+
+def test_update_latest_date_only_source_update_keeps_its_date(client, backend):
+    # Update da fonte gravado como data (meia-noite de Brasília = 03:00 UTC).
+    assert _table_latest(
+        client, backend, "2026-12-01T03:00:00+00:00"
+    ) == datetime.date(2026, 12, 1)
+
+
 def test_table_status_returns_slug(client, backend):
     backend.set_response(
         "allTable",
