@@ -58,9 +58,11 @@ só a competência identifica o mês de um dado.
   `ano=/mes=/sigla_uf=/modalidade_operadora=/data.parquet` na staging, com
   `dump_mode="append"`. Os nomes dos arquivos são estáveis, então rodar de novo uma
   competência substitui a anterior na staging, que guarda uma versão de cada competência.
-- Modelo dbt incremental: cada run insere da staging as linhas com `data_carga` maior que a
-  maior `data_carga` da tabela, e lê a staging inteira (545 GB em dev, em 08/12/2026). Não
-  substitui competências republicadas, ver Problemas conhecidos.
+- Modelo dbt incremental, `insert_overwrite` por `ano`: compara a `data_carga` de cada
+  competência na staging com a da tabela, olhando só o arquivo de AC/autogestão (a ANS
+  regrava todas as UFs de uma pasta juntas). Os anos com competência ausente na tabela ou
+  com `data_carga` diferente são regravados inteiros a partir da staging; os outros não são
+  lidos.
 - Recursos do pod: o `extract_and_load` usa `memory_limit` de 4Gi. O pico medido é de cerca
   de 1,7 GB por competência; o `crawler_ans` processa uma competência e uma UF por vez.
 
@@ -88,16 +90,6 @@ publicação, então o flow verifica todo dia.
   nos formatos `dd/mm/aaaa` (competências de 2014-05 a 2019-03) e `aaaa-mm-dd` (tipo e
   formato).
 
-## Problemas conhecidos da fonte
-
-### Competências republicadas são duplicadas na tabela
-
-O filtro incremental só acrescenta linhas. Uma competência republicada entra com
-`data_carga` nova ao lado da versão anterior, e a tabela passa a ter duas versões dela: é a
-origem das cópias de 2024 na tabela de produção. Uma competência atrasada com `data_carga`
-igual à maior da tabela é descartada (mai/2026, #2352). A estratégia de carga que substitui
-as competências republicadas está em definição no #2352.
-
 ## Testes *
 
 | Tabela | Teste | Desvio do padrão | Motivo e medição |
@@ -119,11 +111,13 @@ Recuperar ou reprocessar uma competência:
 1. Disparar o deployment do `extract_and_load` com
    `{"download_params": {"arquivos": ["202605"]}}`.
 2. O run baixa só as pastas da lista e as grava na staging.
+3. O `build_and_promote` regrava o ano da competência se ela faltar na tabela ou tiver
+   `data_carga` diferente; se for igual, a tabela já tem essa versão.
 
 Custo: a tabela tem cerca de 3,3 bilhões de linhas e 976 GB. Consultas devem filtrar `ano`
 e selecionar só as colunas necessárias.
 
 ## Pendências
 
-- Estratégia de carga que substitui competências republicadas e recarga das 65 competências
-  defasadas (#2352)
+- Recarga das 65 competências defasadas na staging e `--full-refresh` em prod, que também
+  remove as cópias de 2024 deixadas pelo filtro incremental anterior (#2352)
