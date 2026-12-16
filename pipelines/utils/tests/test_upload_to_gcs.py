@@ -268,6 +268,35 @@ def test_overwrite_sem_mudancas_nao_avisa(gcp, tmp_path):
     assert not result.has_changes
 
 
+# _upload_to_gcs: ambiente nos logs
+@pytest.mark.parametrize(
+    ("bucket_name", "env"),
+    [("basedosdados-dev", "dev"), ("basedosdados", "prod")],
+)
+@pytest.mark.parametrize("dump_mode", ["append", "overwrite"])
+def test_logs_indicam_o_ambiente(
+    gcp, tmp_path, capsys, bucket_name, env, dump_mode
+):
+    data = write_csv(tmp_path / "d", ["a"])
+    gcp.client.get_table.return_value = staging_table(["a"])
+
+    _upload_to_gcs(
+        data,
+        dataset_id="ds",
+        table_id="tb",
+        bucket_name=bucket_name,
+        dump_mode=dump_mode,
+    )
+
+    linhas = [
+        linha
+        for linha in capsys.readouterr().out.splitlines()
+        if linha.startswith(("[", "Tabela", "Upload"))
+    ]
+    assert linhas
+    assert all(linha.startswith(f"[{env}] ") for linha in linhas)
+
+
 # _upload_to_gcs: entrada inválida
 def test_dump_mode_invalido_nao_tem_efeito_colateral(gcp, tmp_path):
     data = write_csv(tmp_path / "d", ["a"])
