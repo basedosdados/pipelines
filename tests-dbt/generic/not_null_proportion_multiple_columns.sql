@@ -74,19 +74,45 @@
                         / errors["total_records"][loop.index0]
                     ) * 100 %}
 
-                    {% set recommended_at_least = 0.99 - (
-                        errors["quantity"][loop.index0] | float
-                    ) / (errors["total_records"][loop.index0] | float) %}
+                    {#- O teste só procura coluna inteira vazia (manual da equipe,
+                        ADR-0004; reformulação na #2412). Uma coluna com algum valor
+                        passa com qualquer `at_least` maior que 0 e até a proporção
+                        preenchida. A comparação no SQL usa o valor exato; aqui só a
+                        exibição é arredondada, para baixo e com 2 algarismos
+                        significativos, para nunca sugerir 0 (que desliga o teste)
+                        nem um valor acima do preenchido (que ainda falharia). -#}
+                    {% set filled = 1 - (errors["quantity"][loop.index0] | float) / (
+                        errors["total_records"][loop.index0] | float
+                    ) %}
+
+                    {#- `round(15)` tira o ruído de ponto flutuante (0.0999…98 → 0.1)
+                        antes de arredondar para baixo. -#}
+                    {% set filled_clean = filled | round(15) %}
+                    {% set ns = namespace(scale=1) %}
+                    {% for _ in range(30) %}
+                        {% if filled_clean > 0 and filled_clean * ns.scale < 10 %}
+                            {% set ns.scale = ns.scale * 10 %}
+                        {% endif %}
+                    {% endfor %}
+                    {% set digits = (filled_clean * ns.scale) | round(0, "floor") %}
+                    {% set shown = digits / ns.scale %}
+                    {#- Confere com a mesma conta do SQL; se o valor exibido ainda
+                        falharia, desce um passo. -#}
+                    {% if (errors["quantity"][loop.index0] | float) / (
+                        errors["total_records"][loop.index0] | float
+                    ) > (1 - shown) %}
+                        {% set shown = (digits - 1) / ns.scale %}
+                    {% endif %}
 
                     {%- set recommended_message = (
                         " - "
                         ~ colors.amarelo
-                        ~ "'at_least' Recomendado: "
-                        ~ "%0.2f"
-                        | format(recommended_at_least | float) ~ colors.reset
+                        ~ "Coluna não está vazia: para ela passar, use 'at_least' de no máximo "
+                        ~ shown
+                        ~ colors.reset
                     ) %}
 
-                    {% if recommended_at_least <= 0.0 %}
+                    {% if filled <= 0.0 %}
                         {%- set recommended_message = (
                             " - "
                             ~ colors.vermelho

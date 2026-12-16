@@ -463,6 +463,8 @@ models:
 
 ##### Não nulidade das colunas
 
+Confere apenas que nenhuma coluna está inteira vazia, não o preenchimento esperado de cada coluna. Use um `at_least` baixo (o padrão, `0.05`, serve) e ponha no `ignore_values` as colunas que têm `not_null` (chave única e colunas centrais). As regras estão no manual da equipe, em [testes dbt obrigatórios](https://basedosdados.github.io/manual-equipe-dados/dados/referencia/testes-dbt-obrigatorios/).
+
 ```yaml
 ---
 models:
@@ -470,7 +472,8 @@ models:
     description:
     tests:
       - not_null_proportion_multiple_columns:
-          at_least: 0.95
+          at_least: 0.05
+          ignore_values: [ano, id_municipio]  # colunas com not_null
 ```
 
 ##### Conexão com diretórios customizada
