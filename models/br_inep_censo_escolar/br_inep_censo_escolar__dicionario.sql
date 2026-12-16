@@ -1,5 +1,6 @@
 {{ config(alias="dicionario", schema="br_inep_censo_escolar") }}
 -- Dicionário de dados do Censo Escolar
+-- staging corrigida por code/dicionario_staging.py (#2451)
 select
     safe_cast(id_tabela as string) id_tabela,
     safe_cast(nome_coluna as string) nome_coluna,

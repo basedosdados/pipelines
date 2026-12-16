@@ -23,8 +23,14 @@ select
     safe_cast(tipo_localizacao_diferenciada as string) tipo_localizacao_diferenciada,
     safe_cast(tipo_situacao_funcionamento as string) tipo_situacao_funcionamento,
     safe_cast(id_orgao_regional as string) id_orgao_regional,
-    safe_cast(data_ano_letivo_inicio as date) data_ano_letivo_inicio,
-    safe_cast(data_ano_letivo_termino as date) data_ano_letivo_termino,
+    coalesce(
+        safe_cast(data_ano_letivo_inicio as date),
+        safe.parse_date('%d%b%Y', left(data_ano_letivo_inicio, 9))
+    ) data_ano_letivo_inicio,
+    coalesce(
+        safe_cast(data_ano_letivo_termino as date),
+        safe.parse_date('%d%b%Y', left(data_ano_letivo_termino, 9))
+    ) data_ano_letivo_termino,
     safe_cast(vinculo_secretaria_educacao as int64) vinculo_secretaria_educacao,
     safe_cast(vinculo_seguranca_publica as int64) vinculo_seguranca_publica,
     safe_cast(vinculo_secretaria_saude as int64) vinculo_secretaria_saude,
