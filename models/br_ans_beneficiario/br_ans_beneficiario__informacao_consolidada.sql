@@ -7,7 +7,7 @@
         partition_by={
             "field": "ano",
             "data_type": "int64",
-            "range": {"start": 2014, "end": 2026, "interval": 1},
+            "range": {"start": 2014, "end": 2031, "interval": 1},
         },
         cluster_by=["mes", "sigla_uf"],
     )
