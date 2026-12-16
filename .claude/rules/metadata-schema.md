@@ -258,6 +258,25 @@ monthly paywalled table: `tier="part_bdpro"`, `dateColumnKind="year_month"`,
 `coverageColumns=[{ano, year}, {mes, month}]`. A temporal table returning
 `non_historical` has not been marked.
 
+### CI enforces it (`check-metadata` label)
+
+`.github/workflows/scripts/check_metadata.py` runs this query for every model the PR
+touches. Everything it decides comes from the backend; nothing is declared in the repo.
+A table is **temporal** when any of its Coverages has a `DateTimeRange`:
+
+| Backend state | Result |
+|---|---|
+| column(s) marked with `coverage_entity` and a `Coverage` registered | passes |
+| column(s) marked, no `Coverage` | **fails** |
+| nothing marked, `DateTimeRange` registered | **fails** — it has temporal coverage but nothing keeps it up to date |
+| nothing marked, no `DateTimeRange` (dictionary, atemporal directory) | passes |
+
+The check does not look at column names (a temporal column can be called anything:
+`data_carga`, `ano_competencia`…) and never suggests which column to mark — that is the
+call of whoever knows the table (a table may have `semestre` and still not have it in
+its coverage). A table with no time dimension should have no `DateTimeRange`; if one was
+registered by mistake, remove it instead of marking a column.
+
 ## `create_update_cloud_table` fields
 
 | Field | Notes |
