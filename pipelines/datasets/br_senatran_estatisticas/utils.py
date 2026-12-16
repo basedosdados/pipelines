@@ -1189,10 +1189,10 @@ def read_breakdown(
     (``_read_access``), dentro. Lê como texto as abas, menos o glossário e
     as vazias, recorta cada uma, por posição,
     nas colunas ``nome_uf``, ``nome_denatran``, dimensões e ``quantidade``,
-    e empilha a primeira com as que são continuação dela. Uma aba só é
+    e empilha a primeira com as que são continuação dela. Uma aba é
     continuação se a aba lida antes dela tem pelo menos
-    ``continuation_min_rows`` linhas; senão, é ignorada, com um aviso no
-    log.
+    ``continuation_min_rows`` linhas ou se o nome dela começa com
+    "Continuação"; senão, é ignorada, com um aviso no log.
 
     Args:
         path: Caminho do arquivo baixado.
@@ -1232,14 +1232,21 @@ def read_breakdown(
             parte = pd.read_excel(path, sheet_name=aba, dtype=str)
         if parte.dropna(how="all").empty:
             continue
-        if partes and len(partes[-1]) < continuation_min_rows:
-            log(
-                f"{path.name} [{aba}]: aba ignorada; a aba anterior tem "
-                f"{len(partes[-1])} linhas, menos que as "
-                f"{continuation_min_rows} de uma aba que continua na seguinte",
-                "warning",
+        if partes:
+            previous_is_full = len(partes[-1]) >= continuation_min_rows
+            named_continuation = normalize(str(aba)).startswith(
+                senatran_constants.CONTINUATION_SHEET_PREFIX.value
             )
-            continue
+            if not (previous_is_full or named_continuation):
+                log(
+                    f"{path.name} [{aba}]: aba ignorada; o nome não começa "
+                    f'com "Continuação" e a aba anterior tem '
+                    f"{len(partes[-1])} linhas, menos que as "
+                    f"{continuation_min_rows} de uma aba que continua na "
+                    "seguinte",
+                    "warning",
+                )
+                continue
         if parte.shape[1] < expected:
             raise ValueError(
                 f"{path} [{aba}]: esperava >= {expected} colunas para o "

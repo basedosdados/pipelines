@@ -127,6 +127,7 @@ class constants(Enum):
     FILE_SIGNATURES = (b"PK\x03\x04", b"\xd0\xcf\x11\xe0", b"Rar!\x1a\x07")
     FIRST_BREAKDOWN_YEAR = 2013
     CONTINUATION_MIN_ROWS = 999_999
+    CONTINUATION_SHEET_PREFIX = "continuacao"
     DOWNLOAD_RETRY_WAITS = (30, 60, 120)
     ACCESS_SUFFIXES = (".mdb", ".accdb")
     ACCESS_IMPORT_ERRORS_SUFFIX = "_importerrors"

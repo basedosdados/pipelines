@@ -266,24 +266,36 @@ trocado por `_`.
   No worker, o `mdbtools` vem do `Dockerfile`; fora dele, a máquina precisa do programa
   (`sudo apt install mdbtools`), e sem ele a leitura falha com
   `UnsupportedArchiveError: <banco>: o mdbtools não está instalado (mdb-tables)`.
-- **Continuação em outra aba.** Recorte com mais de 999.999 linhas continua numa segunda aba: no
-  de potência, `Layout E` e `Continuação_Layout E`. O arquivo é ordenado por UF, e a segunda aba
-  segue de onde a primeira parou, às vezes no meio de uma UF. `read_breakdown` lê as abas, menos o
-  glossário, e empilha a primeira com as continuações. Uma aba só entra como continuação se a aba
-  empilhada antes dela tem pelo menos `CONTINUATION_MIN_ROWS` (999.999) linhas; senão, ela e as
-  seguintes ficam de fora. O nome da aba de dados varia (`"Layout C"`, `"Layout D "` com espaço no
-  fim), e a escolha é por exclusão do glossário.
-- **Mês repetido em outra aba.** Alguns arquivos trazem uma segunda aba que não é continuação. Em
-  agosto de 2019, nos arquivos de cor, cep, combustível, restrição, ano de fabricação e potência, a
-  aba `Planilha1` é agosto, e a `Plan1` é outro mês: no cep, a soma bate exatamente com a de
-  julho; nos outros, fica abaixo da de julho. A cor de novembro de 2019 traz o mesmo mês em
-  `Planilha4` e `Planilha3`. Nesses arquivos, a primeira aba de dados é a do mês do arquivo: em
-  agosto de 2019, a `Planilha1` de cor, cep, combustível, ano de fabricação e potência soma o
-  mesmo total que o arquivo de eixos do mês, que tem uma aba só; na restrição, a soma fica entre a
-  de julho e a de setembro. A primeira aba tem menos de 999.999 linhas, e a segunda
-  fica de fora. A `Planilha1` de agosto de 2019 tem cabeçalho genérico (`Column1`, `Column2`, …), e
-  o cabeçalho real vem na primeira linha de dados, que sai na limpeza porque `UF` não é uma UF
-  reconhecida.
+- **Continuação em outra aba.** Recorte com mais de 999.999 linhas continua numa segunda aba: na
+  `municipio_potencia`, `Layout E` e `Continuação_Layout E`. O arquivo é ordenado por UF, e a
+  segunda aba segue de onde a primeira parou, às vezes no meio de uma UF, menos na
+  `municipio_potencia` de fevereiro a junho de 2024 (ver "Meses com problema na fonte").
+  `read_breakdown` lê as abas, menos o glossário, e empilha a primeira com as continuações. Uma aba
+  entra como continuação quando vale pelo menos uma destas condições:
+
+  - a aba empilhada antes dela tem pelo menos `CONTINUATION_MIN_ROWS` (999.999) linhas. Essa
+    condição não depende do nome da aba de continuação, que pode variar;
+  - o nome dela, normalizado por `normalize`, começa com `CONTINUATION_SHEET_PREFIX`
+    (`continuacao`), como em `Continuação Layout E` e `Continuação_Layout E`. Na
+    `municipio_potencia` de agosto de 2024, a primeira aba tem 999.998 linhas, uma a menos que o
+    limite, e a continuação, `Continuação Layout E`, entra pelo nome.
+
+  Se nenhuma das duas vale, a aba fica de fora, com um aviso no log. O nome da aba de dados varia
+  (`"Layout C"`, `"Layout D "` com espaço no fim), e a escolha é por exclusão do glossário.
+- **Mês repetido em outra aba.** Alguns arquivos trazem uma segunda aba que não é continuação:
+
+  - em agosto de 2019, os arquivos de seis recortes; só o de `municipio_tipo_especie_eixos` tem uma
+    aba só. A `Planilha1` é agosto, e a `Plan1` é outro mês: na `municipio_cep`, a soma bate
+    exatamente com a de julho; nas outras cinco tabelas, fica abaixo da de julho;
+  - em novembro de 2019, o arquivo de `municipio_cor`, com o mesmo mês em `Planilha4` e `Planilha3`.
+
+  Nesses arquivos, a primeira aba de dados é a do mês do arquivo. Em agosto de 2019, a `Planilha1`
+  soma o mesmo total que o arquivo de `municipio_tipo_especie_eixos`, menos na
+  `municipio_restricao`, em que a soma fica entre a de julho e a de setembro. A segunda aba fica de
+  fora porque nenhuma das duas condições de continuação vale: a primeira tem menos de 999.999
+  linhas, e o nome da segunda (`Plan1` ou `Planilha3`) não começa com "Continuação". A `Planilha1`
+  de agosto de 2019 tem cabeçalho genérico (`Column1`, `Column2`, …), e o cabeçalho real vem na
+  primeira linha de dados, que sai na limpeza porque `UF` não é uma UF reconhecida.
 - **Abas vazias.** Os arquivos de 2014 trazem abas vazias (`Plan2` a `Plan4`), que são puladas.
   Uma aba com dados e menos colunas que o esperado é erro.
 - **Colunas por posição.** Cada aba é recortada e renomeada por posição antes de empilhar, porque o
@@ -322,31 +334,78 @@ trocado por `_`.
 
 ### Meses com problema na fonte
 
-Nos meses abaixo, a tabela guarda o que a fonte publicou.
+Os problemas abaixo vêm da fonte, e o tratamento não os corrige.
 
 - **Quantidades ×10.** A planilha da fonte traz todas as quantidades multiplicadas por 10: todas
-  são múltiplas de 10, e o total do mês fica cerca de dez vezes o dos meses vizinhos. São cor,
-  potência, restrição, cep e ano de fabricação de novembro de 2021; eixos de outubro e novembro de
-  2021 e de fevereiro de 2024; cep de novembro de 2019 e de março de 2025. Na potência de junho e
-  de novembro de 2024, só as linhas da aba de continuação, que vai de São Paulo a Tocantins, vêm
-  multiplicadas; a primeira aba está normal. Nessas duas continuações, todas as quantidades são
-  inteiras e múltiplas de 10, e a soma fica cerca de dez vezes a das continuações dos meses
-  vizinhos.
+  são múltiplas de 10, e o total do mês fica cerca de dez vezes o dos meses vizinhos.
+
+  | Tabela | Meses |
+  |---|---|
+  | os sete recortes | nov/2021 |
+  | `municipio_tipo_especie_eixos` | out/2021 e fev/2024 |
+  | `municipio_cep` | nov/2019 e mar/2025 |
+  | `municipio_potencia` | fev/2020 |
+
+  Na `municipio_potencia` de junho e de novembro de 2024, só as linhas da aba de continuação, que
+  vai de São Paulo a Tocantins, vêm multiplicadas; a primeira aba está normal. Nessas duas
+  continuações, todas as quantidades são inteiras e múltiplas de 10, e a soma fica cerca de dez
+  vezes a das continuações dos meses vizinhos.
 - **Planilhas cortadas em 65.536 linhas.** Alguns meses só existem em `.xls`, formato do Excel
-  97-2003, que aceita no máximo 65.536 linhas por aba. A planilha tem uma aba só, que para no meio
-  de uma UF, e o mês na tabela só tem as linhas até o corte. São potência de dezembro de 2017 e de
-  outubro de 2018; ano de fabricação de agosto a novembro de 2018 e de fevereiro de 2019; cor de
-  maio de 2018; eixos de abril de 2018.
-- **CEP com menos linhas.** O cep de outubro a dezembro de 2013 tem menos linhas por mês que o de
-  junho a setembro, por ter menos CEPs distintos. O total de veículos é o mesmo dos outros
-  recortes no mês.
-- **Grafias do benefício tributário.** Na restrição de 2013, o rótulo do benefício tributário muda
-  de grafia entre meses (`Restrição Beneficiário Tributário`, `Restrição BeneficioTributário`,
-  `Restrição Beneficio Tributário`), e a tabela guarda as três grafias.
-- **Meses não publicados.** A página do ano não tem arquivo do recorte nestes meses, que ficam
-  fora da tabela: potência, julho de 2025; restrição, julho de 2014; ano de fabricação, setembro
-  de 2017 (o link do mês aponta para o arquivo por UF) e novembro de 2019; eixos, maio de 2018, de
-  setembro a dezembro de 2018 e dezembro de 2021.
+  97-2003, que aceita no máximo 65.536 linhas por aba. A planilha tem uma só aba com dados, que para
+  no meio de uma UF, e o mês na tabela só tem as linhas até o corte.
+
+  | Tabela | Meses |
+  |---|---|
+  | `municipio_potencia` | ago/2014, dez/2017 e out/2018 |
+  | `municipio_ano_fabricacao_modelo` | de ago/2018 a nov/2018 e fev/2019 |
+  | `municipio_cor` | ago/2014 e mai/2018 |
+  | `municipio_tipo_especie_eixos` | jul/2014 e abr/2018 |
+
+- **Arquivo com os dados de outro mês.** As linhas são idênticas às do outro mês.
+
+  | Tabela | Mês do arquivo | Mês dos dados |
+  |---|---|---|
+  | `municipio_tipo_especie_eixos` | mai/2017 | dez/2016 |
+  | `municipio_potencia` | mai/2018 | abr/2018 |
+  | `municipio_cor` | jan/2019 | dez/2018 |
+  | `municipio_cor`, `municipio_combustivel` e `municipio_ano_fabricacao_modelo` | dez/2021 | jan/2022 |
+
+  Na `municipio_restricao`, dezembro de 2018 e janeiro de 2019 têm as mesmas linhas, e dezembro de
+  2021 e janeiro de 2022 também. O total da `municipio_restricao` é sempre diferente do total dos
+  outros recortes, e por isso não dá para saber qual mês de cada par é o repetido.
+- **Linhas perdidas entre as abas.** Na `municipio_potencia` de março de 2024, a primeira aba
+  termina em São José do Rio Preto, e a continuação começa no meio da cidade de São Paulo. Faltam as
+  linhas do intervalo, todas de SP: parte de São José do Rio Preto, a maior parte da capital e os
+  municípios inteiros que ficam entre os dois na ordem alfabética, como São José dos Campos. A
+  página não tem outro arquivo de `municipio_potencia` do mês.
+- **Linhas repetidas entre as abas.** Na `municipio_potencia` de fevereiro, abril, maio e junho de
+  2024, a continuação começa repetindo o fim da primeira aba: a última linha em fevereiro, as duas
+  últimas nos outros três meses. `read_breakdown` empilha as duas abas, e a limpeza soma a
+  quantidade da primeira com a da continuação. Em junho, a da continuação é dez vezes a da primeira
+  (ver "Quantidades ×10"); nos outros meses, as duas são iguais. A repetição atinge um município de
+  SP por mês: São Paulo (fevereiro), São João da Boa Vista (abril), São Bernardo do Campo (maio) e
+  Santo André (junho).
+- **`municipio_cep` e `municipio_potencia` de dezembro de 2021.** Os dois arquivos têm o mesmo total
+  em cada município. O total do mês é menor que o dos outros recortes e também menor que o de
+  outubro de 2021 nas próprias `municipio_cep` e `municipio_potencia`. A `municipio_restricao` fica
+  fora da comparação, porque o total dela é sempre diferente do dos outros recortes. A causa não
+  aparece nos arquivos.
+- **`municipio_cep` com menos linhas.** De outubro a dezembro de 2013, a `municipio_cep` tem menos
+  linhas por mês que de junho a setembro, por ter menos CEPs distintos. O total de veículos é o
+  mesmo dos outros recortes no mês, menos o da `municipio_restricao`.
+- **Grafias do benefício tributário.** Na `municipio_restricao` de 2013, o rótulo do benefício
+  tributário muda de grafia entre meses (`Restrição Beneficiário Tributário`,
+  `Restrição BeneficioTributário`, `Restrição Beneficio Tributário`), e a tabela guarda as três
+  grafias.
+- **Meses não publicados.** A página do ano não tem arquivo do recorte nestes meses, que ficam fora
+  da tabela.
+
+  | Tabela | Meses |
+  |---|---|
+  | `municipio_potencia` | jul/2025 |
+  | `municipio_restricao` | jul/2014 |
+  | `municipio_ano_fabricacao_modelo` | set/2017 (o link do mês aponta para o arquivo por UF) e nov/2019 |
+  | `municipio_tipo_especie_eixos` | mai/2018, de set/2018 a dez/2018 e dez/2021 |
 
 ---
 

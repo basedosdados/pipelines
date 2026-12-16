@@ -4,9 +4,11 @@ Os arquivos de 2014 trazem `Plan2`, `Plan3` e `Plan4` vazias ao lado da aba de
 dados; sem o filtro, todo mês de 2014 falhava na checagem de colunas.
 
 O recorte que passa de 999.999 linhas continua numa segunda aba (potência de
-2026: `Layout E` e `Continuação_Layout E`), que tem que ser empilhada. Já os
-arquivos de ago/2019 trazem o mês numa aba e outro mês em outra, e a cor de
-nov/2019 traz o mesmo mês duas vezes: empilhadas, dobravam o mês.
+2026: `Layout E` e `Continuação_Layout E`), que tem que ser empilhada. Na
+potência de ago/2024, a primeira aba tem 999.998 linhas, e a continuação só é
+reconhecida pelo nome. Já os arquivos de ago/2019 trazem o mês numa aba e outro
+mês em outra, e a cor de nov/2019 traz o mesmo mês duas vezes: empilhadas,
+dobravam o mês.
 """
 
 import pandas as pd
@@ -62,15 +64,28 @@ def test_arquivo_so_com_abas_vazias_e_erro(tmp_path):
         read_breakdown(path, LAYOUT)
 
 
-def test_continuacao_de_aba_cheia_e_empilhada(tmp_path):
+def test_aba_depois_de_aba_cheia_e_empilhada(tmp_path):
     path = tmp_path / "frota_potencia.xlsx"
     with pd.ExcelWriter(path) as writer:
         _dados().to_excel(writer, sheet_name="Layout E", index=False)
-        _dados().to_excel(
-            writer, sheet_name="Continuação_Layout E", index=False
-        )
+        _dados().to_excel(writer, sheet_name="Planilha2", index=False)
 
     frame = read_breakdown(path, LAYOUT, continuation_min_rows=2)
+
+    assert frame.height == 4
+
+
+@pytest.mark.parametrize(
+    "sheet_name",
+    ["Continuação Layout E", "Continuação_Layout E", "CONTINUACAO"],
+)
+def test_aba_chamada_continuacao_e_empilhada(tmp_path, sheet_name):
+    path = tmp_path / "frota_potencia.xlsx"
+    with pd.ExcelWriter(path) as writer:
+        _dados().to_excel(writer, sheet_name="Layout E", index=False)
+        _dados().to_excel(writer, sheet_name=sheet_name, index=False)
+
+    frame = read_breakdown(path, LAYOUT)
 
     assert frame.height == 4
 
