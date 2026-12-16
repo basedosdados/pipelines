@@ -155,6 +155,6 @@ reconstruídas: as tabelas incrementais ignoram meses que já têm. Para reproce
    `partition_folders=["ano=2025/mes=12"]` e `flags="--full-refresh"`. Ele roda
    `dbt run/test` em dev, copia só as pastas do mês da staging de dev para a de produção
    (os outros meses ficam como estão), reconstrói a tabela em produção a partir da
-   staging inteira, testa e registra a materialização, o que recalcula a cobertura e
-   recria as regras de acesso do BD Pro. O mês aparece na pasta sem zero à esquerda
+   staging inteira, registra a materialização, o que recalcula a cobertura e recria as
+   regras de acesso do BD Pro, e por fim roda os testes. O mês aparece na pasta sem zero à esquerda
    (`mes=1` a `mes=12`).

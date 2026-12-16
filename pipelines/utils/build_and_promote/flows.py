@@ -125,24 +125,33 @@ def build_and_promote(
         # O registro vem logo depois do `run`, antes do `test`: depois do
         # `run`, a tabela de prod já mudou, e o metadado (cobertura, Update,
         # regras do BD Pro) precisa acompanhar o datalake mesmo se o teste
-        # falhar. O CSV de download também é exportado no `run`.
-        run_dbt(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            dbt_command="run",
-            target="prod",
-            flags=flags,
-        )
-        # coverage não é passada: a task busca do backend sozinha
-        # (`dataset_id`/`table_id` já bastam) — ver
-        # `pipelines.utils.metadata.coverage`.
-        register_table_materialization_task(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            env=env,
-            bq_project=bq_project,
-            prefect_mode=prefect_mode,
-        )
+        # falhar.
+        #
+        # O `finally` cobre a falha do próprio `run_dbt`: ele também exporta
+        # o CSV de download, e uma falha nessa exportação acontece com a
+        # tabela já recriada, sem as regras do BD Pro. Se foi o dbt que
+        # falhou, o registro lê o estado real da tabela no BigQuery e só
+        # regrava o que já valia. A exceção do `run_dbt` continua subindo:
+        # o flow termina em `Failed`, e o backend avisa e pausa a pipeline.
+        try:
+            run_dbt(
+                dataset_id=dataset_id,
+                table_id=table_id,
+                dbt_command="run",
+                target="prod",
+                flags=flags,
+            )
+        finally:
+            # coverage não é passada: a task busca do backend sozinha
+            # (`dataset_id`/`table_id` já bastam) — ver
+            # `pipelines.utils.metadata.coverage`.
+            register_table_materialization_task(
+                dataset_id=dataset_id,
+                table_id=table_id,
+                env=env,
+                bq_project=bq_project,
+                prefect_mode=prefect_mode,
+            )
         run_dbt(
             dataset_id=dataset_id,
             table_id=table_id,

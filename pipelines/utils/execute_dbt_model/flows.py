@@ -11,7 +11,7 @@ mergeada na `main`. Com `target="prod"` e `run`, o `run_dbt` exporta o CSV de
 download da tabela, e o flow registra a materialização no backend (cobertura,
 `Update` da tabela e Row Access Policies, quando a tabela é BD Pro) logo depois
 do `run` e antes do `test`, pra que o metadado acompanhe o datalake mesmo se o
-teste falhar.
+teste, o dbt ou a exportação do CSV falhar.
 """
 
 from __future__ import annotations
@@ -62,25 +62,28 @@ def run_dbt_model_flow(
     for command in commands:
         # Em prod, com `run` e `table_id`, o `run_dbt` também exporta o CSV
         # de download da tabela (`download_data_to_gcs`).
-        run_dbt(
-            dataset_id=dataset_id,
-            table_id=table_id,
-            dbt_command=command,
-            target=target,
-            flags=flags if command == "run" else None,
-            _vars=dbt_vars,
-        )
-        # O registro vem logo depois do `run`, antes do `test`: a tabela de
-        # prod já mudou, e o metadado precisa acompanhar o datalake mesmo se
-        # o teste falhar.
-        if command == "run" and target == "prod" and table_id is not None:
-            register_table_materialization_task(
+        try:
+            run_dbt(
                 dataset_id=dataset_id,
                 table_id=table_id,
-                env="prod",
-                bq_project="basedosdados",
-                prefect_mode="prod",
+                dbt_command=command,
+                target=target,
+                flags=flags if command == "run" else None,
+                _vars=dbt_vars,
             )
+        finally:
+            # O registro vem logo depois do `run`, antes do `test`, e roda
+            # mesmo se o `run_dbt` falhar: numa falha da exportação do CSV, a
+            # tabela de prod já mudou. A exceção continua subindo, e o flow
+            # termina em `Failed` — ver `build_and_promote`.
+            if command == "run" and target == "prod" and table_id is not None:
+                register_table_materialization_task(
+                    dataset_id=dataset_id,
+                    table_id=table_id,
+                    env="prod",
+                    bq_project="basedosdados",
+                    prefect_mode="prod",
+                )
 
 
 run_dbt_model_flow.deploy_schedules = []  # utilitário, disparo manual

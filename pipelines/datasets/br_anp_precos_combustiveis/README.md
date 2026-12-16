@@ -167,5 +167,11 @@ Ficam em `models/br_anp_precos_combustiveis/schema.yml`, rodam só no ano mais r
   `build_and_promote` e o `run_dbt_model_flow` registram a materialização logo depois
   do dbt em prod, o que recalcula a cobertura e recria as regras. O `--full-refresh`
   lê cerca de 4,8 GiB; o run de cada semana, cerca de 0,7 GiB.
+- **Falha na exportação do CSV de download em produção:** o flow termina em `Failed`, mas
+  o registro da materialização roda mesmo assim, com a cobertura e as regras de acesso do
+  BD Pro em dia. Para refazer o CSV, dispare o deployment `run_dbt_model_flow` com
+  `dataset_id="br_anp_precos_combustiveis"`, `table_id="microdados"`, `target="prod"` e
+  `dbt_command="run/test"`: ele roda o modelo com a staging que já está em produção,
+  exporta o CSV, registra a materialização e roda os testes que a falha impediu.
 - **Semestrais × arquivos de 4 semanas:** postos, produtos e preços são os mesmos, mas o
   cadastro do posto (nome, endereço, CEP) pode vir atualizado no semestral.
