@@ -56,7 +56,7 @@ def register_source_coverage(
     client.upsert_raw_source_poll(
         dataset_id=dataset_id,
         table_id=table_id,
-        latest=datetime.datetime.today(),
+        latest=datetime.datetime.now(datetime.UTC),
     )
 
     if source_max_date is None:
