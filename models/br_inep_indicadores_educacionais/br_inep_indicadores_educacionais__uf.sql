@@ -11,6 +11,9 @@
         cluster_by=["sigla_uf"],
     )
 }}
+-- A staging é CSV e a tabela externa lê as colunas pela posição, não pelo
+-- nome: os arquivos têm de seguir a ordem da staging de dev (#2453, ver
+-- code/staging.py).
 select
     safe_cast(ano as int64) ano,
     safe_cast(sigla_uf as string) sigla_uf,

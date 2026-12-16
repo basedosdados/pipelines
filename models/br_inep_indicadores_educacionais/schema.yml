@@ -638,6 +638,21 @@ models:
             - atu_em_4_ano
             - tnr_em_4_ano
             - had_em_4_ano
+            # Poucas escolas têm 4º ano/não seriado do EM ou EJA médio. Até o
+            #  # 2453, os valores de 2023 e 2024 caíam em colunas erradas e
+            # preenchiam estas.
+            - tdi_em_4_ano
+            - taxa_aprovacao_em_4_ano
+            - taxa_reprovacao_em_4_ano
+            - taxa_aprovacao_em_nao_seriado
+            - taxa_reprovacao_em_nao_seriado
+            - taxa_abandono_em_nao_seriado
+            - tnr_em_nao_seriado
+            - afd_eja_medio_grupo_1
+            - afd_eja_medio_grupo_2
+            - afd_eja_medio_grupo_3
+            - afd_eja_medio_grupo_4
+            - afd_eja_medio_grupo_5
     columns:
       - name: ano
         description: Ano
