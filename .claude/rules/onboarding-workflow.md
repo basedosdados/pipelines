@@ -102,12 +102,14 @@ show `dbt run OK` + `dbt test OK` for every table. Three traps around that run:
 so a dead pipeline looks healthy (`br_ibge_ipca`: 4 ingests in 60 completed runs). Read
 the logs via `mcp__databasis__get_flow_run_logs`, or check whether coverage moved.
 
-**Merging does not arm it.** The prod deploy lands `paused=True` and the backend sync
-registers an unknown deployment with `is_schedule_active=False`. Arming is a manual tick
-in Django admin (`/admin/admin_data_tools/disabledflowschedule/`), and the first armed run
-is the first-ever execution of the prod upload — and, **only for a `part_bdpro` table**, of
-the Row Access Policies (`needs_row_access_policy` is `spec.tier == "part_bdpro"`, so an
-all-free pipeline never issues them). Do it deliberately, watching.
+**Merging activates it.** With the `deploy-flow` label, the prod deploy lands
+`paused=True` and the backend's selective sync immediately forces it active
+(`is_schedule_active=True`), so the cron starts firing after the merge. The first
+scheduled run is the first-ever execution of the prod upload — and, **only for a
+`part_bdpro` table**, of the Row Access Policies (`needs_row_access_policy` is
+`spec.tier == "part_bdpro"`, so an all-free pipeline never issues them). Merge
+deliberately, and watch that run. See "Merging activates what the PR deployed" in
+`prefect-pipeline-conventions`.
 
 **Update and Poll records.** A recurring dataset must carry all three: the table `Update`
 (when we last refreshed), the raw data source `Update` (the source's **max coverage
