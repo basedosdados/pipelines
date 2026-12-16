@@ -1,0 +1,23 @@
+name,bigquery_type,description,temporal_coverage,covered_by_dictionary,directory_column,measurement_unit,has_sensitive_data,observations,original_name
+ano,INT64,Ano do exercício financeiro do Fundeb a que se refere o coeficiente,,no,br_bd_diretorios_data_tempo.ano:ano,year,no,,Competência (ano)
+sigla_uf,STRING,Sigla da unidade da federação do ente federado,,no,br_bd_diretorios_brasil.uf:sigla,,no,Derivada dos dois primeiros dígitos do código do ente,
+id_municipio,STRING,ID do município (IBGE 7 dígitos) da rede municipal avaliada,,no,br_bd_diretorios_brasil.municipio:id_municipio,,no,"Nulo para redes estaduais, cujo código de ente é o código IBGE da UF (2 dígitos)",Código do Ente
+rede,STRING,Rede de ensino do ente federado avaliado (estadual ou municipal),,no,,,no,"Derivada do tamanho do código do ente: 2 dígitos = estadual; 7 dígitos = municipal. Valores legíveis, sem dicionário",
+indice_melhoria_atendimento_2017_2018,FLOAT64,Índice de melhoria no atendimento entre 2017 e 2018 (a),,no,,index,no,,Melhoria no Atendimento em 2017/2018 (a)
+indice_melhoria_atendimento_2018_2019,FLOAT64,Índice de melhoria no atendimento entre 2018 e 2019 (b),,no,,index,no,,Melhoria no Atendimento em 2018/2019 (b)
+indice_melhoria_atendimento_2019_2020,FLOAT64,Índice de melhoria no atendimento entre 2019 e 2020 (c),,no,,index,no,,Melhoria no Atendimento em 2019/2020 (c)
+evolucao_melhoria_atendimento,FLOAT64,"Evolução na melhoria do atendimento, (a) x (b) x (c)",,no,,index,no,,Evolução na melhoria do atendimento (a)*(b)*(c)
+apresentou_evolucao_atendimento,STRING,Indica se o ente apresentou evolução na melhoria do atendimento,,no,,,no,"Valores: Sim, Não",Apresentou evolução na melhoria do atendimento
+indicador_vaar_atendimento,FLOAT64,Indicador da complementação-VAAR de melhoria do atendimento,,no,,index,no,,Indicador Complementação-VAAR de Melhoria do Atendimento
+peso_matricula_atendimento,FLOAT64,Peso aplicado às matrículas do ente na distribuição da parcela VAAR-Atendimento,,no,,,no,"Ponderador adimensional, sem unidade de medida. Nulo para entes que não apresentaram evolução",Peso Matrícula Atendimento
+coeficiente_distribuicao_atendimento,FLOAT64,Coeficiente de distribuição da parcela VAAR-Atendimento: fração do total da complementação-VAAR destinada ao ente por esse indicador,,no,,proportion,no,"Soma 0,5 entre todos os entes do exercício. Nulo para entes que não apresentaram evolução",Coeficiente de Distribuição Complementação-VAAR Atendimento
+indicador_aprendizagem_saeb_2017,FLOAT64,Indicador de aprendizagem do ente no Saeb 2017 (e),,no,,index,no,,Melhoria da Aprendizagem Saeb 2017 (e)
+indicador_aprendizagem_saeb_2019,FLOAT64,Indicador de aprendizagem do ente no Saeb 2019 (f),,no,,index,no,,Melhoria da Aprendizagem Saeb 2019 (f)
+evolucao_melhoria_aprendizagem,FLOAT64,"Evolução na melhoria de aprendizagem, (f) / (e)",,no,,index,no,,Evolução na melhoria de aprendizagem (f/e)
+apresentou_evolucao_aprendizagem,STRING,Indica se o ente apresentou evolução na melhoria da aprendizagem,,no,,,no,"Valores: Sim, Não, Não há resultado do Saeb",Apresentou evolução melhoria da aprendizagem
+indicador_vaar_aprendizagem,FLOAT64,Indicador da complementação-VAAR de melhoria de aprendizagem com equidade,,no,,index,no,,Indicador Complementação-VAAR de Melhoria de Aprendizagem com Equidade
+peso_matricula_aprendizagem,FLOAT64,Peso aplicado às matrículas do ente na distribuição da parcela VAAR-Aprendizagem,,no,,,no,"Ponderador adimensional, sem unidade de medida. Nulo para entes que não apresentaram evolução",Peso Matrícula Aprendizagem com Equidade
+coeficiente_distribuicao_aprendizagem,FLOAT64,Coeficiente de distribuição da parcela VAAR-Aprendizagem: fração do total da complementação-VAAR destinada ao ente por esse indicador,,no,,proportion,no,"Soma 0,5 entre todos os entes do exercício. Nulo para entes que não apresentaram evolução",Coeficiente de Distribuição Complementação-VAAR Aprendizagem com Equidade
+apresentou_evolucao_ambos,STRING,Indica se o ente apresentou evolução nos dois indicadores,,no,,,no,"Valores: Sim, Não. O valor '.' publicado em 2023 é carregado como nulo",Apresentou evolução nos dois indicadores
+coeficiente_distribuicao_total,FLOAT64,Coeficiente total de distribuição da complementação-VAAR: soma dos coeficientes de atendimento e de aprendizagem,,no,,proportion,no,Soma 1 entre todos os entes do exercício,Coeficiente total de distribuição da complementação-VAAR
+data_registro,DATE,Data de registro do coeficiente,,no,,,no,,Data de registro
