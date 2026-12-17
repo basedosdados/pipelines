@@ -200,9 +200,9 @@ o mesmo código trata os sete. A configuração de cada um fica em `LAYOUTS`, no
 tokens que identificam o arquivo e as colunas de dimensão, na ordem da planilha.
 
 Em `cep`, `potencia` e `eixos`, `0` quer dizer não informado. `ano_modelo` e `ano_fabricacao` são
-texto: além do ano, trazem "não identificado" e "sem informação". Em junho e outubro de 2013, as
-duas colunas também têm nulos, nas linhas em que a fonte deixa a célula vazia (ver "Célula vazia",
-em "Limpeza").
+texto: além do ano, trazem "não identificado" e "sem informação". Em junho, julho e de outubro a
+dezembro de 2013 e em janeiro de 2014, as duas colunas não trazem "sem informação" e têm nulos nas
+linhas em que a fonte deixa a célula vazia (ver "Célula vazia", em "Limpeza").
 
 ### Links dos recortes
 
@@ -247,8 +247,9 @@ trocado por `_`.
 - **Pacotes sem mês.** A página de 2013 tem, para cada recorte, um pacote sem mês no nome, com um
   `.mdb` (`3quantidadeveiculosufmunicipiocombustivel.zip`,
   `6quantidadeveiculosufmunicipiotiporestricao.zip` etc.). `month_from_filename` não acha mês
-  nesses nomes, e os pacotes ficam de fora. Nos de combustível e de restrição, a soma não bate com
-  a de nenhum mês de 2013, e o de combustível traz uma quantidade que não é número (`Ã§Ã£`).
+  nesses nomes, e os pacotes ficam de fora. Os de combustível e de restrição têm menos linhas que
+  o arquivo de qualquer mês de 2013 do mesmo recorte, e o de combustível traz uma quantidade que
+  não é número (`Ã§Ã£`).
 - **Duplicatas.** A página repete arquivos com prefixo `copy_of_` ou `copy2_of_`. Fica o nome sem
   prefixo de cópia e, no empate, o mais curto.
 
