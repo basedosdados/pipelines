@@ -379,6 +379,34 @@ def verify_file(
     return response.status_code == 200
 
 
+def check_file_available(
+    url: str,
+    retry_waits: tuple[int, ...] = senatran_constants.VERIFY_RETRY_WAITS.value,
+) -> None:
+    """Confere se um arquivo da fonte responde com status 200.
+
+    Tenta uma vez e, se o status é outro, tenta de novo depois de esperar cada
+    um dos ``retry_waits``, em segundos.
+
+    Args:
+        url: Endereço do arquivo.
+        retry_waits: Segundos de espera antes de cada nova tentativa.
+
+    Raises:
+        RuntimeError: Se nenhuma tentativa devolve 200.
+    """
+    attempts = len(retry_waits) + 1
+    for attempt in range(attempts):
+        if attempt:
+            time.sleep(retry_waits[attempt - 1])
+        if verify_file(url):
+            return
+    raise RuntimeError(
+        f"O arquivo {url} está na página, mas não respondeu com status 200 "
+        f"em {attempts} tentativas."
+    )
+
+
 def generic_extractor(dest_path_file: str):
     """Extrai de um .zip ou .rar os arquivos de UF e de município.
 
@@ -538,8 +566,8 @@ def extract_links_post_2012(
     """Lista os arquivos de frota por UF e por município de um mês.
 
     Lê a página anual ``frota-de-veiculos-<ano>`` e procura os links pelo
-    texto deles e dos títulos dos blocos, que trazem o mês e o ano entre
-    parênteses.
+    texto deles, comparado sem acento, e dos títulos dos blocos, que trazem o
+    mês e o ano entre parênteses.
 
     Args:
         month: Mês, de 1 a 12.
@@ -553,6 +581,8 @@ def extract_links_post_2012(
         janeiro ou fevereiro.
 
     Raises:
+        requests.HTTPError: Se a página do ano corrente ou a do anterior não
+            tem link de arquivo de frota e responde com erro que não é 404.
         ValueError: Se a página do ano anterior, ou a do ano corrente fora de
             janeiro e fevereiro, não tem nenhum link de arquivo de frota.
     """
@@ -576,14 +606,14 @@ def extract_links_post_2012(
                     r"Q*uantidade\s*.+",
                     re.I,
                 ),
-                tag.a.text,
+                asciify(tag.a.text),
             )
             and re.search(
                 re.compile(
-                    r"(F*rota\s*(por)*\s*(UF\s*e*\s*Tipo\s*(de)*\s*Veículo)|(Município\s*e*\s*Tipo))",
+                    r"(F*rota\s*(por)*\s*(UF\s*e*\s*Tipo\s*(de)*\s*Veiculo)|(Municipio\s*e*\s*Tipo))",
                     re.I,
                 ),
-                tag.a.text,
+                asciify(tag.a.text),
             )
         )
         or (
@@ -608,6 +638,8 @@ def extract_links_post_2012(
     )
     if not has_files:
         recent_page = year >= today.year - 1
+        if recent_page and response.status_code != 404:
+            response.raise_for_status()
         if recent_page and not (year == today.year and today.month <= 2):
             raise ValueError(
                 f"Nenhum link de arquivo de frota em {url} "
@@ -664,7 +696,7 @@ def extract_links_post_2012(
                     file_url, file_name = link or ("", "")
                     match = re.search(r"(?i)\.(xls|xlsx|rar|zip)$", file_name)
                     search_municipio = re.search(
-                        "município", txt, flags=re.IGNORECASE
+                        "municipio", asciify(txt), flags=re.IGNORECASE
                     )
                     search_uf = re.search("tipo|uf", txt, flags=re.IGNORECASE)
                     if (
@@ -691,6 +723,44 @@ def extract_links_post_2012(
         i += 1
     log(f"There are {len(valid_links)} valid links.")
     return valid_links
+
+
+def select_table_files(
+    month_files: list[dict],
+    table_id: str,
+    filetype: str,
+    year: int,
+    month: int,
+) -> list[dict]:
+    """Separa, entre os arquivos de um mês, os de uma tabela.
+
+    Escolhe pelo nome que ``make_file_path`` dá ao arquivo.
+
+    Args:
+        month_files: Arquivos do mês, de ``extract_links_post_2012``.
+        table_id: Tabela, ``uf_tipo`` ou ``municipio_tipo``.
+        filetype: Nome-base do arquivo da tabela, um dos ``*_BASIC_FILENAME``
+            de ``constants``.
+        year: Ano.
+        month: Mês, de 1 a 12.
+
+    Returns:
+        Os arquivos da tabela.
+
+    Raises:
+        ValueError: Se nenhum arquivo é da tabela.
+    """
+    table_files = [
+        file_info
+        for file_info in month_files
+        if re.search(filetype, os.path.basename(make_file_path(file_info)))
+    ]
+    if not table_files:
+        raise ValueError(
+            f"A página de {year} não tem o arquivo de {table_id} de "
+            f"{year}-{month:02d}"
+        )
+    return table_files
 
 
 def extraction_pre_2012(
@@ -1425,7 +1495,7 @@ def clean_breakdown(
 
 
 class NoFilesOnPageError(RuntimeError):
-    """Nem a página do ano corrente nem a do anterior têm o recorte."""
+    """A página anual que deveria ter o recorte não tem arquivo dele."""
 
 
 def _page_not_found(erro: Exception) -> bool:
@@ -1466,8 +1536,9 @@ def available_months(
     """Lista os meses publicados de um recorte posteriores a ``start_after``.
 
     Lê cada página anual uma vez, do ano de ``start_after`` (ou de
-    ``constants.FIRST_BREAKDOWN_YEAR``) até o ano de ``today``. Pula página mais antiga que a do ano anterior que não
-    abre, e a do ano corrente com 404 em janeiro ou fevereiro.
+    ``constants.FIRST_BREAKDOWN_YEAR``) até o ano de ``today``. Pula página
+    mais antiga que a do ano anterior que não abre, e a do ano corrente com
+    404 em janeiro.
 
     Args:
         layout: Recorte.
@@ -1480,10 +1551,9 @@ def available_months(
 
     Raises:
         requests.RequestException: Se a página do ano corrente ou a do
-            anterior não abre, fora o 404 do ano corrente em janeiro e
-            fevereiro.
-        NoFilesOnPageError: Se nem a página do ano corrente nem a do anterior
-            têm arquivo do recorte.
+            anterior não abre, fora o 404 do ano corrente em janeiro.
+        NoFilesOnPageError: Se a página do ano corrente não tem arquivo do
+            recorte ou, em janeiro, se nem ela nem a do ano anterior têm.
     """
     session = session or requests.Session()
     today = today or datetime.date.today()
@@ -1499,7 +1569,7 @@ def available_months(
             # A página do ano corrente pode ainda não existir no começo do ano.
             if (
                 year == today.year
-                and today.month <= 2
+                and today.month == 1
                 and _page_not_found(erro)
             ):
                 continue
@@ -1524,10 +1594,10 @@ def _check_recent_files(
     today: datetime.date,
     session: requests.Session,
 ) -> None:
-    """Confere se a página do ano corrente ou a do anterior tem o recorte.
+    """Confere se a página do ano corrente tem o recorte.
 
-    Lê a página do ano anterior quando ela ainda não está em
-    ``links_por_ano``.
+    Em janeiro, aceita a página do ano anterior no lugar dela, e a lê se
+    ainda não está em ``links_por_ano``.
 
     Args:
         layout: Recorte.
@@ -1539,11 +1609,16 @@ def _check_recent_files(
     Raises:
         requests.RequestException: Se a página do ano anterior precisa ser
             lida e não abre.
-        NoFilesOnPageError: Se nenhuma das duas páginas tem arquivo do
-            recorte.
+        NoFilesOnPageError: Se a página do ano corrente não tem arquivo do
+            recorte ou, em janeiro, se nenhuma das duas tem.
     """
     if links_por_ano.get(today.year):
         return
+    if today.month > 1:
+        raise NoFilesOnPageError(
+            f"Nenhum arquivo de {layout.table_id} na página de {today.year}. "
+            "O formato dos links do gov.br pode ter mudado."
+        )
     anterior = today.year - 1
     if anterior not in links_por_ano:
         links_por_ano[anterior] = extract_breakdown_links(

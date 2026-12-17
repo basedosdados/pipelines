@@ -106,9 +106,11 @@ assinatura.
 
 **De 2013 em diante**, `extract_links_post_2012` lê a página anual e escolhe os blocos pelo texto:
 links "Frota por UF e Tipo de Veículo" ou "Município e Tipo" e títulos que começam com "Frota",
-fora os que falam em "Quantidade". O mês e o ano saem do título do bloco, no formato
+fora os que falam em "Quantidade". O texto dos links é comparado sem acento: nas páginas de 2014 a
+2016 ele vem sem acento ("frota por uf e tipo de veiculo", "frota por municipio e tipo"), e nas
+dos outros anos, com acento. O mês e o ano saem do título que vem antes do bloco, no formato
 "Frota … (Mês de Ano)". Link com "município" no texto é o arquivo de município; com "tipo" ou
-"uf", o de UF.
+"uf", o de UF. A página de 2013 foge desse formato (ver "Recarga de 2013", abaixo).
 
 O nome do arquivo local sai do texto do link (`make_file_path`). Em 2013, o texto dos links não
 traz "uf e tipo" nem "municipio e tipo", e `make_file_path` troca "tipo" por "uf e tipo" e
@@ -117,6 +119,35 @@ traz "uf e tipo" nem "municipio e tipo", e `make_file_path` troca "tipo" por "uf
 **Até 2012**, `extraction_pre_2012` abre o zip anual. Até 2009, o zip anual traz outros zips,
 abertos um a um. O tipo do arquivo (UF ou município) e o mês saem do nome de cada planilha, por
 expressões regulares que mudam conforme o ano (`make_file_path`).
+
+#### Recarga de 2013
+
+O ano de 2013 das duas tabelas é recarregado por um script, e não pelo flow:
+
+```bash
+uv run pipelines/datasets/br_senatran_estatisticas/run_local_2013.py
+```
+
+Ele roda na máquina local, baixa e trata os 12 meses e sobrescreve só as partições de 2013 na
+staging de `basedosdados-dev`. Não roda dbt nem escreve em prod. Os arquivos ficam em
+`tmp/br_senatran_estatisticas/2013/`.
+
+Pelo flow, a recarga deve começar em janeiro de 2014, com `backfill_start="2013-12"`: o primeiro
+mês processado é o seguinte ao informado. Se ela passar por 2013, fevereiro, março e abril recebem
+o arquivo do mês anterior, e os outros meses são pulados, sem erro nenhum.
+
+O script contorna três problemas da fonte:
+
+- **Formato da página.** `extract_links_post_2012` não lê a página: de janeiro a março, o título
+  está no mesmo bloco dos links; de abril a dezembro, o link diz só "Frota por tipo de Veículo",
+  sem "UF". O script usa direto os endereços dos arquivos.
+- **`uf_tipo` de agosto e setembro.** No lugar da planilha por UF e tipo, a fonte publicou a de
+  frota por UF e ano de fabricação. O script soma a planilha por município em cada UF; nos outros
+  10 meses, essa soma é idêntica à planilha por UF.
+- **`municipio_tipo` de agosto.** Em Xambioá (TO), a planilha traz 0 utilitários, e o `TOTAL` é 6
+  maior que a soma dos tipos, o que faz `verify_total` recusar a planilha inteira. O script
+  recalcula o `TOTAL`, que não vai para a tabela, e mantém as quantidades da fonte. Por isso, na
+  `uf_tipo` de agosto, o Tocantins fica com 2.025 utilitários, e não 2.031.
 
 ### Tratamento
 

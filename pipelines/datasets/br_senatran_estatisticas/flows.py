@@ -60,6 +60,7 @@ def _run_senatran(
         table_id=table_id,
         dataset_id=dataset_id,
         input_dir=input_dir,
+        filetype=filetype,
         backfill_start=backfill_start,
     )
 
@@ -98,6 +99,7 @@ def _run_senatran(
             source_max_date=source_max_date,
             table_id=table_id,
             temp_dir=input_dir,
+            filetype=filetype,
         )
         # pyrefly: ignore [no-matching-overload]
         desired_file = get_desired_file_task(

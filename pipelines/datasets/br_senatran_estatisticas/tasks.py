@@ -19,6 +19,7 @@ from pipelines.datasets.br_senatran_estatisticas.utils import (
     available_months,
     call_downloader,
     change_df_header,
+    check_file_available,
     clean_breakdown,
     download,
     download_file,
@@ -28,6 +29,7 @@ from pipelines.datasets.br_senatran_estatisticas.utils import (
     guess_header,
     output_file_to_parquet,
     read_breakdown,
+    select_table_files,
     treat_uf,
     update_yearmonth,
     verify_file,
@@ -52,16 +54,25 @@ def crawl_task(
     source_max_date: datetime,
     table_id: str,
     temp_dir: str | Path,
-) -> bool:
-    """
-    Main task to extract data from *frota por município e tipo* and *frota por UF e tipo*.
+    filetype: str,
+) -> None:
+    """Baixa o arquivo de um mês da frota por tipo.
+
+    De 2013 em diante, baixa da página anual só o arquivo da tabela. Até 2012,
+    baixa o zip do ano e extrai dele os arquivos do mês.
 
     Args:
-        month (int): Desired month
-        year (int): Desired year
+        source_max_date: Mês a baixar.
+        table_id: Tabela, ``uf_tipo`` ou ``municipio_tipo``.
+        temp_dir: Pasta onde fica a pasta da tabela.
+        filetype: Nome-base do arquivo da tabela, um dos ``*_BASIC_FILENAME``
+            de ``constants``.
 
     Raises:
-        ValueError: Errors if the month is not a valid one.
+        ValueError: Se o mês não é válido, ou se a página anual não tem o
+            arquivo da tabela no mês.
+        RuntimeError: Se a página anual não pode ser lida, ou se o download
+            falha.
     """
     year = source_max_date.year
     month = source_max_date.month
@@ -75,18 +86,23 @@ def crawl_task(
     Path(year_dir_name).mkdir(exist_ok=True, parents=True)
     if year > 2012:
         try:
-            files_to_download = extract_links_post_2012(
-                month, year, year_dir_name
-            )
-            for file_dict in files_to_download:
-                call_downloader(file_dict)
+            month_files = extract_links_post_2012(month, year, year_dir_name)
         except Exception as e:
-            log(e)
-            log(
-                "The above error indicates that the next month denatran file was not released yet."
-            )
+            raise RuntimeError(
+                f"Falha ao ler a página de {year} na hora de baixar "
+                f"{table_id} de {year}-{month:02d}: {e}"
+            ) from e
 
-            return False
+        table_files = select_table_files(
+            month_files, table_id, filetype, year, month
+        )
+        for file_dict in table_files:
+            try:
+                call_downloader(file_dict)
+            except Exception as e:
+                raise RuntimeError(
+                    f"Falha ao baixar {file_dict['file_url']}: {e}"
+                ) from e
 
     else:
         url = f"{senatran_constants.BASE_URL_PRE_2012.value}/{year}/frota{'_' if year > 2008 else ''}{year}.zip"
@@ -105,8 +121,6 @@ def crawl_task(
                     )
         else:
             extraction_pre_2012(month, year, year_dir_name, filename)
-
-    return True
 
 
 @task
@@ -152,7 +166,10 @@ def get_desired_file_task(
             if match and match.group(1) == str(month):
                 log(f"-------- The file {file} was selected")
                 return os.path.join(directory_to_search, file)
-    raise ValueError("No files found!")
+    raise ValueError(
+        f"Nenhuma planilha de {table_id} de {year}-{month:02d} em "
+        f"{directory_to_search}"
+    )
 
 
 @task
@@ -330,12 +347,15 @@ def get_latest_date_task(
     table_id: str,
     dataset_id: str,
     input_dir: str | Path,
+    filetype: str,
     backfill_start: str | None = None,
 ) -> tuple[list, list, int | None, str | None]:
     """Task to extract the latest data from available on the data source
     Args:
         table_id (str): table_id from BQ
         dataset_id (str): table_id from BQ
+        filetype (str): base name of the table's file, one of the
+            ``*_BASIC_FILENAME`` in ``constants``
         backfill_start (str | None): "%Y-%m" seed for a full backfill. When set,
             the registered table coverage is ignored and the walk starts at the
             month AFTER this one. Use to rebuild a table from scratch without
@@ -381,16 +401,15 @@ def get_latest_date_task(
                     month, year, year_dir_name
                 )
                 if len(files_to_download) > 0:
-                    files_to_download.sort(
-                        key=lambda x: x["mes"], reverse=True
+                    table_files = select_table_files(
+                        files_to_download, table_id, filetype, year, month
                     )
-                    file_dict = files_to_download[0]
-                    if verify_file(file_dict["file_url"]):
-                        date_return = datetime.datetime(year, month, 1)
-                        str_return = date_return.strftime("%Y-%m")
-                        dates.append(date_return)
-                        dates_str.append(str_return)
-                        year, month = update_yearmonth(year, month)
+                    check_file_available(table_files[0]["file_url"])
+                    date_return = datetime.datetime(year, month, 1)
+                    str_return = date_return.strftime("%Y-%m")
+                    dates.append(date_return)
+                    dates_str.append(str_return)
+                    year, month = update_yearmonth(year, month)
                 elif (
                     # pyrefly: ignore [unnecessary-type-conversion]
                     datetime.date(int(year), int(month), 1)

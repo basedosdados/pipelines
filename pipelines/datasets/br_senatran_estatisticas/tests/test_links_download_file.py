@@ -148,18 +148,37 @@ def test_available_months_devolve_outubro():
     assert [(ano, mes) for ano, mes, _ in meses] == [(2026, 10)]
 
 
-def test_falha_quando_as_paginas_recentes_nao_tem_arquivo_do_recorte():
+@pytest.mark.parametrize(
+    "hoje", [datetime.date(2027, 2, 10), datetime.date(2027, 12, 7)]
+)
+def test_falha_quando_so_a_pagina_do_ano_corrente_nao_tem_o_recorte(hoje):
     sessao = _Sessao(
         {
-            2025: _Resposta(PAGINA_SEM_ARQUIVOS),
-            2026: _Resposta(PAGINA_SEM_ARQUIVOS),
+            2026: _Resposta(PAGINA_2026),
+            2027: _Resposta(PAGINA_SEM_ARQUIVOS),
         }
     )
-    with pytest.raises(NoFilesOnPageError):
+    with pytest.raises(NoFilesOnPageError, match="na página de 2027"):
         available_months(
             senatran_constants.LAYOUTS.value["municipio_cor"],
-            start_after=datetime.date(2026, 9, 1),
-            today=datetime.date(2026, 12, 7),
+            start_after=datetime.date(2026, 10, 1),
+            today=hoje,
+            session=sessao,  # pyrefly: ignore [bad-argument-type]
+        )
+
+
+def test_falha_em_janeiro_quando_nenhuma_das_duas_paginas_tem_o_recorte():
+    sessao = _Sessao(
+        {
+            2026: _Resposta(PAGINA_SEM_ARQUIVOS),
+            2027: _Resposta(PAGINA_SEM_ARQUIVOS),
+        }
+    )
+    with pytest.raises(NoFilesOnPageError, match="páginas de 2026 e 2027"):
+        available_months(
+            senatran_constants.LAYOUTS.value["municipio_cor"],
+            start_after=datetime.date(2026, 10, 1),
+            today=datetime.date(2027, 1, 10),
             session=sessao,  # pyrefly: ignore [bad-argument-type]
         )
 
@@ -175,11 +194,26 @@ def test_falha_quando_a_pagina_do_ano_corrente_nao_pode_ser_lida():
         )
 
 
-def test_comeco_do_ano_sem_pagina_nova_usa_a_do_ano_anterior():
-    # Em janeiro a página de 2027 ainda não existe; a de 2026 tem arquivos.
+def test_falha_em_fevereiro_quando_a_pagina_do_ano_corrente_da_404():
     sessao = _Sessao(
         {2026: _Resposta(PAGINA_2026), 2027: _Resposta("", status=404)}
     )
+    with pytest.raises(requests.HTTPError):
+        available_months(
+            senatran_constants.LAYOUTS.value["municipio_cor"],
+            start_after=datetime.date(2026, 10, 1),
+            today=datetime.date(2027, 2, 10),
+            session=sessao,  # pyrefly: ignore [bad-argument-type]
+        )
+
+
+@pytest.mark.parametrize(
+    "pagina_2027",
+    [_Resposta("", status=404), _Resposta(PAGINA_SEM_ARQUIVOS)],
+    ids=["404", "sem_arquivos"],
+)
+def test_em_janeiro_usa_a_pagina_do_ano_anterior(pagina_2027):
+    sessao = _Sessao({2026: _Resposta(PAGINA_2026), 2027: pagina_2027})
     meses = available_months(
         senatran_constants.LAYOUTS.value["municipio_cor"],
         start_after=datetime.date(2026, 10, 1),

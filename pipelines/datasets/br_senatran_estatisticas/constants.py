@@ -129,6 +129,7 @@ class constants(Enum):
     CONTINUATION_MIN_ROWS = 999_999
     CONTINUATION_SHEET_PREFIX = "continuacao"
     DOWNLOAD_RETRY_WAITS = (30, 60, 120)
+    VERIFY_RETRY_WAITS = (30, 30, 30)
     ACCESS_SUFFIXES = (".mdb", ".accdb")
     ACCESS_IMPORT_ERRORS_SUFFIX = "_importerrors"
 
