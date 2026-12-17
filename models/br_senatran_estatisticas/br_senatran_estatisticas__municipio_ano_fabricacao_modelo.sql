@@ -7,7 +7,7 @@
             "field": "ano",
             "data_type": "int64",
             "range": {
-                "start": 2015,
+                "start": 2013,
                 "end": 2031,
                 "interval": 1,
             },

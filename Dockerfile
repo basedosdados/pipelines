@@ -21,7 +21,9 @@ RUN apt-get update && \
     google-chrome-stable \
     libcrypto++-dev \
     libssl-dev \
+    mdbtools \
     p7zip-full \
+    unar \
     python3-dev \
     traceroute \
     unzip \
