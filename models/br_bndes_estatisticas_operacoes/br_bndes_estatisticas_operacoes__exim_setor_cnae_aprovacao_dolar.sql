@@ -1,0 +1,20 @@
+{{
+    config(
+        alias="exim_setor_cnae_aprovacao_dolar",
+        schema="br_bndes_estatisticas_operacoes",
+        materialized="table",
+        labels={"project_id": "basedosdados"},
+    )
+}}
+
+select
+    safe_cast(ano as int64) ano,
+    safe_cast(mes as int64) mes,
+    safe_cast(setor_cnae as string) setor_cnae,
+    safe_cast(valor_aprovado as float64) valor_aprovado
+from
+    {{
+        set_datalake_project(
+            "br_bndes_estatisticas_operacoes_staging.exim_setor_cnae_aprovacao_dolar"
+        )
+    }} as t

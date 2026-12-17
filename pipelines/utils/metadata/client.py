@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import datetime
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 import basedosdados as bd
 
@@ -47,6 +48,29 @@ class BackendMutationError(RuntimeError):
         super().__init__(f"{mutation_class} falhou: {errors}")
         self.mutation_class = mutation_class
         self.errors = errors
+
+
+_FUSO_BRASILIA = ZoneInfo("America/Sao_Paulo")
+
+
+def _date_in_brasilia(latest: str) -> datetime.date:
+    """Data de calendário de `Update.latest` no horário de Brasília.
+
+    O backend devolve o instante em UTC. Pegar os 10 primeiros caracteres dava
+    a data em UTC: uma carga às 22h de Brasília do dia D virava D+1, e a
+    publicação da fonte em D+1 empatava e não era carregada. As datas das
+    fontes e o calendário da equipe são de Brasília, então a data sai daqui.
+    Um valor sem fuso é lido como está.
+    """
+    try:
+        instant = datetime.datetime.fromisoformat(
+            latest.replace("Z", "+00:00")
+        )
+    except ValueError:
+        return datetime.datetime.strptime(latest[:10], "%Y-%m-%d").date()
+    if instant.tzinfo is None:
+        return instant.date()
+    return instant.astimezone(_FUSO_BRASILIA).date()
 
 
 class MetadataClient:
@@ -355,9 +379,7 @@ class MetadataClient:
         nodes = response["allUpdate"]["items"]
         if not nodes or not nodes[0].get("latest"):
             return None
-        return datetime.datetime.strptime(
-            nodes[0]["latest"][:10], "%Y-%m-%d"
-        ).date()
+        return _date_in_brasilia(nodes[0]["latest"])
 
     # ------------------------------------------------------ escrita (1 por entidade)
     def upsert_raw_source_poll(
@@ -448,3 +470,38 @@ class MetadataClient:
             # janela paga como gratuita) cai na primeira materialização.
             payload.setdefault("interval", 1)
         return self._mutate("CreateUpdateDateTimeRange", payload)
+
+    # ------------------------------------------------------------------ limpeza
+    def clean_dangling_flow_schedules(self, flow_names: list[str]) -> int:
+        """Remove no backend o `DisabledFlowSchedule` de deployments já
+        deletados do Prefect -- outra metade da limpeza de órfãos (issue
+        #2155), chamada por
+        `clean_orphaned_deployments.tasks._clean_backend_dangling_schedules`
+        logo depois de deletar cada deployment de verdade.
+
+        Args:
+            flow_names: Nomes de deployment confirmados deletados do
+                Prefect (mesmo valor de `DisabledFlowSchedule.flow_name`
+                no backend).
+
+        Returns:
+            Quantidade de linhas removidas.
+        """
+        mutation = """
+            mutation($flowNames: [String]!) {
+                cleanDanglingFlowSchedules(flowNames: $flowNames) {
+                    ok
+                    removed
+                    errors
+                }
+            }
+        """
+        response = self._execute(
+            mutation, {"flowNames": flow_names}, self._auth_headers()
+        )
+        result = response["cleanDanglingFlowSchedules"]
+        if not result["ok"]:
+            raise BackendMutationError(
+                "CleanDanglingFlowSchedules", result["errors"]
+            )
+        return result["removed"]
