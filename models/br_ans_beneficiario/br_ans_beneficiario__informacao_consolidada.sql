@@ -4,10 +4,12 @@
         schema="br_ans_beneficiario",
         alias="informacao_consolidada",
         materialized="incremental",
+        incremental_strategy="insert_overwrite",
         partition_by={
             "field": "ano",
             "data_type": "int64",
-            "range": {"start": 2014, "end": 2026, "interval": 1},
+            "range": {"start": 2014, "end": 2031, "interval": 1},
+            "copy_partitions": true,
         },
         cluster_by=["mes", "sigla_uf"],
     )
@@ -106,9 +108,37 @@ with
         left join
             `basedosdados.br_bd_diretorios_brasil.municipio` bd
             on t.cd_municipio = bd.id_municipio_6
+        {% if is_incremental() %}
+            -- regrava os anos com competência nova ou republicada; ver README
+            where
+                t.ano in (
+                    select s.ano
+                    from
+                        {{
+                            set_datalake_project(
+                                "br_ans_beneficiario_staging.informacao_consolidada"
+                            )
+                        }} s
+                    left join
+                        (
+                            select distinct ano, mes, data_carga
+                            from {{ this }}
+                            where
+                                sigla_uf = 'AC' and modalidade_operadora = 'Autogestao'
+                        ) d
+                        on safe_cast(s.ano as int64) = d.ano
+                        and safe_cast(s.mes as int64) = d.mes
+                        and coalesce(
+                            safe.parse_date('%d/%m/%Y', s.dt_carga),
+                            safe.parse_date('%Y-%m-%d', s.dt_carga)
+                        )
+                        = d.data_carga
+                    where
+                        s.sigla_uf = 'AC'
+                        and s.modalidade_operadora = 'autogestao'
+                        and d.ano is null
+                )
+        {% endif %}
     )
 select *
 from ans
-{% if is_incremental() %}
-    where data_carga > (select max(data_carga) from {{ this }})
-{% endif %}

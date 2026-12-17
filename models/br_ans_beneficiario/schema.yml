@@ -115,7 +115,9 @@ models:
       - name: quantidade_beneficiario_cancelado
         description: Quantidade de beneficiários cancelados na competência
       - name: data_carga
-        description: Data de Carga dos dados.
+        description: >
+          Data em que a ANS gerou o arquivo da competência; muda quando a ANS
+          republica a competência
   - name: br_ans_beneficiario__dicionario
     description: Dicionario
     columns:
