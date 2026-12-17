@@ -103,8 +103,8 @@ Testar uma mudança em dev:
 1. Pôr a label `deploy-flow` no PR (só publica se o PR muda `flows.py`).
 2. Disparar o `dev-…extract_and_load` com as pastas em `download_params`. O `check_update`
    não serve: ele grava a data da fonte no backend de prod.
-3. O `build_and_promote` roda o dbt da `main`, não o do PR; mudança no modelo se testa com
-   `dbt run` local em dev.
+3. O `build_and_promote` roda o dbt da `main`, não o do PR, e lê a staging inteira; cancelar
+   o run e testar mudança no modelo com `dbt run` local em dev.
 
 Recuperar ou reprocessar uma competência:
 
@@ -119,5 +119,9 @@ e selecionar só as colunas necessárias.
 
 ## Pendências
 
-- Recarga das 65 competências defasadas na staging e `--full-refresh` em prod, que também
-  remove as cópias de 2024 deixadas pelo filtro incremental anterior (#2352)
+- `--full-refresh` em dev e prod pelo `table-approve`, obrigatório: a tabela foi criada com
+  partição até 2026, e o `insert_overwrite` não copia a partição de 2026 numa tabela
+  assim. Também remove as cópias de 2024 deixadas pelo filtro incremental anterior. Lê a
+  staging inteira em cada ambiente (~545 GB). As 64 competências republicadas
+  (`202105/` a `202609/`, exceto `202605/`) foram recarregadas na staging de dev em
+  17/12/2026 (#2352)
